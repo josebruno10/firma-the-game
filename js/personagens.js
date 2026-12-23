@@ -141,14 +141,14 @@ const PERSONAGENS = [
     acoes: acoesPadrao()
   },
   {
-    nome: 'Ana', pasta: 'ana', talento: 'energia', ...CORPO,
+    nome: 'Aninha', pasta: 'ana', talento: 'energia', ...CORPO,
     arte: 'arte.svg', cor: '#2f86d8',
     golpes: {
       atacar: { ...RAPIDOS.objeto, nome: SEM_NOME },
       forte: { ...FORTES.pancada, nome: SEM_NOME },
       especial: { ...ESPECIAIS.onda, nome: SEM_NOME }
     },
-    skins: skinsCom('branca'),
+    skins: skinsCom('preta'),        // o moletom do desenho dela
     acoes: acoesPadrao()
   },
   {

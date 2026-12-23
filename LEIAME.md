@@ -111,6 +111,9 @@ aparece uma carta "Vaga", que não pode ser escolhida.
    uma pessoa, troque o `skins` da ficha dela por `[...skinsCom('branca'), { nome: 'Praia', pasta: 'praia' }]`.
 
 As skins de agora são desenhadas por `gerar_alunos.py` e `gerar_artes.py`, na parte `SKINS`.
+A cabeça da Aninha (pasta `ana`) é o desenho que ela mesma fez, em `ferramentas/aninha-cabeca.png`:
+48 x 48 pixels, olhando para a direita. Trocou a imagem, rode o gerador de novo.
+
 Para não esperar todos, diga o que desenhar: `python3 ferramentas/gerar_alunos.py ana vinho`.
 
 ## Falas para uma dupla

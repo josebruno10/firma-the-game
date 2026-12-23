@@ -11,8 +11,9 @@ from pathlib import Path
 
 IMG = Path(__file__).resolve().parent.parent / "img"
 TINTA = "#1d1026"
-PELE = {"branca": ("#fbdcc4", "#e5b394"), "clara": ("#f6cba6", "#dfa27c"), "parda": ("#dca67c", "#b97f58"), "morena": ("#c08457", "#955f3c"), "negra": ("#8a5636", "#653a24")}
+PELE = {"palida": ("#f6e2d3", "#deb9a7"), "branca": ("#fbdcc4", "#e5b394"), "clara": ("#f6cba6", "#dfa27c"), "parda": ("#dca67c", "#b97f58"), "morena": ("#c08457", "#955f3c"), "negra": ("#8a5636", "#653a24")}
 PRETO, CASTANHO = ("#2c2438", "#4a3f5e"), ("#6a3f26", "#93603a")
+VERDE_ESCURO = ("#1f5a2b", "#3d8a49")
 BRANCO, LIMAO, VERDE = ("#fbfaf5", "#cfd3e2"), ("#a5d02f", "#7aa51f"), ("#2f9e41", "#1f7430")
 
 
@@ -120,6 +121,13 @@ def rabo(c):
             forma("M240,214 C210,104 270,34 348,34 C430,36 470,92 450,176 C436,128 404,106 372,104 C356,134 312,162 272,166 C262,180 256,200 256,216 Z", c[0]) + risco("M276,96 Q316,60 370,64", c[1], 9) + forma("M250,108 Q232,130 240,158", "none", 16) + risco("M250,108 Q232,130 240,158", "#4fa6ea", 9))
 
 
+def chanel(c):
+    """O cabelo da Aninha: curto, reto na nuca e com franja."""
+    tras = forma("M196,300 C186,330 190,350 204,366 C236,380 276,372 300,352 L300,280 Z", c[0])
+    frente = forma("M296,156 C288,190 298,250 286,304 C258,338 210,344 166,326 C184,298 186,262 182,226 C174,112 220,18 334,14 C442,12 474,84 452,160 C430,168 400,164 372,158 C346,166 318,164 296,156 Z", c[0])
+    return tras, frente + risco("M214,150 Q232,72 300,50 M330,150 Q336,112 360,88 M394,152 Q402,120 398,92 M252,140 Q236,190 246,240 M212,200 Q216,262 200,306 M258,276 Q250,300 230,316", c[1], 9) + bola(280, 262, 7, "#fdf6e4", 5)
+
+
 def black(c):
     volta = [(340 + math.cos(g) * 138, 118 + math.sin(g) * 104, 48) for g in [math.radians(a) for a in range(150, 392, 20)]]
     return cachos([(340, 100, 130)] + volta, c, 7), cachos([(258, 116, 36), (300, 92, 38), (350, 84, 38), (398, 92, 36), (434, 116, 28)], c, 8, 0) + forma("M244,166 C290,122 390,118 446,152 L446,118 C390,84 290,88 246,130 Z", "#2f9e41") + risco("M262,140 C310,108 380,106 432,130", "#5fc56f", 7)
@@ -145,7 +153,17 @@ def corpo_de_skin(k):
     return s + (logo(346, 470, 1.2, "#ffffff") if k.get("logo", True) else "")
 
 
+def moletom(k):
+    """Moletom liso com capuz, cordoes e bolso."""
+    s = forma("M196,420 C190,350 250,330 300,352 L402,352 C452,340 486,372 480,420 Z", k["sombra"])
+    s += forma("M52,610 C66,480 124,420 232,392 L286,384 C312,436 372,434 396,384 L470,394 C552,420 572,500 580,610 Z", k["cor"])
+    s += '<path d="M60,606 C76,500 118,448 170,426 C134,480 122,540 124,606 Z" fill="#000" opacity="0.28"/>' + risco("M196,610 C194,540 204,470 232,400 M488,610 C486,530 470,450 440,392", traco=8)
+    s += forma("M286,384 C312,436 372,434 396,384 L420,390 C392,474 292,476 256,390 Z", k["sombra"], 8)
+    return s + risco("M306,446 L300,540 M376,446 L384,532", "#8b90a1", 8)
+
+
 def corpo(v):
+    if v.get("moletom") and v.get("skin"): return moletom(v["skin"])
     if v.get("skin"): return corpo_de_skin(v["skin"])
     s = forma("M60,610 C74,484 130,424 232,396 L280,372 C312,428 372,426 398,372 L470,398 C548,424 566,500 572,610 Z", BRANCO[0])
     s += '<path d="M250,610 C230,540 236,470 262,424 C290,470 300,540 300,610 Z" fill="#cfd3e2"/>'
@@ -309,7 +327,7 @@ TURMA = {
     "carol": dict(pele="clara", cabelo=CASTANHO, estilo=longo, oculos="redondo", boca="canto", uniforme="lima", arte=arte_carol),
     "baiano": dict(pele="morena", cabelo=PRETO, estilo=juba, oculos="reto", boca="furia", uniforme="branco", arte=arte_baiano),
     "lucas": dict(pele="morena", cabelo=PRETO, estilo=reto, oculos=None, boca="grito", uniforme="branco", arte=arte_lucas),
-    "ana": dict(pele="parda", cabelo=PRETO, estilo=rabo, oculos=None, boca="canto", uniforme="branco", arte=arte_garrafa),
+    "ana": dict(pele="palida", cabelo=VERDE_ESCURO, estilo=chanel, oculos=None, boca="canto", uniforme="branco", arte=arte_garrafa, roupa=dict(cor="#302f37", sombra="#1c1b21", gola="#1c1b21"), moletom=True),
     "gabz": dict(pele="branca", cabelo=PRETO, estilo=cacheado, nuca=("#bd2a3c", "#ea5a62"), oculos=None, boca="beijo", pisca=True, uniforme="branco", arte=arte_gabz, roupa=dict(cor="#3a3748", sombra="#211f2c", gola="#211f2c")),
     "kevyn": dict(pele="negra", cabelo=PRETO, estilo=black, oculos=None, boca="riso", uniforme="cheio", arte=arte_kevyn),
 }
@@ -332,6 +350,7 @@ if __name__ == "__main__":
         roupa = TURMA[pasta].get("roupa")                        # quem tem roupa propria usa ela no lugar do uniforme
         if skin == "preta" if roupa else UNIFORMES.get(skin) == TURMA[pasta]["uniforme"]: continue      # e a roupa padrao
         v = {**TURMA[pasta], "skin": SKINS.get(skin) if skin else roupa}
+        if skin: v["moletom"] = False                            # o moletom e so da roupa dela
         if skin in UNIFORMES: v["uniforme"] = UNIFORMES[skin]
         tras, frente = v["estilo"](v["cabelo"])
         if v.get("nuca"): tras = cachos([(238, 226, 28), (252, 262, 26), (228, 264, 20)], v["nuca"], 4) + tras        # parte de baixo colorida

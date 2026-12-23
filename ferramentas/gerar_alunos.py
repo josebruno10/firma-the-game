@@ -14,6 +14,7 @@ from pathlib import Path
 from PIL import Image
 
 IMG = Path(__file__).resolve().parent.parent / "img"
+DESENHOS = Path(__file__).resolve().parent                    # partes desenhadas a mao pela turma
 LARG, ALT, CX, CHAO = 256, 160, 100, 150
 
 
@@ -44,8 +45,13 @@ AGUA = tons("#2c6fc0", "#4fa6ea", "#c4e9ff")
 TURQUESA = tons("#0e7378", "#17a3a2", "#62d6cc")
 VINHO = tons("#470f22", "#74203b", "#a03e5a")
 SALMAO = tons("#bd3d3c", "#ec625d", "#ff9c8f")
+MOLETOM = tons("#212026", "#2f2e35", "#3b3a43")
+COSTURA = cor("#09080c")
+SINO = tons("#65727d", "#76848f", "#85929c")
+ASFALTO = tons("#101418", "#1c2328", "#343d44")
 MARINHO = tons("#12123e", "#22246a", "#43469c")
 PELES = {
+    "palida": tons("#d9b6a5", "#f1ddce", "#fbeee3"),
     "branca": tons("#d8a283", "#f8d3b6", "#ffeadb"),
     "clara": tons("#c98d68", "#efbd95", "#ffdcbc"),
     "parda": tons("#ab744e", "#d79d72", "#f1c39b"),
@@ -259,6 +265,25 @@ def cabeca(v, humor):
     return t.im
 
 
+def cabeca_aninha(humor):
+    """Desenho da propria Aninha, olhando para a direita. So a expressao muda aqui."""
+    t = Tela(48, 48, 48)
+    t.im.paste(Image.open(DESENHOS / "aninha-cabeca.png").convert("RGBA"))
+    t.px = t.im.load()
+    pele, traco, branco = PELES["palida"], cor("#1c100e"), BRANCO[2]
+    def pinta(*linhas):
+        for x, y, cores in linhas:
+            for i, c in enumerate(cores):
+                if c != ".": t.ponto(x + i, y, {"p": pele[1], "s": pele[0], "L": traco, "w": branco, "v": VERMELHO[0], "r": VERMELHO[1]}[c])
+    if humor in ("bravo", "mordida"):
+        pinta((22, 22, "LLpppppp"), (22, 23, "sLLLpppp"), (22, 24, "wwLLLLpp"), (22, 25, "pswwLLpp"), (22, 26, "ppsLLLpp"),      # sobrancelha caindo para a frente
+              (25, 30, "ppLLLL"), (25, 31, "pLwwww"), (25, 32, "ppLLLL"))
+    elif humor not in ("normal", "riso"):
+        pinta((22, 22, "pppppppp"), (22, 23, "pLLppppp"), (22, 24, "pppLLLpp"), (22, 25, "pppLLLpp"), (22, 26, "pLLppppp"),      # olho apertado
+              (25, 29, "pppLLL"), (25, 30, "ppLvvv"), (25, 31, "ppLrrr"), (25, 32, "pppLLL"))
+    return t.im
+
+
 # ---------------------------------------------------------------- corpo
 LOGO = ("rgg", "gg.", "ggg", "gg.")
 POSE = dict(quadril=(0, -37), tronco=6, cabeca=3, pe_perto=(-13, -3), pe_longe=(13, -3), mao_perto=(11, -42),
@@ -278,6 +303,8 @@ def desenhar(v, **mudancas):
     pele_fundo = [tuple(int(c * v.get("sombra_pele", 0.72)) for c in k[:3]) + (255,) for k in pele]
     manga = v.get("manga", camisa)
     a = math.radians(p["tronco"])
+    moletom = v.get("moletom")
+    contorno = v.get("contorno_pele", LINHA)
 
     def local(u, w):
         """u = altura a partir do quadril; w = para a frente do peito."""
@@ -288,8 +315,20 @@ def desenhar(v, **mudancas):
         o = local(23, desloc)
         cot, pul = dobra(o, P(mao), 13, 13, 1)
         tom = pele_fundo if fundo else pele
-        t.colar(capsula(cot, pul, 3.4, 2.8, tom))
-        t.colar(capsula(pul, pul, 3.5, 3.5, tom))
+        t.colar(capsula(cot, pul, 3.4, 2.8, tom), contorno)
+        t.colar(capsula(pul, pul, *[v.get("mao", 3.5)] * 2, tom), contorno)
+        if v.get("dedos"):
+            g = math.degrees(math.atan2(pul[0] - cot[0], cot[1] - pul[1]))
+            for lado, ao_longo in ((-1.4, 0.4), (-1.4, 1.4), (1, 0.6), (1, 1.6)):
+                t.ponto(*polar(polar(pul, g, ao_longo), g + 90, lado), tom[0])
+        if moletom:                                             # manga larga, dobrada logo depois do cotovelo
+            fim = (cot[0] + (pul[0] - cot[0]) * 0.12, cot[1] + (pul[1] - cot[1]) * 0.12)
+            liso = [f(manga)[0], f(manga)[1], f(manga)[1]]
+            peca = capsula(cot, fim, 5, 4.4, liso)
+            t.colar(capsula(o, cot, 5.4, 5.2, liso, peca), COSTURA)
+            g = math.degrees(math.atan2(pul[0] - cot[0], cot[1] - pul[1]))
+            for i in range(-4, 5): t.ponto(*polar(polar(fim, g, 1.6), g + 90, i), f(manga)[0])
+            return pul
         t.colar(capsula(o, cot, 3.6, 3.5, tom))
         k = 0.72
         meio = (o[0] + (cot[0] - o[0]) * k, o[1] + (cot[1] - o[1]) * k)
@@ -304,6 +343,21 @@ def desenhar(v, **mudancas):
         f = escuro if fundo else (lambda s: s)
         q = (quadril[0] + desloc, quadril[1])
         joe, tor = dobra(q, P(pe), 18, 17.5, -1)
+        if v["corte"] == "sino":                                # boca de sino: abre do joelho ate o chao e cobre o calcanhar
+            g, k = math.radians(ang), [tuple(int(c * 0.94) for c in m[:3]) + (255,) for m in calca] if fundo else calca
+            fx, fy = tor[0] - joe[0], tor[1] - joe[1]
+            comp = max(1, math.hypot(fx, fy)); fx, fy = fx / comp, fy / comp
+            peca = capsula(q, joe, 6.8, 6.2, k)
+            for y in range(int(min(joe[1], tor[1])) - 14, int(max(joe[1], tor[1])) + 15):
+                for x in range(int(min(joe[0], tor[0])) - 14, int(max(joe[0], tor[0])) + 15):
+                    s, n = (x - joe[0]) * fx + (y - joe[1]) * fy, (x - joe[0]) * fy - (y - joe[1]) * fx
+                    if (y - tor[1]) * math.cos(g) - (x - tor[0]) * math.sin(g) > 3.1: continue      # nada passa da sola
+                    meia = 6.2 + 2.9 * max(0, s / comp) ** 1.4
+                    if 0 <= s <= comp + 2.6 and -meia + 1 <= n <= meia: peca[x, y] = k[0] if n < -meia * 0.42 else k[2] if n > meia * 0.35 else k[1]
+            t.colar(peca)
+            bico = capsula((tor[0] + 1.5 * math.cos(g), tor[1] + 1.5 * math.sin(g)), (tor[0] + 8.6 * math.cos(g), tor[1] + 8.6 * math.sin(g)), 3.1, 3, v["tenis"])
+            t.colar(bico)
+            return
         if v["corte"] == "curta":
             t.colar(capsula(joe, tor, 4.4, 3.2, pele_fundo if fundo else pele))
             meia = (joe[0] + (tor[0] - joe[0]) * 0.66, joe[1] + (tor[1] - joe[1]) * 0.66)
@@ -340,28 +394,36 @@ def desenhar(v, **mudancas):
         t.colar(capsula(local(9, -14), local(7, -14), 3, 3, [v["mochila"][0], v["mochila"][0], v["mochila"][1]]), None)
     perna(p["pe_perto"], -3, p["pe_ang"][0], False)
 
+    if moletom: t.colar(capsula(local(20, -8), local(15, -9.5), 5, 5.2, [camisa[0], camisa[1], camisa[1]]), COSTURA)          # capuz caido nas costas
+    # o moletom passa do quadril; agachando ou levantando a perna, ele sobe
+    alto = min(-p["quadril"][1], 40)
+    barra = max(5, 12.5 - max(0, 33 - alto) * 0.45 - max(0, -12 - max(p["pe_perto"][1], p["pe_longe"][1] - 6)) * 0.3) if moletom else 0
     # camiseta: pinta pixel a pixel no sistema do tronco, para girar sem furos
     peca = {}
     for y in range(int(quadril[1]) - 36, int(quadril[1]) + 36):
         for x in range(int(quadril[0]) - 38, int(quadril[0]) + 38):
             dx, dy = x - quadril[0], y - quadril[1]
             u, w = math.sin(a) * dx - math.cos(a) * dy, math.cos(a) * dx + math.sin(a) * dy
-            if not -4.5 <= u <= 26.5:
+            if not -max(4.5, barra) <= u <= 26.5:
                 continue
             meia = 8.2 + max(0, 4 - abs(u - 19)) * 0.35 - max(0, u - 23) * 1.3
+            if moletom: meia = 9.4 + max(0, 14 - u) * 0.13 - max(0, u - 21) * 0.9
             if abs(w) > meia:
                 continue
             c = camisa[1]
             if w < -meia * 0.45 or u < -2.6: c = camisa[0]
-            elif w > meia * 0.25 and u > 8: c = camisa[2]
+            elif w > meia * 0.25 and u > 8 and not moletom: c = camisa[2]
+            if moletom:
+                c = camisa[0] if w < -meia * 0.72 else camisa[1]
+                if -barra + 3 <= u < -barra + 4: c = COSTURA            # costura da barra
             if v.get("barra") and u < 7 + w * 0.35: c = v["barra"][1] if w > -meia * 0.45 else v["barra"][0]
             if v.get("estampa"): c = (v["estampa"](u, w) or camisa)[camisa.index(c)]
             peca[x, y] = c
-    for w in (-2, 0, 1):                                         # dobras do tecido
+    for w in () if moletom else (-2, 0, 1):                      # dobras do tecido
         for u in (2, 3):
             x, y = local(u + w, w * 2 - 1)
             if (round(x), round(y)) in peca and not v.get("barra"): peca[round(x), round(y)] = camisa[0]
-    t.colar(peca)
+    t.colar(peca, COSTURA if moletom else LINHA)
     if v.get("logo", True):
         for i, linha in enumerate(LOGO):
             for j, k in enumerate(linha):
@@ -369,14 +431,18 @@ def desenhar(v, **mudancas):
                     t.ponto(*local(18 - i, 2 + j), v["cor_logo"] if v.get("cor_logo") else VERMELHO[1] if k == "r" else VERDE[1])
         for j in range(3): t.ponto(*local(13, 2 + j), CINZA[1])
     t.colar(capsula(local(24, 1), polar(ombro, p["cabeca"], 3.5), 3.4, 3.2, [pele[0], pele[0], pele[1]]))   # pescoco
-    for i in range(-5, 7):                                       # gola
+    if moletom:                                                  # gola do capuz e os cordoes
+        t.colar(capsula(local(23.5, -5), local(23, 6), 3.2, 2.6, [camisa[1]] * 3), COSTURA)
+        for u in range(13, 22): t.ponto(*local(u, 4.6), COSTURA)
+        for u in (21, 20, 19, 18): t.ponto(*local(u, 6), CINZA[2])
+    for i in () if moletom else range(-5, 7):                                       # gola
         x, y = local(24.4 - (0 if abs(i - 0.5) > 3.6 else 1), i * 0.9 + 0.6)
         t.ponto(x, y, punho[1]); t.ponto(x, y + 1, punho[0])
     if v.get("mochila"):
         for u in range(8, 25): t.ponto(*local(u, -3.6 + (u - 16) * 0.05), v["mochila"][1]); t.ponto(*local(u, -4.6), v["mochila"][0])
 
     # cabeca: so gira em quedas; em angulos pequenos fica inteira, mais nitida
-    folha = cabeca(v, p["humor"])
+    folha = v["cabeca"](p["humor"]) if v.get("cabeca") else cabeca(v, p["humor"])
     if abs(p["cabeca"]) > 14:
         folha = folha.rotate(-p["cabeca"], Image.NEAREST, center=(23, 24))
     ox, oy = round(centro[0] - 23), round(centro[1] - 24)
@@ -1419,7 +1485,7 @@ LIMA_CHEIA = {**LIMA, "barra": LIMAO}
 UNIFORMES = {"branca": BRANCA, "mangaverde": LIMA, "barraverde": LIMA_CHEIA}
 
 # Visual de cada integrante. Com foto ou cartaz na pasta do Drive: ze, vitor, carol, baiano e lucas.
-# Ainda sem referencia (visual provisorio): ana, gabz e kevyn.
+# Ainda sem referencia (visual provisorio): kevyn.
 ALUNOS = {
     "ze": dict(pele=PELES["parda"], cabelo="curto", cor_cabelo=CABELOS["preto"], bone=BRANCO, oculos=True, **LIMA, calca=JEANS, corte="longa", tenis=BRANCO,
                golpe=golpe_com(rosa, RASTRO_ROSA), forte=forte_com(buque, RASTRO_ROSA), especial=especial_rosas, defesa=defesa_bracos),
@@ -1433,7 +1499,9 @@ ALUNOS = {
     "lucas": dict(pele=PELES["morena"], cabelo="curto", cor_cabelo=CABELOS["preto"], **BRANCA, calca=PRETO, corte="longa", tenis=PRETO, cadarco=BRANCO,
                   golpe=golpe_com(guitarra, RASTRO), forte=forte_com(guitarra, RASTRO),
                   especial=especial_som(guitarra(62, True), dict(mao_perto=(8, -44), mao_longe=(27, -66)), RASTRO, -56), defesa=defesa_bracos),
-    "ana": dict(pele=PELES["parda"], cabelo="rabo", cor_cabelo=CABELOS["preto"], **BRANCA, calca=CINZA, corte="longa", tenis=AZUL, cadarco=BRANCO,
+    # Aninha: feita a partir do desenho que ela mesma mandou
+    "ana": dict(pele=PELES["palida"], sombra_pele=0.92, contorno_pele=cor("#2e1c18"), dedos=True, mao=3.7, cabelo=None, cabeca=cabeca_aninha, **BRANCA, calca=SINO, corte="sino", tenis=ASFALTO,
+                roupa=dict(camisa=MOLETOM, manga=MOLETOM, punho=MOLETOM, barra=None, logo=False, moletom=True),
                 golpe=golpe_com(garrafa, RASTRO_AGUA), forte=forte_com(lambda ang: garrafa(ang, 1.5), RASTRO_AGUA), especial=especial_agua, defesa=defesa_bracos),
     "gabz": dict(pele=PELES["branca"], sombra_pele=0.86, cabelo="cacheado", cor_cabelo=CABELOS["preto"], nuca=CEREJA, **BRANCA, calca=PRETO, corte="curta", tenis=BRANCO,
                  roupa=dict(camisa=PRETO, manga=PRETO, punho=PRETO, barra=None, cor_logo=BRANCO[1], calca=CARVAO, corte="longa", tenis=PRETO, cadarco=CINZA),
