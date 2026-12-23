@@ -20,7 +20,17 @@ interface Golpe {
   salto?: { altura: number; passos: number; longe: number };
   joga?: number;
   quadros?: number;
+  projetil?: 'acaraje' | 'sono' | 'rede';
+  pegaEsquiva?: boolean;
+  dorme?: boolean;
+  acorda?: boolean;
   frase?: string;               // texto que aparece com a arte, se for diferente do nome
+}
+
+interface Projetil {
+  arquivo: string;
+  quadros: number;
+  imagem?: HTMLImageElement;    // preenchida quando a imagem carrega
 }
 
 type NomeTalento = 'vida' | 'velocidade' | 'defesa' | 'energia' | 'vampiro';
@@ -85,6 +95,9 @@ interface Ficha {
   centroX: number;
   peY: number;
   espaco?: number;
+  forca?: number;               // multiplica o dano de todos os golpes
+  subpasta?: string;            // onde ficam as imagens do outro modo, dentro da pasta da skin
+  acordado?: Partial<Ficha>;    // o que muda depois de um golpe com "acorda"
   olhaPara: 1 | -1;
   velocidade: number;
   pulo: number;

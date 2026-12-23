@@ -311,7 +311,7 @@ const lente = { zoom: 1, x: LARGURA / 2, y: ALTURA / 2 };
 
 // De quem é a vez de falar. Contra o mesmo lutador, os dois se alternam.
 const quemFala = ({ pasta }) => {
-  if (luta.j1.ficha === luta.j2.ficha) return conversa.indice % 2 === 0 ? 'j1' : 'j2';
+  if (luta.j1.ficha.pasta === luta.j2.ficha.pasta) return conversa.indice % 2 === 0 ? 'j1' : 'j2';
   return luta.j1.ficha.pasta === pasta ? 'j1' : 'j2';
 };
 
@@ -469,7 +469,7 @@ function passo() {
     if (lutador.atacando && lutador.quadro === 0 && lutador.contador === 1) comecouAtaque(lutador);
     if (lutador.acao === 'esquivar' && antes[i] !== 'esquivar') tocar('esquiva');
     if (lutador.acao === 'especial' && antes[i] !== 'especial') anunciarEspecial(i);
-    if (lutador.golpe?.voa && lutador.quadro === lutador.golpe.quadroAcerto && lutador.contador === 0) tocar('flecha');
+    if (lutador.golpe?.voa && lutador.quadro === lutador.golpe.quadroAcerto && lutador.contador === 0) tocar(lutador.golpe.projetil ?? 'flecha');
   });
   separar(j1, j2);
   manterNaTela(j1, j2);
@@ -567,7 +567,7 @@ function sangrar(lutador) {
 // Quem está paralisado solta faíscas douradas.
 const OURO = ['#fff0a8', '#f2b93b', '#b9791c'];
 function faiscar(lutador) {
-  if (!lutador.congelado || lutador.paralisado % 3 !== 0) return;
+  if (!lutador.congelado || lutador.dormindo || lutador.paralisado % 3 !== 0) return;
   luta.faiscas.push({
     x: lutador.x - 40 + Math.random() * 80, y: lutador.y - 20 - Math.random() * 130, cores: OURO,
     vx: 0, vy: -2.5, vida: 18, tamanho: Math.random() < 0.4 ? 8 : 6
@@ -806,7 +806,8 @@ function desenharLuta(agora) {
   // Quem está atacando fica na frente.
   const ordem = j1.atacando ? [j2, j1] : [j1, j2];
   ordem.forEach((lutador) => lutador.desenhar(ctx));
-  ordem.forEach(desenharFlecha);
+  ordem.forEach((lutador) => (lutador.golpe?.projetil ? desenharProjetil : desenharFlecha)(lutador));
+  ordem.forEach(desenharSono);
   if (luta.fase !== 'conversa') {
     marcar(j1, '#ffc13b');
     marcar(j2, '#5fdcd3');
@@ -830,6 +831,40 @@ function marcar(lutador, cor) {
   ctx.fillStyle = cor;
   ctx.fillRect(x - 12, y, 24, 6);
   ctx.fillRect(x - 6, y + 6, 12, 6);
+}
+
+// Um quadro do desenho de PROJETEIS, com o meio em x, y.
+/** @param {Projetil} projetil */
+function desenharQuadro({ imagem, quadros }, quadro, x, y, escala, lado = 1) {
+  const largura = imagem.width / quadros;
+  ctx.save();
+  ctx.translate(Math.round(x / 2) * 2, Math.round(y / 2) * 2);
+  ctx.scale(lado * escala, escala);
+  ctx.drawImage(imagem, (quadro % quadros) * largura, 0, largura, imagem.height, -largura / 2, -imagem.height / 2, largura, imagem.height);
+  ctx.restore();
+}
+
+// Golpe que sai voando com desenho próprio. Some quando acerta ou quando chega ao alcance.
+/** @param {Lutador} lutador */
+function desenharProjetil(lutador) {
+  const { golpe, flecha, lado, jaAcertou } = lutador;
+  const { escala, peY } = lutador.ficha;
+  if (flecha === 0 || jaAcertou || flecha >= golpe.alcance) return;
+  const x = lutador.x + lado * (flecha - golpe.voa) * escala;
+  const y = lutador.y - (peY - (golpe.topo + golpe.base) / 2) * escala;
+  desenharQuadro(PROJETEIS[golpe.projetil], Math.floor(flecha / 22), x, y, escala, lado);
+}
+
+// Letrinhas subindo de quem está dormindo.
+/** @param {Lutador} lutador */
+function desenharSono(lutador) {
+  if (!lutador.congelado || !lutador.dormindo) return;
+  for (let i = 0; i < 2; i++) {
+    const sobe = ((lutador.paralisado + i * 24) % 48) / 48;     // de 1 a 0
+    ctx.globalAlpha = Math.min(1, sobe * 2);
+    desenharQuadro(PROJETEIS.sono, i, lutador.x - lutador.lado * (16 + (1 - sobe) * 34), lutador.y - 150 - (1 - sobe) * 70, 0.8 + (1 - sobe) * 0.5);
+  }
+  ctx.globalAlpha = 1;
 }
 
 // Flecha do especial: um feixe de luz sai da mão, vai até a ponta e afina com o tempo.

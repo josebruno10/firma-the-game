@@ -56,8 +56,12 @@ class Computador {
     if (chance(nivel.hesita)) {
       // distraído: fica parado desta vez
     } else if (vemGolpe && chance(nivel.reflexo)) {
+      const falta = distancia - adversario.flecha * adversario.ficha.escala;        // até o que vem voando chegar
+      if (adversario.golpe.pegaEsquiva) {
+        if (falta < 420) c.pular = MEMORIA_TECLA;       // do sono só se escapa pulando
+        else this.espera = 3;
       // O golpe forte quebra a defesa, então dele é melhor escapar.
-      if (adversario.acao === 'forte' || chance(0.3)) {
+      } else if (adversario.acao === 'forte' || chance(0.3)) {
         direcao = -1;
         if (chance(0.7)) c.esquivar = MEMORIA_TECLA;
         else c.pular = MEMORIA_TECLA;
@@ -68,7 +72,9 @@ class Computador {
       }
     } else if (eu.especialPronto && distancia < alcanceDe(eu, golpes.especial) - 25 && chance(nivel.especial)) {
       c.especial = MEMORIA_TECLA;
-    } else if (distancia > alcanceDe(eu, golpes.atacar) - 25) {
+    } else if (golpes.atacar.voa && distancia > 230 && distancia < alcanceDe(eu, golpes.atacar) - 60 && chance(0.3)) {
+      c[chance(0.35) ? 'forte' : 'atacar'] = MEMORIA_TECLA;     // joga de longe
+    } else if (distancia > alcanceDe(eu, golpes.atacar.voa ? golpes.chute : golpes.atacar) - 25) {
       direcao = chance(0.88) ? 1 : 0;
       if (chance(0.04)) c.pular = MEMORIA_TECLA;
       else if (distancia > 320 && chance(0.12)) c.esquivar = MEMORIA_TECLA;

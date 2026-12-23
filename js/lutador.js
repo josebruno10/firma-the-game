@@ -64,6 +64,7 @@ class Lutador {
     this.protecao = 0;      // sem poder ser atingido depois de um golpe
     this.sangrando = 0;     // quanto falta para parar de perder vida aos poucos
     this.paralisado = 0;    // quanto falta para voltar a se mexer
+    this.dormindo = false;  // paralisado de sono
     this.flecha = 0;        // até onde já chegou o golpe que voa
     this.peso = GRAVIDADE;  // no golpe com salto a queda é mais rápida
     this.pouso = x;         // e já se sabe onde ele termina
@@ -109,9 +110,16 @@ class Lutador {
       (this.acao === 'especial' && this.quadro < this.golpe.quadroAcerto + (this.golpe.vezes ?? 1));
   }
 
+  // Troca para o outro modo da ficha e fica nele até o fim da luta.
+  acordar() {
+    this.ficha = /** @type {Ficha} */ (this.ficha.acordado);
+    this.velocidade = this.ficha.velocidade * (TALENTOS[this.ficha.talento]?.velocidade ?? 1);
+  }
+
   /** @param {NomeAcao} nome */
   mudarAcao(nome, recomecar = false) {
     if (this.acao === nome && !recomecar) return;
+    if (this.golpe?.acorda && this.quadro >= this.golpe.quadroAcerto) this.acordar();
     this.acao = nome;
     this.quadro = 0;
     this.contador = 0;
@@ -296,7 +304,9 @@ class Lutador {
     const { golpe } = this;
     if (!golpe || this.jaAcertou) return null;
     if (golpe.voa ? this.flecha === 0 : this.quadro !== golpe.quadroAcerto + this.acertos) return null;
-    if (!adversario.vivo || adversario.intocavel) return null;
+    if (golpe.projetil && this.flecha >= golpe.alcance) return null;        // caiu no chão
+    const escapou = golpe.pegaEsquiva && adversario.acao === 'esquivar' ? adversario.protecao > 0 : adversario.intocavel;
+    if (!adversario.vivo || escapou) return null;
     const a = this.areaDoGolpe;
     const b = adversario.corpo;
     const encostou = a.esquerda < b.direita && a.direita > b.esquerda && a.topo < b.base && a.base > b.topo;
@@ -319,10 +329,11 @@ class Lutador {
     const firmeza = this.acao === 'defender' ? this.defesa : 1;
     const dano = Math.max(1, Math.round(golpe.dano * reducao * firmeza));
     this.vida = Math.max(0, this.vida - dano);
+    this.dormindo = golpe.dorme === true && this.apanhou === 0;
+    this.paralisado = golpe.dorme && !this.dormindo ? 0 : Math.round((golpe.paralisa ?? 0) * reducao);
     this.apanhou++;
     this.podeEmendar = false;
     this.travado = 0;
-    this.paralisado = Math.round((golpe.paralisa ?? 0) * reducao);
     this.vx = direcao * (ultimo ? golpe.joga ?? EMPURRAO[tipo] : 2);     // no meio da sequência quase não sai do lugar
     this.ganharEnergia(dano);
     this.mudarAcao(this.vivo ? 'dano' : 'derrota', true);
@@ -367,12 +378,13 @@ class Lutador {
     // Na esquiva, duas cópias transparentes ficam para trás como rastro.
     const copias = this.acao === 'esquivar' ? [[4, 0.2], [2, 0.4], [0, 1]] : [[0, 1]];
     const [largura, alto] = ficha.quadro;
-    const treme = this.congelado && !menosMovimento.matches ? (this.paralisado >> 2) % 2 * 4 - 2 : 0;
+    const treme = this.congelado && !this.dormindo && !menosMovimento.matches ? (this.paralisado >> 2) % 2 * 4 - 2 : 0;
     for (const [atraso, opacidade] of copias) {
       ctx.save();
       ctx.globalAlpha = opacidade;
       ctx.translate(Math.round(this.x - this.vx * atraso) + treme, Math.round(this.y));
-      if (this.congelado && this.paralisado % 16 < 10) ctx.filter = 'sepia(1) saturate(5) brightness(1.25)';     // dourado
+      if (this.congelado && this.dormindo) ctx.filter = 'saturate(0.6) brightness(0.8)';
+      else if (this.congelado && this.paralisado % 16 < 10) ctx.filter = 'sepia(1) saturate(5) brightness(1.25)';     // dourado
       ctx.scale(this.lado * ficha.olhaPara * ficha.escala, ficha.escala * (ficha.acoes[this.acao].achatar ?? 1));
       ctx.drawImage(
         imagem,

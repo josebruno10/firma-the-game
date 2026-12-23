@@ -5,6 +5,7 @@
 //   quadro   -> largura e altura de cada quadro      escala -> ampliação na tela
 //   centroX  -> meio do corpo                        peY    -> linha dos pés
 //   espaco   -> quão perto do meio do corpo o outro pode chegar (opcional, 35 é o normal)
+//   forca    -> multiplica o dano de todos os golpes (opcional, 1 é o normal)
 //   olhaPara -> 1 se o desenho olha para a direita, -1 para a esquerda
 //
 // arte: ilustração que cruza a tela no especial, em img/<pasta>/. PNG ou SVG de 1024 x 576,
@@ -110,13 +111,23 @@ const PERSONAGENS = [
   {
     nome: 'O Baiano', pasta: 'baiano', talento: 'defesa', ...CORPO, espaco: 56,      // a rede é mais larga
     arte: 'arte.svg', cor: '#7a4fd0',
+    velocidade: 4.5, forca: 0.8,       // dormindo é mais lento e bate mais fraco
     golpes: {
-      atacar: { ...RAPIDOS.objeto, nome: SEM_NOME },
-      forte: { ...FORTES.pancada, nome: SEM_NOME },
-      especial: { ...ESPECIAIS.chuva, nome: SEM_NOME }
+      atacar: { ...RAPIDOS.acaraje, nome: 'Acarajé' },
+      forte: { ...FORTES.sono, nome: 'Zzzzz' },
+      especial: { ...ESPECIAIS.rede, nome: SEM_NOME, acorda: true }
     },
     skins: skinsCom('branca'),
-    acoes: acoesPadrao()
+    acoes: acoesPadrao(),
+    acordado: {                        // jogou a rede: de pé, rápido e bravo até o fim da luta
+      subpasta: 'acordado', velocidade: 6.8, forca: 1.2, espaco: 35,
+      golpes: {
+        atacar: { ...RAPIDOS.soco, nome: SEM_NOME },
+        forte: { ...FORTES.gancho, nome: SEM_NOME },
+        especial: { ...ESPECIAIS.rede, nome: SEM_NOME }
+      },
+      acoes: acoesPadrao()
+    }
   },
   {
     nome: 'Lucas', pasta: 'lucas', talento: 'vida', ...CORPO,
@@ -191,6 +202,12 @@ function completarFicha(ficha) {
   for (const nome in golpes) {
     acoes[nome].ritmo = golpes[nome].ritmo ?? acoes[nome].ritmo;
     acoes[nome].quadros = golpes[nome].quadros ?? acoes[nome].quadros;
+    golpes[nome].dano *= ficha.forca ?? 1;
+  }
+  if (ficha.acordado) {                // o outro modo é uma ficha igual, só com o que muda
+    const { acordado, ...resto } = ficha;
+    ficha.acordado = { ...resto, ...acordado };
+    completarFicha(/** @type {Ficha} */ (ficha.acordado));
   }
 }
 PERSONAGENS.forEach(completarFicha);
@@ -204,13 +221,18 @@ function carregarImagem(caminho) {
   });
 }
 
+/** @param {Ficha} ficha */
+const caminhoDaImagem = (ficha, pastaDaSkin, arquivo) =>
+  ['img', ficha.pasta, pastaDaSkin, ficha.subpasta, `${arquivo}.png`].filter(Boolean).join('/');
+
 // Carrega todas as imagens de todas as fichas antes de o jogo começar.
 function carregarPersonagens() {
-  const esperas = [];
-  for (const ficha of PERSONAGENS) {
+  const esperas = Object.values(PROJETEIS)
+    .map((projetil) => carregarImagem(projetil.arquivo).then((img) => { projetil.imagem = img; }));
+  for (const ficha of /** @type {Ficha[]} */ (PERSONAGENS.flatMap((f) => (f.acordado ? [f, f.acordado] : [f])))) {
     for (const [nome, acao] of Object.entries(ficha.acoes)) {
       esperas.push(
-        carregarImagem(`img/${ficha.pasta}/${acao.arquivo ?? nome}.png`).then((img) => { acao.imagem = img; })
+        carregarImagem(caminhoDaImagem(ficha, '', acao.arquivo ?? nome)).then((img) => { acao.imagem = img; })
       );
     }
   }
@@ -223,11 +245,12 @@ function carregarPersonagens() {
 async function carregarSkin(ficha, skin) {
   const { pasta } = ficha.skins[skin];
   if (!pasta || ficha.imagensDaSkin[skin]) return;
+  if (ficha.acordado) carregarSkin(/** @type {Ficha} */ (ficha.acordado), skin);
   /** @type {Record<string, HTMLImageElement>} */
   const imagens = {};
   const arquivos = new Set(Object.entries(ficha.acoes).map(([nome, acao]) => acao.arquivo ?? nome));
   await Promise.all([...arquivos].map((arquivo) =>
-    carregarImagem(`img/${ficha.pasta}/${pasta}/${arquivo}.png`)
+    carregarImagem(caminhoDaImagem(ficha, pasta, arquivo))
       .then((img) => { imagens[arquivo] = img; })
       .catch(() => {})                // esta imagem fica com a roupa padrão
   ));

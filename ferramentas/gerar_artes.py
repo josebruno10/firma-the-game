@@ -72,6 +72,8 @@ def cabeca(v):
     s += risco("M386,226 Q402,248 388,257 Q378,260 371,255", sombra, 7)
     if v["boca"] == "grito":
         s += forma("M322,281 Q364,290 410,272 Q408,322 366,325 Q332,320 322,281 Z", "#7a1f2c", 8) + '<path d="M330,286 Q366,292 404,279 L401,293 Q366,303 334,298 Z" fill="#fff"/><path d="M342,316 Q366,300 392,312 Q380,322 366,322 Q352,322 342,316 Z" fill="#e2606a"/>'
+    elif v["boca"] == "furia":                                # dentes cerrados, cantos para baixo
+        s += forma("M320,304 C324,276 398,264 412,286 C416,302 410,316 402,318 C376,302 350,306 328,322 C320,318 318,312 320,304 Z", "#ffffff", 9) + risco("M322,304 Q366,284 412,296 M344,288 L346,310 M366,282 L367,304 M388,280 L390,304", traco=6)
     elif v["boca"] == "beijo":
         s += forma("M384,270 C402,262 416,274 406,286 C418,294 408,312 388,308 C374,302 372,276 384,270 Z", "#d2556a", 7) + risco("M386,288 L404,287", "#8e2a40", 5)
     elif v["boca"] == "riso":
@@ -100,6 +102,12 @@ def reto(c):
 
 def cacheado(c):
     return cachos([(236, 150, 34), (232, 196, 26)], c, 2), cachos([(248, 116, 38), (282, 74, 42), (330, 48, 44), (384, 52, 42), (430, 88, 38), (450, 130, 26), (292, 122, 36), (340, 104, 36), (388, 110, 34), (424, 132, 24), (256, 160, 24)], c, 5)
+
+
+def juba(c):
+    """O cabelo do Baiano acordado: cachos soltos, bem cheios."""
+    tras, frente = cacheado(c)
+    return cachos([(212, 92, 56), (186, 168, 54), (196, 246, 48), (232, 306, 36), (258, 38, 52), (330, 10, 50), (402, 22, 46), (452, 62, 36)], c, 6) + tras, frente
 
 
 def longo(c):
@@ -224,41 +232,24 @@ def arte_carol(v):
     return na_mira(arco) + braco(v, (round(frente[0]), round(frente[1]))) + puxa + na_mira(feixe + haste + pena + ponta) + mao + estrela(950, 190, 38) + estrela(820, 110, 26) + estrela(640, 190, 20)
 
 
-def arte_baiano(v, rosto):
-    """Dorme na rede da bandeira da Bahia, enquanto o poste de madeira ataca sozinho."""
-    luz, sombra = PELE[v["pele"]]
-    k = v.get("skin")
-    camisa = k["cor"] if k else BRANCO[0]
-    manga = k["cor"] if k else BRANCO[0] if v["uniforme"] == "branco" else LIMAO[0]
-    punho = k["gola"] if k else VERDE[0] if v["uniforme"] == "branco" else LIMAO[1]
+def arte_baiano(v):
+    """Acordou bravo e jogou a rede da bandeira da Bahia, com os postes de madeira e tudo."""
     madeira, veio, claro = "#9c6637", "#6b4124", "#cf975c"
-    def poste(a, b, pe):
-        dx, dy = b[0] - a[0], b[1] - a[1]
-        q = math.hypot(dx, dy); ux, uy = dx / q, dy / q
-        em = lambda t, lado: f"{a[0] + dx * t - uy * lado:.0f},{a[1] + dy * t + ux * lado:.0f}"
-        d = tubo([a, b], madeira, 58) + risco(f"M{em(.06, 17)} L{em(.94, 17)}", veio, 9) + risco(f"M{em(.1, -16)} L{em(.55, -16)} M{em(.64, -16)} L{em(.8, -16)}", claro, 7) + risco(f"M{em(.3, 2)} L{em(.46, 2)} M{em(.6, 4)} L{em(.72, 4)}", veio, 5)
-        if pe: d += tubo([(b[0] + uy * 62, b[1] - ux * 62), (b[0] - uy * 62, b[1] + ux * 62)], madeira, 44)
-        return d
-    curva = lambda n: (206 + n * 5, 400 + n * 88)                # ponta e barriga de cada listra
-    def listra(a, b, cor, x0=104, x1=700):
-        (y0, c0), (y1, c1) = curva(a), curva(b)
-        return f'<path d="M{x0},{y0} Q400,{c0} {x1},{y0} L{x1},{y1} Q400,{c1} {x0},{y1} Z" fill="{cor}"/>'
-    (y0, c0), (y4, c4) = curva(0), curva(4)
-    pano = "".join(listra(n, n + 1, "#fbfaf5" if n % 2 == 0 else "#d8303f") for n in range(4))
-    pano += f'<clipPath id="canto"><rect x="90" y="0" width="236" height="700"/></clipPath><g clip-path="url(#canto)">{listra(0, 2, "#2b56b8")}</g>' + grupo('<path d="M0,-34 L34,24 L-34,24 Z" fill="#fff"/>', 250, 316, 26, 0.84)
-    pano += "".join(f'<path d="M{x},{y} q{w},60 {w * 2},150" fill="none" stroke="#1d1026" stroke-width="12" opacity="0.13" stroke-linecap="round"/>' for x, y, w in ((356, 340, 6), (470, 330, -8), (580, 290, -26)))
-    pano += risco(f"M104,{y0} Q400,{c0} 700,{y0} L700,{y4} Q400,{c4} 104,{y4} Z", traco=10)
-    corda = lambda x, y, a: "".join(risco(f"M{x},{y} L{a},{n}", TINTA, 13) + risco(f"M{x},{y} L{a},{n}", "#d8c7a0", 6) for n in (208, 220))
-    tenis = "".join(grupo(forma("M-30,40 C-38,4 -34,-34 -8,-44 C18,-50 34,-30 32,6 L34,40 Z", BRANCO[0]) + risco("M-14,-16 L16,-20 M-14,2 L18,-2", VERDE[0], 7), x, y, g, 1.05) for x, y, g in ((176, 176, -18), (128, 184, -28)))
-    pernas = tubo([(172, 236), (286, 216), (392, 322)], "#4a77b8", 76) + risco("M196,250 L286,240 L370,320", "#33548a", 12)
-    corpo = tubo([(400, 316), (520, 262)], camisa, 138) + '<path d="M352,372 Q450,360 560,306 L580,340 L380,420 Z" fill="#1d1026" opacity="0.18"/>'
-    if v["uniforme"] == "cheio" and not k: corpo += '<path d="M336,330 L352,262 L398,248 L420,384 L352,378 Z" fill="%s"/>' % LIMAO[0]
-    braco = tubo([(444, 330), (392, 262)], luz, 50) + tubo([(530, 274), (456, 326)], manga, 66) + risco("M476,344 L436,300", punho, 15)
-    mao = grupo(forma("M-34,-22 C-26,-42 26,-42 36,-20 C44,6 34,30 8,34 C-24,36 -42,14 -34,-22 Z", luz) + risco("M-20,-16 L-24,10 M-2,-20 L-4,8 M16,-18 L16,6", sombra, 6), 386, 246, -30)
-    cabeca = f'<g transform="translate(612 176) rotate(56) scale(-0.86 0.86) translate(-345 -205)">{rosto}</g>'
-    z = "".join(grupo(risco("M-26,-26 L26,-26 L-26,26 L26,26", TINTA, 30) + risco("M-26,-26 L26,-26 L-26,26 L26,26", "#ffffff", 13), x, y, 8, t) for x, y, t in ((456, 112, .6), (398, 62, .82), (326, 24, 1.02)))
-    golpe = poste((742, 96), (944, 420), True) + raios(976, 462, 88, "#ffe07a", 9) + raios(976, 462, 48, "#fffbe6", 8) + risco("M850,70 C930,120 990,190 1020,270 M900,40 C980,90 1040,150 1066,220", "#fff0bd", 13)
-    return poste((70, 96), (50, 660), False) + golpe + corda(70, 128, 108) + corda(746, 126, 696) + tenis + pernas + corpo + cabeca + braco + mao + pano + z
+    sombra = PELE[v["pele"]][1]
+    def poste(y, giro):
+        d = tubo([(-250, 0), (250, 0)], madeira, 48) + risco("M-226,14 L226,14 M-60,-2 L20,-2 M90,2 L150,2", veio, 8) + risco("M-220,-13 L-40,-13 M10,-13 L120,-13", claro, 6)
+        return grupo(d + tubo([(-250, -46), (-250, 46)], madeira, 40), 0, y, giro)
+    onda = lambda y: f"M-150,{y} C-90,{y - 34} -50,{y + 30} 10,{y} C70,{y - 32} 110,{y + 26} 158,{y - 6}"
+    volta = lambda y: f"L158,{y - 6} C110,{y + 26} 70,{y - 32} 10,{y} C-50,{y + 30} -90,{y - 34} -150,{y}"
+    pano = "".join(f'<path d="{onda(-112 + k * 56)} {volta(-56 + k * 56)} Z" fill="{"#fbfaf5" if k % 2 == 0 else "#d8303f"}"/>' for k in range(4))
+    pano += f'<clipPath id="canto"><rect x="-170" y="-200" width="136" height="400"/></clipPath><g clip-path="url(#canto)"><path d="{onda(-112)} {volta(0)} Z" fill="#2b56b8"/></g>' + grupo('<path d="M0,-34 L34,24 L-34,24 Z" fill="#fff"/>', -94, -56, 0, 0.9)
+    pano += risco(f"{onda(-112)} {volta(112)} Z", traco=11) + "".join(f'<path d="M{x},-104 Q{x + 22},0 {x - 6},108" fill="none" stroke="#1d1026" stroke-width="14" opacity="0.15"/>' for x in (-36, 44, 112))
+    corda = "".join(risco(f"M{x},-124 Q{x + 14},0 {x},122", TINTA, 24) + risco(f"M{x},-124 Q{x + 14},0 {x},122", "#d8c7a0", 13) for x in (-150, 156))
+    rede = grupo(poste(-54, 7) + poste(58, -7) + pano + corda, 792, 236, -24, 0.88)
+    vento = "".join(risco(d, "#fff0bd", 13) for d in ("M560,96 L650,58", "M548,176 L612,150", "M700,470 L800,428", "M860,470 L930,440"))
+    fumaca = "".join(forma("M-30,14 C-46,-6 -26,-30 -8,-22 C2,-42 34,-34 32,-12 C48,-4 40,20 20,18 Z", "#ffffff", 8, f'transform="translate({x} {y}) scale({t})"') for x, y, t in ((196, 40, .9), (150, 2, .6), (508, 44, .9), (552, 8, .6)))
+    bravo = risco("M284,150 L364,186 M390,186 L448,152", v["cabelo"][0], 20) + risco("M376,170 L378,188 M368,166 L364,180", sombra, 6)
+    return vento + rede + fumaca + bravo + braco(v, (648, 372)) + raios(706, 344, 46, "#ffe07a", 8)
 
 
 def arte_lucas(v):
@@ -316,7 +307,7 @@ TURMA = {
     "ze": dict(pele="parda", cabelo=PRETO, estilo=bone, oculos="redondo", boca="canto", uniforme="lima", arte=arte_ze),
     "vitor": dict(pele="parda", cabelo=PRETO, estilo=curto, oculos="redondo", boca="riso", uniforme="cheio", arte=arte_vitor),
     "carol": dict(pele="clara", cabelo=CASTANHO, estilo=longo, oculos="redondo", boca="canto", uniforme="lima", arte=arte_carol),
-    "baiano": dict(pele="morena", cabelo=PRETO, estilo=cacheado, oculos="reto", boca="sono", dorme=True, uniforme="branco", cena=arte_baiano),
+    "baiano": dict(pele="morena", cabelo=PRETO, estilo=juba, oculos="reto", boca="furia", uniforme="branco", arte=arte_baiano),
     "lucas": dict(pele="morena", cabelo=PRETO, estilo=reto, oculos=None, boca="grito", uniforme="branco", arte=arte_lucas),
     "ana": dict(pele="parda", cabelo=PRETO, estilo=rabo, oculos=None, boca="canto", uniforme="branco", arte=arte_garrafa),
     "gabz": dict(pele="branca", cabelo=PRETO, estilo=cacheado, nuca=("#bd2a3c", "#ea5a62"), oculos=None, boca="beijo", pisca=True, uniforme="branco", arte=arte_gabz, roupa=dict(cor="#3a3748", sombra="#211f2c", gola="#211f2c")),

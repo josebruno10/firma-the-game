@@ -84,6 +84,11 @@ aparece uma carta "Vaga", que não pode ser escolhida.
   bater pelas costas, como o Ricochete, e `joga` aumenta o empurrão do último acerto.
 - Se o golpe tiver mais desenhos que os de sempre, informe com `quadros`.
 - `espaco`, na ficha, é a distância em que o outro para. O Baiano usa por causa da rede.
+- `projetil` troca o feixe de luz do golpe que `voa` por um desenho da lista `PROJETEIS`, como o
+  acarajé. `dorme` faz o outro dormir em vez de travar, e `pegaEsquiva` acerta quem esquiva.
+- `acordado`, na ficha, é um segundo modo do lutador: velocidade, força, golpes e imagens (na
+  pasta `subpasta`). Ele começa depois de um golpe com `acorda: true` e vai até o fim da luta.
+  O Baiano usa: dorme na rede até o especial, depois luta de pé.
 - O nome do golpe próprio e do forte aparece na tela quando eles acertam. Com `SEM_NOME`, não
   aparece nada, e a carta do lutador mostra `???`.
 - `skins: skinsCom('branca')` diz com qual skin a pessoa começa. A ordem é igual para todos.

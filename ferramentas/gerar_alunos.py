@@ -155,6 +155,7 @@ def cabeca(v, humor):
         t.colar(tufos([(20, 16, 11), (12, 20, 6.5), (28, 14, 6.5), (13, 12, 6), (20, 8, 6), (27, 9, 5.5), (12, 26, 4.5)], cab, 3))
     elif estilo == "cacheado":
         if v.get("nuca"): t.colar(tufos([(13, 28, 3.6), (15.5, 31.5, 3.4), (12, 32, 2.6)], v["nuca"], 3))      # parte de baixo colorida, atras da orelha
+        if v.get("juba"): t.colar(tufos([(13, 13, 7), (9, 20, 6.5), (20, 8.5, 6.5), (28, 9, 5), (10, 28, 5.5), (14, 33, 4)], cab, 9))        # cabelo solto, cheio
         t.colar(tufos([(15, 20, 6), (13, 25, 4), (17, 15, 6)], cab, 5))
     elif estilo == "longo":
         t.colar(tufos([(15, 18, 8), (12, 25, 6), (10, 32, 5.5), (13, 39, 5), (18, 35, 5), (17, 43, 3.6)], cab, 7))
@@ -985,7 +986,7 @@ CORDA = tons("#9c8a6c", "#d8c7a0", "#f4ead0")
 BAHIA_AZUL = tons("#1c3578", "#2b56b8", "#4f7fe0")
 BAHIA_VERMELHO = tons("#9c1f2c", "#d8303f", "#f06060")
 # (cabo de cima, pe) de cada poste, com o chao em y = 0. O de tras fica a esquerda.
-REDE = dict(tras=((-34, -76), (-37, -3)), frente=((34, -76), (37, -3)), folga=15, balanco=0.0, z=None, juba=0, fundo=None, efeito=None, humor="sono", poste_na_frente=False)
+REDE = dict(tras=((-34, -76), (-37, -3)), frente=((34, -76), (37, -3)), folga=15, balanco=0.0, z=None, juba=0, fundo=None, efeito=None, humor="sono", poste_na_frente=False, vazia=False)
 
 
 def poste(t, topo, pe):
@@ -1041,37 +1042,8 @@ def escudo_de_juba(t, x, y, r, cab):
             for g in range(-120, 100, 14): t.ponto(*polar((cx, cy), g, r * 0.075), cab[2] if g < 20 else cab[0])
 
 
-def desenhar_rede(v, **mudancas):
-    p = {**REDE, **mudancas}
-    t = Tela()
-    P = lambda c: (CX + c[0], CHAO + c[1])
-    (t1, f1), (t2, f2) = [(P(a), P(b)) for a, b in (p["tras"], p["frente"])]
-    if p["fundo"]: p["fundo"](t, P, atras=False)
-
-    # O pano vai de um poste ao outro. s = 0 a 1 ao longo dele; o meio cai e balanca.
-    def linha(s):
-        k = 4 * s * (1 - s)
-        return t1[0] + (t2[0] - t1[0]) * s + p["balanco"] * k, t1[1] + (t2[1] - t1[1]) * s + p["folga"] * k + 6
-    INI, FIM = 0.13, 0.87
-    grosso = lambda u: 5 + 17 * math.sin(math.pi * u) ** 0.5 if 0 < u < 1 else 5
-    em = lambda s, alto=0: (linha(s)[0], linha(s)[1] - alto)
-
-    poste(t, t1, f1)
-    if not p["poste_na_frente"]: poste(t, t2, f2)
-    for topo, s in ((t1, INI), (t2, FIM)):                       # cordas
-        fim = linha(s)
-        for k in (0, 2.5, 5):
-            for i in range(31): t.ponto(topo[0] + (fim[0] - topo[0]) * i / 30, topo[1] + 4 + (fim[1] + k - topo[1] - 4) * i / 30, CORDA[1 if k else 2])
-
-    # a beirada de la, atras do corpo
-    fundo = {}
-    for i in range(241):
-        u = i / 240
-        x, y = linha(INI + (FIM - INI) * u)
-        for k in range(int(3 + 4 * math.sin(math.pi * u))): fundo[round(x), round(y) - k] = [BRANCO[0], BAHIA_VERMELHO[0]][k // 2 % 2]
-    t.colar(fundo)
-
-    # o corpo, deitado com a cabeca para a frente
+def deitado(t, v, p, em):
+    """O corpo dentro da rede, com a cabeca para a frente. em(s, alto) = ponto ao longo do pano."""
     pele, calca, camisa, manga, punho = v["pele"], v["calca"], v["camisa"], v.get("manga", v["camisa"]), v["punho"]
     for s, alto in ((0.235, 4), (0.2, 3)):
         a = em(s, alto)
@@ -1103,6 +1075,39 @@ def desenhar_rede(v, **mudancas):
     if v.get("estampa"): estampar(braco, manga, v["estampa"], lambda s: s, ombro)
     t.colar(braco)
 
+
+def desenhar_rede(v, **mudancas):
+    p = {**REDE, **mudancas}
+    t = Tela()
+    P = lambda c: (CX + c[0], CHAO + c[1])
+    (t1, f1), (t2, f2) = [(P(a), P(b)) for a, b in (p["tras"], p["frente"])]
+    if p["fundo"]: p["fundo"](t, P, atras=False)
+
+    # O pano vai de um poste ao outro. s = 0 a 1 ao longo dele; o meio cai e balanca.
+    def linha(s):
+        k = 4 * s * (1 - s)
+        return t1[0] + (t2[0] - t1[0]) * s + p["balanco"] * k, t1[1] + (t2[1] - t1[1]) * s + p["folga"] * k + 6
+    INI, FIM = 0.13, 0.87
+    grosso = lambda u: 5 + 17 * math.sin(math.pi * u) ** 0.5 if 0 < u < 1 else 5
+    em = lambda s, alto=0: (linha(s)[0], linha(s)[1] - alto)
+
+    poste(t, t1, f1)
+    if not p["poste_na_frente"]: poste(t, t2, f2)
+    for topo, s in ((t1, INI), (t2, FIM)):                       # cordas
+        fim = linha(s)
+        for k in (0, 2.5, 5):
+            for i in range(31): t.ponto(topo[0] + (fim[0] - topo[0]) * i / 30, topo[1] + 4 + (fim[1] + k - topo[1] - 4) * i / 30, CORDA[1 if k else 2])
+
+    # a beirada de la, atras do corpo
+    fundo = {}
+    for i in range(241):
+        u = i / 240
+        x, y = linha(INI + (FIM - INI) * u)
+        for k in range(int(3 + 4 * math.sin(math.pi * u))): fundo[round(x), round(y) - k] = [BRANCO[0], BAHIA_VERMELHO[0]][k // 2 % 2]
+    t.colar(fundo)
+
+    if not p["vazia"]: deitado(t, v, p, em)
+
     # o pano, na frente do corpo
     pano, feitas = {}, set()
     for i in range(481):
@@ -1132,8 +1137,109 @@ def desenhar_rede(v, **mudancas):
     return t.im
 
 
+def acaraje(t, x, y, r, giro=0):
+    """Bolinho dourado, aberto em cima, com vatapa, camarao e salada."""
+    bolo = tons("#6e3512", "#b8651f", "#e39a42")
+    peca, a = {}, math.radians(giro)
+    for i in range(-int(r) - 3, int(r) + 4):
+        for j in range(-int(r) - 3, int(r) + 4):
+            u, w = i * math.cos(a) + j * math.sin(a), -i * math.sin(a) + j * math.cos(a)       # no sistema do bolinho
+            if math.hypot(u / 1.1, w) > r: continue
+            c = bolo[2] if i * -0.5 - j > r * 0.45 else bolo[0] if i * -0.5 - j < -r * 0.62 else bolo[1]
+            if (i * 7 + j * 13) % 11 == 0: c = bolo[0]                                          # casquinha
+            if abs(w + r * 0.28 - abs(u) * 0.12) < r * 0.3 and abs(u) < r * 0.98:                # o recheio
+                k = int(u + r * 2) // 3 % 4
+                c = (cor("#ffd35a"), cor("#f2734a"), cor("#ffe58f"), cor("#5cc46d"))[k]
+                if abs(w + r * 0.28 - abs(u) * 0.12) > r * 0.24: c = bolo[0]
+            peca[round(x + i), round(y + j)] = c
+    t.colar(peca)
+
+
+def zes(*lista):
+    """Letras Z grossas: (x, y, tamanho)."""
+    def efeito(t, P):
+        for x, y, tam in lista:
+            ox, oy = (round(k) for k in P((x, y)))
+            h, g, peca = tam // 2, max(1, round(tam / 6)), {}
+            for k in range(-h, h + 1):
+                for m in range(g + 1): peca[ox - k + m - g // 2, oy + k] = BRANCO[2] if k < 0 else AGUA[2]      # a diagonal
+                for m in range(g): peca[ox + k, oy - h + m], peca[ox + k, oy + h - m] = BRANCO[2], AGUA[2]
+            t.colar(peca, ROXO[0])
+    return frente(efeito)
+
+
+def feixe(t, x, y, giro, tam=1.0):
+    """A rede enrolada: os dois postes quase juntos e a bandeira amassada no meio."""
+    for lado in (-1, 1):
+        ang = giro + lado * 13
+        dx, dy = polar((0, 0), giro + 90, lado * 3 * tam)
+        a, b = polar((x + dx, y + dy), ang, 37 * tam), polar((x + dx, y + dy), ang + 180, 37 * tam)
+        t.colar(capsula(a, b, 3.4 * tam, 3.4 * tam, MADEIRA))
+        t.colar(capsula(polar(b, ang + 90, 6 * tam), polar(b, ang - 90, 6 * tam), 2.6 * tam, 2.6 * tam, MADEIRA))
+    pano = {}
+    eixo, lado = polar((0, 0), giro, 1), polar((0, 0), giro + 90, 1)
+    for i in range(-36, 37):
+        for j in range(-36, 37):
+            u, w = i * eixo[0] + j * eixo[1], i * lado[0] + j * lado[1]
+            meia = (15 + 2.5 * math.sin(u * 0.55)) * tam
+            if abs(u) > 23 * tam or abs(w) > meia * math.cos(u / (23 * tam) * 1.15): continue
+            faixa = [BAHIA_AZUL, BAHIA_VERMELHO, BRANCO, BAHIA_VERMELHO, BRANCO][min(4, int((w / meia + 1) * 2.5))]
+            tom = 0 if math.sin(u * 0.55 + w * 0.2) < -0.6 else 2 if j < -abs(i) * 0.4 - 6 else 1
+            pano[round(x + i), round(y + j)] = faixa[tom]
+    t.colar(pano)
+    for u in (-12, 12):                                          # as cordas que amarram
+        c = polar((x, y), giro, u * tam)
+        t.colar(capsula(polar(c, giro + 90, 11 * tam), polar(c, giro - 90, 11 * tam), 1.3, 1.3, CORDA))
+
+
+def feixe_em(x, y, giro, tam=1.0):
+    return frente(lambda t, P: feixe(t, *P((x, y)), giro, tam))
+
+
+def bufada(k):
+    """Fumaca saindo da cabeca de quem esta bravo."""
+    return frente(lambda t, P: [t.colar(capsula(P((x + dx * k, y - k * 4)), P((x + dx * k, y - k * 4)), r - k * 0.5, r - k * 0.5, BRANCO)) for x, y, dx, r in ((-12, -92, -5, 4.4), (15, -94, 4, 3.8))])
+
+
+def pega_e_joga(d):
+    """Do 3o quadro do especial em diante: ergue a rede e joga. Solta no 5o."""
+    b = dict(humor="bravo")
+    solta = dict(quadril=(13, -32), tronco=30, cabeca=12, pe_perto=(-22, -3), pe_longe=(30, -3), mao_perto=(50, -56), mao_longe=(44, -64))
+    return [d(quadril=(-4, -34), tronco=-10, mao_perto=(-8, -90), mao_longe=(8, -91), efeito=feixe_em(-3, -106, 84), balanco=3, **b),
+            d(**solta, balanco=4, efeito=juntar(risco(-24, 26, (-86, -72, -58), RASTRO), impacto(58, -60, 15, RASTRO)), **b),
+            d(**solta, balanco=5, efeito=impacto(58, -60, 8, RASTRO), **b), d(**{**solta, "tronco": 27}, balanco=6, **b),
+            d(quadril=(7, -34), tronco=16, pe_perto=(-18, -3), pe_longe=(24, -3), mao_perto=(30, -46), mao_longe=(24, -58), balanco=7, **b),
+            d(quadril=(2, -36), tronco=4, mao_perto=(14, -44), mao_longe=(22, -56), balanco=8, efeito=bufada(0), **b),
+            d(quadril=(1, -36), tronco=2, mao_perto=(12, -43), mao_longe=(24, -58), balanco=9, efeito=bufada(1), **b)]
+
+
+def especial_de_pe(d):
+    """Ja acordado: cata a rede do chao e joga de novo."""
+    b = dict(humor="bravo")
+    pega = dict(quadril=(-2, -24), tronco=48, cabeca=20, pe_perto=(-18, -3), pe_longe=(14, -3), mao_perto=(24, -14), mao_longe=(32, -16))
+    return [d(quadril=(-2, -33), tronco=4, mao_perto=(4, -52), mao_longe=(16, -54), fundo=aura(48, RASTRO), **b), d(**pega, balanco=1, efeito=feixe_em(30, -13, 88, 0.95), **b),
+            d(**{**pega, "quadril": (-4, -29), "tronco": 24, "mao_perto": (22, -46), "mao_longe": (28, -50)}, balanco=2, efeito=feixe_em(28, -52, 80), **b), *pega_e_joga(d)]
+
+
+def defesa_juba(d):
+    return [d(quadril=(-5, -33 + i), tronco=-2, cabeca=6, pe_perto=(-16, -3), pe_longe=(12, -3), mao_perto=(14, -58 + i), mao_longe=(18, -48 + i), humor="bravo", balanco=i * 2,
+              efeito=frente(lambda t, P, r=35 + i * 2: escudo_de_juba(t, *P((31, -52)), r, CABELOS["preto"]))) for i in range(2)]
+
+
+def projeteis(pasta):
+    """O que o Baiano joga, girando: um quadro ao lado do outro. O tamanho dobra na tela."""
+    def folha(nome, larg, alt, quadros):
+        im = Image.new("RGBA", (larg * len(quadros), alt))
+        for i, pinta in enumerate(quadros):
+            t = Tela(larg, alt, alt); pinta(t); im.paste(t.im, (i * larg, 0))
+        im.save(pasta / nome, optimize=True)
+    folha("acaraje.png", 36, 36, [lambda t, g=g: acaraje(t, 18, 18, 13, g) for g in (0, 90, 180, 270)])
+    folha("sono.png", 48, 36, [lambda t, k=k: zes((31, 18 - k, 22), (11, 21 + k, 13))(t, lambda c: c, atras=False) for k in (0, 1, 0, -1)])
+    folha("rede.png", 96, 96, [lambda t, g=g: feixe(t, 48, 48, g) for g in range(0, 360, 45)])
+
+
 def rede(v, pasta):
-    """As 14 folhas do Baiano: a rede faz tudo, ele so dorme."""
+    """As 14 folhas do Baiano dormindo, em que a rede faz tudo, e as 14 dele acordado."""
     d = lambda **m: desenhar_rede(v, **m)
     volta = 2 * math.pi
     s = lambda i, n=8: math.sin(volta * i / n)
@@ -1167,28 +1273,30 @@ def rede(v, pasta):
     q["rasteira"] = [d(**baixa, folga=9), d(tras=((-40, -46), (8, -3)), frente=((28, -48), (-8, -6)), folga=11),
                      d(**varre, folga=10, efeito=juntar(risco(18, 48, (-12, -7), RASTRO), impacto(66, -7, 10, RASTRO), poeira(46, 4))), d(**varre, folga=11, efeito=poeira(50, 5)),
                      d(tras=((-40, -46), (6, -3)), frente=((30, -46), (10, -4)), folga=10)]
-    # golpe proprio: pula e acerta com os dois postes juntos
-    dois = dict(tras=((-36, -72), (36, -58)), frente=((14, -90), (74, -66)))
-    q["atacar"] = [d(tras=((-38, -68), (-38, -3)), frente=((28, -68), (32, -3)), folga=20), d(tras=((-42, -72), (-30, -3)), frente=((22, -86), (18, -14)), folga=21, balanco=-3),
-                   d(**dois, folga=12, balanco=-4, efeito=juntar(risco(-20, 30, (-52, -44), RASTRO), impacto(74, -64, 15, RASTRO))), d(**dois, folga=14, balanco=-2, efeito=impacto(76, -62, 9, RASTRO)),
-                   d(tras=((-38, -76), (-6, -10)), frente=((24, -84), (50, -16)), folga=20, balanco=3), d(tras=((-34, -74), (-37, -3)), frente=((34, -74), (38, -3)), folga=19)]
-    # golpe forte: empina e desce o poste da frente no chao
-    desce = dict(tras=((-34, -78), (-32, -3)), frente=((24, -62), (73, -9)))
-    q["forte"] = [d(tras=((-38, -70), (-34, -3)), frente=((30, -72), (34, -3)), folga=19), d(tras=((-44, -66), (-26, -3)), frente=((20, -92), (54, -48)), folga=17, balanco=-4),
-                  d(tras=((-46, -62), (-22, -3)), frente=((14, -94), (42, -146)), folga=16, balanco=-6, efeito=brilho(43, -140, 9, RASTRO)),
-                  d(**desce, folga=17, balanco=5, efeito=juntar(arco(20, -62, 74, 20, 122, 12, RASTRO), impacto(72, -12, 17, RASTRO), poeira(70, 6))), d(**desce, folga=19, balanco=2, efeito=poeira(72, 8)),
-                  d(tras=((-35, -76), (-36, -3)), frente=((34, -76), (44, -4)), folga=17, balanco=-2)]
-    # especial provisorio: a rede pula, bate os pes e a pilha de livros cai
-    A, B, C, D = AZUL, LARANJA, BRANCO, VERDE
-    junto = dict(tras=((-36, -62), (-34, -3)), frente=((32, -62), (34, -3)))
-    alto = dict(tras=((-36, -90), (-30, -20)), frente=((34, -94), (32, -24)))
-    q["especial"] = [d(**junto, folga=15, fundo=aura(50, RASTRO_ROXO)), d(**junto, folga=16, fundo=aura(58, RASTRO_ROXO, 10)),
-                     d(**alto, folga=20, efeito=livros_no_ar((48, -132, 20, A), (78, -124, -30, B), (104, -134, 50, C))),
-                     d(**alto, folga=22, efeito=livros_no_ar((56, -96, 60, A), (82, -84, 10, B), (106, -100, 90, C), (66, -128, -20, D))),
-                     d(folga=22, efeito=juntar(poeira(-36, 5), impacto(62, -46, 14, RASTRO_ROXO), impacto(96, -40, 18, RASTRO_ROXO), livros_no_ar((58, -56, 110, A), (84, -40, 50, B), (110, -62, 140, C), (72, -90, 30, D)))),
-                     d(folga=17, balanco=2, efeito=juntar(impacto(78, -24, 13, RASTRO_ROXO), livros_no_ar((60, -14, 160, A), (88, -10, 80, B), (112, -22, 190, C), (76, -48, 70, D)), poeira(94, 5))),
-                     d(folga=16, balanco=-1, efeito=juntar(livros_no_ar((62, -6, 180, A), (90, -6, 90, B), (114, -6, 184, C), (78, -14, 100, D)), poeira(76, 6))),
-                     d(folga=15, efeito=livros_no_ar((62, -5, 180, A), (90, -5, 90, B), (114, -5, 184, C)))]
+    # golpe proprio: o poste da frente faz de catapulta e joga um acaraje. Solta no 4o
+    com = lambda x, y, g=0: frente(lambda t, P: acaraje(t, *P((x, y)), 11, g))
+    q["atacar"] = [d(tras=((-36, -76), (-37, -3)), frente=((26, -77), (35, -3)), folga=17, balanco=-2, efeito=com(27, -92)),
+                   d(tras=((-42, -73), (-36, -3)), frente=((8, -80), (32, -3)), folga=21, balanco=-5, efeito=com(5, -95, -20)),
+                   d(tras=((-44, -72), (-36, -3)), frente=((3, -80), (32, -3)), folga=23, balanco=-7, efeito=com(-1, -95, -30)),
+                   d(tras=((-30, -76), (-37, -3)), frente=((58, -72), (35, -3)), folga=9, balanco=4, efeito=juntar(arco(28, -22, 76, -26, 34, 7, RASTRO), impacto(64, -80, 11, RASTRO))),
+                   d(tras=((-30, -76), (-37, -3)), frente=((60, -71), (35, -3)), folga=10, balanco=3), d(tras=((-32, -76), (-37, -3)), frente=((50, -74), (36, -3)), folga=13, balanco=1),
+                   d(tras=((-34, -76), (-37, -3)), frente=((40, -76), (37, -3)), folga=16, balanco=-1)]
+    # golpe forte: ronca, junta o sono e sopra os Zs rente ao chao. Solta no 4o
+    ronca = lambda k: dict(tras=((-35 - k, -76 + k), (-37, -3)), frente=((33 - k, -76 + k), (37, -3)), folga=15 + k * 2, balanco=-k)
+    sopra = dict(tras=((-28, -74), (-38, -3)), frente=((42, -70), (36, -3)), balanco=5)
+    q["forte"] = [d(**ronca(0), efeito=zes((44, -96, 9))), d(**ronca(2), efeito=zes((44, -98, 13), (58, -112, 9))), d(**ronca(4), efeito=zes((42, -98, 19), (62, -114, 13), (78, -124, 9))),
+                  d(**sopra, folga=11, efeito=juntar(zes((56, -52, 13)), poeira(52, 5))), d(**sopra, folga=12, efeito=poeira(58, 4)), d(**sopra, folga=13),
+                  d(tras=((-32, -76), (-37, -3)), frente=((38, -75), (37, -3)), folga=14, balanco=2), d(folga=15, balanco=1, z=0.2)]
+    # especial: acorda bravo, levanta, pega a rede e joga. Solta no 5o; o que voa e desenhado pelo jogo
+    de_pe = lambda **m: desenhar({**v, "juba": True}, **m)
+    vazia = desenhar_rede(v, vazia=True, tras=((-46, -74), (-48, -3)), frente=((20, -74), (22, -3)), folga=9)
+    def atras(t, P, atras):
+        px = vazia.load()
+        for y in range(ALT):
+            for x in range(LARG):
+                if px[x, y][3]: t.ponto(x, y, px[x, y])
+    q["especial"] = [d(folga=17, balanco=-3, fundo=aura(50, RASTRO)), d(folga=12, balanco=3, humor="bravo", fundo=aura(60, RASTRO, 10), efeito=frente(lambda t, P: [t.colar(capsula(P((48, -118)), P((47, -108)), 2.6, 1.6, LARANJA)), t.colar(capsula(P((47, -101)), P((47, -101)), 2, 2, LARANJA))])),
+                     de_pe(quadril=(4, -37), tronco=2, mao_perto=(-6, -70), mao_longe=(28, -72), humor="bravo", fundo=atras, efeito=bufada(0)), *pega_e_joga(de_pe)]
     q["defender"] = [d(tras=((-37, -72), (-37, -3)), frente=((26, -72), (32, -3)), folga=17 + i, juba=37 + i * 2, escudo=(51, -48)) for i in range(2)]
 
     dor = dict(tras=((-44, -73), (-32, -3)), frente=((22, -82), (28, -12)), balanco=-7, folga=20)
@@ -1197,6 +1305,8 @@ def rede(v, pasta):
     q["derrota"] = [d(**dor), d(tras=((-52, -62), (-24, -3)), frente=((12, -72), (40, -6)), folga=20, balanco=-8), d(tras=((-58, -42), (-2, -3)), frente=((14, -50), (70, -5)), folga=16, balanco=-4),
                     d(tras=((-56, -22), (10, -4)), frente=((26, -26), (92, -5)), folga=4), d(**caido(0), folga=-6), d(**caido(1), folga=-7, z=0.3)]
     for nome, quadros in q.items(): tira(quadros, pasta / f"{nome}.png")
+    personagem({**v, "folhas": None, "juba": True, "humor": "bravo", "golpe": golpe_soco, "forte": forte_gancho, "especial": especial_de_pe, "defesa": defesa_juba}, pasta / "acordado")
+    if pasta.parent == IMG: projeteis(pasta)
 
 
 def especial_chutes(d):
@@ -1401,7 +1511,7 @@ def personagem(v, pasta):
     """Gera as 14 folhas de animacao de um aluno."""
     pasta.mkdir(parents=True, exist_ok=True)
     if v.get("folhas"): return v["folhas"](v, pasta)            # nao e um corpo em pe: desenha tudo do seu jeito
-    d = lambda **m: desenhar(v, **m)
+    d = lambda **m: desenhar(v, **{"humor": v.get("humor", "normal"), **m})
     volta = 2 * math.pi
     s = lambda i, n=8: math.sin(volta * i / n)
     if v.get("vitoria"): tira(v["vitoria"](d), pasta / "vitoria.png")

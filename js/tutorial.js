@@ -55,7 +55,10 @@ function bonecoAtaca(tipo) {
 
 function comecarTutorial() {
   contraComputador = true;            // todas as teclas e qualquer controle movem o J1
-  escolhas.j2.indice = (escolhas.j1.indice + 1) % PERSONAGENS.length;
+  // O boneco não pode ser alguém com golpe forte que pega quem esquiva: um dos passos é esquivar dele.
+  escolhas.j2.indice = escolhas.j1.indice;
+  do escolhas.j2.indice = (escolhas.j2.indice + 1) % PERSONAGENS.length;
+  while (PERSONAGENS[escolhas.j2.indice].golpes.forte.pegaEsquiva);
   cenario = CENARIOS[0];
   comecarLuta();
   acabarConversa();
