@@ -65,6 +65,8 @@ class Lutador {
     this.sangrando = 0;     // quanto falta para parar de perder vida aos poucos
     this.paralisado = 0;    // quanto falta para voltar a se mexer
     this.flecha = 0;        // até onde já chegou o golpe que voa
+    this.peso = GRAVIDADE;  // no golpe com salto a queda é mais rápida
+    this.pouso = x;         // e já se sabe onde ele termina
 
     this.jaAcertou = false;
     this.acertos = 0;       // quantas vezes este golpe já pegou
@@ -154,6 +156,7 @@ class Lutador {
         this.vx = this.lado * 6;             // um passo à frente, para não perder o alcance
         this.iniciarAtaque(ataque);
       }
+      if (this.golpe?.salto) this.saltar(adversario);
     }
     for (const nome of ['pular', 'soco', 'chute', 'atacar', 'forte', 'especial', 'esquivar']) {
       if (c[nome] > 0) c[nome]--;
@@ -170,6 +173,24 @@ class Lutador {
     }
     this.animar();
     this.voar();
+  }
+
+  // Golpe com salto: dá um passo para trás, passa por cima do outro e cai de frente para as costas dele.
+  /** @param {Lutador} adversario */
+  saltar(adversario) {
+    const { altura, passos, longe } = this.golpe.salto;
+    if (this.quadro < 2) {
+      this.vx = -this.lado * 3.5;
+    } else if (this.quadro === 2 && this.contador === 0 && this.noChao) {
+      const perto = Math.abs(adversario.x - this.x) < longe;
+      this.pouso = limitarX(perto ? adversario.x + this.lado * 88 : this.x + this.lado * longe);
+      this.vx = (this.pouso - this.x) / Math.round(passos * 0.62);       // chega do outro lado antes de descer
+      this.vy = -4 * altura / passos;
+      this.peso = 8 * altura / passos ** 2;
+    } else if (!this.noChao) {
+      if (Math.abs(this.pouso - this.x) < Math.abs(this.vx) / 2) this.vx = 0;
+      this.virarPara(adversario);
+    }
   }
 
   // Golpe que voa: a cada passo depois do disparo a ponta vai mais longe, até acertar.
@@ -221,7 +242,7 @@ class Lutador {
       this.y = CHAO;
       this.vy = 0;
     } else {
-      this.vy += GRAVIDADE;
+      this.vy += this.golpe?.salto ? this.peso : GRAVIDADE;
     }
   }
 
@@ -279,11 +300,12 @@ class Lutador {
     const a = this.areaDoGolpe;
     const b = adversario.corpo;
     const encostou = a.esquerda < b.direita && a.direita > b.esquerda && a.topo < b.base && a.base > b.topo;
-    return encostou ? { tipo: /** @type {NomeAtaque} */ (this.acao), golpe, area: a } : null;
+    const ultimo = this.acertos + 1 >= (golpe.vezes ?? 1);
+    return encostou ? { tipo: /** @type {NomeAtaque} */ (this.acao), golpe, area: a, ultimo } : null;
   }
 
   /** @param {Acerto} acerto */
-  sofrer({ tipo, golpe }, direcao) {
+  sofrer({ tipo, golpe, ultimo }, direcao) {
     // O golpe forte quebra a defesa. Os outros passam só um pouco e não nocauteiam.
     if (this.acao === 'defender' && tipo !== 'forte') {
       const dano = Math.min(this.vida - 1, Math.ceil(golpe.dano * CORTE_DEFESA * this.defesa));
@@ -301,7 +323,7 @@ class Lutador {
     this.podeEmendar = false;
     this.travado = 0;
     this.paralisado = Math.round((golpe.paralisa ?? 0) * reducao);
-    this.vx = direcao * EMPURRAO[tipo];
+    this.vx = direcao * (ultimo ? golpe.joga ?? EMPURRAO[tipo] : 2);     // no meio da sequência quase não sai do lugar
     this.ganharEnergia(dano);
     this.mudarAcao(this.vivo ? 'dano' : 'derrota', true);
     return { defendeu: false, dano };

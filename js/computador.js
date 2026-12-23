@@ -49,7 +49,7 @@ class Computador {
     const alcanceDe = (lutador, golpe) => golpe.alcance * lutador.ficha.escala + MEIO_CORPO;
     const { golpes } = eu.ficha;
     const distancia = Math.abs(adversario.x - eu.x);
-    const vemGolpe = adversario.atacando && distancia < alcanceDe(adversario, adversario.golpe) + 20;
+    const vemGolpe = adversario.atacando && distancia < (adversario.golpe.salto?.longe ?? alcanceDe(adversario, adversario.golpe) + 20);
 
     let direcao = 0;        // 1 = avançar, -1 = recuar
     c.defender = c.abaixar = false;
@@ -72,6 +72,7 @@ class Computador {
       direcao = chance(0.88) ? 1 : 0;
       if (chance(0.04)) c.pular = MEMORIA_TECLA;
       else if (distancia > 320 && chance(0.12)) c.esquivar = MEMORIA_TECLA;
+      else if (distancia < golpes.forte.salto?.longe && chance(0.07)) c.forte = MEMORIA_TECLA;      // chega pulando
     } else if (adversario.acao === 'defender' && chance(0.6)) {
       c.forte = MEMORIA_TECLA;
     } else if (chance(nivel.agressao)) {

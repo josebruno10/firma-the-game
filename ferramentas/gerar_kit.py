@@ -126,7 +126,8 @@ if __name__ == "__main__":
         previa(kit / "2-uniforme-branco" / f"{acao}.png", n, ritmo, kit / "previas" / f"uniforme-{acao}.gif")
     for nome in ga.ALUNOS:
         for acao in ("atacar", "forte", "especial"):
-            previa(RAIZ / "img" / nome / f"{acao}.png", *ACOES[acao], kit / "previas" / f"{nome}-{acao}.gif")
+            folha = RAIZ / "img" / nome / f"{acao}.png"               # alguns golpes tem mais quadros que o normal
+            previa(folha, Image.open(folha).width // ga.LARG, ACOES[acao][1], kit / "previas" / f"{nome}-{acao}.gif")
     paleta(kit)
     modelo_arte(kit / "6-arte-do-especial" / "modelo-arte.png")
     for nome in ga.ALUNOS: shutil.copy(RAIZ / "img" / nome / "arte.svg", kit / "6-arte-do-especial" / f"exemplo-{nome}.svg")

@@ -9,6 +9,10 @@
 //   vezes = quantos acertos seguidos, um por quadro (no especial, segura o outro no lugar)
 //   sangra = passos (1/60 s) em que o outro ainda perde 1 de vida a cada meio segundo
 //   voa = o golpe sai voando: quanto a ponta anda por passo, até chegar ao alcance
+//   salto = recua, pula por cima do outro e desce batendo do lado de lá: altura em pixels, passos no ar
+//     e de que distância ainda alcança
+//   joga = empurrão do último acerto, quando é maior que o normal do golpe
+//   quadros = quantos quadros tem o desenho, se forem mais que os de sempre
 //   paralisa = passos em que o outro fica sem se mexer (menos se já vinha apanhando em um combo)
 
 // Golpes que todo mundo tem. A rasteira é o chute de quem está abaixado.
@@ -25,14 +29,15 @@ const RAPIDOS = {
   chute: { dano: 10, quadroAcerto: 2, alcance: 74, topo: 66, base: 120, descanso: 14, ritmo: 4 },
   objeto: { dano: 9, quadroAcerto: 2, alcance: 76, topo: 66, base: 116, descanso: 13 },
   pesado: { dano: 11, quadroAcerto: 3, alcance: 78, topo: 50, base: 130, descanso: 17 },
-  estocadas: { dano: 4, quadroAcerto: 2, alcance: 78, topo: 62, base: 112, descanso: 13, ritmo: 4, vezes: 3 }
+  estocadas: { dano: 3, quadroAcerto: 2, alcance: 78, topo: 62, base: 112, descanso: 13, ritmo: 4, quadros: 8, avanco: 6, vezes: 5, joga: 11 }
 };
 
 const FORTES = {
   pancada: { dano: 18, quadroAcerto: 3, alcance: 76, topo: 56, base: 150, descanso: 22 },
   voadora: { dano: 19, quadroAcerto: 3, alcance: 66, topo: 76, base: 124, descanso: 20, avanco: 12 },
   gancho: { dano: 19, quadroAcerto: 3, alcance: 58, topo: 40, base: 124, descanso: 20, avanco: 8 },
-  quadrilada: { dano: 19, quadroAcerto: 3, alcance: 58, topo: 62, base: 122, descanso: 20, avanco: 8 }
+  quadrilada: { dano: 19, quadroAcerto: 3, alcance: 58, topo: 62, base: 122, descanso: 20, avanco: 8 },
+  salto: { dano: 10, quadroAcerto: 5, alcance: 72, topo: 40, base: 160, descanso: 24, ritmo: 5, quadros: 8, vezes: 2, dosLados: true, salto: { altura: 125, passos: 23, longe: 285 } }
 };
 
 const ESPECIAIS = {

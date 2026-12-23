@@ -4,6 +4,7 @@
 // Medidas em pixels da imagem original:
 //   quadro   -> largura e altura de cada quadro      escala -> ampliação na tela
 //   centroX  -> meio do corpo                        peY    -> linha dos pés
+//   espaco   -> quão perto do meio do corpo o outro pode chegar (opcional, 35 é o normal)
 //   olhaPara -> 1 se o desenho olha para a direita, -1 para a esquerda
 //
 // arte: ilustração que cruza a tela no especial, em img/<pasta>/. PNG ou SVG de 1024 x 576,
@@ -100,14 +101,14 @@ const PERSONAGENS = [
     arte: 'arte.svg', cor: '#d9961c',
     golpes: {
       atacar: { ...RAPIDOS.estocadas, nome: 'Staccato' },
-      forte: { ...FORTES.pancada, nome: 'Ricochete' },
+      forte: { ...FORTES.salto, nome: 'Ricochete' },
       especial: { ...ESPECIAIS.flecha, nome: 'Glissando' }
     },
     skins: skinsCom('mangaverde'),
     acoes: acoesPadrao({ parado: 9 })      // respira mais devagar
   },
   {
-    nome: 'Baiano', pasta: 'baiano', talento: 'defesa', ...CORPO,
+    nome: 'O Baiano', pasta: 'baiano', talento: 'defesa', ...CORPO, espaco: 56,      // a rede é mais larga
     arte: 'arte.svg', cor: '#7a4fd0',
     golpes: {
       atacar: { ...RAPIDOS.objeto, nome: SEM_NOME },
@@ -187,7 +188,10 @@ function completarFicha(ficha) {
   acoes.especial ??= { ...acoes.atacar, arquivo: 'atacar' };
   golpes.forte ??= { ...golpes.atacar, nome: 'Golpe forte', dano: 18, descanso: 22 };
   golpes.especial ??= { ...golpes.atacar, nome: 'Especial', dano: 25, descanso: 20 };
-  for (const nome in golpes) acoes[nome].ritmo = golpes[nome].ritmo ?? acoes[nome].ritmo;
+  for (const nome in golpes) {
+    acoes[nome].ritmo = golpes[nome].ritmo ?? acoes[nome].ritmo;
+    acoes[nome].quadros = golpes[nome].quadros ?? acoes[nome].quadros;
+  }
 }
 PERSONAGENS.forEach(completarFicha);
 

@@ -17,6 +17,9 @@ interface Golpe {
   sangra?: number;
   voa?: number;
   paralisa?: number;
+  salto?: { altura: number; passos: number; longe: number };
+  joga?: number;
+  quadros?: number;
   frase?: string;               // texto que aparece com a arte, se for diferente do nome
 }
 
@@ -47,6 +50,7 @@ type NomeAcao = 'parado' | 'correr' | 'pular' | 'cair' | 'dano' | 'derrota' | 'd
 interface Acerto {
   tipo: NomeAtaque;
   golpe: Golpe;
+  ultimo: boolean;              // falso enquanto ainda vem outro acerto do mesmo golpe
   area: { esquerda: number; direita: number; topo: number; base: number };
 }
 
@@ -80,6 +84,7 @@ interface Ficha {
   escala: number;
   centroX: number;
   peY: number;
+  espaco?: number;
   olhaPara: 1 | -1;
   velocidade: number;
   pulo: number;

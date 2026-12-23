@@ -484,9 +484,9 @@ function passo() {
 }
 
 function separar(a, b) {
-  const espaco = 70;
+  const espaco = (a.ficha.espaco ?? 35) + (b.ficha.espaco ?? 35);
   const distancia = Math.abs(a.x - b.x);
-  if (a.acao === 'esquivar' || b.acao === 'esquivar') return;      // a esquiva atravessa
+  if ([a, b].some((l) => l.acao === 'esquivar' || (l.golpe?.salto && !l.noChao))) return;      // a esquiva e o salto atravessam
   if (!a.vivo || !b.vivo || distancia >= espaco || Math.abs(a.y - b.y) > 110) return;
   const empurrao = (espaco - distancia) / 2;
   const sentido = a.x <= b.x ? -1 : 1;
@@ -584,8 +584,9 @@ function aplicarGolpe(atacante, alvo, acerto) {
   if (acerto.tipo !== 'especial') atacante.ganharEnergia(defendeu ? 5 : dano * 1.4);
   const absorveu = !defendeu && atacante.absorver(dano);
 
-  luta.congelar = defendeu ? 4 : alvo.vivo ? peso.congelar : 18;
-  luta.tremor = menosMovimento.matches || defendeu ? 0 : alvo.vivo ? peso.tremor : 20;
+  const parcial = !atacante.jaAcertou && acerto.tipo !== 'especial';      // ainda vem outro acerto logo depois
+  luta.congelar = defendeu ? 4 : !alvo.vivo ? 18 : parcial ? 3 : peso.congelar;
+  luta.tremor = menosMovimento.matches || defendeu ? 0 : !alvo.vivo ? 20 : parcial ? 3 : peso.tremor;
   if (!defendeu) {
     luta.festa = 75;
     if (atacante.acertos === 1) mostrarNome(atacante, acerto.golpe);
@@ -594,7 +595,7 @@ function aplicarGolpe(atacante, alvo, acerto) {
   const { topo, base } = acerto.area;
   const y = Math.max(alvo.y - 120, Math.min(alvo.y - 20, (topo + base) / 2));
   const cores = defendeu ? ['#ffffff', '#a8d8fa', '#4f9fe8'] : ['#fff0bd', '#ffc13b', '#dd5426'];
-  for (let i = 0; i < (defendeu ? 8 : peso.faiscas); i++) {
+  for (let i = 0; i < (defendeu ? 8 : parcial ? 6 : peso.faiscas); i++) {
     luta.faiscas.push({
       x: alvo.x - direcao * (defendeu ? 40 : 15), y, cores,
       vx: direcao * (defendeu ? -1 : 1) * (1 + Math.random() * 8), vy: -5 + Math.random() * 7,
@@ -838,13 +839,23 @@ function desenharFlecha(lutador) {
     ctx.fillStyle = cor;
     ctx.fillRect(par(inicio + lado * de - (lado < 0 ? tamanho : 0)), y - par(altura / 2), par(tamanho), par(altura));
   };
-  faixa(0, comprimento, 44 * forca, 'rgba(242, 185, 59, 0.28)');
-  faixa(0, comprimento, 26 * forca, 'rgba(255, 214, 102, 0.65)');
+  const ponta = Math.min(1, comprimento / 160) * (lutador.jaAcertou ? forca * 0.6 : 1);      // some depois de acertar, para não cobrir o outro
+  // rastro de fogo: degraus que afinam para trás e tremem um pouco
+  for (let i = 0; i < 9; i++) {
+    const treme = menosMovimento.matches ? 0 : Math.sin(flecha / 9 + i * 2.1) * 5;
+    const parte = comprimento * (1 - i * 0.085);
+    faixa(comprimento - parte, parte, (18 + i * 5.5 + treme) * forca, i < 3 ? 'rgba(185, 90, 28, 0.3)' : 'rgba(242, 162, 50, 0.16)');
+  }
+  faixa(0, comprimento, 26 * forca, 'rgba(255, 214, 102, 0.6)');
   faixa(0, comprimento, 12 * forca + 2, '#fff0a8');
   faixa(comprimento * 0.25, comprimento * 0.75, 6 * forca, '#ffffff');
-  for (let i = 0; i < 6; i++) {       // a ponta da flecha
-    faixa(comprimento - 6 + i * 5, 6, 32 - i * 5, OURO[2]);
-    faixa(comprimento - 6 + i * 5, 6, 24 - i * 5, OURO[i < 2 ? 1 : 0]);
+  // a ponta: flecha grande, com as abas para trás
+  for (const [folga, cor] of /** @type {[number, string][]} */ ([[6, '#5a2f12'], [0, OURO[1]], [-9, OURO[0]]])) {
+    for (let i = 0; i < 12; i++) {
+      const alto = (54 - i * 4.6) * ponta + folga * 2 * ponta;
+      const recuo = i < 3 ? (3 - i) * 6 * ponta : 0;       // abas
+      if (alto > 0) faixa(comprimento - 22 + i * 5 - recuo - (folga > 0 ? 4 : 0), 6 + recuo + (folga > 0 ? 8 : 0), alto, cor);
+    }
   }
 }
 

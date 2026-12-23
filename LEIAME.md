@@ -76,7 +76,10 @@ aparece uma carta "Vaga", que não pode ser escolhida.
 - `vitoria.png` é opcional: com ele, e com `vitoria` em `acoes` na ficha, o lutador comemora.
 - Em `js/habilidades.js`, `vezes` faz o golpe acertar várias vezes seguidas, `sangra` deixa o
   outro perdendo vida por alguns segundos, `paralisa` deixa ele sem se mexer e `voa` faz o
-  golpe atravessar a tela, como a flecha da Carol.
+  golpe atravessar a tela, como a flecha da Carol. `salto` faz pular por cima do outro e
+  bater pelas costas, como o Ricochete, e `joga` aumenta o empurrão do último acerto.
+- Se o golpe tiver mais desenhos que os de sempre, informe com `quadros`.
+- `espaco`, na ficha, é a distância em que o outro para. O Baiano usa por causa da rede.
 - O nome do golpe próprio e do forte aparece na tela quando eles acertam. Com `SEM_NOME`, não
   aparece nada, e a carta do lutador mostra `???`.
 - `skins: skinsCom('branca')` diz com qual skin a pessoa começa. A ordem é igual para todos.
