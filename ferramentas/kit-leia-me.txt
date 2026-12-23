@@ -1,0 +1,85 @@
+KIT DE SPRITES 2 - FIRMA, THE GAME
+
+MUDOU: AGORA SÃO 14 IMAGENS POR PERSONAGEM, MAIS UMA ARTE GRANDE
+  O jogo ganhou soco, chute, abaixar, rasteira, defesa, golpe forte e especial.
+  Os arquivos que já existiam continuam iguais. Quem já começou só acrescenta:
+    soco.png, chute.png, abaixar.png, rasteira.png,
+    defender.png, forte.png e especial.png
+  Enquanto algum não fica pronto, o jogo usa outra imagem no lugar.
+
+O QUE TEM AQUI
+  1-boneco-neutro/      só o corpo, em cinza
+  2-uniforme-branco/    uniforme branco com gola e punho verdes, calça jeans
+  3-uniforme-verde/     uniforme de manga verde-limão, bermuda preta
+  4-exemplos-prontos/   os 8 personagens que estão no jogo agora
+  5-linhas-guia/        só as linhas de medida (camada de cima, travada)
+  6-arte-do-especial/   modelo e exemplos da ilustração que cruza a tela
+  previas/              as animações rodando em GIF
+  paleta.png e .gpl     as cores usadas (o .gpl abre no Krita, GIMP e LibreSprite)
+  cenario/              modelo com medidas e o Letreiro separado em camadas
+
+JEITO MAIS FÁCIL
+  1. Copie a pasta 2 ou 3 e troque o nome para o apelido da pessoa.
+  2. Os bonecos estão sem cabelo de propósito: desenhe cabelo, óculos, boné, barba.
+  3. Troque o tom de pele e as roupas usando a paleta.
+  4. Redesenhe os golpes de cada um: atacar.png, forte.png e especial.png.
+     Soco, chute e rasteira podem ser só o corpo do boneco com a sua roupa.
+  5. Comece por parado.png. Quando ficar bom, faça os outros.
+
+PERSONAGEM: 14 arquivos PNG com fundo transparente
+  arquivo        quadros   tamanho da imagem
+  parado.png        8        2048 x 160
+  correr.png        8        2048 x 160
+  pular.png         2         512 x 160
+  cair.png          2         512 x 160
+  atacar.png        6        1536 x 160   golpe próprio, encosta no quadro 3
+  soco.png          4        1024 x 160   encosta no quadro 2
+  chute.png         5        1280 x 160   encosta no quadro 3
+  rasteira.png      5        1280 x 160   abaixado, encosta no quadro 3
+  abaixar.png       2         512 x 160   abaixado, topo da cabeça perto de y = 85
+  forte.png         6        1536 x 160   golpe forte, encosta no quadro 4
+  especial.png      8        2048 x 160   especial, encosta no quadro 5
+  defender.png      2         512 x 160   protegido, respirando
+  dano.png          4        1024 x 160
+  derrota.png       6        1536 x 160
+
+  - Cada quadro tem 256 x 160, um ao lado do outro, sem espaço entre eles.
+  - O personagem olha sempre para a DIREITA. O jogo espelha sozinho.
+  - Linha vermelha = chão (y = 150). Linha amarela = meio do corpo (x = 100).
+  - Linha verde = topo da cabeça sem cabelo (y = 66). Cabelo e boné podem passar.
+  - Retângulo azul = parte do corpo que leva golpe.
+  - Retângulo laranja = onde o golpe acerta. Os quadros antes dele são o preparo,
+    e os depois são a volta. O alcance e a altura podem mudar: é só avisar.
+  - No especial cabe exagero: objeto grande, luz, coisa voando. Até x = 250.
+  - A esquiva não precisa de desenho, o jogo usa o correr.png com um rastro.
+  - O desenho aparece 2 vezes maior no jogo. Desenhe no tamanho real.
+  - Pode mudar a quantidade de quadros. É só avisar quantos ficaram.
+
+ARTE DO ESPECIAL: 1 imagem por personagem, em qualquer estilo
+  - PNG de 1024 x 576 com fundo transparente. Aqui não precisa ser pixel art.
+  - Do peito para cima, fazendo a pose do especial e olhando para a DIREITA.
+  - Não escreva nada no desenho: o jogo espelha a imagem e já mostra o nome do golpe.
+  - A faixa colorida atrás também é do jogo. É só dizer qual cor.
+
+COMEMORAÇÃO (opcional): vitoria.png, 6 quadros, toca em volta quando ele vence.
+  Por enquanto só o Gabz tem (4-exemplos-prontos/gabz).
+
+SKINS (opcional): outras roupas para o mesmo personagem
+  - Uma pasta por roupa, dentro da pasta do personagem, com os mesmos nomes de arquivo.
+    Exemplo: ze/praia/parado.png, ze/praia/correr.png...
+  - Dá para entregar aos poucos: o que faltar aparece com a roupa padrão.
+  - O jogo já tem nove, feitas por código: branca, mangaverde e barraverde (os três
+    uniformes do IF), preta, azul, turquesa, vinho, salmao e interclasse.
+
+CENÁRIO: camadas PNG de 640 x 288
+  - A tela mostra 512 de largura. O resto aparece quando a câmera anda.
+  - Os pés ficam em y = 260. A faixa até y = 42 fica atrás da vida e do tempo.
+  - Pode ser uma imagem só. Com camadas (céu, fundo, meio, chão), cada uma anda
+    em uma velocidade e dá profundidade. Menos a do fundo, todas têm transparência.
+  - No exemplo, arquivos mais largos que 640 são animados: vários quadros de 640
+    lado a lado. É opcional, dá para entregar só um quadro.
+
+DICAS
+  - Programas grátis: Piskel (no navegador), LibreSprite ou Krita.
+  - Salve em PNG. JPG estraga o pixel art e não tem transparência.
+  - Use lápis de 1 pixel, sem suavização (anti-aliasing).

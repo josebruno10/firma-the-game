@@ -1,0 +1,56 @@
+// Cardápio de habilidades: além de soco e chute, cada integrante escolhe um tipo de cada lista e um talento.
+// Os números ficam só aqui, então quem escolhe o mesmo tipo tem a mesma força, e o que
+// muda de um para outro é o nome, o desenho e a combinação.
+//
+//   quadroAcerto = quadro em que encosta (começa em 0)
+//   alcance = distância a partir do meio do corpo, topo/base = altura coberta
+//   descanso = espera depois, avanco = impulso para a frente, ritmo = passos por quadro
+//   dosLados = acerta também quem está atrás
+//   vezes = quantos acertos seguidos, um por quadro (no especial, segura o outro no lugar)
+//   sangra = passos (1/60 s) em que o outro ainda perde 1 de vida a cada meio segundo
+//   voa = o golpe sai voando: quanto a ponta anda por passo, até chegar ao alcance
+//   paralisa = passos em que o outro fica sem se mexer (menos se já vinha apanhando em um combo)
+
+// Golpes que todo mundo tem. A rasteira é o chute de quem está abaixado.
+// O soco passa por cima de quem abaixa; o chute pega.
+const COMUNS = {
+  soco: { nome: 'Soco', dano: 6, quadroAcerto: 1, alcance: 66, topo: 74, base: 96, descanso: 9, ritmo: 4 },
+  chute: { nome: 'Chute', dano: 8, quadroAcerto: 2, alcance: 72, topo: 84, base: 128, descanso: 13, ritmo: 4 },
+  rasteira: { nome: 'Rasteira', dano: 7, quadroAcerto: 2, alcance: 68, topo: 118, base: 150, descanso: 14, ritmo: 4 }
+};
+
+// Golpe próprio de cada um.
+const RAPIDOS = {
+  soco: { dano: 9, quadroAcerto: 2, alcance: 76, topo: 66, base: 116, descanso: 11 },
+  chute: { dano: 10, quadroAcerto: 2, alcance: 74, topo: 66, base: 120, descanso: 14, ritmo: 4 },
+  objeto: { dano: 9, quadroAcerto: 2, alcance: 76, topo: 66, base: 116, descanso: 13 },
+  pesado: { dano: 11, quadroAcerto: 3, alcance: 78, topo: 50, base: 130, descanso: 17 },
+  estocadas: { dano: 4, quadroAcerto: 2, alcance: 78, topo: 62, base: 112, descanso: 13, ritmo: 4, vezes: 3 }
+};
+
+const FORTES = {
+  pancada: { dano: 18, quadroAcerto: 3, alcance: 76, topo: 56, base: 150, descanso: 22 },
+  voadora: { dano: 19, quadroAcerto: 3, alcance: 66, topo: 76, base: 124, descanso: 20, avanco: 12 },
+  gancho: { dano: 19, quadroAcerto: 3, alcance: 58, topo: 40, base: 124, descanso: 20, avanco: 8 },
+  quadrilada: { dano: 19, quadroAcerto: 3, alcance: 58, topo: 62, base: 122, descanso: 20, avanco: 8 }
+};
+
+const ESPECIAIS = {
+  onda: { dano: 25, quadroAcerto: 4, alcance: 112, topo: 45, base: 135, descanso: 20 },
+  arremesso: { dano: 26, quadroAcerto: 4, alcance: 116, topo: 66, base: 118, descanso: 20 },
+  chuva: { dano: 25, quadroAcerto: 4, alcance: 118, topo: 30, base: 150, descanso: 20 },
+  sequencia: { dano: 28, quadroAcerto: 4, alcance: 74, topo: 60, base: 130, descanso: 18, avanco: 9 },
+  giro: { dano: 26, quadroAcerto: 4, alcance: 94, topo: 60, base: 140, descanso: 20, dosLados: true },
+  mordidas: { dano: 8, quadroAcerto: 4, alcance: 62, topo: 45, base: 140, descanso: 20, avanco: 8, vezes: 3, sangra: 180 },
+  flecha: { dano: 20, quadroAcerto: 4, alcance: 450, topo: 76, base: 92, descanso: 14, voa: 24, paralisa: 50 }     // passa por cima de quem abaixa
+};
+
+// Cada número multiplica o valor normal.
+/** @type {Record<NomeTalento, Talento>} */
+const TALENTOS = {
+  vida: { nome: 'Mais vida', vida: 1.05 },
+  velocidade: { nome: 'Mais velocidade', velocidade: 1.28, pulo: 1.05 },
+  defesa: { nome: 'Defesa firme', defesa: 0.25 },         // dano que passa enquanto defende
+  energia: { nome: 'Especial rápido', energia: 1.3 },     // a barra enche mais depressa
+  vampiro: { nome: 'Rouba vida', roubo: 0.12 }            // parte do dano que volta como vida
+};

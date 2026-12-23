@@ -1,0 +1,1219 @@
+"""Desenha a turma da Firma por codigo, com o uniforme do IFMS.
+
+Uso:  python3 ferramentas/gerar_alunos.py     (precisa do Pillow)
+
+Cada quadro tem 256 x 160. O meio do corpo fica em x = 100 e o chao em y = 150.
+No jogo o desenho aparece no dobro do tamanho, igual ao cenario.
+"""
+import math
+import sys
+import random
+from multiprocessing import Pool
+from pathlib import Path
+
+from PIL import Image
+
+IMG = Path(__file__).resolve().parent.parent / "img"
+LARG, ALT, CX, CHAO = 256, 160, 100, 150
+
+
+def cor(h):
+    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
+
+
+def tons(*lista):
+    """Tres tons: sombra, base e luz."""
+    return [cor(h) for h in lista]
+
+
+LINHA = cor("#1d1626")
+BRANCO = tons("#b7bfd6", "#e9edf5", "#ffffff")
+VERDE = tons("#1d6b3a", "#2f9e4f", "#5cc46d")
+LIMAO = tons("#5f8f1f", "#8cc030", "#b9e05a")
+JEANS = tons("#33548a", "#4a77b8", "#7aa5da")
+PRETO = tons("#17151f", "#2b2935", "#454254")
+CARVAO = tons("#121019", "#211f2b", "#38354a")
+CINZA = tons("#4a4d5c", "#696d7e", "#8b90a1")
+BEGE = tons("#9c8a6c", "#c4b18d", "#e0d1b0")
+VERMELHO = tons("#9c2430", "#d8404a", "#f27a74")
+AZUL = tons("#22386e", "#3557a5", "#5c82d3")
+LARANJA = tons("#a34a1c", "#e07a30", "#ffb066")
+ROXO = tons("#35206e", "#5b38b0", "#8f6be0")
+ACO = tons("#6f7a8e", "#aab5c6", "#e8edf5")
+AGUA = tons("#2c6fc0", "#4fa6ea", "#c4e9ff")
+TURQUESA = tons("#0e7378", "#17a3a2", "#62d6cc")
+VINHO = tons("#470f22", "#74203b", "#a03e5a")
+SALMAO = tons("#bd3d3c", "#ec625d", "#ff9c8f")
+MARINHO = tons("#12123e", "#22246a", "#43469c")
+PELES = {
+    "branca": tons("#d8a283", "#f8d3b6", "#ffeadb"),
+    "clara": tons("#c98d68", "#efbd95", "#ffdcbc"),
+    "parda": tons("#ab744e", "#d79d72", "#f1c39b"),
+    "morena": tons("#96603f", "#c68a5e", "#e3ad80"),
+    "negra": tons("#5b3626", "#855239", "#a8714f"),
+    "boneco": tons("#8d8798", "#b9b4c4", "#dedbe6"),
+}
+CEREJA = tons("#7a1424", "#bd2a3c", "#ea5a62")
+CABELOS = {
+    "preto": tons("#17131f", "#2c2637", "#4c4460"),
+    "castanho": tons("#3a2119", "#5d3827", "#875840"),
+}
+
+
+class Tela:
+    """Folha de pixels. Cada peca entra com contorno escuro por fora."""
+
+    def __init__(self, larg=LARG, alt=ALT, chao=CHAO):
+        self.im = Image.new("RGBA", (larg, alt))
+        self.px, self.larg, self.alt, self.chao = self.im.load(), larg, alt, chao
+
+    def ponto(self, x, y, c):
+        x, y = round(x), round(y)
+        if 0 <= x < self.larg and 0 <= y < min(self.alt, self.chao):
+            self.px[x, y] = c
+
+    def colar(self, peca, contorno=LINHA):
+        """peca = {(x, y): cor}"""
+        if contorno:
+            for x, y in peca:
+                for v in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if v not in peca:
+                        self.ponto(*v, contorno)
+        for (x, y), c in peca.items():
+            self.ponto(x, y, c)
+
+
+def capsula(a, b, ra, rb, t, peca=None):
+    peca = {} if peca is None else peca
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    comp, m = dx * dx + dy * dy or 1e-6, max(ra, rb) + 1
+    for y in range(int(min(a[1], b[1]) - m), int(max(a[1], b[1]) + m) + 2):
+        for x in range(int(min(a[0], b[0]) - m), int(max(a[0], b[0]) + m) + 2):
+            k = max(0, min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / comp))
+            nx, ny = x - a[0] - dx * k, y - a[1] - dy * k
+            r = ra + (rb - ra) * k
+            if math.hypot(nx, ny) <= r:
+                luz = (0.35 * nx - 0.94 * ny) / max(r, 1)
+                peca[x, y] = t[2] if luz > 0.55 else t[0] if luz < -0.4 else t[1]
+    return peca
+
+
+def polar(o, graus, dist):
+    """0 = para cima; positivo = para a frente (direita)."""
+    a = math.radians(graus)
+    return o[0] + math.sin(a) * dist, o[1] - math.cos(a) * dist
+
+
+def dobra(ini, fim, l1, l2, lado):
+    """Joelho ou cotovelo entre dois pontos. Devolve (dobra, ponta)."""
+    dx, dy = fim[0] - ini[0], fim[1] - ini[1]
+    d = max(1e-3, math.hypot(dx, dy))
+    al = min(d, l1 + l2 - 0.3)
+    ux, uy = dx / d, dy / d
+    p = (l1 * l1 - l2 * l2 + al * al) / (2 * al)
+    h = math.sqrt(max(0, l1 * l1 - p * p)) * lado
+    return (ini[0] + ux * p - uy * h, ini[1] + uy * p + ux * h), (ini[0] + ux * al, ini[1] + uy * al)
+
+
+# ---------------------------------------------------------------- cabeca
+def tufos(centros, t, semente):
+    """Cabelo cacheado: varias bolinhas com luz em cima."""
+    rnd, peca = random.Random(semente), {}
+    for x, y, r in centros:
+        capsula((x, y), (x, y), r, r, [t[0], t[1], t[1]], peca)
+    for x, y in list(peca):
+        if rnd.random() < 0.16 and (x, y - 3) not in peca:
+            peca[x, y] = t[2]
+    for x, y, r in centros:
+        for g in (-50, -20, 10):
+            p = polar((x, y), g, r * 0.62)
+            if (round(p[0]), round(p[1])) in peca:
+                peca[round(p[0]), round(p[1])] = t[2]
+    return peca
+
+
+def camuflado(u, w):
+    """Camisa do interclasse: manchas claras e escuras no roxo."""
+    n = math.sin(u * 0.62 + w * 0.35) + math.sin(w * 0.8 - u * 0.3 + 1.7)
+    if n > 0.75: return tons("#17133a", "#251c58", "#352a78")
+    if n < -0.95: return tons("#5a44b8", "#8f76ea", "#bda9ff")
+
+
+def estampar(peca, base, estampa, f, origem):
+    """Troca a cor de cada pixel da peca pela da estampa, sem perder luz e sombra."""
+    for (x, y), c in peca.items():
+        t = estampa(origem[1] - y, x - origem[0])
+        if t and c in base: peca[x, y] = f(t)[base.index(c)]
+    return peca
+
+
+def cabeca(v, humor):
+    """Desenha a cabeca olhando para a direita em uma folha de 48 x 48."""
+    t = Tela(48, 48, 48)
+    pele, cab, estilo = v["pele"], v["cor_cabelo"], v["cabelo"]
+    if estilo == "black":
+        t.colar(tufos([(20, 16, 11), (12, 20, 6.5), (28, 14, 6.5), (13, 12, 6), (20, 8, 6), (27, 9, 5.5), (12, 26, 4.5)], cab, 3))
+    elif estilo == "cacheado":
+        if v.get("nuca"): t.colar(tufos([(13, 28, 3.6), (15.5, 31.5, 3.4), (12, 32, 2.6)], v["nuca"], 3))      # parte de baixo colorida, atras da orelha
+        t.colar(tufos([(15, 20, 6), (13, 25, 4), (17, 15, 6)], cab, 5))
+    elif estilo == "longo":
+        t.colar(tufos([(15, 18, 8), (12, 25, 6), (10, 32, 5.5), (13, 39, 5), (18, 35, 5), (17, 43, 3.6)], cab, 7))
+    elif estilo in ("rabo", "curto"):
+        t.colar(capsula((17, 20), (17, 24), 7.5, 5, cab))
+    rosto = capsula((23, 22), (24, 26), 8.6, 7.2, pele)
+    if estilo is None:                                        # careca, para o kit
+        rosto = {**capsula((19, 20), (18, 23), 8.6, 6.4, pele), **rosto}
+    capsula((26, 29), (27, 30), 4.6, 3.8, [pele[0], pele[1], pele[1]], rosto)
+    for y in (25, 26):
+        rosto[32, y] = pele[1]                                  # nariz
+    t.colar(rosto)
+    t.colar(capsula((17.5, 25), (17.5, 26), 2.2, 2, pele), None)       # orelha
+    t.ponto(18, 26, pele[0]); t.ponto(17, 25, pele[0])
+
+    branco, olho = BRANCO[2], LINHA
+    if v.get("rosto", True):
+        if humor == "normal":
+            for x, c in ((25, branco), (26, olho), (27, olho), (30, olho), (31, olho)):
+                for y in (23, 24, 25):
+                    t.ponto(x, y, c)
+            for x in (24, 25, 26, 27): t.ponto(x, 20 + (x > 25), cab[0])
+            for x in (30, 31): t.ponto(x, 21, cab[0])
+            for x in (26, 27, 28, 29): t.ponto(x, 30, pele[0])
+            t.ponto(29, 29, pele[0])
+        elif humor == "bravo":
+            for x, c in ((25, branco), (26, olho), (27, olho), (30, olho), (31, olho)):
+                for y in (23, 24):
+                    t.ponto(x, y, c)
+            for i, x in enumerate((23, 24, 25, 26, 27)): t.ponto(x, 19 + i * 0.7, cab[0])
+            for i, x in enumerate((30, 31)): t.ponto(x, 22 - i, cab[0])
+            for x in range(25, 30):
+                t.ponto(x, 29, LINHA); t.ponto(x, 30, branco); t.ponto(x, 31, LINHA)
+        elif humor == "mordida":                                 # bocao aberto com presas de vampiro
+            for x, c in ((25, branco), (26, olho), (27, olho), (30, olho), (31, olho)):
+                for y in (22, 23): t.ponto(x, y, c)
+            for i, x in enumerate((23, 24, 25, 26, 27)): t.ponto(x, 18 + i * 0.7, cab[0])
+            for i, x in enumerate((30, 31)): t.ponto(x, 21 - i, cab[0])
+            for y, x0, x1, c in ((27, 24, 31, LINHA), (28, 23, 32, VERMELHO[0]), (29, 23, 32, VERMELHO[0]), (30, 23, 32, VERMELHO[0]), (31, 24, 32, VERMELHO[1]), (32, 25, 31, VERMELHO[1]), (33, 25, 30, LINHA)):
+                for x in range(x0, x1 + 1): t.ponto(x, y, c)
+            for x in range(25, 32): t.ponto(x, 28, branco)
+            for x in (25, 26, 30, 31): t.ponto(x, 29, branco)
+            for x in (25, 31): t.ponto(x, 30, branco)
+            for x in (26, 30): t.ponto(x, 32, branco)
+        elif humor == "riso":                                    # olhos fechados e boca aberta
+            for x, y in ((24, 24), (25, 23), (26, 23), (27, 24), (30, 24), (31, 23)): t.ponto(x, y, olho)
+            for x in (24, 25, 26, 27): t.ponto(x, 19 + (x in (24, 27)), cab[0])
+            for y, x0, x1, c in ((28, 24, 30, LINHA), (29, 24, 30, branco), (30, 24, 30, VERMELHO[0]), (31, 25, 29, VERMELHO[1]), (32, 26, 28, LINHA)):
+                for x in range(x0, x1 + 1): t.ponto(x, y, c)
+        else:                                                    # dor: olhos apertados
+            for i, x in enumerate((24, 25, 26, 27)):
+                t.ponto(x, 22 + i * 0.7, olho); t.ponto(x, 26 - i * 0.7, olho)
+            t.ponto(30, 23, olho); t.ponto(31, 24, olho); t.ponto(30, 25, olho)
+            t.colar(capsula((27, 30), (28, 30), 1.8, 1.6, VERMELHO))
+    if v.get("oculos"):
+        for x0, x1 in ((23, 28), (30, 33)):
+            for x in range(x0, x1 + 1):
+                t.ponto(x, 21, LINHA); t.ponto(x, 27, LINHA)
+            for y in range(21, 28):
+                t.ponto(x0, y, LINHA); t.ponto(x1, y, LINHA)
+        for x in range(18, 23): t.ponto(x, 23, LINHA)
+        t.ponto(29, 23, LINHA); t.ponto(24, 22, branco)
+    if v.get("barba"):
+        for x in range(23, 31): t.ponto(x, 33, cab[1])
+        for x in range(25, 30): t.ponto(x, 28, cab[1])
+
+    if estilo == "black":
+        t.colar(tufos([(18, 14, 5), (24, 13.5, 4.6), (29, 15, 3.4)], cab, 8), None)
+    elif estilo == "cacheado":
+        t.colar(tufos([(16, 15, 5), (22, 12, 5.6), (28, 13, 5), (31, 16, 3.2), (15, 20, 3.4)], cab, 6))
+    elif estilo == "longo":
+        t.colar(tufos([(16, 14, 6), (22, 11.5, 6), (28, 13, 4.6), (14, 21, 4.4), (15, 28, 3.6)], cab, 9))
+    elif estilo == "curto":
+        topo = capsula((19, 17), (27, 17), 6.4, 5, cab)
+        capsula((15, 18), (15, 22), 3.4, 2, cab, topo)
+        t.colar(topo)
+    elif estilo == "rabo":
+        topo = capsula((20, 17), (26, 16.5), 7.4, 6, cab)
+        capsula((14, 18), (16, 24), 3.4, 1.6, cab, topo)
+        capsula((25, 16), (32, 21), 3, 1, cab, topo)
+        for x in range(21, 27):
+            topo.pop((x, 21), None); topo.pop((x, 22), None)
+        t.colar(topo)
+        for x, y in ((18, 13), (19, 12), (20, 12), (21, 11), (22, 11), (28, 14), (29, 15), (30, 16)): t.ponto(x, y, cab[2])
+    if v.get("faixa"):
+        for x in range(12, 34):
+            for y, c in ((17, VERDE[2]), (18, VERDE[1]), (19, VERDE[0])):
+                if t.px[x, y][3]:
+                    t.ponto(x, y, c)
+    if v.get("bone"):
+        t.colar(capsula((17, 15), (27, 14.5), 6.8, 5.6, v["bone"]))
+        t.colar(capsula((28, 18), (38, 19), 1.8, 1.2, v["bone"]))
+        for x, y, c in ((26, 12, VERMELHO[1]), (27, 12, VERDE[1]), (28, 12, VERDE[1]), (26, 13, VERDE[1]),
+                        (27, 13, VERDE[1]), (26, 14, VERDE[1]), (27, 14, VERDE[1]), (28, 14, VERDE[1]), (26, 15, VERDE[1])):
+            t.ponto(x, y, c)
+    return t.im
+
+
+# ---------------------------------------------------------------- corpo
+LOGO = ("rgg", "gg.", "ggg", "gg.")
+POSE = dict(quadril=(0, -37), tronco=6, cabeca=3, pe_perto=(-13, -3), pe_longe=(13, -3), mao_perto=(11, -42),
+            mao_longe=(27, -61), pe_ang=(0, 0), balanco=0.0, humor="normal", item=None, efeito=None, fundo=None, costas=True)
+
+
+def desenhar(v, **mudancas):
+    p = {**POSE, **mudancas}
+    t = Tela()
+    P = lambda c: (CX + c[0], CHAO + c[1])
+    quadril = P(p["quadril"])
+    ombro = polar(quadril, p["tronco"], 25)
+    centro = polar(ombro, p["cabeca"], 11)
+    escuro = lambda s: [tuple(int(c * 0.72) for c in k[:3]) + (255,) for k in s]
+    camisa, punho, calca, pele = v["camisa"], v["punho"], v["calca"], v["pele"]
+    # braco e perna de tras: pele muito clara com a sombra normal parece de outra cor
+    pele_fundo = [tuple(int(c * v.get("sombra_pele", 0.72)) for c in k[:3]) + (255,) for k in pele]
+    manga = v.get("manga", camisa)
+    a = math.radians(p["tronco"])
+
+    def local(u, w):
+        """u = altura a partir do quadril; w = para a frente do peito."""
+        return quadril[0] + math.sin(a) * u + math.cos(a) * w, quadril[1] - math.cos(a) * u + math.sin(a) * w
+
+    def braco(mao, desloc, fundo):
+        f = escuro if fundo else (lambda s: s)
+        o = local(23, desloc)
+        cot, pul = dobra(o, P(mao), 13, 13, 1)
+        tom = pele_fundo if fundo else pele
+        t.colar(capsula(cot, pul, 3.4, 2.8, tom))
+        t.colar(capsula(pul, pul, 3.5, 3.5, tom))
+        t.colar(capsula(o, cot, 3.6, 3.5, tom))
+        k = 0.72
+        meio = (o[0] + (cot[0] - o[0]) * k, o[1] + (cot[1] - o[1]) * k)
+        ini = (o[0] + (cot[0] - o[0]) * (k - 0.14), o[1] + (cot[1] - o[1]) * (k - 0.14))
+        t.colar(capsula(ini, meio, 4.6, 4.8, f(punho)))
+        peca = capsula(o, ini, 5, 4.8, f(manga))
+        if v.get("estampa"): estampar(peca, f(manga), v["estampa"], f, o)
+        t.colar(peca)
+        return pul
+
+    def perna(pe, desloc, ang, fundo):
+        f = escuro if fundo else (lambda s: s)
+        q = (quadril[0] + desloc, quadril[1])
+        joe, tor = dobra(q, P(pe), 18, 17.5, -1)
+        if v["corte"] == "curta":
+            t.colar(capsula(joe, tor, 4.4, 3.2, pele_fundo if fundo else pele))
+            meia = (joe[0] + (tor[0] - joe[0]) * 0.66, joe[1] + (tor[1] - joe[1]) * 0.66)
+            t.colar(capsula(meia, tor, 3.7, 3.3, f(BRANCO)))
+            fim = (q[0] + (joe[0] - q[0]) * 0.72, q[1] + (joe[1] - q[1]) * 0.72)
+            t.colar(capsula(q, fim, 6.6, 6.4, f(calca)))
+        else:
+            peca = capsula(joe, tor, 5.2, 4.3, f(calca))
+            capsula(q, joe, 6.4, 5.4, f(calca), peca)
+            t.colar(peca)
+        # tenis
+        g = math.radians(ang)
+        calc = (tor[0] - 2.5 * math.cos(g), tor[1] - 2.5 * math.sin(g))
+        bico = (tor[0] + 8 * math.cos(g), tor[1] + 8 * math.sin(g) + 0.6)
+        t.colar(capsula(calc, bico, 3.3, 2.5, f(v["tenis"])))
+        for i in range(-4, 11):
+            t.ponto(tor[0] + i * math.cos(g) - math.sin(g) * 2.4, tor[1] + i * math.sin(g) + math.cos(g) * 2.4, f(BRANCO)[2])
+        for i in (2, 4):
+            t.ponto(tor[0] + i * math.cos(g), tor[1] - 2 + i * math.sin(g), f(v.get("cadarco", VERDE))[1])
+
+    # ---- de tras para a frente
+    if p["fundo"]: p["fundo"](t, P, atras=False)
+    if v["cabelo"] == "rabo":
+        ini = polar(centro, p["cabeca"] - 62, 9)
+        for i in range(1, 6):
+            fim = (ini[0] - 2.6, ini[1] + 3 + math.sin(p["balanco"] + i) * 1.3)
+            t.colar(capsula(ini, fim, 3.6 - i * 0.35, 3.3 - i * 0.4, v["cor_cabelo"]), LINHA)
+            ini = fim
+        t.colar(capsula(polar(centro, p["cabeca"] - 62, 8.6), polar(centro, p["cabeca"] - 62, 8.6), 2, 2, VERDE), None)
+    braco(p["mao_longe"], 5, True)
+    perna(p["pe_longe"], 3, p["pe_ang"][1], True)
+    if v.get("mochila") and p["costas"]:
+        t.colar(capsula(local(20, -11), local(7, -12), 6, 6.6, v["mochila"]))
+        t.colar(capsula(local(9, -14), local(7, -14), 3, 3, [v["mochila"][0], v["mochila"][0], v["mochila"][1]]), None)
+    perna(p["pe_perto"], -3, p["pe_ang"][0], False)
+
+    # camiseta: pinta pixel a pixel no sistema do tronco, para girar sem furos
+    peca = {}
+    for y in range(int(quadril[1]) - 36, int(quadril[1]) + 36):
+        for x in range(int(quadril[0]) - 38, int(quadril[0]) + 38):
+            dx, dy = x - quadril[0], y - quadril[1]
+            u, w = math.sin(a) * dx - math.cos(a) * dy, math.cos(a) * dx + math.sin(a) * dy
+            if not -4.5 <= u <= 26.5:
+                continue
+            meia = 8.2 + max(0, 4 - abs(u - 19)) * 0.35 - max(0, u - 23) * 1.3
+            if abs(w) > meia:
+                continue
+            c = camisa[1]
+            if w < -meia * 0.45 or u < -2.6: c = camisa[0]
+            elif w > meia * 0.25 and u > 8: c = camisa[2]
+            if v.get("barra") and u < 7 + w * 0.35: c = v["barra"][1] if w > -meia * 0.45 else v["barra"][0]
+            if v.get("estampa"): c = (v["estampa"](u, w) or camisa)[camisa.index(c)]
+            peca[x, y] = c
+    for w in (-2, 0, 1):                                         # dobras do tecido
+        for u in (2, 3):
+            x, y = local(u + w, w * 2 - 1)
+            if (round(x), round(y)) in peca and not v.get("barra"): peca[round(x), round(y)] = camisa[0]
+    t.colar(peca)
+    if v.get("logo", True):
+        for i, linha in enumerate(LOGO):
+            for j, k in enumerate(linha):
+                if k != ".":
+                    t.ponto(*local(18 - i, 2 + j), v["cor_logo"] if v.get("cor_logo") else VERMELHO[1] if k == "r" else VERDE[1])
+        for j in range(3): t.ponto(*local(13, 2 + j), CINZA[1])
+    t.colar(capsula(local(24, 1), polar(ombro, p["cabeca"], 3.5), 3.4, 3.2, [pele[0], pele[0], pele[1]]))   # pescoco
+    for i in range(-5, 7):                                       # gola
+        x, y = local(24.4 - (0 if abs(i - 0.5) > 3.6 else 1), i * 0.9 + 0.6)
+        t.ponto(x, y, punho[1]); t.ponto(x, y + 1, punho[0])
+    if v.get("mochila"):
+        for u in range(8, 25): t.ponto(*local(u, -3.6 + (u - 16) * 0.05), v["mochila"][1]); t.ponto(*local(u, -4.6), v["mochila"][0])
+
+    # cabeca: so gira em quedas; em angulos pequenos fica inteira, mais nitida
+    folha = cabeca(v, p["humor"])
+    if abs(p["cabeca"]) > 14:
+        folha = folha.rotate(-p["cabeca"], Image.NEAREST, center=(23, 24))
+    ox, oy = round(centro[0] - 23), round(centro[1] - 24)
+    fp = folha.load()
+    for y in range(48):
+        for x in range(48):
+            if fp[x, y][3]: t.ponto(ox + x, oy + y, fp[x, y])
+
+    if p["efeito"]: p["efeito"](t, P, atras=True)
+    pul = braco(p["mao_perto"], -3, False)
+    if p["item"]: p["item"](t, pul, v)
+    if p["efeito"]: p["efeito"](t, P, atras=False)
+    return t.im
+
+
+# ---------------------------------------------------------------- itens e efeitos dos golpes
+def mochila_na_mao(ang):
+    def item(t, m, v):
+        c = polar(m, ang, 13)
+        lado = polar((0, 0), ang + 90, 1)
+        t.colar(capsula(m, polar(m, ang, 5), 1.4, 1.4, [v["mochila"][0]] * 3))
+        t.colar(capsula((c[0] - lado[0] * 2, c[1] - lado[1] * 2), (c[0] + lado[0] * 2, c[1] + lado[1] * 2), 9.5, 9.5, v["mochila"]))
+        b = polar(m, ang, 17)
+        t.colar(capsula((b[0] - lado[0] * 3, b[1] - lado[1] * 3), (b[0] + lado[0] * 3, b[1] + lado[1] * 3), 3.6, 3.6,
+                        [v["mochila"][0], v["mochila"][0], v["mochila"][2]]))
+    return item
+
+
+def livro(ang, tam=1.0, cores=VERDE, mao=True):
+    def item(t, m, v):
+        c, l = polar(m, ang, 6 * tam if mao else 0), polar((0, 0), ang + 90, 1)
+        n = polar((0, 0), ang, 1)
+        capa, folhas = {}, {}
+        for i in range(-28, 29):
+            for j in range(-18, 19):
+                u, w = i / 3, j / 3
+                x, y = round(c[0] + (n[0] * w + l[0] * u) * tam), round(c[1] + (n[1] * w + l[1] * u) * tam)
+                capa[x, y] = cores[1] if w > -3 else cores[2]
+                if 5 < u < 9 and abs(w) < 5: folhas[x, y] = BRANCO[1 if (x + y) % 2 else 0]
+        t.colar(capa); t.colar(folhas, None)
+        if mao: t.colar(capsula(m, m, 2.8, 2.8, v["pele"]))
+    return item
+
+
+def bola_na_mao(tam=8):
+    return lambda t, m, v: bola(t, m[0] + 5, m[1] - 4, tam)
+
+
+def bola(t, x, y, r):
+    """Bola de basquete."""
+    peca = capsula((x, y), (x, y), r, r, LARANJA)
+    for a, b in list(peca):
+        dx, dy = a - round(x), b - round(y)
+        if dx == 0 or dy == 0 or abs(abs(dx) - r * 0.95 + dy * dy / (r * 2.2)) < 0.5: peca[a, b] = LARANJA[0]
+    t.colar(peca)
+
+
+def flor(t, c, r=4.6):
+    t.colar(capsula(c, c, r, r, VERMELHO))
+    for x, y in ((0, 0), (1, 0), (1, -1), (-1, 1), (-2, 0), (-2, -1), (0, -3), (2, 2)): t.ponto(c[0] + x, c[1] + y, VERMELHO[0])
+
+
+def rosa(ang):
+    def item(t, m, v):
+        t.colar(capsula(m, polar(m, ang, 17), 0.9, 0.9, VERDE))
+        f = polar(m, ang, 9)
+        t.colar(capsula(f, polar(f, ang + 60, 4), 1.7, 0.7, VERDE))
+        flor(t, polar(m, ang, 20), 5.4)
+    return item
+
+
+def buque(ang):
+    def item(t, m, v):
+        t.colar(capsula(m, polar(m, ang, 14), 2.6, 9, BRANCO))
+        for g, d in ((-32, 21), (32, 21), (0, 25), (-14, 17), (16, 17)): flor(t, polar(m, ang + g, d))
+    return item
+
+
+def carimbo(ang):
+    def item(t, m, v):
+        c, l = polar(m, ang, 15), polar((0, 0), ang + 90, 1)
+        t.colar(capsula(polar(m, ang, -3), polar(m, ang, 9), 3.4, 2.6, BEGE))
+        t.colar(capsula((c[0] - l[0] * 9, c[1] - l[1] * 9), (c[0] + l[0] * 9, c[1] + l[1] * 9), 4.6, 4.6, ROXO))
+        t.colar(capsula(m, m, 2.8, 2.8, v["pele"]))
+    return item
+
+
+def megafone(ang):
+    def item(t, m, v):
+        t.colar(capsula(polar(m, ang, -4), polar(m, ang, 15), 3, 8.5, BRANCO))
+        b, l = polar(m, ang, 19), polar((0, 0), ang + 90, 1)
+        t.colar(capsula((b[0] - l[0] * 8, b[1] - l[1] * 8), (b[0] + l[0] * 8, b[1] + l[1] * 8), 2.2, 2.2, ROXO))
+        t.colar(capsula(m, m, 2.8, 2.8, v["pele"]))
+    return item
+
+
+def guitarra(ang, tocando=False):
+    """tocando: a mao fica nas cordas; senao, segura pelo braco para bater."""
+    def item(t, m, v):
+        o = polar(m, ang, -30) if tocando else m
+        P = lambda d: polar(o, ang, d)
+        if tocando: o = polar(m, ang + 180, -34); ang2 = ang + 180; P = lambda d: polar(o, ang2, d)
+        t.colar(capsula(P(-6), P(-2), 2.6, 2.2, PRETO))
+        t.colar(capsula(P(-2), P(24), 1.5, 1.5, BEGE))
+        t.colar({**capsula(P(27), P(27), 7, 7, VERMELHO), **capsula(P(36), P(36), 9, 9, VERMELHO)})
+        t.colar(capsula(P(28), P(35), 2, 2.6, BRANCO), None)
+        t.colar(capsula(m, m, 2.8, 2.8, v["pele"]))
+    return item
+
+
+def garrafa(ang, tam=1.0):
+    def item(t, m, v):
+        t.colar(capsula(polar(m, ang, 20 * tam), polar(m, ang, 22 * tam), 2.8 * tam, 2.6 * tam, PRETO))
+        t.colar(capsula(polar(m, ang, 2 * tam), polar(m, ang, 16 * tam), 4.4 * tam, 4.4 * tam, ACO))
+        t.colar(capsula(m, m, 2.8, 2.8, v["pele"]))
+    return item
+
+
+def arco(cx, cy, raio, g0, g1, grosso, paleta):
+    """Rastro em meia-lua do golpe, no sentido g0 -> g1."""
+    def efeito(t, P, atras):
+        if atras: return
+        o = P((cx, cy))
+        for k, c in enumerate(paleta):
+            g = g0
+            while abs(g - g1) > 1:
+                f = (g - g0) / (g1 - g0)
+                esp = grosso * math.sin(math.pi * min(1, f * 0.75 + 0.12)) * (1 - k * 0.32)
+                for e in range(int(esp * 2)):
+                    x, y = polar(o, g, raio - k * 0.8 - e / 2)
+                    t.ponto(x, y, c)
+                g += 0.9 if g1 > g0 else -0.9
+    return efeito
+
+
+def impacto(x, y, tam, paleta):
+    """Estrela de pancada na ponta do golpe."""
+    def efeito(t, P, atras):
+        if atras: return
+        ox, oy = P((x, y))
+        for k, c in enumerate(paleta):
+            r = tam * (1 - k * 0.3)
+            for i in range(-int(r), int(r) + 1):
+                for j in range(-int(r), int(r) + 1):
+                    d, g = math.hypot(i, j), math.atan2(j, i)
+                    if d <= r * (0.55 + 0.45 * abs(math.cos(g * 3 + 0.3)) ** 2): t.ponto(ox + i, oy + j, c)
+    return efeito
+
+
+def frente(desenhar_peca):
+    """Transforma um desenho simples em efeito, na frente do corpo."""
+    return lambda t, P, atras: None if atras else desenhar_peca(t, P)
+
+
+def poeira(x, tam=5):
+    return frente(lambda t, P: [t.colar(capsula(P((x + i * tam * 1.7, -tam * 0.4 - (i == 0) * 2)), P((x + i * tam * 1.7, -tam * 0.4)), tam * k, tam * k, BEGE))
+                                for i, k in ((-1.4, 0.7), (1.4, 0.7), (-0.6, 1), (0.6, 1))])
+
+
+def risco(x0, x1, ys, paleta):
+    """Linhas de velocidade na horizontal."""
+    return frente(lambda t, P: [t.ponto(*P((x, y + k)), paleta[(i + k) % 3]) for i, y in enumerate(ys) for x in range(x0 + i * 5 % 13, x1 - i * 7 % 11) for k in (0, 1)])
+
+
+def aura(r, paleta, giro=0):
+    """Raios em volta do corpo: o especial esta carregando."""
+    def efeito(t, P, atras):
+        if atras: return
+        for i in range(18):
+            g = i * 20 + giro
+            for e in range(9 if i % 2 else 5):
+                x, y = polar(P((0, -44)), g, r + e)
+                for k in (0, 1): t.ponto(x + k, (y - P((0, -44))[1]) * 1.12 + P((0, -44))[1], paleta[min(2, e // 3)])
+    return efeito
+
+
+def anel(raio, y, grosso, paleta, metade):
+    """Giro em volta do corpo. metade 1 = parte da frente, -1 = parte de tras."""
+    def efeito(t, P, atras):
+        if atras: return
+        for k, c in enumerate(paleta):
+            for g in range(0, 180):
+                a = math.radians(g)
+                for e in range(max(1, int(grosso * math.sin(a) * (1 - k * 0.3)) + 1)):
+                    t.ponto(*P((math.cos(a) * (raio - k), y + metade * math.sin(a) * raio * 0.26 + e - grosso * (1 - k * 0.3) / 2)), c)
+    return efeito
+
+
+def livros_no_ar(*lista):
+    return frente(lambda t, P: [livro(g, 0.95, c, mao=False)(t, P((x, y)), None) for x, y, g, c in lista])
+
+
+def bola_no_ar(x, y, r):
+    return frente(lambda t, P: bola(t, *P((x, y)), r))
+
+
+def petalas(semente, n, x0, x1, y0, y1):
+    """Petalas soltas no ar."""
+    rnd = random.Random(semente)
+    pos = [(rnd.uniform(x0, x1), rnd.uniform(y0, y1), rnd.choice((1.5, 1.9, 2.3)), rnd.uniform(0, 180)) for _ in range(n)]
+    return frente(lambda t, P: [t.colar(capsula(P((x, y)), polar(P((x, y)), g, 2.4), r, r * 0.7, VERMELHO)) for x, y, r, g in pos])
+
+
+def ondas(x, y, raios, paleta, abre=38):
+    """Ondas de som saindo para a frente."""
+    def efeito(t, P):
+        for r in raios:
+            for i in range(int(abre * 2 / 0.7)):
+                for e, c in enumerate((0, 1, 2, 1, 0)): t.ponto(*polar(P((x, y)), 90 - abre + i * 0.7, r + e), paleta[c])
+    return frente(efeito)
+
+
+def jato(x0, x1, y, r, semente):
+    """Jato de agua com respingos."""
+    rnd = random.Random(semente)
+    gotas = [(rnd.uniform(x0 + 15, x1 + 14), y + rnd.uniform(-2.4, 2.4) * r, rnd.uniform(1.2, 2.4)) for _ in range(12)]
+    return frente(lambda t, P: [t.colar(capsula(P((x0, y)), P((x1, y + 3)), 2.4, r, AGUA)), t.colar(capsula(P((x0 + 6, y - 1)), P((x1 - 4, y)), 0.8, r * 0.4, [AGUA[2]] * 3), None)]
+                  + [t.colar(capsula(P((a, b)), P((a, b)), c, c, AGUA)) for a, b, c in gotas])
+
+
+def virar(im):
+    """Espelha o quadro sem tirar o corpo do lugar."""
+    novo = Image.new("RGBA", im.size)
+    novo.paste(im.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (2 * CX - LARG + 1, 0))
+    return novo
+
+
+def juntar(*efeitos):
+    return lambda t, P, atras: [e(t, P, atras=atras) for e in efeitos]
+
+
+RASTRO = [cor("#f2a93b"), cor("#ffe07a"), cor("#fffbe6")]
+RASTRO_ROSA = [cor("#d8404a"), cor("#ff9bb0"), cor("#fff0f3")]
+RASTRO_ROXO = [cor("#5b38b0"), cor("#b79bff"), cor("#f7f2ff")]
+RASTRO_AGUA = [cor("#2c6fc0"), cor("#8fd0ff"), cor("#f2fbff")]
+RASTRO_SANGUE = [cor("#7d1030"), cor("#e03a5a"), cor("#ffd0d8")]
+RASTRO_VERDE = [cor("#2f9e4f"), cor("#9be36a"), cor("#f6ffe0")]
+RASTRO_PRATA = [cor("#7f93b8"), cor("#d3def2"), cor("#ffffff")]
+
+
+# ---------------------------------------------------------------- golpes: 6 quadros, acerta no 3o ou 4o
+def golpe_mochila(d):
+    b = dict(humor="bravo", costas=False)
+    return [d(quadril=(-4, -36), tronco=-6, mao_perto=(-20, -66), mao_longe=(18, -62), item=mochila_na_mao(-60), **b),
+            d(quadril=(-7, -35), tronco=-14, mao_perto=(-20, -84), mao_longe=(12, -66), item=mochila_na_mao(-25), balanco=1, **b),
+            d(quadril=(4, -35), tronco=10, pe_perto=(-18, -3), pe_longe=(22, -3), mao_perto=(20, -88), mao_longe=(4, -52), item=mochila_na_mao(35), balanco=2,
+              efeito=arco(0, -52, 58, -30, 50, 9, RASTRO), **b),
+            d(quadril=(12, -33), tronco=26, pe_perto=(-18, -3), pe_longe=(28, -3), mao_perto=(47, -50), mao_longe=(0, -46), item=mochila_na_mao(100), balanco=3,
+              efeito=juntar(arco(4, -52, 72, 10, 112, 10, RASTRO)), **b),
+            d(quadril=(12, -32), tronco=30, pe_perto=(-18, -3), pe_longe=(28, -3), mao_perto=(42, -34), mao_longe=(0, -44), item=mochila_na_mao(130), balanco=4, **b),
+            d(quadril=(4, -36), tronco=12, pe_longe=(18, -3), mao_perto=(22, -40), item=mochila_na_mao(170), balanco=5, **b)]
+
+
+def golpe_chute(d):
+    b = dict(humor="bravo")
+    return [d(quadril=(-2, -36), tronco=-4, pe_longe=(8, -3), mao_perto=(10, -58), mao_longe=(20, -62), **b),
+            d(quadril=(0, -37), tronco=-12, pe_perto=(14, -26), pe_longe=(4, -3), pe_ang=(20, 0), mao_perto=(-8, -56), mao_longe=(18, -62), balanco=1, **b),
+            d(quadril=(6, -38), tronco=-28, pe_perto=(42, -56), pe_longe=(2, -3), pe_ang=(-55, 0), mao_perto=(-20, -52), mao_longe=(10, -66), balanco=2,
+              efeito=juntar(arco(6, -40, 50, 150, 66, 9, RASTRO), impacto(54, -64, 12, RASTRO)), **b),
+            d(quadril=(6, -38), tronco=-30, pe_perto=(41, -60), pe_longe=(2, -3), pe_ang=(-60, 0), mao_perto=(-22, -50), mao_longe=(8, -66), balanco=3,
+              efeito=impacto(53, -68, 8, RASTRO), **b),
+            d(quadril=(2, -37), tronco=-14, pe_perto=(20, -30), pe_longe=(2, -3), pe_ang=(10, 0), mao_perto=(-6, -54), mao_longe=(18, -62), balanco=4, **b),
+            d(balanco=5, **b)]
+
+
+def golpe_com(item, rastro):
+    """Golpe rapido com um objeto na mao: item(angulo) desenha o objeto."""
+    def golpe(d):
+        b = dict(humor="bravo")
+        return [d(quadril=(-3, -36), tronco=0, mao_perto=(-10, -52), mao_longe=(22, -60), item=item(-40), **b),
+                d(quadril=(-6, -35), tronco=-10, mao_perto=(-22, -62), mao_longe=(22, -62), item=item(-60), balanco=1, **b),
+                d(quadril=(10, -34), tronco=20, pe_perto=(-18, -3), pe_longe=(26, -3), mao_perto=(45, -64), mao_longe=(2, -50), item=item(90), balanco=2,
+                  efeito=juntar(arco(6, -54, 60, -35, 88, 10, rastro), impacto(64, -64, 9, rastro)), **b),
+                d(quadril=(11, -34), tronco=22, pe_perto=(-18, -3), pe_longe=(27, -3), mao_perto=(46, -60), mao_longe=(2, -48), item=item(95), balanco=3,
+                  efeito=impacto(65, -60, 6, rastro), **b),
+                d(quadril=(8, -35), tronco=16, pe_longe=(23, -3), mao_perto=(36, -48), mao_longe=(6, -50), item=item(110), balanco=4, **b),
+                d(quadril=(2, -37), tronco=8, mao_perto=(18, -50), item=item(60), balanco=5, **b)]
+    return golpe
+
+
+def golpe_soco(d):
+    b = dict(humor="bravo")
+    return [d(quadril=(-3, -35), tronco=-2, mao_perto=(-12, -50), mao_longe=(24, -62), **b),
+            d(quadril=(-7, -33), tronco=-10, mao_perto=(-22, -50), mao_longe=(20, -62), balanco=1, **b),
+            d(quadril=(12, -33), tronco=26, pe_perto=(-20, -3), pe_longe=(28, -3), mao_perto=(50, -58), mao_longe=(0, -52), balanco=2,
+              efeito=impacto(60, -58, 14, RASTRO), **b),
+            d(quadril=(13, -33), tronco=27, pe_perto=(-20, -3), pe_longe=(29, -3), mao_perto=(51, -58), mao_longe=(0, -52), balanco=3,
+              efeito=impacto(62, -58, 9, RASTRO), **b),
+            d(quadril=(9, -34), tronco=18, pe_perto=(-18, -3), pe_longe=(24, -3), mao_perto=(38, -56), mao_longe=(6, -54), balanco=4, **b),
+            d(quadril=(2, -36), tronco=8, mao_perto=(20, -56), balanco=5, **b)]
+
+
+# ---------------------------------------------------------------- golpes fortes: 6 quadros, acertam no 4o
+def forte_mochila(d):
+    b = dict(humor="bravo", costas=False)
+    fim = dict(quadril=(12, -29), tronco=38, cabeca=18, pe_perto=(-20, -3), pe_longe=(30, -3), mao_perto=(45, -34), mao_longe=(39, -38), item=mochila_na_mao(128))
+    return [d(quadril=(-4, -34), tronco=-8, mao_perto=(-20, -62), mao_longe=(10, -58), item=mochila_na_mao(-60), **b),
+            d(quadril=(-5, -35), tronco=-14, mao_perto=(-14, -86), mao_longe=(2, -88), item=mochila_na_mao(-18), balanco=1, **b),
+            d(quadril=(0, -42), tronco=-4, pe_perto=(-14, -9), pe_longe=(15, -12), pe_ang=(25, 0), mao_perto=(6, -93), mao_longe=(12, -91), item=mochila_na_mao(14), balanco=2, **b),
+            d(**fim, balanco=3, efeito=juntar(arco(4, -48, 74, -5, 118, 12, RASTRO), impacto(60, -9, 16, RASTRO), poeira(60, 6)), **b),
+            d(**fim, balanco=4, efeito=poeira(62, 8), **b),
+            d(quadril=(4, -35), tronco=14, pe_longe=(18, -3), mao_perto=(20, -38), item=mochila_na_mao(165), balanco=5, **b)]
+
+
+def forte_voadora(d):
+    b = dict(humor="bravo")
+    ar = dict(quadril=(8, -52), tronco=-34, cabeca=-6, pe_perto=(46, -50), pe_longe=(8, -30), pe_ang=(-12, 30), mao_perto=(-24, -64), mao_longe=(4, -84))
+    return [d(quadril=(-3, -32), tronco=10, mao_perto=(-12, -44), mao_longe=(18, -50), **b),
+            d(quadril=(-4, -28), tronco=20, mao_perto=(-22, -44), mao_longe=(20, -40), balanco=1, efeito=poeira(-12, 4), **b),
+            d(quadril=(2, -48), tronco=-6, pe_perto=(16, -30), pe_longe=(-8, -20), pe_ang=(0, 40), mao_perto=(-12, -62), mao_longe=(18, -74), balanco=2, **b),
+            d(**ar, balanco=3, efeito=juntar(risco(-46, -16, (-58, -44, -34), RASTRO), impacto(56, -51, 16, RASTRO)), **b),
+            d(**ar, balanco=4, efeito=impacto(57, -51, 10, RASTRO), **b),
+            d(quadril=(4, -33), tronco=12, mao_perto=(-2, -42), mao_longe=(24, -50), balanco=5, efeito=poeira(4, 4), **b)]
+
+
+def forte_com(item, rastro):
+    """Golpe forte de cima para baixo com um objeto grande."""
+    def forte(d):
+        b = dict(humor="bravo")
+        fim = dict(quadril=(11, -30), tronco=34, cabeca=16, pe_perto=(-20, -3), pe_longe=(29, -3), mao_perto=(47, -42), mao_longe=(41, -46), item=item(112))
+        return [d(quadril=(-3, -35), tronco=-4, mao_perto=(-14, -58), mao_longe=(12, -56), item=item(-50), **b),
+                d(quadril=(-5, -35), tronco=-14, mao_perto=(-14, -86), mao_longe=(0, -88), item=item(-20), balanco=1, **b),
+                d(quadril=(0, -41), tronco=-2, pe_perto=(-14, -8), pe_longe=(15, -10), pe_ang=(25, 0), mao_perto=(8, -92), mao_longe=(14, -90), item=item(12), balanco=2, **b),
+                d(**fim, balanco=3, efeito=juntar(arco(4, -50, 72, -5, 104, 12, rastro), impacto(66, -30, 16, rastro)), **b),
+                d(**fim, balanco=4, efeito=impacto(68, -28, 9, rastro), **b),
+                d(quadril=(4, -36), tronco=12, pe_longe=(18, -3), mao_perto=(24, -42), item=item(130), balanco=5, **b)]
+    return forte
+
+
+def forte_gancho(d):
+    b = dict(humor="bravo")
+    alto = dict(quadril=(10, -46), tronco=-6, cabeca=-10, pe_perto=(-4, -12), pe_longe=(17, -8), pe_ang=(30, 10), mao_perto=(29, -94), mao_longe=(-4, -50))
+    return [d(quadril=(-2, -33), tronco=6, mao_perto=(-10, -44), mao_longe=(22, -60), **b),
+            d(quadril=(0, -27), tronco=22, mao_perto=(-8, -28), mao_longe=(28, -50), balanco=1, **b),
+            d(quadril=(6, -29), tronco=20, pe_longe=(20, -3), mao_perto=(20, -26), mao_longe=(26, -52), balanco=2, efeito=poeira(-10, 4), **b),
+            d(**alto, balanco=3, efeito=juntar(arco(6, -58, 46, 140, 28, 11, RASTRO), impacto(34, -100, 16, RASTRO)), **b),
+            d(**alto, balanco=4, efeito=impacto(34, -104, 10, RASTRO), **b),
+            d(quadril=(3, -34), tronco=8, mao_perto=(18, -58), balanco=5, efeito=poeira(4, 4), **b)]
+
+
+# ---------------------------------------------------------------- especiais: 8 quadros, acertam no 5o
+def carga(d, paleta, **pose):
+    """Os dois primeiros quadros de todo especial."""
+    p = {**dict(quadril=(-2, -33), tronco=2, mao_perto=(4, -52), mao_longe=(16, -54), humor="bravo"), **pose}
+    return [d(**p, fundo=aura(44, paleta)), d(**p, balanco=1, fundo=aura(52, paleta, 10))]
+
+
+def especial_furacao(d):
+    b = dict(humor="bravo", costas=False)
+    def giro(k, raio, grosso, ao_contrario=False, bate=0):
+        fim = [anel(raio, -50, grosso, RASTRO, 1), anel(raio * 0.8, -30, grosso * 0.6, RASTRO, 1)]
+        if bate: fim += [impacto(raio - 4, -50, bate, RASTRO)]
+        im = lambda f: d(quadril=(0, -38), tronco=4, pe_perto=(-8, -3), pe_longe=(9, -5), pe_ang=(0, 20), mao_perto=(24, -58), mao_longe=(-20, -60), item=mochila_na_mao(92),
+                         balanco=k * 2, fundo=juntar(anel(raio, -50, grosso, RASTRO, -1), anel(raio * 0.8, -30, grosso * 0.6, RASTRO, -1)), efeito=f, **b)
+        return virar(im(juntar(*fim[:2]))) if ao_contrario else im(juntar(*fim))
+    return carga(d, RASTRO, mao_perto=(-16, -50), item=mochila_na_mao(-110), costas=False) + [
+        giro(1, 56, 5, True), giro(2, 72, 7), giro(3, 88, 9, bate=17), giro(4, 90, 8, True), giro(5, 74, 5),
+        d(quadril=(0, -35), tronco=12, cabeca=10, mao_perto=(18, -36), item=mochila_na_mao(170), costas=False)]
+
+
+# ---- Gabz: livro, trombada de quadril e coracoes-morcego
+def palma(t, m, v):
+    """Mao aberta, com os dedos para cima."""
+    pele = v["pele"]
+    peca = capsula(m, (m[0], m[1] - 2), 3.6, 3.4, pele)
+    for i in range(4): capsula((m[0] - 2.7 + i * 1.8, m[1] - 4), (m[0] - 3.1 + i * 2.1, m[1] - 9 - (i in (1, 2)) * 1.4), 0.9, 0.8, pele, peca)
+    capsula((m[0] - 3, m[1]), (m[0] - 5.4, m[1] - 3), 1, 0.9, pele, peca)
+    t.colar(peca)
+    for i in range(3):
+        for k in range(4): t.ponto(m[0] - 1.9 + i * 1.95, m[1] - 5 - k, pele[0])
+
+
+def coracao(x, y, r, paleta=RASTRO_SANGUE):
+    def efeito(t, P):
+        ox, oy = P((x, y)); peca = {}
+        for i in range(-int(r * 1.5), int(r * 1.5) + 1):
+            for j in range(-int(r * 1.5), int(r * 1.5) + 1):
+                a, b = i / r, -j / r + 0.15
+                if (a * a + b * b - 1) ** 3 - a * a * b ** 3 <= 0: peca[round(ox + i), round(oy + j)] = paleta[2 if i < -r * 0.25 and j < -r * 0.3 else 1 if j < r * 0.45 else 0]
+        t.colar(peca)
+    return frente(efeito)
+
+
+def morcego(x, y, r, asa=0, morde=False):
+    """Coracao com asas de morcego e presas. asa: 1 = para cima, -1 = para baixo."""
+    def asas(t, P):
+        ox, oy = P((x, y)); peca = {}
+        for lado in (-1, 1):
+            for k in range(int(r * 2.1)):
+                alto = r * (1.15 - k / (r * 2.6)) - (k % 5 == 4) * 1.6
+                topo = oy - asa * k * 0.45 - r * 0.35
+                for e in range(max(1, int(alto))): peca[round(ox + lado * (r * 0.7 + k)), round(topo + e)] = cor("#3a1230") if e else cor("#6e2a5c")
+        t.colar(peca)
+    def presas(t, P):
+        ox, oy = P((x, y))
+        for lado in (-1, 1):
+            t.ponto(ox + lado * 2, oy - r * 0.25, BRANCO[2]); t.ponto(ox + lado * 3, oy - r * 0.25, BRANCO[2])
+            for k in range(3 if morde else 2): t.ponto(ox + lado * 2, oy + r * 0.25 + k, BRANCO[2])
+    return juntar(frente(asas), coracao(x, y, r), frente(presas))
+
+
+def dentada(x, y, r, abre):
+    """Duas fileiras de dentes que se fecham no lugar da mordida. abre = distancia entre elas."""
+    def dentes(t, P):
+        ox, oy = P((x, y))
+        for lado in (-1, 1):
+            peca = {}
+            for i in range(-r, r + 1):
+                arco = (1 - (i / (r + 1)) ** 2) * r * 0.5
+                presa = 7 if abs(abs(i) - r * 0.55) < 1.6 else 5 if abs(abs(i) - r * 0.55) < 2.6 else 2 + (i % 3 == 0)
+                for k in range(-2, presa): peca[round(ox + i), round(oy + lado * (abre + arco * 0.6 - k + 3))] = VERMELHO[1] if k < 0 else BRANCO[2] if k < presa - 1 else BRANCO[1]
+            t.colar(peca)
+    return frente(dentes)
+
+
+def gotas(semente, n, x, y):
+    rnd = random.Random(semente)
+    pos = [(x + rnd.uniform(-12, 12), y + rnd.uniform(-4, 24), rnd.uniform(0.9, 1.7)) for _ in range(n)]
+    return frente(lambda t, P: [t.colar(capsula(P((a, b - r)), P((a, b + r)), r * 0.6, r, tons("#7d1030", "#c42a48", "#ff8fa0"))) for a, b, r in pos])
+
+
+def espera_gabz(d):
+    """Balanca de leve o quadril, com a mao aberta em frente ao rosto."""
+    q = []
+    for i in range(8):
+        s = math.sin(2 * math.pi * i / 8)
+        q.append(d(quadril=(s * 2.6, -36.6 + abs(s) * 0.7), tronco=3 - s * 4, cabeca=2 + s * 2, mao_perto=(19 + s, -78 + abs(s)), mao_longe=(20 + s * 2, -42), item=palma, balanco=2 * math.pi * i / 8))
+    return q
+
+
+def risada(d):
+    """Comemora rindo: cabeca para tras, mao na barriga e os ombros pulando."""
+    q = []
+    for i in range(6):
+        s = abs(math.sin(math.pi * i / 3))
+        q.append(d(quadril=(-1, -36 + s * 1.4), tronco=-5 + s * 5, cabeca=-12 + s * 8, mao_perto=(11, -50 + s * 2), mao_longe=(18, -46 + s * 2), humor="riso", balanco=i))
+    return q
+
+
+def forte_quadrilada(d):
+    """Vira de costas e da uma trombada de quadril na altura da barriga."""
+    b = dict(humor="bravo")
+    bate = dict(quadril=(-22, -45), tronco=42, cabeca=6, pe_perto=(4, -9), pe_longe=(14, -13), pe_ang=(30, 20), mao_perto=(14, -60), mao_longe=(20, -66))
+    return [d(quadril=(-3, -33), tronco=10, mao_perto=(-6, -48), mao_longe=(22, -56), **b),
+            virar(d(quadril=(6, -31), tronco=16, mao_perto=(18, -44), mao_longe=(24, -52), balanco=1)),
+            virar(d(quadril=(-6, -42), tronco=28, pe_perto=(2, -10), pe_longe=(14, -8), pe_ang=(30, 10), mao_perto=(16, -56), mao_longe=(22, -62), balanco=2, efeito=poeira(8, 4))),
+            virar(d(**bate, balanco=3, efeito=juntar(risco(-26, 6, (-60, -44, -30), RASTRO), impacto(-38, -54, 17, RASTRO)))),
+            virar(d(**bate, balanco=4, efeito=impacto(-38, -56, 10, RASTRO))),
+            d(quadril=(1, -36), tronco=6, mao_perto=(17, -70), mao_longe=(16, -50), balanco=5, efeito=poeira(4, 4))]
+
+
+def especial_beixus(d):
+    """Segura o outro pela camisa, manda um beijinho no ar e da tres mordidas de vampiro no ombro."""
+    b = dict(humor="bravo")
+    segura = dict(quadril=(5, -34), tronco=12, pe_perto=(-15, -3), pe_longe=(20, -3), mao_perto=(38, -58), mao_longe=(36, -64))
+    morde = lambda x, tronco, cabeca, **m: d(**{**segura, "quadril": (x, -32), "tronco": tronco, "cabeca": cabeca, "mao_perto": (38, -48), "mao_longe": (38, -54)}, humor="mordida", **m)
+    return [d(quadril=(-2, -34), tronco=2, mao_perto=(12, -58), mao_longe=(18, -62), fundo=aura(44, RASTRO_SANGUE), **b),
+            d(quadril=(3, -35), tronco=10, pe_perto=(-13, -3), pe_longe=(19, -5), mao_perto=(32, -62), mao_longe=(34, -68), balanco=1, fundo=aura(52, RASTRO_SANGUE, 10), **b),
+            d(**segura, balanco=2, efeito=juntar(coracao(34, -86, 5), morcego(-30, -98, 5, -1))),
+            morde(0, -4, -14, balanco=3, efeito=juntar(coracao(48, -98, 4), morcego(-34, -106, 6, 1), dentada(56, -60, 10, 9))),
+            morde(12, 32, 20, balanco=4, efeito=juntar(morcego(-28, -110, 6, -1), impacto(56, -58, 12, RASTRO_SANGUE), dentada(56, -58, 10, 1), gotas(1, 4, 56, -52))),
+            morde(8, 24, 12, balanco=5, efeito=juntar(morcego(-24, -106, 6, 1), impacto(56, -55, 12, RASTRO_SANGUE), dentada(56, -55, 10, 4), gotas(2, 6, 56, -50))),
+            morde(13, 36, 24, balanco=6, efeito=juntar(morcego(-20, -110, 6, -1), impacto(57, -57, 15, RASTRO_SANGUE), dentada(57, -57, 11, 1), gotas(3, 9, 57, -50))),
+            d(quadril=(0, -36), tronco=2, mao_perto=(19, -73), mao_longe=(14, -46), balanco=7, efeito=juntar(morcego(-14, -114, 6, 1), coracao(38, -92, 4)))]
+
+
+# ---- Carol: espada de esgrima, que no especial vira arco e flecha
+OURO = tons("#b9791c", "#f2b93b", "#fff0a8")
+
+
+def lamina(t, a, b, luz=False):
+    """Lamina fina, com brilho em cima. luz: brilhando em dourado."""
+    t.colar(capsula(a, b, 1.5, 0.7, OURO if luz else ACO))
+    t.colar(capsula((a[0], a[1] - 0.6), (b[0], b[1] - 0.3), 0.5, 0.4, [OURO[2]] * 3 if luz else [BRANCO[2]] * 3), None)
+
+
+def espada(ang, luz=False):
+    def item(t, m, v):
+        guarda, l = polar(m, ang, 4), polar((0, 0), ang + 90, 1)
+        t.colar(capsula(polar(m, ang, -6), polar(m, ang, 3), 1.4, 1.4, VINHO))
+        lamina(t, guarda, polar(m, ang, 41), luz)
+        t.colar(capsula((guarda[0] - l[0] * 3.6, guarda[1] - l[1] * 3.6), (guarda[0] + l[0] * 3.6, guarda[1] + l[1] * 3.6), 1.7, 1.7, OURO))
+        t.colar(capsula(m, m, 2.8, 2.8, v["pele"]))
+    return item
+
+
+def brilho(x, y, r, paleta=None):
+    """Estrela de quatro pontas."""
+    def efeito(t, P):
+        ox, oy = P((x, y))
+        for k, c in enumerate(paleta or OURO):
+            tam = r * (1 - k * 0.3)
+            for i in range(-int(tam), int(tam) + 1):
+                for j in range(-int(tam), int(tam) + 1):
+                    if abs(i) ** 0.6 + abs(j) ** 0.6 <= tam ** 0.6: t.ponto(ox + i, oy + j, c)
+    return frente(efeito)
+
+
+def estocadas(ys, x0=44, x1=84):
+    """Varias laminas ao mesmo tempo, como se a espada estivesse em todo lugar."""
+    def efeito(t, P):
+        for i, (y, dy) in enumerate(ys):
+            a, b = P((x0 + i * 7 % 10, y)), P((x1 - i * 5 % 9, y + dy))
+            for k in range(41):
+                x, w = a[0] + (b[0] - a[0]) * k / 40, a[1] + (b[1] - a[1]) * k / 40
+                t.ponto(x, w, RASTRO_PRATA[2 if k > 26 else 1]); t.ponto(x, w + 1, RASTRO_PRATA[1 if k > 26 else 0])
+    return frente(efeito)
+
+
+def arco_de_luz(x, y, corda, raio=25):
+    """Arco dourado na mao da frente. corda = ate onde a corda esta puxada, ou None para solta."""
+    def efeito(t, P):
+        ox, oy = P((x, y)); peca = {}
+        curva = lambda g: (ox - 11 + math.cos(math.radians(g)) * 13, oy + math.sin(math.radians(g)) * raio)
+        for g in range(-84, 84, 4): capsula(curva(g), curva(g + 4), 1.7 - abs(g) / 90, 1.7 - abs(g) / 90, OURO, peca)
+        t.colar(peca)
+        meio = P((corda, y)) if corda is not None else (ox - 10, oy)
+        for ponta in (curva(-84), curva(84)):
+            for k in range(31): t.ponto(ponta[0] + (meio[0] - ponta[0]) * k / 30, ponta[1] + (meio[1] - ponta[1]) * k / 30, OURO[2])
+    return frente(efeito)
+
+
+def flecha(x0, x1, y):
+    def efeito(t, P):
+        a, b = P((x0, y)), P((x1, y))
+        lamina(t, a, (b[0] - 6, b[1]), True)
+        for lado in (-1, 1): t.colar(capsula((a[0] + 1, a[1]), (a[0] - 4, a[1] + lado * 3), 1.1, 0.8, OURO))
+        t.colar({(round(b[0] - k), round(b[1] + j)): OURO[2 if j < 0 else 1] for k in range(9) for j in range(-(k // 2), k // 2 + 1)})
+    return frente(efeito)
+
+
+def espera_carol(d):
+    """Corpo ereto, punho no quadril e o outro braco solto, respirando devagar."""
+    q = []
+    for i in range(8):
+        s = math.sin(2 * math.pi * i / 8)
+        q.append(d(quadril=(2, -37.2 + s * 0.5), tronco=-3 - s * 1.2, cabeca=4 + s, pe_perto=(-8, -3), pe_longe=(9, -3), mao_perto=(-8, -43 + s * 0.8), mao_longe=(17, -36 + s * 1.2), balanco=2 * math.pi * i / 8))
+    return q
+
+
+def golpe_estocadas(d):
+    """Tres estocadas rapidas: acerta no 3o, no 4o e no 5o quadro."""
+    b = dict(humor="bravo")
+    avanca = dict(quadril=(11, -33), tronco=17, pe_perto=(-20, -3), pe_longe=(28, -3), mao_longe=(-14, -66))
+    return [d(quadril=(-3, -35), tronco=-2, mao_perto=(2, -62), mao_longe=(-14, -74), item=espada(76), **b),
+            d(quadril=(-6, -33), tronco=-9, mao_perto=(-14, -62), mao_longe=(-20, -72), item=espada(88), balanco=1, **b),
+            d(**avanca, mao_perto=(45, -68), item=espada(86), balanco=2, efeito=juntar(estocadas(((-80, 4), (-56, -2), (-46, 3))), impacto(86, -66, 8, RASTRO_PRATA)), **b),
+            d(**{**avanca, "quadril": (8, -33), "tronco": 13}, mao_perto=(38, -58), item=espada(97), balanco=3, efeito=juntar(estocadas(((-84, 6), (-72, 2), (-42, -2))), impacto(80, -50, 8, RASTRO_PRATA)), **b),
+            d(**{**avanca, "quadril": (13, -32), "tronco": 20}, mao_perto=(48, -64), item=espada(90), balanco=4, efeito=juntar(estocadas(((-82, 2), (-74, 4), (-52, -3), (-44, 2))), impacto(88, -63, 13, RASTRO_PRATA)), **b),
+            d(quadril=(3, -36), tronco=8, mao_perto=(22, -52), mao_longe=(-6, -62), item=espada(70), balanco=5, **b)]
+
+
+def forte_espadada(d):
+    """Aponta a espada para o ceu e desce com tudo na cabeca do outro."""
+    b = dict(humor="bravo")
+    bate = dict(quadril=(11, -31), tronco=27, cabeca=8, pe_perto=(-20, -3), pe_longe=(28, -3), mao_longe=(-6, -54))
+    return [d(quadril=(-2, -34), tronco=4, mao_perto=(14, -44), mao_longe=(-14, -46), item=espada(50), **b),
+            d(quadril=(0, -37), tronco=-4, cabeca=-6, mao_perto=(12, -84), mao_longe=(-14, -42), item=espada(12), balanco=1, efeito=arco(2, -58, 62, 95, 14, 6, RASTRO_PRATA), **b),
+            d(quadril=(0, -39), tronco=-7, cabeca=-12, pe_perto=(-9, -3), pe_longe=(10, -3), mao_perto=(5, -96), mao_longe=(-15, -42), item=espada(0), balanco=2, efeito=brilho(5, -137, 11, RASTRO_PRATA), **b),
+            d(**bate, mao_perto=(43, -72), item=espada(98), balanco=3, efeito=juntar(arco(6, -56, 74, -6, 92, 11, RASTRO_PRATA), impacto(72, -70, 17, RASTRO)), **b),
+            d(**bate, mao_perto=(43, -58), item=espada(114), balanco=4, efeito=impacto(72, -56, 9, RASTRO), **b),
+            d(quadril=(4, -36), tronco=10, pe_longe=(18, -3), mao_perto=(23, -46), mao_longe=(-8, -46), item=espada(124), balanco=5, **b)]
+
+
+def especial_flecha(d):
+    """A espada vira uma flecha, brilha enquanto o arco puxa e dispara. O feixe e desenhado pelo jogo."""
+    b = dict(humor="bravo")
+    mira = dict(quadril=(-2, -35), tronco=-3, cabeca=3, pe_perto=(-18, -3), pe_longe=(18, -3), mao_longe=(36, -68))
+    pose = dict(quadril=(0, -36), tronco=0, mao_perto=(17, -62), mao_longe=(-10, -44))
+    return [d(**pose, item=espada(0), fundo=aura(44, RASTRO), **b),
+            d(**pose, item=espada(0, True), balanco=1, fundo=aura(52, RASTRO, 10), efeito=brilho(17, -104, 10), **b),
+            d(**{**mira, "mao_longe": (33, -68)}, mao_perto=(16, -68), balanco=2, fundo=aura(50, RASTRO, 5), efeito=juntar(flecha(14, 58, -68), arco_de_luz(33, -68, 14), brilho(36, -68, 15)), **b),
+            d(**mira, mao_perto=(-4, -69), balanco=3, fundo=aura(56, RASTRO, 14), efeito=juntar(arco_de_luz(36, -68, -3, 23), flecha(-3, 52, -68), brilho(52, -68, 11), brilho(20, -92, 5), brilho(26, -42, 4)), **b),
+            d(**mira, mao_perto=(-13, -70), balanco=4, efeito=juntar(arco_de_luz(36, -68, None, 27), impacto(46, -68, 17, OURO)), **b),
+            d(**mira, mao_perto=(-14, -68), balanco=5, efeito=juntar(arco_de_luz(36, -68, None, 26), impacto(46, -68, 11, OURO)), **b),
+            d(**mira, mao_perto=(-13, -66), balanco=6, efeito=juntar(arco_de_luz(36, -68, None, 26), brilho(48, -68, 7)), **b),
+            d(quadril=(0, -36), tronco=3, mao_perto=(16, -48), mao_longe=(22, -56), item=espada(64, True), balanco=7)]
+
+
+def especial_chutes(d):
+    b = dict(humor="bravo")
+    chute = lambda pe, ang, k, *ef: d(quadril=(6, -38), tronco=-28, pe_perto=pe, pe_longe=(2, -3), pe_ang=(ang, 0), mao_perto=(-20, -52), mao_longe=(10, -66), balanco=k, efeito=juntar(*ef), **b)
+    r = lambda ys: risco(20, 62, ys, RASTRO)
+    return carga(d, RASTRO, mao_perto=(8, -58), mao_longe=(22, -64)) + [
+        chute((43, -44), -20, 1, r((-62, -34)), impacto(54, -46, 9, RASTRO)),
+        chute((41, -62), -60, 2, r((-46, -34)), impacto(54, -46, 6, RASTRO), impacto(55, -70, 11, RASTRO)),
+        chute((44, -52), -40, 3, r((-72, -36)), impacto(60, -54, 20, RASTRO), impacto(50, -78, 8, RASTRO), impacto(52, -30, 8, RASTRO)),
+        chute((43, -40), -15, 4, r((-66, -54)), impacto(56, -40, 12, RASTRO), impacto(62, -62, 8, RASTRO)),
+        chute((41, -62), -60, 5, impacto(55, -70, 9, RASTRO)),
+        d(quadril=(2, -37), tronco=-6, pe_perto=(4, -14), pe_longe=(2, -3), mao_perto=(0, -54), mao_longe=(20, -62), **b)]
+
+
+def especial_livros(d):
+    capa, rastro = ROXO, RASTRO_ROXO
+    ergue = dict(quadril=(-2, -36), tronco=-6, cabeca=-8, mao_perto=(6, -92), mao_longe=(22, -84), humor="bravo", item=livro(0, 1.1, capa))
+    aponta = dict(quadril=(4, -35), tronco=12, pe_longe=(19, -3), mao_perto=(38, -66), mao_longe=(14, -52), humor="bravo", item=livro(80, 1.1, capa))
+    A, B, C, D = AZUL, LARANJA, BRANCO, VERDE
+    return carga(d, rastro, **{k: v for k, v in ergue.items() if k != "humor"}) + [
+        d(**ergue, balanco=2, efeito=livros_no_ar((48, -132, 20, A), (78, -124, -30, B), (104, -134, 50, C))),
+        d(**aponta, balanco=3, efeito=livros_no_ar((50, -96, 60, A), (80, -84, 10, B), (106, -100, 90, C), (66, -128, -20, D))),
+        d(**aponta, balanco=4, efeito=juntar(impacto(58, -46, 14, rastro), impacto(96, -40, 18, rastro), livros_no_ar((52, -56, 110, A), (82, -40, 50, B), (110, -62, 140, C), (72, -90, 30, D)))),
+        d(**aponta, balanco=5, efeito=juntar(impacto(74, -24, 13, rastro), livros_no_ar((54, -14, 160, A), (86, -10, 80, B), (112, -22, 190, C), (74, -48, 70, D)), poeira(94, 5))),
+        d(**aponta, balanco=6, efeito=juntar(livros_no_ar((56, -6, 180, A), (88, -6, 90, B), (114, -6, 184, C), (74, -14, 100, D)), poeira(76, 6))),
+        d(quadril=(1, -37), tronco=6, mao_perto=(20, -52), item=livro(60, 1.1, capa), efeito=livros_no_ar((56, -5, 180, A), (88, -5, 90, B), (114, -5, 184, C)))]
+
+
+def especial_rosas(d):
+    """Joga um punhado de rosas, e as petalas tomam conta da tela."""
+    oferece = dict(quadril=(6, -34), tronco=16, pe_perto=(-16, -3), pe_longe=(22, -3), mao_perto=(42, -62), mao_longe=(-2, -48), humor="bravo")
+    return carga(d, RASTRO_ROSA, mao_perto=(12, -56), item=buque(10)) + [
+        d(quadril=(-4, -34), tronco=-10, mao_perto=(-18, -72), mao_longe=(22, -60), item=buque(-40), humor="bravo", balanco=2, efeito=petalas(1, 6, -40, 10, -120, -70)),
+        d(**oferece, balanco=3, item=buque(80), efeito=juntar(arco(6, -56, 58, -40, 80, 10, RASTRO_ROSA), petalas(2, 12, 20, 90, -110, -20))),
+        d(**oferece, balanco=4, item=buque(90), efeito=juntar(ondas(30, -60, (46, 60), RASTRO_ROSA, 44), impacto(86, -60, 22, RASTRO_ROSA), petalas(3, 22, 30, 130, -120, -8))),
+        d(**oferece, balanco=5, item=buque(90), efeito=juntar(ondas(30, -60, (70, 84), RASTRO_ROSA, 40), petalas(4, 24, 40, 140, -112, -6))),
+        d(**oferece, balanco=6, item=rosa(80), efeito=petalas(5, 18, 40, 144, -70, -4)),
+        d(quadril=(1, -37), tronco=4, mao_perto=(20, -58), item=rosa(20), efeito=petalas(6, 10, 30, 140, -26, -3))]
+
+
+def especial_som(item, prepara, rastro, altura):
+    """Ondas de som: megafone ou guitarra."""
+    def especial(d):
+        firme = dict(quadril=(0, -34), tronco=-4, pe_perto=(-17, -3), pe_longe=(18, -3), humor="bravo", **prepara)
+        o = lambda *r: ondas(6, altura, r, rastro)
+        return carga(d, rastro, item=item, **prepara) + [
+            d(**firme, item=item, balanco=2, efeito=o(34)), d(**firme, item=item, balanco=3, efeito=o(40, 58)),
+            d(**firme, item=item, balanco=4, efeito=juntar(o(44, 64, 86, 108), impacto(98, altura, 18, rastro))),
+            d(**firme, item=item, balanco=5, efeito=juntar(o(62, 84, 106, 126), impacto(104, altura, 12, rastro))),
+            d(**firme, item=item, balanco=6, efeito=o(100, 124)), d(quadril=(0, -36), tronco=4, item=item, **prepara)]
+    return especial
+
+
+def especial_agua(d):
+    abre = dict(quadril=(4, -34), tronco=10, pe_perto=(-16, -3), pe_longe=(20, -3), mao_perto=(36, -58), mao_longe=(26, -52), humor="bravo", item=garrafa(90, 1.2))
+    return carga(d, RASTRO_AGUA, mao_perto=(14, -54), item=garrafa(10, 1.2)) + [
+        d(quadril=(-4, -34), tronco=-8, mao_perto=(-10, -70), mao_longe=(20, -60), item=garrafa(-20, 1.2), humor="bravo", balanco=2),
+        d(**abre, balanco=3, efeito=jato(64, 80, -58, 6, 1)), d(**abre, balanco=4, efeito=juntar(jato(64, 112, -58, 13, 2), impacto(112, -56, 20, RASTRO_AGUA))),
+        d(**abre, balanco=5, efeito=jato(64, 122, -57, 14, 3)), d(**abre, balanco=6, efeito=jato(66, 104, -52, 7, 4)),
+        d(quadril=(1, -37), tronco=6, mao_perto=(20, -48), item=garrafa(150, 1.2))]
+
+
+def especial_cesta(d):
+    b = dict(humor="bravo")
+    solta = dict(quadril=(6, -46), tronco=10, pe_perto=(-6, -14), pe_longe=(14, -8), pe_ang=(30, 10), mao_perto=(32, -84), mao_longe=(26, -74))
+    pousa = dict(quadril=(6, -34), tronco=18, pe_perto=(-14, -3), pe_longe=(20, -3), mao_perto=(36, -58), mao_longe=(24, -56))
+    return carga(d, RASTRO, mao_perto=(14, -46), mao_longe=(20, -48), item=bola_na_mao(9)) + [
+        d(quadril=(0, -30), tronco=12, mao_perto=(-8, -78), mao_longe=(6, -80), item=bola_na_mao(9), balanco=2, **b),
+        d(**solta, balanco=3, efeito=bola_no_ar(46, -88, 10), **b),
+        d(**pousa, balanco=4, efeito=juntar(risco(38, 74, (-68, -60, -52), RASTRO), impacto(88, -58, 21, RASTRO), bola_no_ar(82, -59, 12)), **b),
+        d(**pousa, balanco=5, efeito=juntar(risco(60, 98, (-64, -56), RASTRO), impacto(114, -56, 15, RASTRO), bola_no_ar(108, -56, 12)), **b),
+        d(**pousa, balanco=6, efeito=bola_no_ar(124, -30, 10), **b),
+        d(quadril=(2, -36), tronco=8, mao_perto=(16, -50), balanco=7, **b)]
+
+
+def especial_carregado(d):
+    """Modelo neutro, usado no kit de quem vai desenhar."""
+    b = dict(humor="bravo")
+    soco = dict(quadril=(13, -32), tronco=28, pe_perto=(-20, -3), pe_longe=(29, -3), mao_perto=(51, -58), mao_longe=(0, -52))
+    return carga(d, RASTRO) + [
+        d(quadril=(-7, -32), tronco=-12, mao_perto=(-24, -50), mao_longe=(20, -62), balanco=2, fundo=aura(56, RASTRO), **b),
+        d(quadril=(4, -33), tronco=12, pe_longe=(20, -3), mao_perto=(20, -56), mao_longe=(8, -54), balanco=3, **b),
+        d(**soco, balanco=4, efeito=juntar(risco(0, 44, (-74, -44), RASTRO), impacto(72, -58, 26, RASTRO)), **b),
+        d(**soco, balanco=5, efeito=impacto(74, -58, 18, RASTRO), **b),
+        d(quadril=(9, -34), tronco=18, pe_perto=(-18, -3), pe_longe=(24, -3), mao_perto=(38, -56), mao_longe=(6, -54), balanco=6, **b),
+        d(quadril=(2, -36), tronco=8, mao_perto=(20, -56), balanco=7, **b)]
+
+
+# ---------------------------------------------------------------- defesa: 2 quadros que se repetem
+def defesa_bracos(d):
+    return [d(quadril=(-5, -33 + i), tronco=-2, cabeca=8, pe_perto=(-16, -3), pe_longe=(12, -3), mao_perto=(17, -72 + i), mao_longe=(20, -66 + i), humor="bravo", balanco=i * 2) for i in range(2)]
+
+
+def defesa_mochila(d):
+    return [d(quadril=(-5, -33 + i), tronco=-2, cabeca=6, pe_perto=(-16, -3), pe_longe=(12, -3), mao_perto=(15, -70 + i), mao_longe=(20, -50 + i), humor="bravo", costas=False,
+              item=mochila_na_mao(145), balanco=i * 2) for i in range(2)]
+
+
+def defesa_livro(d):
+    return [d(quadril=(-5, -33 + i), tronco=-2, cabeca=6, pe_perto=(-16, -3), pe_longe=(12, -3), mao_perto=(19, -62 + i), mao_longe=(20, -52 + i), humor="bravo",
+              item=livro(84, 1.45, ROXO), balanco=i * 2) for i in range(2)]
+
+
+cantiga = lambda ang: livro(ang, 1.1, tons("#1c5a3c", "#2f8a58", "#f0bf3c"))      # capa verde e dourada
+mangas = lambda tam: lambda ang: livro(ang, tam, ROXO)
+BRANCA = dict(camisa=BRANCO, punho=VERDE, manga=BRANCO, barra=None)          # os tres modelos de uniforme
+LIMA = dict(camisa=BRANCO, punho=LIMAO, manga=LIMAO, barra=None)
+LIMA_CHEIA = {**LIMA, "barra": LIMAO}
+UNIFORMES = {"branca": BRANCA, "mangaverde": LIMA, "barraverde": LIMA_CHEIA}
+
+# Visual de cada integrante. Com foto ou cartaz na pasta do Drive: ze, vitor, carol, baiano e lucas.
+# Ainda sem referencia (visual provisorio): ana, gabz e kevyn.
+ALUNOS = {
+    "ze": dict(pele=PELES["parda"], cabelo="curto", cor_cabelo=CABELOS["preto"], bone=BRANCO, oculos=True, **LIMA, calca=JEANS, corte="longa", tenis=BRANCO,
+               golpe=golpe_com(rosa, RASTRO_ROSA), forte=forte_com(buque, RASTRO_ROSA), especial=especial_rosas, defesa=defesa_bracos),
+    "vitor": dict(pele=PELES["parda"], cabelo="curto", cor_cabelo=CABELOS["preto"], oculos=True, **LIMA_CHEIA, calca=PRETO, corte="longa", tenis=BRANCO,
+                  golpe=golpe_com(lambda ang: livro(ang, 0.9, BRANCO), RASTRO_ROXO), forte=forte_com(carimbo, RASTRO_ROXO),
+                  especial=especial_som(megafone(84), dict(mao_perto=(26, -72), mao_longe=(-6, -46)), RASTRO_ROXO, -72), defesa=defesa_bracos),
+    "carol": dict(pele=PELES["clara"], cabelo="longo", cor_cabelo=CABELOS["castanho"], oculos=True, **LIMA, calca=JEANS, corte="longa", tenis=VERMELHO, cadarco=BRANCO,
+                  golpe=golpe_estocadas, forte=forte_espadada, especial=especial_flecha, defesa=defesa_bracos, parado=espera_carol),
+    "baiano": dict(pele=PELES["morena"], cabelo="cacheado", cor_cabelo=CABELOS["preto"], oculos=True, **BRANCA, calca=JEANS, corte="longa", tenis=BRANCO,
+                   golpe=golpe_com(mangas(1.0), RASTRO_ROXO), forte=forte_com(mangas(1.45), RASTRO_ROXO), especial=especial_livros, defesa=defesa_livro),
+    "lucas": dict(pele=PELES["morena"], cabelo="curto", cor_cabelo=CABELOS["preto"], **BRANCA, calca=PRETO, corte="longa", tenis=PRETO, cadarco=BRANCO,
+                  golpe=golpe_com(guitarra, RASTRO), forte=forte_com(guitarra, RASTRO),
+                  especial=especial_som(guitarra(62, True), dict(mao_perto=(8, -44), mao_longe=(27, -66)), RASTRO, -56), defesa=defesa_bracos),
+    "ana": dict(pele=PELES["parda"], cabelo="rabo", cor_cabelo=CABELOS["preto"], **BRANCA, calca=CINZA, corte="longa", tenis=AZUL, cadarco=BRANCO,
+                golpe=golpe_com(garrafa, RASTRO_AGUA), forte=forte_com(lambda ang: garrafa(ang, 1.5), RASTRO_AGUA), especial=especial_agua, defesa=defesa_bracos),
+    "gabz": dict(pele=PELES["branca"], sombra_pele=0.86, cabelo="cacheado", cor_cabelo=CABELOS["preto"], nuca=CEREJA, **BRANCA, calca=PRETO, corte="curta", tenis=BRANCO,
+                 roupa=dict(camisa=PRETO, manga=PRETO, punho=PRETO, barra=None, cor_logo=BRANCO[1], calca=CARVAO, corte="longa", tenis=PRETO, cadarco=CINZA),
+                 golpe=golpe_com(cantiga, RASTRO_VERDE), forte=forte_quadrilada, especial=especial_beixus, defesa=defesa_bracos, parado=espera_gabz, vitoria=risada),
+    "kevyn": dict(pele=PELES["negra"], cabelo="black", cor_cabelo=CABELOS["preto"], **LIMA_CHEIA, calca=PRETO, corte="curta", tenis=VERDE, cadarco=BRANCO, faixa=True,
+                  golpe=golpe_soco, forte=forte_gancho, especial=especial_cesta, defesa=defesa_bracos),
+}
+
+
+# Outras roupas: cada uma troca so o que esta aqui e vai para img/<aluno>/<roupa>/.
+# Os nomes precisam bater com SKINS, em js/personagens.js.
+SKINS = {
+    **UNIFORMES,
+    "preta": dict(camisa=PRETO, manga=PRETO, punho=PRETO, barra=None, cor_logo=BRANCO[1], calca=CINZA),
+    "azul": dict(camisa=MARINHO, manga=MARINHO, punho=MARINHO, barra=None, cor_logo=BRANCO[2]),
+    "turquesa": dict(camisa=TURQUESA, manga=TURQUESA, punho=AZUL, barra=None, cor_logo=BRANCO[2]),
+    "vinho": dict(camisa=VINHO, manga=VINHO, punho=VINHO, barra=None, cor_logo=BRANCO[2]),
+    "salmao": dict(camisa=SALMAO, manga=SALMAO, punho=SALMAO, barra=None, cor_logo=BRANCO[2]),
+    "interclasse": dict(camisa=ROXO, manga=ROXO, punho=PRETO, barra=None, estampa=camuflado, cor_logo=BRANCO[2], calca=PRETO),
+}
+
+
+def tira(quadros, destino):
+    im = Image.new("RGBA", (LARG * len(quadros), ALT))
+    for i, q in enumerate(quadros):
+        im.paste(q, (i * LARG, 0))
+    im.save(destino, optimize=True)
+
+
+def branquear(im):
+    im = im.copy()
+    px = im.load()
+    for y in range(ALT):
+        for x in range(LARG):
+            if px[x, y][3]: px[x, y] = (255, 255, 255, 255)
+    return im
+
+
+# ---------------------------------------------------------------- iguais para todos
+def soco_comum(d):
+    """4 quadros, acerta no 2o."""
+    b = dict(humor="bravo")
+    bate = dict(quadril=(7, -35), tronco=15, pe_perto=(-16, -3), pe_longe=(21, -3), mao_perto=(43, -67), mao_longe=(4, -56))
+    return [d(quadril=(-2, -35), tronco=-2, mao_perto=(-8, -56), mao_longe=(24, -62), **b),
+            d(**bate, balanco=1, efeito=impacto(52, -67, 10, RASTRO), **b), d(**bate, balanco=2, **b),
+            d(quadril=(2, -36), tronco=8, mao_perto=(18, -54), balanco=3, **b)]
+
+
+def chute_comum(d):
+    """5 quadros, acerta no 3o."""
+    b = dict(humor="bravo")
+    bate = dict(quadril=(6, -38), tronco=-20, pe_perto=(43, -40), pe_longe=(1, -3), pe_ang=(-32, 0), mao_perto=(-18, -50), mao_longe=(14, -64))
+    return [d(quadril=(0, -37), tronco=-6, pe_perto=(12, -20), pe_longe=(3, -3), pe_ang=(25, 0), mao_perto=(-4, -56), mao_longe=(20, -62), **b),
+            d(quadril=(2, -38), tronco=-14, pe_perto=(18, -32), pe_longe=(2, -3), pe_ang=(10, 0), mao_perto=(-12, -54), mao_longe=(18, -64), balanco=1, **b),
+            d(**bate, balanco=2, efeito=juntar(risco(14, 40, (-46, -34), RASTRO), impacto(55, -42, 11, RASTRO)), **b), d(**bate, balanco=3, **b),
+            d(quadril=(2, -37), tronco=-6, pe_perto=(16, -20), pe_longe=(2, -3), pe_ang=(10, 0), mao_perto=(0, -54), mao_longe=(20, -62), balanco=4, **b)]
+
+
+ABAIXADO = dict(quadril=(-4, -15), tronco=15, cabeca=6, pe_perto=(-15, -3), pe_longe=(16, -3), mao_perto=(13, -27), mao_longe=(24, -40), humor="bravo")
+
+
+def abaixar(d):
+    return [d(**{**ABAIXADO, "quadril": (-4, -15 + i)}, balanco=i * 2) for i in range(2)]
+
+
+def rasteira(d):
+    """5 quadros, acerta no 3o."""
+    bate = dict(quadril=(-2, -13), tronco=-24, cabeca=4, pe_perto=(39, -4), pe_longe=(10, -3), pe_ang=(-8, 0), mao_perto=(-28, -6), mao_longe=(12, -40), humor="bravo")
+    return [d(**ABAIXADO), d(**{**ABAIXADO, "tronco": -6, "pe_perto": (8, -5), "mao_perto": (-18, -14)}, balanco=1),
+            d(**bate, balanco=2, efeito=juntar(risco(6, 36, (-14, -9), RASTRO), impacto(50, -7, 10, RASTRO), poeira(38, 4))), d(**bate, balanco=3, efeito=poeira(42, 5)),
+            d(**{**ABAIXADO, "tronco": 4, "pe_perto": (2, -4)}, balanco=4)]
+
+
+def personagem(v, pasta):
+    """Gera as 14 folhas de animacao de um aluno."""
+    pasta.mkdir(parents=True, exist_ok=True)
+    d = lambda **m: desenhar(v, **m)
+    volta = 2 * math.pi
+    s = lambda i, n=8: math.sin(volta * i / n)
+    if v.get("vitoria"): tira(v["vitoria"](d), pasta / "vitoria.png")
+    tira(v["parado"](d) if v.get("parado") else [d(quadril=(0, -36.6 + s(i) * 1.1), mao_perto=(11, -42 + s(i) * 1.5), mao_longe=(27, -61 + s(i) * 1.5),
+            balanco=volta * i / 8) for i in range(8)], pasta / "parado.png")
+
+    correr = []
+    for i in range(8):
+        f = volta * i / 8
+        pe = lambda g: (2 + 21 * math.cos(g), -3 - max(0, -math.sin(g)) * 14)
+        ang = lambda g: 38 * max(0, -math.sin(g)) * (1 if math.cos(g) < 0.3 else -0.4)
+        correr.append(d(quadril=(0, -37 - abs(math.sin(f)) * 2.4), tronco=15, cabeca=6, pe_perto=pe(f), pe_longe=pe(f + math.pi),
+                        pe_ang=(ang(f), ang(f + math.pi)), mao_perto=(8 - 19 * math.cos(f), -46 - 5 * math.sin(f)),
+                        mao_longe=(13 + 17 * math.cos(f), -48 + 5 * math.sin(f)), balanco=f * 2))
+    tira(correr, pasta / "correr.png")
+
+    tira([d(quadril=(0, -41), tronco=10, pe_perto=(-12, -14), pe_longe=(15, -22 + i), pe_ang=(35, 10), mao_perto=(18, -72 + i),
+            mao_longe=(26, -78 + i), balanco=i * 2) for i in range(2)], pasta / "pular.png")
+    tira([d(quadril=(0, -41), tronco=2, pe_perto=(-12, -6), pe_longe=(11, -9), pe_ang=(20, 15), mao_perto=(-18, -70 + i),
+            mao_longe=(26, -72 - i), balanco=i * 2 + 1) for i in range(2)], pasta / "cair.png")
+    for chave, arquivo in (("golpe", "atacar"), ("forte", "forte"), ("especial", "especial"), ("defesa", "defender")):
+        tira(v[chave](d), pasta / f"{arquivo}.png")
+    for arquivo, poses in (("soco", soco_comum), ("chute", chute_comum), ("abaixar", abaixar), ("rasteira", rasteira)):
+        tira(poses(d), pasta / f"{arquivo}.png")
+
+    dor = dict(quadril=(-4, -36), tronco=-15, cabeca=-22, mao_perto=(2, -46), mao_longe=(16, -50), humor="dor")
+    tira([d(quadril=(-2, -36), tronco=-6, cabeca=-8, humor="dor"), branquear(d(**dor)), d(**dor, balanco=1),
+          d(quadril=(-2, -36), tronco=-4, cabeca=-5, humor="dor", balanco=2)], pasta / "dano.png")
+    tira([d(**dor),
+          d(quadril=(-8, -31), tronco=-30, cabeca=-38, mao_perto=(-14, -58), mao_longe=(10, -60), humor="dor"),
+          d(quadril=(-11, -22), tronco=-52, cabeca=-58, pe_perto=(4, -3), pe_longe=(20, -6), mao_perto=(-34, -46), mao_longe=(-6, -52), humor="dor"),
+          d(quadril=(-10, -12), tronco=-74, cabeca=-78, pe_perto=(18, -6), pe_longe=(24, -12), mao_perto=(-46, -28), mao_longe=(-20, -32), humor="dor"),
+          d(quadril=(-8, -9), tronco=-85, cabeca=-86, pe_perto=(26, -4), pe_longe=(28, -7), pe_ang=(-40, -40), mao_perto=(-46, -5), mao_longe=(-14, -5), humor="dor"),
+          d(quadril=(-8, -9), tronco=-86, cabeca=-88, pe_perto=(26, -4), pe_longe=(28, -6), pe_ang=(-45, -45), mao_perto=(-48, -4), mao_longe=(-12, -4), humor="dor")],
+         pasta / "derrota.png")
+
+
+def gerar(quem):
+    nome, skin = quem
+    aluno = ALUNOS[nome]
+    troca = aluno.get("roupa", {}) if skin is None else SKINS.get(skin, {})
+    personagem({**aluno, **troca}, IMG / nome / (skin or ""))
+
+
+def padrao(nome):
+    """Qual skin e a roupa padrao da pessoa. Quem tem "roupa" propria veste preto."""
+    aluno = ALUNOS[nome]
+    return "preta" if "roupa" in aluno else next(s for s, u in UNIFORMES.items() if all(aluno[c] is u[c] for c in u))
+
+
+def skins_de(nome):
+    """None = a roupa padrao, com as imagens soltas na pasta."""
+    return [None, *(s for s in SKINS if s != padrao(nome))]
+
+
+if __name__ == "__main__":
+    # Sem nada, desenha todos. Com nomes, so eles: gerar_alunos.py ana vinho
+    pedidos = set(sys.argv[1:])
+    estranhos = pedidos - {*ALUNOS, *SKINS}
+    if estranhos: sys.exit(f"Nao conheco: {', '.join(sorted(estranhos))}")
+    nomes = [n for n in ALUNOS if n in pedidos] or ALUNOS
+    quais = pedidos - {*ALUNOS}
+    with Pool(4) as varios:                                      # quatro de cada vez
+        varios.map(gerar, [(nome, skin) for nome in nomes for skin in skins_de(nome) if not quais or (skin or padrao(nome)) in quais], chunksize=1)
+    print("Alunos gerados em", IMG)

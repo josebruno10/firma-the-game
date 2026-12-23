@@ -1,0 +1,237 @@
+// Fichas dos lutadores. Para criar outro, copie uma ficha, troque os valores
+// e coloque as 14 imagens em img/<pasta>/. A tela de seleção se ajusta sozinha.
+//
+// Medidas em pixels da imagem original:
+//   quadro   -> largura e altura de cada quadro      escala -> ampliação na tela
+//   centroX  -> meio do corpo                        peY    -> linha dos pés
+//   olhaPara -> 1 se o desenho olha para a direita, -1 para a esquerda
+//
+// arte: ilustração que cruza a tela no especial, em img/<pasta>/. PNG ou SVG de 1024 x 576,
+//   fundo transparente, olhando para a direita. É opcional. cor: a da faixa atrás dela.
+//
+// golpes: atacar = golpe próprio, forte = lento e quebra a defesa, especial = gasta a barra.
+//   Soco, chute e rasteira entram sozinhos, iguais para todos.
+//   O tipo de cada golpe e o talento vêm do cardápio em habilidades.js. Para um ajuste
+//   só deste lutador, escreva o valor depois: { ...RAPIDOS.soco, nome: 'Soco', dano: 10 }.
+
+// Quadros e ritmo de cada ação. ritmo = quantos passos (1/60 s) cada quadro fica
+// na tela: menor = mais rápido. Para mudar em um lutador: acoesPadrao({ atacar: 4 }).
+/** @param {Partial<Record<NomeAcao, number>>} ritmos */
+function acoesPadrao(ritmos = {}) {
+  /** @type {Ficha['acoes']} */
+  const acoes = {
+    parado: { quadros: 8, ritmo: 6 },
+    correr: { quadros: 8, ritmo: 4 },
+    pular: { quadros: 2, ritmo: 6 },
+    cair: { quadros: 2, ritmo: 6 },
+    abaixar: { quadros: 2, ritmo: 14 },
+    soco: { quadros: 4, ritmo: 4 },
+    chute: { quadros: 5, ritmo: 4 },
+    rasteira: { quadros: 5, ritmo: 4 },
+    atacar: { quadros: 6, ritmo: 5 },
+    forte: { quadros: 6, ritmo: 7 },
+    especial: { quadros: 8, ritmo: 5 },
+    defender: { quadros: 2, ritmo: 14 },
+    dano: { quadros: 4, ritmo: 6 },
+    derrota: { quadros: 6, ritmo: 7 }
+  };
+  for (const nome in ritmos) acoes[nome].ritmo = ritmos[nome];
+  return acoes;
+}
+
+// Medidas e movimento iguais para todos. O talento é que muda a velocidade.
+/** @type {Pick<Ficha, 'quadro' | 'escala' | 'centroX' | 'peY' | 'olhaPara' | 'velocidade' | 'pulo'>} */
+const CORPO = { quadro: [256, 160], escala: 2, centroX: 100, peY: 150, olhaPara: 1, velocidade: 5.3, pulo: 16.5 };
+
+// Roupas que dá para trocar na seleção: os três modelos de uniforme do IF e as camisas.
+// As imagens ficam em img/<lutador>/<pasta>/, com os mesmos nomes de arquivo. Imagem que
+// faltar aparece com a roupa padrão.
+/** @type {Skin[]} */
+const SKINS = [
+  { nome: 'Branca', pasta: 'branca', cor: '#e9edf5' },
+  { nome: 'Manga verde', pasta: 'mangaverde', cor: '#b9e05a' },
+  { nome: 'Barra verde', pasta: 'barraverde', cor: '#8cc030' },
+  { nome: 'Preta', pasta: 'preta', cor: '#454254' },
+  { nome: 'Azul', pasta: 'azul', cor: '#2f3290' },
+  { nome: 'Turquesa', pasta: 'turquesa', cor: '#17a3a2' },
+  { nome: 'Vinho', pasta: 'vinho', cor: '#8a2747' },
+  { nome: 'Salmão', pasta: 'salmao', cor: '#ec625d' },
+  { nome: 'Interclasse', pasta: 'interclasse', cor: '#8f6be0' }
+];
+
+// Todos têm as mesmas skins, na ordem acima. Muda só com qual cada um começa: a padrão,
+// que usa as imagens soltas em img/<lutador>/ e por isso fica sem pasta.
+/** @returns {Skin[]} */
+const skinsCom = (padrao) => SKINS.map((skin) => (skin.pasta === padrao ? { nome: skin.nome, cor: skin.cor } : skin));
+
+/** @param {Ficha} ficha */
+const skinPadrao = (ficha) => Math.max(0, ficha.skins.findIndex((skin) => !skin.pasta));
+
+// Quem ainda não preencheu o formulário aparece com ??? no especial e no talento.
+// Quando a ficha chegar, troque SEM_NOME pelo nome do golpe, entre aspas: nome: 'Beixus'.
+const SEM_NOME = '???';
+
+/** @type {Ficha[]} */
+const PERSONAGENS = [
+  {
+    nome: 'Zé', pasta: 'ze', talento: 'energia', ...CORPO,
+    arte: 'arte.svg', cor: '#d8404a',
+    golpes: {
+      atacar: { ...RAPIDOS.objeto, nome: SEM_NOME },
+      forte: { ...FORTES.pancada, nome: SEM_NOME },
+      especial: { ...ESPECIAIS.onda, nome: SEM_NOME }
+    },
+    skins: skinsCom('mangaverde'),
+    acoes: acoesPadrao()
+  },
+  {
+    nome: 'Vitor', pasta: 'vitor', talento: 'vida', ...CORPO,
+    arte: 'arte.svg', cor: '#8a63e0',
+    golpes: {
+      atacar: { ...RAPIDOS.objeto, nome: SEM_NOME },
+      forte: { ...FORTES.pancada, nome: SEM_NOME },
+      especial: { ...ESPECIAIS.onda, nome: SEM_NOME }
+    },
+    skins: skinsCom('barraverde'),
+    acoes: acoesPadrao()
+  },
+  {
+    nome: 'Carol', pasta: 'carol', talento: 'velocidade', ...CORPO,
+    arte: 'arte.svg', cor: '#d9961c',
+    golpes: {
+      atacar: { ...RAPIDOS.estocadas, nome: 'Staccato' },
+      forte: { ...FORTES.pancada, nome: 'Ricochete' },
+      especial: { ...ESPECIAIS.flecha, nome: 'Glissando' }
+    },
+    skins: skinsCom('mangaverde'),
+    acoes: acoesPadrao({ parado: 9 })      // respira mais devagar
+  },
+  {
+    nome: 'Baiano', pasta: 'baiano', talento: 'defesa', ...CORPO,
+    arte: 'arte.svg', cor: '#7a4fd0',
+    golpes: {
+      atacar: { ...RAPIDOS.objeto, nome: SEM_NOME },
+      forte: { ...FORTES.pancada, nome: SEM_NOME },
+      especial: { ...ESPECIAIS.chuva, nome: SEM_NOME }
+    },
+    skins: skinsCom('branca'),
+    acoes: acoesPadrao()
+  },
+  {
+    nome: 'Lucas', pasta: 'lucas', talento: 'vida', ...CORPO,
+    arte: 'arte.svg', cor: '#e8a21c',
+    golpes: {
+      atacar: { ...RAPIDOS.objeto, nome: SEM_NOME },
+      forte: { ...FORTES.pancada, nome: SEM_NOME },
+      especial: { ...ESPECIAIS.onda, nome: SEM_NOME }
+    },
+    skins: skinsCom('branca'),
+    acoes: acoesPadrao()
+  },
+  {
+    nome: 'Ana', pasta: 'ana', talento: 'energia', ...CORPO,
+    arte: 'arte.svg', cor: '#2f86d8',
+    golpes: {
+      atacar: { ...RAPIDOS.objeto, nome: SEM_NOME },
+      forte: { ...FORTES.pancada, nome: SEM_NOME },
+      especial: { ...ESPECIAIS.onda, nome: SEM_NOME }
+    },
+    skins: skinsCom('branca'),
+    acoes: acoesPadrao()
+  },
+  {
+    nome: 'Gabz', pasta: 'gabz', talento: 'vampiro', ...CORPO,
+    arte: 'arte.svg', cor: '#a3183f',
+    golpes: {
+      atacar: { ...RAPIDOS.objeto, nome: 'Bagagem de Leitura' },
+      forte: { ...FORTES.quadrilada, nome: 'Ops, sentei!' },
+      especial: { ...ESPECIAIS.mordidas, nome: 'Beixus', frase: 'Beixuss' }
+    },
+    skins: skinsCom('preta'),        // a dele é toda preta, com calça e tênis
+    acoes: { ...acoesPadrao(), vitoria: { quadros: 6, ritmo: 6 } }
+  },
+  {
+    nome: 'Kevyn', pasta: 'kevyn', talento: 'velocidade', ...CORPO,
+    arte: 'arte.svg', cor: '#e2702a',
+    golpes: {
+      atacar: { ...RAPIDOS.soco, nome: SEM_NOME },
+      forte: { ...FORTES.gancho, nome: SEM_NOME },
+      especial: { ...ESPECIAIS.arremesso, nome: SEM_NOME }
+    },
+    skins: skinsCom('barraverde'),
+    acoes: acoesPadrao()
+  }
+];
+
+// Lugares guardados na tela de seleção, para quem ainda vai entrar: aparecem como "Vaga"
+// e não podem ser escolhidos. Ao colocar a ficha da pessoa na lista, diminua este número.
+const VAGAS = 0;
+
+// Sprites antigos, só com 7 ou 10 imagens, também servem: o que falta usa outra imagem.
+/** @param {Ficha} ficha */
+function completarFicha(ficha) {
+  const { acoes, golpes } = ficha;
+  ficha.skins ??= [{ nome: 'Padrão' }];
+  ficha.imagensDaSkin = [];
+  acoes.abaixar ??= { quadros: 1, ritmo: 10, arquivo: 'parado', achatar: 0.68 };
+  for (const nome of ['soco', 'chute', 'rasteira']) {
+    if (!acoes[nome]) {               // sem desenho: mostra o golpe próprio, no tempo dele
+      acoes[nome] = { ...acoes.atacar, arquivo: 'atacar' };
+      golpes[nome] ??= { ...COMUNS[nome], quadroAcerto: golpes.atacar.quadroAcerto };
+    }
+    golpes[nome] ??= { ...COMUNS[nome] };
+  }
+  acoes.defender ??= { quadros: 1, ritmo: 10, arquivo: 'parado' };
+  acoes.esquivar ??= { ...acoes.correr, ritmo: 2, arquivo: 'correr' };
+  acoes.forte ??= { ...acoes.atacar, ritmo: acoes.atacar.ritmo + 2, arquivo: 'atacar' };
+  acoes.especial ??= { ...acoes.atacar, arquivo: 'atacar' };
+  golpes.forte ??= { ...golpes.atacar, nome: 'Golpe forte', dano: 18, descanso: 22 };
+  golpes.especial ??= { ...golpes.atacar, nome: 'Especial', dano: 25, descanso: 20 };
+  for (const nome in golpes) acoes[nome].ritmo = golpes[nome].ritmo ?? acoes[nome].ritmo;
+}
+PERSONAGENS.forEach(completarFicha);
+
+function carregarImagem(caminho) {
+  return new Promise((pronto, falhou) => {
+    const imagem = new Image();
+    imagem.onload = () => pronto(imagem);
+    imagem.onerror = () => falhou(new Error(caminho));
+    imagem.src = caminho;
+  });
+}
+
+// Carrega todas as imagens de todas as fichas antes de o jogo começar.
+function carregarPersonagens() {
+  const esperas = [];
+  for (const ficha of PERSONAGENS) {
+    for (const [nome, acao] of Object.entries(ficha.acoes)) {
+      esperas.push(
+        carregarImagem(`img/${ficha.pasta}/${acao.arquivo ?? nome}.png`).then((img) => { acao.imagem = img; })
+      );
+    }
+  }
+  return Promise.all(esperas);
+}
+
+// As roupas extras só carregam quando alguém escolhe. Elas entram todas de uma vez,
+// para o lutador não aparecer com uma roupa em cada movimento.
+/** @param {Ficha} ficha */
+async function carregarSkin(ficha, skin) {
+  const { pasta } = ficha.skins[skin];
+  if (!pasta || ficha.imagensDaSkin[skin]) return;
+  /** @type {Record<string, HTMLImageElement>} */
+  const imagens = {};
+  const arquivos = new Set(Object.entries(ficha.acoes).map(([nome, acao]) => acao.arquivo ?? nome));
+  await Promise.all([...arquivos].map((arquivo) =>
+    carregarImagem(`img/${ficha.pasta}/${pasta}/${arquivo}.png`)
+      .then((img) => { imagens[arquivo] = img; })
+      .catch(() => {})                // esta imagem fica com a roupa padrão
+  ));
+  ficha.imagensDaSkin[skin] = imagens;
+}
+
+/** @param {Ficha} ficha */
+function imagemDa(ficha, nomeDaAcao, skin = skinPadrao(ficha)) {
+  const acao = ficha.acoes[nomeDaAcao];
+  return ficha.imagensDaSkin[skin]?.[acao.arquivo ?? nomeDaAcao] ?? acao.imagem;
+}

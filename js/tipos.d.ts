@@ -1,0 +1,126 @@
+// Descreve o formato dos dados do jogo. O navegador não usa este arquivo:
+// ele serve para o VS Code completar nomes e sublinhar erros em vermelho.
+// "?" depois do nome quer dizer que o campo é opcional.
+
+interface Golpe {
+  nome: string;
+  dano: number;
+  quadroAcerto: number;
+  alcance: number;
+  topo: number;
+  base: number;
+  descanso: number;
+  avanco?: number;
+  ritmo?: number;
+  dosLados?: boolean;
+  vezes?: number;
+  sangra?: number;
+  voa?: number;
+  paralisa?: number;
+  frase?: string;               // texto que aparece com a arte, se for diferente do nome
+}
+
+type NomeTalento = 'vida' | 'velocidade' | 'defesa' | 'energia' | 'vampiro';
+
+interface Talento {
+  nome: string;
+  vida?: number;
+  velocidade?: number;
+  pulo?: number;
+  defesa?: number;
+  energia?: number;
+  roubo?: number;
+}
+
+interface Acao {
+  quadros: number;
+  ritmo: number;
+  arquivo?: string;             // nome da imagem, se for diferente do nome da ação
+  achatar?: number;             // altura do desenho, de 0 a 1
+  imagem?: HTMLImageElement;    // preenchida quando a imagem carrega
+}
+
+type NomeAtaque = 'soco' | 'chute' | 'rasteira' | 'atacar' | 'forte' | 'especial';
+type NomeAcao = 'parado' | 'correr' | 'pular' | 'cair' | 'dano' | 'derrota' | 'defender' | 'abaixar' | 'esquivar' | 'vitoria' | NomeAtaque;
+
+// O que acontece quando um golpe encosta.
+interface Acerto {
+  tipo: NomeAtaque;
+  golpe: Golpe;
+  area: { esquerda: number; direita: number; topo: number; base: number };
+}
+
+type NomeComando = 'esquerda' | 'direita' | 'pular' | 'abaixar' | 'soco' | 'chute' | 'atacar' | 'forte' | 'especial' | 'defender' | 'esquivar';
+
+interface PassoDoTutorial {
+  titulo: string;
+  texto: string;
+  usa: NomeComando[];
+  juntos?: boolean;             // as teclas são apertadas ao mesmo tempo
+  energia?: boolean;            // deixa a barra do especial cheia
+  boneco?: (boneco: any, treino: any) => void;
+  feito: (treino: any) => boolean;
+}
+
+interface Skin {
+  nome: string;
+  pasta?: string;               // sem pasta = imagens padrão do lutador
+  cor?: string;                 // cor do quadradinho na tela de seleção
+}
+
+interface Ficha {
+  nome: string;
+  pasta: string;
+  talento?: NomeTalento;
+  arte?: string;                // imagem grande que cruza a tela no especial
+  cor?: string;                 // cor da faixa atrás da arte
+  skins?: Skin[];
+  imagensDaSkin?: Record<string, HTMLImageElement>[];    // preenchido quando a skin carrega
+  quadro: [largura: number, altura: number];
+  escala: number;
+  centroX: number;
+  peY: number;
+  olhaPara: 1 | -1;
+  velocidade: number;
+  pulo: number;
+  golpes: { atacar: Golpe } & Partial<Record<NomeAtaque, Golpe>>;
+  acoes: Partial<Record<NomeAcao, Acao>>;
+}
+
+// Conversa entre dois lutadores. As pastas dizem quem é quem.
+interface Confronto {
+  entre: [string, string];
+  entradas?: [quem: string, texto: string][][];
+  vitoria?: Record<string, string>;
+  derrota?: Record<string, string>;
+}
+
+// Como o computador luta. As chances vão de 0 a 1.
+interface Dificuldade {
+  nome: string;
+  dica: string;
+  reacao: number;
+  hesita: number;
+  agressao: number;
+  reflexo: number;
+  combo: number;
+  especial: number;
+}
+
+interface Camada {
+  arquivo: string;
+  fundura: number;
+  vento?: number;
+  quadros?: number;
+  ritmo?: number;
+  festa?: number;
+  x?: number;
+  y?: number;
+  imagem?: HTMLImageElement;    // preenchida quando a imagem carrega
+}
+
+interface Cenario {
+  nome: string;
+  pasta: string;
+  camadas: Camada[];
+}

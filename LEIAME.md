@@ -1,0 +1,136 @@
+# FIRMA, THE GAME
+
+Jogo de luta em HTML, CSS e JavaScript puro, sem bibliotecas.
+Abra o `index.html` no navegador ou use o Live Server.
+
+| | Jogador 1 | Jogador 2 | Controle (Xbox) |
+|---|---|---|---|
+| Andar | A / D | ← / → | analógico ou direcional |
+| Pular / abaixar | W / S | ↑ / ↓ | para cima / para baixo |
+| Soco | F | K | X |
+| Chute (abaixado: rasteira) | G | L | A |
+| Golpe próprio | H | Ç | Y |
+| Golpe forte | R | I | B |
+| Especial | T | O | RT |
+| Defender (segurar) | Espaço | Enter | LB ou RB |
+| Esquivar | Y | P | LT |
+| Pausar | Esc | Esc | Start |
+
+Nos menus: direções para escolher, Espaço, Enter ou A para confirmar, Esc ou B para voltar.
+Na escolha do lutador, F (J1), K (J2) ou X no controle troca a skin.
+O **Tutorial**, na tela inicial, ensina tudo isso contra um boneco de treino.
+
+- O soco passa por cima de quem está abaixado. O pulo escapa da rasteira.
+- O golpe forte quebra a defesa. A esquiva atravessa golpes e o adversário.
+- A barra verde enche ao bater, apanhar e defender. Cheia, libera o especial.
+- Combo: quando um golpe acerta, dá para emendar o próximo sem esperar. A ordem é até
+  3 entre soco, chute e golpe próprio, depois o forte, depois o especial. Cada golpe
+  seguido tira menos vida.
+- Controle: ligue e aperte um botão. Com um controle e um teclado em 2 jogadores, o
+  teclado inteiro fica com o outro jogador. Contra o computador, tudo controla o J1.
+- Contra o computador, você escolhe o seu lutador e depois o adversário. O cursor já começa
+  em alguém sorteado: é só confirmar ou trocar.
+- Contra o computador há quatro dificuldades: Fácil, Normal, Difícil e Insano. A vida e o
+  dano são iguais em todas, muda só o jeito de lutar. No fim da luta dá para trocar.
+
+## Onde mexer
+
+| Arquivo | O que tem |
+|---|---|
+| `js/personagens.js` | ficha de cada lutador: golpes escolhidos, talento, quadros e skins |
+| `js/habilidades.js` | cardápio de golpes e talentos, com os números de cada um |
+| `js/cenarios.js` | lista de lugares da luta |
+| `js/lutador.js` | movimento, golpes, defesa, esquiva, combo e animação |
+| `js/computador.js` | decisões do computador e os números de cada dificuldade |
+| `js/controle.js` | controles de videogame: botões, menus e vibração |
+| `js/tutorial.js` | passos do tutorial: textos, teclas e o que precisa fazer |
+| `js/som.js` | efeitos sonoros e vozes |
+| `js/jogo.js` | telas, teclado, placar e regras da luta |
+| `js/tipos.d.ts` e `jsconfig.json` | checagem de tipos no VS Code |
+| `ferramentas/gerar_alunos.py` | desenha os personagens |
+| `ferramentas/gerar_artes.py` | desenha as artes provisórias do especial |
+| `ferramentas/gerar_cenarios.py` | desenha os cenários em camadas |
+| `ferramentas/gerar_kit.py` | gera o kit de base para quem vai desenhar |
+| `ferramentas/preparar_vozes.py` | trata as gravações e coloca no jogo |
+
+## Criar um lutador
+
+1. Crie `img/<nome>/` com `parado.png`, `correr.png`, `pular.png`, `cair.png`,
+   `abaixar.png`, `soco.png`, `chute.png`, `rasteira.png`, `atacar.png`, `forte.png`, `especial.png`, `defender.png`, `dano.png` e `derrota.png`. Os quadros têm 256 x 160 e ficam lado a lado.
+   O meio do corpo fica em x = 100 e o chão em y = 150.
+2. Copie uma ficha em `js/personagens.js` e ajuste a pasta, o talento e os três golpes.
+   Os tipos estão em `js/habilidades.js`, por exemplo `{ ...FORTES.gancho, nome: 'Gancho' }`.
+   Se alguma imagem de golpe ou de defesa ainda não existir, tire a ação de `acoes`:
+   o jogo usa outra no lugar.
+3. Opcional: a arte grande do especial. Salve um PNG de 1024 x 576, fundo transparente e
+   olhando para a direita, em `img/<nome>/arte.png`, e coloque `arte: 'arte.png'` na ficha.
+   `cor` é a cor da faixa. Sem arte, o jogo amplia o boneco em pixel.
+
+Sprites em outro tamanho também funcionam: mude `quadro`, `escala`, `centroX` e `peY` na ficha.
+
+Para guardar o lugar de alguém que ainda vai entrar, aumente `VAGAS` em `js/personagens.js`:
+aparece uma carta "Vaga", que não pode ser escolhida.
+
+## Opções de cada lutador
+
+- `vitoria.png` é opcional: com ele, e com `vitoria` em `acoes` na ficha, o lutador comemora.
+- Em `js/habilidades.js`, `vezes` faz o golpe acertar várias vezes seguidas, `sangra` deixa o
+  outro perdendo vida por alguns segundos, `paralisa` deixa ele sem se mexer e `voa` faz o
+  golpe atravessar a tela, como a flecha da Carol.
+- O nome do golpe próprio e do forte aparece na tela quando eles acertam. Com `SEM_NOME`, não
+  aparece nada, e a carta do lutador mostra `???`.
+- `skins: skinsCom('branca')` diz com qual skin a pessoa começa. A ordem é igual para todos.
+  Quem tem `roupa` em `gerar_alunos.py` e `gerar_artes.py` veste preto por padrão.
+
+## Criar uma skin
+
+1. Crie `img/<lutador>/<skin>/` com as mesmas imagens da pasta do lutador e os mesmos nomes.
+   Pode ter `arte.svg` ou `arte.png` também, igual ao nome que está na ficha. O que faltar
+   aparece com a roupa padrão.
+2. Acrescente a skin em `SKINS`, em `js/personagens.js`, se ela for para todos. Se for só de
+   uma pessoa, troque o `skins` da ficha dela por `[...skinsCom('branca'), { nome: 'Praia', pasta: 'praia' }]`.
+
+As skins de agora são desenhadas por `gerar_alunos.py` e `gerar_artes.py`, na parte `SKINS`.
+Para não esperar todos, diga o que desenhar: `python3 ferramentas/gerar_alunos.py ana vinho`.
+
+## Falas para uma dupla
+
+Antes da luta, dois lutadores podem se provocar, com a câmera fechando em quem fala, e no fim
+cada um tem uma frase para aquele adversário. Todas as duplas já estão em `js/falas.js`, com
+`???` no lugar das frases: é só trocar. Funciona só com o texto. As gravações, opcionais, se
+chamam `entrada-ze`, `entrada-ze2`... na pasta de quem fala. No fim do arquivo estão as falas
+de quando os dois escolhem o mesmo lutador.
+
+## Colocar as vozes
+
+1. Salve os áudios em `gravacoes/<pasta da pessoa>/` com o nome da fala: `escolha`, `golpe`,
+   `especial`, `apanhar`, `vitoria` ou `derrota`. Serve o áudio do WhatsApp do jeito que vier.
+   Para variar a mesma fala, numere: `golpe`, `golpe2`, `golpe3`. Para um adversário
+   específico, junte a pasta dele: `vitoria-ze`, `derrota-ze`. O golpe próprio e o forte podem
+   ter voz só deles, com os nomes `proprio` e `forte`. Sem ela, usam a de `golpe`.
+2. Rode `python3 ferramentas/preparar_vozes.py`. Ele corta o silêncio, iguala o volume e
+   mostra o que falta. Precisa do `ffmpeg`.
+
+Quem ainda não gravou fica só com os efeitos. A tecla `M` liga e desliga o som. O navegador
+só libera o som depois de um clique ou de uma tecla: o botão do controle não conta.
+
+## Criar um cenário
+
+1. Crie `img/cenarios/<nome>/` com as camadas em PNG de 640 x 288. Os pés ficam em y = 260.
+2. Acrescente o cenário em `js/cenarios.js`, da camada mais distante para a mais próxima.
+3. Para animar uma camada, salve os quadros lado a lado na mesma imagem e informe
+   `quadros` e `ritmo`. As opções estão explicadas no começo de `js/cenarios.js`.
+
+## Checagem de tipos
+
+O VS Code sublinha em vermelho nomes errados e valores do tipo errado, como `alcanse`
+no lugar de `alcance`. Quem liga isso é o `jsconfig.json`, e o formato dos dados está em
+`js/tipos.d.ts`. O jogo não usa esses dois arquivos: continua sem precisar instalar nada.
+
+## Créditos
+
+- Personagens: desenhados por código para cada integrante da Firma. São a primeira versão,
+  até os sprites definitivos ficarem prontos.
+- Cenários: desenhados por código, com base em fotos da turma e do site do IFMS.
+- Capa: montagem em vídeo feita pela Firma. Mostra o rosto de pessoas reais.
+- Fonte Jersey 25: licença OFL, em `fontes/OFL.txt`.

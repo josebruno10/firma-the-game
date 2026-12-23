@@ -1,0 +1,313 @@
+"""Desenha a arte grande que cruza a tela no especial (img/<pasta>/arte.svg).
+
+Sao provisorias, em traco liso. Quando a ilustracao de alguem ficar pronta, salve como
+img/<pasta>/arte.png e troque o nome do arquivo na ficha, em js/personagens.js.
+
+Uso:  python3 ferramentas/gerar_artes.py
+"""
+import math
+import random
+from pathlib import Path
+
+IMG = Path(__file__).resolve().parent.parent / "img"
+TINTA = "#1d1026"
+PELE = {"branca": ("#fbdcc4", "#e5b394"), "clara": ("#f6cba6", "#dfa27c"), "parda": ("#dca67c", "#b97f58"), "morena": ("#c08457", "#955f3c"), "negra": ("#8a5636", "#653a24")}
+PRETO, CASTANHO = ("#2c2438", "#4a3f5e"), ("#6a3f26", "#93603a")
+BRANCO, LIMAO, VERDE = ("#fbfaf5", "#cfd3e2"), ("#a5d02f", "#7aa51f"), ("#2f9e41", "#1f7430")
+
+
+def forma(d, cor, traco=9, extra=""):
+    return f'<path d="{d}" fill="{cor}" stroke="{TINTA}" stroke-width="{traco}" stroke-linejoin="round" stroke-linecap="round" {extra}/>'
+
+
+def risco(d, cor=TINTA, traco=7, extra=""):
+    return forma(d, "none", traco, extra).replace(f'stroke="{TINTA}"', f'stroke="{cor}"')
+
+
+def tubo(pontos, cor, largura, contorno=9):
+    d = "M" + " L".join(f"{x},{y}" for x, y in pontos)
+    return risco(d, TINTA, largura + 2 * contorno) + risco(d, cor, largura)
+
+
+def bola(x, y, r, cor, traco=9):
+    return f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r}" fill="{cor}" stroke="{TINTA}" stroke-width="{traco}"/>'
+
+
+def cachos(centros, cores, semente=1, traco=18):
+    """Varias bolas com um contorno so, e voltinhas por dentro."""
+    rnd = random.Random(semente)
+    s = "".join(bola(x, y, r, cores[0], traco) for x, y, r in centros) + "".join(bola(x, y, r, cores[0], 0) for x, y, r in centros)
+    for x, y, r in centros:
+        g = rnd.uniform(-2.6, -1.2)
+        a, b = (x + math.cos(g) * r * 0.62, y + math.sin(g) * r * 0.62), (x + math.cos(g + 1.7) * r * 0.62, y + math.sin(g + 1.7) * r * 0.62)
+        s += risco(f"M{a[0]:.0f},{a[1]:.0f} A{r * 0.62:.0f},{r * 0.62:.0f} 0 0 1 {b[0]:.0f},{b[1]:.0f}", cores[1], 7)
+    return s
+
+
+def grupo(conteudo, x=0, y=0, giro=0, tam=1):
+    return f'<g transform="translate({x} {y}) rotate({giro}) scale({tam})">{conteudo}</g>'
+
+
+ROSTO = "M246,160 C244,215 250,262 285,300 C315,328 345,344 374,341 C404,332 430,294 441,250 C447,215 447,180 440,150 C430,90 380,60 335,62 C280,64 246,105 246,160 Z"
+
+
+def cabeca(v):
+    luz, sombra = PELE[v["pele"]]
+    s = forma("M282,270 L276,392 C310,436 372,430 398,386 L392,320 Z", luz) + f'<path d="M282,296 C310,344 350,360 392,345 L394,372 C350,384 300,362 280,330 Z" fill="{sombra}"/>'
+    s += forma("M262,186 C236,168 218,190 228,222 C236,248 256,254 268,242 Z", luz, 8) + risco("M242,204 Q252,208 252,226", sombra, 6)
+    s += forma(ROSTO, luz)
+    s += f'<clipPath id="r"><path d="{ROSTO}"/></clipPath><g clip-path="url(#r)"><path d="M230,40 L460,40 L460,158 C390,132 320,140 288,196 C276,250 300,300 350,350 L230,350 Z" fill="{sombra}" opacity="0.55"/></g>'
+    # olhos
+    if v.get("pisca"):                                       # o olho da frente fechado, piscando
+        s += risco("M388,216 Q414,236 440,212", traco=10) + risco("M432,222 L446,230", traco=7)
+    for d, iris in (("M302,206 Q330,184 360,209 Q352,236 328,235 Q308,232 302,206 Z", (337, 214)), ("M392,209 Q412,186 436,202 Q434,230 416,233 Q396,232 392,209 Z", (418, 213)))[:1 if v.get("pisca") else 2]:
+        s += f'<path d="{d}" fill="#fff"/><ellipse cx="{iris[0]}" cy="{iris[1]}" rx="12" ry="16" fill="#3a2118"/><circle cx="{iris[0] + 4}" cy="{iris[1] - 6}" r="5" fill="#fff"/>'
+    s += risco("M298,207 Q330,181 363,211", traco=10) + ("" if v.get("pisca") else risco("M389,211 Q412,183 440,201", traco=10))
+    leve = v["boca"] == "beijo"                              # sobrancelhas relaxadas
+    s += risco("M298,176 Q328,156 360,166" if leve else "M296,170 L360,184", v["cabelo"][0], 14) + risco("M392,182 Q416,170 440,180" if leve else "M392,184 L440,164", v["cabelo"][0], 14)
+    s += risco("M386,226 Q402,248 388,257 Q378,260 371,255", sombra, 7)
+    if v["boca"] == "grito":
+        s += forma("M322,281 Q364,290 410,272 Q408,322 366,325 Q332,320 322,281 Z", "#7a1f2c", 8) + '<path d="M330,286 Q366,292 404,279 L401,293 Q366,303 334,298 Z" fill="#fff"/><path d="M342,316 Q366,300 392,312 Q380,322 366,322 Q352,322 342,316 Z" fill="#e2606a"/>'
+    elif v["boca"] == "beijo":
+        s += forma("M384,270 C402,262 416,274 406,286 C418,294 408,312 388,308 C374,302 372,276 384,270 Z", "#d2556a", 7) + risco("M386,288 L404,287", "#8e2a40", 5)
+    elif v["boca"] == "riso":
+        s += forma("M318,276 Q364,294 412,268 Q402,310 364,312 Q330,310 318,276 Z", "#fff", 8) + risco("M326,292 Q364,304 404,286", "#cfd3e2", 4)
+    else:
+        s += risco("M328,290 Q366,304 408,276", traco=9) + risco("M404,268 Q416,272 416,282", traco=6)
+    return s
+
+
+def oculos(redondo):
+    a = 'fill="#dff4ff" fill-opacity="0.32" stroke="%s" stroke-width="%d"' % (TINTA, 7 if redondo else 11)
+    s = (f'<circle cx="330" cy="212" r="42" {a}/><ellipse cx="416" cy="210" rx="32" ry="41" {a}/>' if redondo else
+         f'<rect x="288" y="178" width="84" height="66" rx="14" {a}/><rect x="386" y="177" width="64" height="65" rx="13" {a}/>')
+    return s + risco("M372,206 Q380,200 386,206", traco=9) + risco("M288,206 L250,198", traco=9) + risco("M304,226 L322,190 M396,226 L408,196", "#fff", 7, 'opacity="0.85"')
+
+
+# ---------------------------------------------------------------- cabelos: (atras da cabeca, na frente)
+def curto(c):
+    return "", forma("M240,206 C212,96 276,28 352,28 C436,30 474,96 450,172 L438,142 L416,160 L398,128 L368,154 L342,124 L310,158 L286,138 L272,200 L258,186 Z", c[0]) + risco("M286,84 Q322,56 366,62 M300,112 Q320,92 350,92", c[1], 9)
+
+
+def reto(c):
+    alto = [(262, 92, 34), (300, 62, 36), (346, 54, 36), (392, 60, 36), (428, 88, 32), (440, 122, 22), (252, 134, 26), (250, 170, 18)]
+    return "", cachos(alto + [(300, 108, 32), (346, 104, 32), (392, 106, 32)], c, 4)
+
+
+def cacheado(c):
+    return cachos([(236, 150, 34), (232, 196, 26)], c, 2), cachos([(248, 116, 38), (282, 74, 42), (330, 48, 44), (384, 52, 42), (430, 88, 38), (450, 130, 26), (292, 122, 36), (340, 104, 36), (388, 110, 34), (424, 132, 24), (256, 160, 24)], c, 5)
+
+
+def longo(c):
+    tras = [(214, 130, 52), (186, 190, 52), (176, 256, 54), (186, 324, 54), (170, 388, 48), (214, 424, 46), (452, 150, 40), (468, 210, 36), (470, 272, 38), (462, 334, 36), (240, 360, 44)]
+    return cachos(tras, c, 3), cachos([(244, 118, 42), (276, 74, 44), (326, 46, 46), (382, 48, 44), (430, 82, 40), (454, 126, 30), (296, 114, 34), (344, 96, 32), (252, 168, 28), (244, 214, 26)], c, 6)
+
+
+def rabo(c):
+    return (forma("M262,120 C170,60 70,120 44,250 C78,226 104,240 92,300 C88,340 70,372 44,392 C130,398 214,330 262,220 Z", c[0]) + risco("M210,134 C140,150 110,200 116,262 M226,190 C196,250 160,300 116,334", c[1], 9),
+            forma("M240,214 C210,104 270,34 348,34 C430,36 470,92 450,176 C436,128 404,106 372,104 C356,134 312,162 272,166 C262,180 256,200 256,216 Z", c[0]) + risco("M276,96 Q316,60 370,64", c[1], 9) + forma("M250,108 Q232,130 240,158", "none", 16) + risco("M250,108 Q232,130 240,158", "#4fa6ea", 9))
+
+
+def black(c):
+    volta = [(340 + math.cos(g) * 138, 118 + math.sin(g) * 104, 48) for g in [math.radians(a) for a in range(150, 392, 20)]]
+    return cachos([(340, 100, 130)] + volta, c, 7), cachos([(258, 116, 36), (300, 92, 38), (350, 84, 38), (398, 92, 36), (434, 116, 28)], c, 8, 0) + forma("M244,166 C290,122 390,118 446,152 L446,118 C390,84 290,88 246,130 Z", "#2f9e41") + risco("M262,140 C310,108 380,106 432,130", "#5fc56f", 7)
+
+
+def bone(c):
+    return "", forma("M236,196 C226,176 236,150 250,140 L292,134 L284,190 L270,180 L262,214 Z", c[0]) + forma("M232,164 C222,66 292,20 360,28 C424,36 460,88 454,142 C380,120 300,128 232,164 Z", BRANCO[0]) + '<path d="M240,150 C240,90 280,50 320,40 C290,80 280,110 282,140 Z" fill="#cfd3e2"/>' + risco("M344,30 C330,60 326,92 330,130", "#cfd3e2", 6) + forma("M322,134 C400,104 520,112 590,152 C540,182 430,178 352,166 C318,160 306,146 322,134 Z", BRANCO[0]) + '<path d="M352,152 C430,158 520,160 566,152 C520,172 430,170 352,160 Z" fill="#cfd3e2"/>' + logo(376, 66, 0.8)
+
+
+def logo(x, y, tam=1.0, cor=None):
+    q = "".join(f'<rect x="{c * 13}" y="{l * 13}" width="11" height="11" fill="{cor or "#2f9e41"}"/>' for c, l in ((1, 0), (2, 0), (0, 1), (1, 1), (0, 2), (1, 2), (2, 2), (0, 3), (1, 3)))
+    return grupo(q + '<circle cx="5.5" cy="5.5" r="6.5" fill="%s"/>' % (cor or "#d8404a"), x, y, 0, tam)
+
+
+def corpo_de_skin(k):
+    """Camiseta de uma cor so, com estampa opcional por cima e a sombra transparente."""
+    frente, mangas = "M60,610 C74,484 130,424 232,396 L280,372 C312,428 372,426 398,372 L470,398 C548,424 566,500 572,610 Z", ("M398,372 L470,398 C548,424 566,500 572,610 L486,610 C484,520 460,440 398,372 Z", "M60,610 C74,484 130,424 232,396 C206,460 196,530 198,610 Z")
+    s = k.get("estampa", "") + forma(frente, k["cor"])
+    if k.get("estampa"): s += forma(frente, "url(#tecido)")
+    s += '<path d="M250,610 C230,540 236,470 262,424 C290,470 300,540 300,610 Z" fill="#1d1026" opacity="0.28"/>' + "".join(risco(m, traco=8) for m in mangas)
+    s += '<path d="M66,606 C80,500 120,450 170,428 C132,480 120,540 122,606 Z" fill="#1d1026" opacity="0.28"/>'
+    s += forma("M280,372 C312,428 372,426 398,372 L414,378 C384,456 300,458 262,380 Z", k["gola"], 8)
+    return s + (logo(346, 470, 1.2, "#ffffff") if k.get("logo", True) else "")
+
+
+def corpo(v):
+    if v.get("skin"): return corpo_de_skin(v["skin"])
+    s = forma("M60,610 C74,484 130,424 232,396 L280,372 C312,428 372,426 398,372 L470,398 C548,424 566,500 572,610 Z", BRANCO[0])
+    s += '<path d="M250,610 C230,540 236,470 262,424 C290,470 300,540 300,610 Z" fill="#cfd3e2"/>'
+    if v["uniforme"] != "branco":
+        s += forma("M398,372 L470,398 C548,424 566,500 572,610 L486,610 C484,520 460,440 398,372 Z", LIMAO[0])
+        s += forma("M60,610 C74,484 130,424 232,396 C206,460 196,530 198,610 Z", LIMAO[0]) + '<path d="M66,606 C80,500 120,450 170,428 C132,480 120,540 122,606 Z" fill="#7aa51f"/>'
+    if v["uniforme"] == "cheio": s += forma("M198,610 C196,580 198,560 200,540 C320,574 460,566 566,530 L572,610 Z", LIMAO[0])
+    s += forma("M280,372 C312,428 372,426 398,372 L414,378 C384,456 300,458 262,380 Z", VERDE[0], 8)
+    return s + logo(346, 470, 1.2)
+
+
+def braco(v, mao, item_atras="", item_frente="", dedos=True):
+    luz, sombra = PELE[v["pele"]]
+    k = v.get("skin")
+    manga = (k["cor"], k["sombra"]) if k else LIMAO if v["uniforme"] != "branco" else BRANCO
+    x, y = mao
+    dist = math.hypot(x - 490, y - 474)
+    ux, uy = (x - 490) / dist, (y - 474) / dist                       # direcao do braco
+    P = lambda ao_longo, ao_lado: (round(490 + ux * ao_longo - uy * ao_lado), round(474 + uy * ao_longo + ux * ao_lado))
+    linha = lambda a, b: "M%d,%d L%d,%d" % (*a, *b)
+    fim = dist * 0.4
+    s = item_atras + tubo([P(fim, 0), (x, y)], luz, 58) + risco(linha(P(fim, 20), P(dist, 20)), sombra, 14)
+    pontas = P(-20, -48), P(fim + 26, -48), P(fim + 26, 48), P(-20, 48)
+    d = "M%d,%d L%d,%d L%d,%d L%d,%d" % tuple(k for q in pontas for k in q)
+    s += forma(d, manga[0]) + (forma(d, "url(#tecido)") if k and k.get("estampa") else "") + risco(linha(P(0, 34), P(fim + 14, 34)), manga[1], 16)
+    if k or v["uniforme"] == "branco": s += risco(linha(P(fim + 17, -40), P(fim + 17, 40)), k["gola"] if k else VERDE[0], 14)
+    s += forma(f"M{x - 44},{y - 24} C{x - 40},{y - 52} {x + 30},{y - 56} {x + 44},{y - 28} C{x + 56},{y + 4} {x + 46},{y + 40} {x + 14},{y + 46} C{x - 20},{y + 50} {x - 46},{y + 30} {x - 44},{y - 24} Z", luz)
+    if dedos: s += risco(f"M{x + 6},{y - 22} L{x + 44},{y - 18} M{x + 4},{y} L{x + 48},{y + 4} M{x + 2},{y + 22} L{x + 40},{y + 26}", sombra, 7)
+    return s + item_frente
+
+
+# ---------------------------------------------------------------- objetos
+def flor(x, y, r):
+    return bola(x, y, r, "#d8404a", 8) + risco(f"M{x - r * .55:.0f},{y + r * .1:.0f} A{r * .55:.0f},{r * .55:.0f} 0 1 1 {x + r * .3:.0f},{y + r * .45:.0f} M{x - r * .2:.0f},{y + r * .15:.0f} A{r * .25:.0f},{r * .25:.0f} 0 1 1 {x + r * .15:.0f},{y + r * .1:.0f}", "#8e1f33", 7)
+
+
+def petala(x, y, giro, cor="#d8404a", tam=1):
+    return grupo(forma("M0,-20 C22,-14 20,16 0,24 C-20,16 -22,-14 0,-20 Z", cor, 6), x, y, giro, tam)
+
+
+def raios(x, y, r, cor="#fff0bd", n=9):
+    pontos = [(x + math.cos(math.pi * k / n) * (r if k % 2 else r * .5), y + math.sin(math.pi * k / n) * (r if k % 2 else r * .5)) for k in range(2 * n)]
+    return forma("M" + " L".join(f"{a:.0f},{b:.0f}" for a, b in pontos) + " Z", cor, 8)
+
+
+def livro(x, y, giro, cor, tam=1):
+    return grupo(forma("M-62,-84 L62,-84 L62,84 L-62,84 Z", cor) + '<path d="M50,-76 L50,76" stroke="#fff" stroke-width="12"/>' + risco("M-42,-84 L-42,84", TINTA, 5) + '<rect x="-24" y="-56" width="56" height="34" fill="#fff" opacity="0.85"/>', x, y, giro, tam)
+
+
+def arte_ze(v):
+    flores = [(676, 236, 42), (752, 214, 44), (826, 250, 42), (712, 296, 44), (790, 306, 46)]
+    folhas = forma("M650,280 C600,250 590,210 600,180 C640,196 664,226 672,262 Z", "#2f9e41") + forma("M850,300 C900,280 920,240 914,206 C876,214 850,246 840,282 Z", "#2f9e41")
+    buque = folhas + forma("M664,286 L842,300 L668,470 L620,440 Z", BRANCO[0]) + risco("M716,300 L650,440 M782,304 L664,452", "#cfd3e2", 7) + "".join(flor(*f) for f in flores)
+    return braco(v, (640, 440), buque, "".join(petala(*q) for q in ((900, 420, 30), (560, 250, -40), (948, 330, 80), (760, 470, 110), (600, 120, 20), (860, 130, -20))))
+
+
+def arte_vitor(v):
+    mega = forma("M604,392 L700,356 L840,240 L892,452 L724,430 L626,448 Z", BRANCO[0]) + '<path d="M626,440 L724,420 L888,440 L892,452 L724,430 Z" fill="#cfd3e2"/>' + grupo(f'<ellipse rx="44" ry="118" fill="#5b38b0" stroke="{TINTA}" stroke-width="9"/><ellipse rx="22" ry="78" fill="#35206e"/>', 868, 346, -13) + forma("M590,392 L622,382 L640,446 L606,452 Z", "#5b38b0")
+    return braco(v, (664, 450), mega) + "".join(risco(f"M{930 + k * 36},{230 - k * 30} Q{985 + k * 40},{330} {956 + k * 36},{440 + k * 26}", "#b79bff", 13) for k in range(2))
+
+
+def estrela(x, y, r, cor="#fff6cf"):
+    k = r * 0.16
+    return forma(f"M{x},{y - r} Q{x + k},{y - k} {x + r},{y} Q{x + k},{y + k} {x},{y + r} Q{x - k},{y + k} {x - r},{y} Q{x - k},{y - k} {x},{y - r} Z", cor, 6)
+
+
+def arte_carol(v):
+    """Puxa a corda de um arco dourado com a flecha acesa na altura do rosto."""
+    luz, sombra = PELE[v["pele"]]
+    k = v.get("skin")
+    manga = k["cor"] if k else LIMAO[0] if v["uniforme"] != "branco" else BRANCO[0]
+    punho = k["gola"] if k else VERDE[0]
+    x, y, giro = 520, 392, -10                                # mao que puxa e inclinacao da flecha
+    na_mira = lambda s: grupo(s, x, y, giro)
+    frente = (x + math.cos(math.radians(giro)) * 262, y + math.sin(math.radians(giro)) * 262)
+    curva = "M176,-318 C250,-226 214,-92 262,0 C214,92 250,226 176,318"
+    arco = risco(curva, TINTA, 46) + risco(curva, "#e0a02a", 28) + risco(curva, "#fff0a8", 8) + risco("M176,-318 L0,0 L176,318", TINTA, 12) + risco("M176,-318 L0,0 L176,318", "#fff6cf", 6)
+    feixe = '<path d="M-20,-9 L470,-46 L470,46 L-20,9 Z" fill="#ffe07a" opacity="0.45"/>'
+    haste = risco("M-34,0 L440,0", TINTA, 28) + risco("M-34,0 L440,0", "#f2b93b", 13) + risco("M0,-3 L430,-3", "#fffbe6", 4)
+    ponta = forma("M430,-40 L528,0 L430,40 L450,0 Z", "#fff0a8", 9)
+    pena = forma("M-30,-4 L-78,-32 L-46,-32 L4,-5 Z", "#fff0a8", 7) + forma("M-30,4 L-78,32 L-46,32 L4,5 Z", "#f2b93b", 7)
+    puxa = tubo([(196, 566), (x - 26, y + 14)], luz, 60) + risco(f"M236,566 L{x - 44},{y + 40}", sombra, 13) + tubo([(120, 610), (286, 522)], manga, 92) + risco("M282,470 L322,554", punho, 14)
+    mao = grupo(forma("M-44,-26 C-34,-50 26,-50 42,-26 C52,2 44,36 12,42 C-24,46 -48,20 -44,-26 Z", luz) + risco("M4,-22 L42,-18 M2,0 L46,3 M0,20 L36,24", sombra, 7), x, y)
+    return na_mira(arco) + braco(v, (round(frente[0]), round(frente[1]))) + puxa + na_mira(feixe + haste + pena + ponta) + mao + estrela(950, 190, 38) + estrela(820, 110, 26) + estrela(640, 190, 20)
+
+
+def arte_baiano(v):
+    return livro(884, 180, 24, "#4f7fd0", .8) + livro(930, 400, -18, "#e07a30", .78) + livro(770, 130, -20, "#2f9e41", .66) + braco(v, (650, 420), livro(716, 330, 14, "#5b38b0", 1.3)) + risco("M800,470 L850,520 M970,250 L1000,270 M640,130 L610,100", "#b79bff", 12)
+
+
+def arte_lucas(v):
+    luz, _ = PELE[v["pele"]]
+    guitarra = tubo([(20, 0), (440, 0)], "#e8c48a", 30) + "".join(risco(f"M{k},-15 L{k},15", "#8a6236", 5) for k in range(150, 430, 38)) + forma("M430,-26 L520,-34 L532,10 L440,26 Z", "#2c2438") + forma("M-150,-70 C-90,-124 -30,-60 30,-92 C70,-104 84,-60 60,-24 C54,0 60,20 74,44 C78,86 30,96 0,74 C-40,60 -90,116 -146,72 C-190,30 -190,-34 -150,-70 Z", "#d8404a") + forma("M-70,-40 L20,-46 L26,44 L-64,46 Z", BRANCO[0], 7) + "".join(risco(f"M-60,{k} L440,{k * .5}", "#cfd3e2", 3) for k in (-10, 0, 10)) + risco("M-40,-30 L-40,34 M0,-34 L0,36", TINTA, 12)
+    outro = tubo([(610, 660), (766, 350)], luz, 54)
+    este = tubo([(196, 660), (436, 512)], luz, 60) + tubo([(110, 640), (250, 628)], v["skin"]["cor"] if v.get("skin") else BRANCO[0], 92)
+    s = outro + grupo(guitarra, 470, 486, -27, 1.02) + este + grupo(forma("M-40,-30 C-20,-50 34,-46 44,-16 C50,16 30,44 -4,44 C-36,42 -50,0 -40,-30 Z", luz) + risco("M8,-18 L42,-10 M8,6 L44,10", PELE[v["pele"]][1], 7), 446, 500)
+    s += grupo(forma("M-40,-30 C-20,-50 34,-46 44,-16 C50,16 30,44 -4,44 C-36,42 -50,0 -40,-30 Z", luz) + risco("M-14,-38 L-10,-4 M10,-42 L14,-6", PELE[v["pele"]][1], 7), 770, 334)
+    raio = lambda x, y, t: grupo(forma("M0,-60 L34,-60 L14,-14 L42,-14 L-22,66 L-4,6 L-32,6 Z", "#ffc13b"), x, y, 16, t)
+    return s + raio(900, 430, 1.15) + raio(660, 170, .8) + raio(950, 190, .75)
+
+
+def arte_garrafa(v):
+    jato = forma("M760,268 C820,220 930,222 1120,110 L1120,470 C940,360 850,370 776,330 Z", "#4fa6ea") + '<path d="M786,284 C850,260 960,262 1120,190 L1120,372 C960,320 850,320 790,312 Z" fill="#c4e9ff"/>'
+    garrafa = grupo(forma("M-110,-52 L70,-52 C96,-52 98,-34 116,-34 L116,34 C98,34 96,52 70,52 L-110,52 C-124,40 -124,-40 -110,-52 Z", "#aab5c6") + '<path d="M-100,18 L74,18 L70,44 L-102,44 Z" fill="#6f7a8e"/><path d="M-90,-36 L60,-36" stroke="#fff" stroke-width="13" stroke-linecap="round"/>' + forma("M112,-40 L142,-40 L142,40 L112,40 Z", "#2c2438"), 678, 344, -22)
+    gota = lambda x, y, t: grupo(forma("M0,-30 C16,-6 22,6 22,16 A22,22 0 0 1 -22,16 C-22,6 -16,-6 0,-30 Z", "#4fa6ea", 7), x, y, 60, t)
+    return jato + braco(v, (640, 400), "", "", False) + garrafa + grupo(forma("M-30,-34 C0,-52 40,-40 44,-10 C46,22 24,44 -8,42 C-36,38 -46,-10 -30,-34 Z", PELE[v["pele"]][0]) + risco("M-6,-14 L40,-8 M-6,8 L38,14", PELE[v["pele"]][1], 7), 646, 372) + gota(840, 140, 1) + gota(900, 440, .9) + gota(800, 420, .7)
+
+
+def coracao(x, y, tam=1.0, cor="#e03a5a", giro=0, brilho=True):
+    s = forma("M0,46 C-76,-2 -58,-60 -22,-56 C-8,-54 0,-42 0,-32 C0,-42 8,-54 22,-56 C58,-60 76,-2 0,46 Z", cor, 8)
+    if brilho: s += '<path d="M-40,-26 C-38,-42 -26,-46 -18,-44" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity="0.8"/>'
+    return grupo(s, x, y, giro, tam)
+
+
+def morcego(x, y, tam=1.0, giro=0):
+    """Coracao com asas de morcego e presas."""
+    asa = "M-34,-22 C-66,-74 -120,-78 -156,-36 C-130,-40 -118,-26 -114,-6 C-98,-22 -80,-18 -70,2 C-58,-12 -42,-10 -28,6 Z"
+    asas = forma(asa, "#4a1838", 8) + '<g transform="scale(-1 1)">' + forma(asa, "#4a1838", 8) + "</g>"
+    cara = '<path d="M-22,-20 L-6,-12 L-20,-6 Z M22,-20 L6,-12 L20,-6 Z" fill="#fff"/><path d="M-16,6 L-4,6 L-10,24 Z M16,6 L4,6 L10,24 Z" fill="#fff"/>'
+    return grupo(asas, x, y, giro, tam) + coracao(x, y, tam, "#e03a5a", giro, False) + grupo(cara, x, y, giro, tam)
+
+
+def arte_gabz(v):
+    """Manda um beijinho: a mao aberta perto da boca e os coracoes saindo voando."""
+    luz, sombra = PELE[v["pele"]]
+    k = v.get("skin")
+    manga = (k["cor"], k["sombra"], k["gola"]) if k else (*BRANCO[:2], VERDE[0])
+    s = tubo([(668, 560), (560, 392)], luz, 60) + risco("M640,560 L540,404", sombra, 13)
+    s += forma("M436,470 L500,420 L700,530 L676,620 L440,620 Z", manga[0]) + (forma("M436,470 L500,420 L700,530 L676,620 L440,620 Z", "url(#tecido)") if k and k.get("estampa") else "") + risco("M462,600 L650,604", manga[1], 16) + risco("M690,536 L668,606", manga[2], 14)
+    s += forma("M474,338 C500,326 590,330 622,344 C640,354 632,372 612,374 C606,398 566,412 530,406 C492,400 466,366 474,338 Z", luz) + risco("M540,356 L616,356 M546,374 L606,374", sombra, 7)
+    ar = coracao(560, 262, 0.55, "#ff8fa8", -14) + coracao(664, 210, 0.8, "#e03a5a", 10) + coracao(690, 330, 0.5, "#ff8fa8", 18) + coracao(1010, 110, 0.55, "#ff8fa8", -10)
+    return s + ar + morcego(842, 150, 1.0, -8) + morcego(880, 372, 1.25, 7)
+
+
+def arte_kevyn(v):
+    r = 128
+    basquete = bola(0, 0, r, "#e07a30") + '<path d="M-118,40 A124,124 0 0 0 118,40 A150,150 0 0 1 -118,40 Z" fill="#a34a1c"/>' + risco(f"M-{r},0 L{r},0 M0,-{r} L0,{r} M-92,-88 C-40,-40 -40,40 -92,88 M92,-88 C40,-40 40,40 92,88", TINTA, 8) + risco("M-74,-70 Q-52,-94 -22,-102", "#ffb066", 12)
+    risca = "".join(risco(d, "#ffc13b", 13) for d in ("M900,400 L990,460", "M850,450 L910,520", "M930,330 L1016,360"))
+    return risca + braco(v, (670, 400), grupo(basquete, 772, 262, -18))
+
+
+TURMA = {
+    "ze": dict(pele="parda", cabelo=PRETO, estilo=bone, oculos="redondo", boca="canto", uniforme="lima", arte=arte_ze),
+    "vitor": dict(pele="parda", cabelo=PRETO, estilo=curto, oculos="redondo", boca="riso", uniforme="cheio", arte=arte_vitor),
+    "carol": dict(pele="clara", cabelo=CASTANHO, estilo=longo, oculos="redondo", boca="canto", uniforme="lima", arte=arte_carol),
+    "baiano": dict(pele="morena", cabelo=PRETO, estilo=cacheado, oculos="reto", boca="riso", uniforme="branco", arte=arte_baiano),
+    "lucas": dict(pele="morena", cabelo=PRETO, estilo=reto, oculos=None, boca="grito", uniforme="branco", arte=arte_lucas),
+    "ana": dict(pele="parda", cabelo=PRETO, estilo=rabo, oculos=None, boca="canto", uniforme="branco", arte=arte_garrafa),
+    "gabz": dict(pele="branca", cabelo=PRETO, estilo=cacheado, nuca=("#bd2a3c", "#ea5a62"), oculos=None, boca="beijo", pisca=True, uniforme="branco", arte=arte_gabz, roupa=dict(cor="#3a3748", sombra="#211f2c", gola="#211f2c")),
+    "kevyn": dict(pele="negra", cabelo=PRETO, estilo=black, oculos=None, boca="riso", uniforme="cheio", arte=arte_kevyn),
+}
+
+# As mesmas roupas de gerar_alunos.py.
+TECIDO = '<defs><pattern id="tecido" width="%d" height="%d" patternUnits="userSpaceOnUse">%s</pattern></defs>'
+UNIFORMES = {"branca": "branco", "mangaverde": "lima", "barraverde": "cheio"}
+SKINS = {
+    "preta": dict(cor="#3a3748", sombra="#211f2c", gola="#211f2c"),
+    "azul": dict(cor="#282a78", sombra="#15164a", gola="#15164a"),
+    "turquesa": dict(cor="#1fb0ad", sombra="#0e7378", gola="#3557a5"),
+    "vinho": dict(cor="#7d2340", sombra="#4b1025", gola="#4b1025"),
+    "salmao": dict(cor="#f06a64", sombra="#c0423f", gola="#c0423f"),
+    "interclasse": dict(cor="#6a45c8", sombra="#35206e", gola="#211f2c", estampa=TECIDO % (150, 130, '<path d="M10,20 C40,0 70,16 62,44 C50,66 14,60 10,20 Z M92,74 C124,60 150,84 138,112 C116,130 84,112 92,74 Z" fill="#2a2160"/><path d="M92,10 C118,2 134,22 122,40 C104,48 84,34 92,10 Z M20,86 C44,74 62,94 50,116 C32,126 12,112 20,86 Z" fill="#a892f0"/>')),
+}
+
+
+if __name__ == "__main__":
+    for pasta, skin in [(pasta, skin) for pasta in TURMA for skin in ("", *UNIFORMES, *SKINS)]:
+        roupa = TURMA[pasta].get("roupa")                        # quem tem roupa propria usa ela no lugar do uniforme
+        if skin == "preta" if roupa else UNIFORMES.get(skin) == TURMA[pasta]["uniforme"]: continue      # e a roupa padrao
+        v = {**TURMA[pasta], "skin": SKINS.get(skin) if skin else roupa}
+        if skin in UNIFORMES: v["uniforme"] = UNIFORMES[skin]
+        tras, frente = v["estilo"](v["cabelo"])
+        if v.get("nuca"): tras = cachos([(238, 226, 28), (252, 262, 26), (228, 264, 20)], v["nuca"], 4) + tras        # parte de baixo colorida
+        desenho = tras + corpo(v) + cabeca(v) + (oculos(v["oculos"] == "redondo") if v["oculos"] else "") + frente + v["arte"](v)
+        (IMG / pasta / skin).mkdir(parents=True, exist_ok=True)
+        (IMG / pasta / skin / "arte.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="576" viewBox="0 0 1024 576"><g transform="translate(14 42) scale(0.93)">{desenho}</g></svg>\n', encoding="utf-8")
+    print("Artes geradas em", IMG)

@@ -1,0 +1,162 @@
+// Sons do jogo. Os efeitos são criados na hora, sem arquivos. As vozes são gravações
+// em som/voz/<pasta>/, listadas em vozes.js. Quem não gravou fica só com os efeitos.
+const VOLUME = { efeitos: 0.5, vozes: 1 };
+
+// Uma fala só interrompe outra de importância igual ou menor.
+const IMPORTANCIA = { golpe: 1, proprio: 1, forte: 1, apanhar: 2, escolha: 3, especial: 3, entrada: 3, derrota: 4, vitoria: 5 };
+
+const som = { ligado: true, /** @type {AudioContext | null} */ contexto: null };
+try { som.ligado = localStorage.getItem('firma-som') !== 'nao'; } catch { /* sem memória no navegador */ }
+
+// O navegador só libera som depois de um clique ou tecla. Botão de controle não conta.
+const somBloqueado = () => navigator.userActivation?.hasBeenActive === false;
+
+function trocarSom() {
+  som.ligado = !som.ligado;
+  try { localStorage.setItem('firma-som', som.ligado ? 'sim' : 'nao'); } catch { /* idem */ }
+  if (!som.ligado) calar();
+  mostrarSom();
+  tocar('confirmar');
+}
+
+function mostrarSom() {
+  for (const botao of palco.querySelectorAll('.botao-som')) botao.textContent = som.ligado ? 'Som: sim' : 'Som: não';
+}
+
+/* ==================== efeitos ==================== */
+
+// Um tom que desliza de uma altura para outra.
+function tom(de, ate, duracao, volume, /** @type {OscillatorType} */ forma = 'square', atraso = 0) {
+  const c = som.contexto;
+  const inicio = c.currentTime + atraso;
+  const oscilador = c.createOscillator();
+  oscilador.type = forma;
+  oscilador.frequency.setValueAtTime(de, inicio);
+  oscilador.frequency.exponentialRampToValueAtTime(ate, inicio + duracao);
+  oscilador.connect(volumeQueCai(volume, inicio, duracao));
+  oscilador.start(inicio);
+  oscilador.stop(inicio + duracao);
+}
+
+// Chiado filtrado: serve para vento, pancada e explosão.
+let ruido;
+function chiado(de, ate, duracao, volume, atraso = 0) {
+  const c = som.contexto;
+  const inicio = c.currentTime + atraso;
+  if (!ruido) {
+    ruido = c.createBuffer(1, c.sampleRate, c.sampleRate);
+    const amostras = ruido.getChannelData(0);
+    for (let i = 0; i < amostras.length; i++) amostras[i] = Math.random() * 2 - 1;
+  }
+  const fonte = c.createBufferSource();
+  fonte.buffer = ruido;
+  const filtro = c.createBiquadFilter();
+  filtro.type = 'bandpass';
+  filtro.frequency.setValueAtTime(de, inicio);
+  filtro.frequency.exponentialRampToValueAtTime(ate, inicio + duracao);
+  fonte.connect(filtro).connect(volumeQueCai(volume, inicio, duracao));
+  fonte.start(inicio);
+  fonte.stop(inicio + duracao);
+}
+
+function volumeQueCai(volume, inicio, duracao) {
+  const ganho = som.contexto.createGain();
+  ganho.gain.setValueAtTime(volume * VOLUME.efeitos, inicio);
+  ganho.gain.exponentialRampToValueAtTime(0.001, inicio + duracao);
+  ganho.connect(som.contexto.destination);
+  return ganho;
+}
+
+const EFEITOS = {
+  mover: () => tom(520, 520, 0.05, 0.16),
+  confirmar: () => { tom(520, 520, 0.07, 0.2); tom(780, 780, 0.12, 0.2, 'square', 0.07); },
+  lutem: () => { tom(392, 392, 0.12, 0.25); tom(392, 392, 0.12, 0.25, 'square', 0.14); tom(784, 784, 0.35, 0.25, 'square', 0.28); },
+  vento: () => chiado(500, 1800, 0.18, 1),
+  esquiva: () => chiado(2400, 500, 0.2, 0.4),
+  soco: () => { chiado(2200, 700, 0.07, 0.8); tom(300, 120, 0.08, 0.3); },
+  chute: () => { chiado(1300, 300, 0.12, 1); tom(200, 70, 0.13, 0.38); },
+  rasteira: () => { chiado(800, 200, 0.14, 1.1); tom(150, 60, 0.12, 0.35); },
+  atacar: () => { chiado(1600, 400, 0.1, 1); tom(240, 80, 0.12, 0.35); },
+  forte: () => { chiado(900, 150, 0.22, 1.4); tom(170, 45, 0.25, 0.5); },
+  defesa: () => { tom(900, 620, 0.09, 0.3, 'triangle'); chiado(3000, 2200, 0.06, 0.5); },
+  carregar: () => { tom(160, 960, 0.34, 0.25, 'sawtooth'); chiado(400, 3000, 0.34, 0.3); },
+  absorver: () => { tom(330, 990, 0.16, 0.16, 'square', 0.04); tom(660, 1320, 0.14, 0.1, 'square', 0.1); },
+  flecha: () => { tom(392, 1568, 0.32, 0.22, 'triangle'); chiado(700, 4200, 0.3, 0.9); },
+  especial: () => { chiado(1200, 90, 0.5, 1.7); tom(220, 35, 0.5, 0.6); tom(880, 220, 0.3, 0.2, 'square', 0.03); },
+  nocaute: () => { chiado(700, 60, 0.8, 1.8); tom(200, 30, 0.8, 0.6); }
+};
+
+/** @param {keyof typeof EFEITOS} nome */
+function tocar(nome) {
+  if (!som.ligado || somBloqueado()) return;
+  som.contexto ??= new AudioContext();
+  if (som.contexto.state === 'suspended') som.contexto.resume().catch(() => {});
+  EFEITOS[nome]();
+}
+
+/* ==================== vozes ==================== */
+
+/** @type {Record<string, { fala: string, audio: HTMLAudioElement } | null>} */
+const falando = { j1: null, j2: null };
+/** @type {Map<string, HTMLAudioElement>} */
+const gravacoes = new Map();
+
+// Cada jogador tem a sua cópia, para os dois poderem usar o mesmo lutador.
+function pegarGravacao(quem, pasta, arquivo) {
+  const chave = `${quem}/${pasta}/${arquivo}`;
+  if (!gravacoes.has(chave)) {
+    const audio = new Audio(`som/voz/${pasta}/${arquivo}.mp3`);
+    audio.preload = 'auto';
+    audio.volume = VOLUME.vozes;
+    gravacoes.set(chave, audio);
+  }
+  return gravacoes.get(chave);
+}
+
+function calar() {
+  falando.j1?.audio.pause();
+  falando.j2?.audio.pause();
+}
+
+// Espera a pessoa terminar de falar. Se ela estiver quieta, segue na hora.
+function depoisDaFala(quem, seguir) {
+  const audio = falando[quem]?.audio;
+  if (!audio || audio.paused) seguir();
+  else audio.addEventListener('pause', seguir, { once: true });     // também avisa quando acaba
+}
+
+// Carrega antes da luta, para a voz não atrasar.
+function prepararVozes(quem, ficha) {
+  for (const arquivo of VOZES[ficha.pasta] ?? []) pegarGravacao(quem, ficha.pasta, arquivo);
+}
+
+/**
+ * Se houver golpe, golpe2 e golpe3, sorteia uma delas. Com rival, prefere a gravação feita
+ * para ele (vitoria-ze) e usa a geral (vitoria) se não houver.
+ * @param {string} quem
+ * @param {Ficha} ficha
+ * @param {keyof typeof IMPORTANCIA} fala
+ * @param {Ficha} [rival]
+ */
+function falar(quem, ficha, fala, chance = 1, rival = undefined) {
+  if (Math.random() > chance) return;
+  const gravadas = (nome) => (VOZES[ficha.pasta] ?? []).filter((arquivo) => arquivo.replace(/\d+$/, '') === nome);
+  const proprias = rival ? gravadas(`${fala}-${rival.pasta}`) : [];
+  // O golpe próprio e o forte usam a gravação deles ou, se não houver, a de golpe.
+  const gerais = gravadas(fala).length === 0 && (fala === 'proprio' || fala === 'forte') ? gravadas('golpe') : gravadas(fala);
+  tocarVoz(quem, ficha, fala, proprias.length > 0 ? proprias : gerais);
+}
+
+/** @param {keyof typeof IMPORTANCIA} fala */
+function tocarVoz(quem, ficha, fala, opcoes) {
+  if (!som.ligado || somBloqueado() || opcoes.length === 0) return;
+  const atual = falando[quem];
+  if (atual && !atual.audio.paused) {
+    if (IMPORTANCIA[atual.fala] > IMPORTANCIA[fala]) return;
+    atual.audio.pause();
+  }
+  const audio = pegarGravacao(quem, ficha.pasta, opcoes[Math.floor(Math.random() * opcoes.length)]);
+  audio.currentTime = 0;
+  audio.play().catch(() => {});
+  falando[quem] = { fala, audio };
+}
