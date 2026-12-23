@@ -2,10 +2,14 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1d1026">
   <title>FIRMA, THE GAME</title>
-  <meta name="description" content="O jogo de luta da Firma, para um ou dois jogadores, no teclado ou no controle.">
+  <meta name="description" content="O jogo de luta da Firma, para um ou dois jogadores, no teclado, no controle ou no celular.">
   <link rel="icon" href="img/icone.png">
+  <link rel="apple-touch-icon" href="img/icone.png">
   <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
@@ -62,8 +66,10 @@
 
     <p class="aviso" id="aviso" aria-live="assertive"></p>
 
+    <button type="button" class="pausar" id="pausar" aria-label="Pausar"><i></i></button>
+
     <!-- Conversa antes da luta e frases do fim -->
-    <p class="dica-pular"><kbd>Espaço</kbd> ou <kbd>A</kbd> no controle: pular</p>
+    <p class="dica-pular"><span class="sem-toque"><kbd>Espaço</kbd> ou <kbd>A</kbd> no controle: pular</span><span class="so-toque">Toque na tela para pular</span></p>
     <p class="legenda" id="legenda" aria-live="polite" hidden><b id="legenda-nome"></b> <span id="legenda-texto"></span></p>
 
     <p class="tela tela--carregando" id="carregando">Carregando…</p>
@@ -84,7 +90,6 @@
         </div>
       </div>
       <p class="estado-controle" id="estado-controle">Tem controle? Ligue e aperte um botão.</p>
-      <p class="so-toque">Este jogo precisa de teclado ou controle.</p>
     </section>
 
     <!-- Dificuldade do computador -->
@@ -92,6 +97,7 @@
       <h2>Dificuldade</h2>
       <div class="botoes" id="niveis"></div>
       <p class="dica" id="dica-nivel"></p>
+      <div class="botoes so-toque"><button type="button" class="voltar">Voltar</button></div>
     </section>
 
     <!-- Seleção -->
@@ -99,6 +105,11 @@
       <h2 id="titulo-selecao">Escolha seu larper</h2>
       <div class="cartas" id="cartas"></div>
       <p class="dica" id="dica"></p>
+      <div class="botoes so-toque">
+        <button type="button" class="voltar">Voltar</button>
+        <button type="button" id="trocar-skin">Trocar skin</button>
+        <button type="button" id="escolher">Escolher</button>
+      </div>
     </section>
 
     <!-- Cenário -->
@@ -106,6 +117,7 @@
       <h2>Escolha o lugar</h2>
       <div class="cartas" id="lugares"></div>
       <p class="dica" id="dica-lugar"></p>
+      <div class="botoes so-toque"><button type="button" class="voltar">Voltar</button></div>
     </section>
 
     <!-- Pausa -->
@@ -124,20 +136,20 @@
     <section class="tela tela--ajuda">
       <h2>Comandos</h2>
       <table class="comandos">
-        <thead><tr><td></td><th scope="col">Jogador 1</th><th scope="col">Jogador 2</th><th scope="col">Controle</th></tr></thead>
+        <thead><tr><td></td><th scope="col">Jogador 1</th><th scope="col">Jogador 2</th><th scope="col">Controle</th><th scope="col">Na tela</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Andar</th><td><kbd>A</kbd><kbd>D</kbd></td><td><kbd>←</kbd><kbd>→</kbd></td><td><kbd>◄</kbd><kbd>►</kbd></td></tr>
-          <tr><th scope="row">Pular e abaixar</th><td><kbd>W</kbd><kbd>S</kbd></td><td><kbd>↑</kbd><kbd>↓</kbd></td><td><kbd>▲</kbd><kbd>▼</kbd></td></tr>
-          <tr><th scope="row">Soco <small>o mais rápido</small></th><td><kbd>F</kbd></td><td><kbd>K</kbd></td><td><kbd data-botao="2"></kbd></td></tr>
-          <tr><th scope="row">Chute <small>abaixado, vira rasteira</small></th><td><kbd>G</kbd></td><td><kbd>L</kbd></td><td><kbd data-botao="0"></kbd></td></tr>
-          <tr><th scope="row">Golpe próprio <small>um para cada lutador</small></th><td><kbd>H</kbd></td><td><kbd>Ç</kbd></td><td><kbd data-botao="3"></kbd></td></tr>
-          <tr><th scope="row">Golpe forte <small>lento, quebra a defesa</small></th><td><kbd>R</kbd></td><td><kbd>I</kbd></td><td><kbd data-botao="1"></kbd></td></tr>
-          <tr><th scope="row">Especial <small>com a barra verde cheia</small></th><td><kbd>T</kbd></td><td><kbd>O</kbd></td><td><kbd data-botao="7"></kbd></td></tr>
-          <tr><th scope="row">Defender <small>segure o botão</small></th><td><kbd>Espaço</kbd></td><td><kbd>Enter</kbd></td><td><kbd data-botao="5"></kbd></td></tr>
-          <tr><th scope="row">Esquivar <small>atravessa golpes</small></th><td><kbd>Y</kbd></td><td><kbd>P</kbd></td><td><kbd data-botao="6"></kbd></td></tr>
+          <tr><th scope="row">Andar</th><td><kbd>A</kbd><kbd>D</kbd></td><td><kbd>←</kbd><kbd>→</kbd></td><td><kbd>◄</kbd><kbd>►</kbd></td><td><kbd>◄</kbd><kbd>►</kbd></td></tr>
+          <tr><th scope="row">Pular e abaixar</th><td><kbd>W</kbd><kbd>S</kbd></td><td><kbd>↑</kbd><kbd>↓</kbd></td><td><kbd>▲</kbd><kbd>▼</kbd></td><td><kbd>▲</kbd><kbd>▼</kbd></td></tr>
+          <tr><th scope="row">Soco <small>o mais rápido</small></th><td><kbd>F</kbd></td><td><kbd>K</kbd></td><td><kbd data-botao="2"></kbd></td><td><kbd>Soco</kbd></td></tr>
+          <tr><th scope="row">Chute <small>abaixado, vira rasteira</small></th><td><kbd>G</kbd></td><td><kbd>L</kbd></td><td><kbd data-botao="0"></kbd></td><td><kbd>Chute</kbd></td></tr>
+          <tr><th scope="row">Golpe próprio <small>um para cada lutador</small></th><td><kbd>H</kbd></td><td><kbd>Ç</kbd></td><td><kbd data-botao="3"></kbd></td><td><kbd>Próprio</kbd></td></tr>
+          <tr><th scope="row">Golpe forte <small>lento, quebra a defesa</small></th><td><kbd>R</kbd></td><td><kbd>I</kbd></td><td><kbd data-botao="1"></kbd></td><td><kbd>Forte</kbd></td></tr>
+          <tr><th scope="row">Especial <small>com a barra verde cheia</small></th><td><kbd>T</kbd></td><td><kbd>O</kbd></td><td><kbd data-botao="7"></kbd></td><td><kbd>Especial</kbd></td></tr>
+          <tr><th scope="row">Defender <small>segure o botão</small></th><td><kbd>Espaço</kbd></td><td><kbd>Enter</kbd></td><td><kbd data-botao="5"></kbd></td><td><kbd>Defender</kbd></td></tr>
+          <tr><th scope="row">Esquivar <small>atravessa golpes</small></th><td><kbd>Y</kbd></td><td><kbd>P</kbd></td><td><kbd data-botao="6"></kbd></td><td><kbd>Esquivar</kbd></td></tr>
         </tbody>
       </table>
-      <p class="dica">Combo: até 3 entre soco, chute e golpe próprio, depois o forte, depois o especial. &nbsp; <kbd>M</kbd> som</p>
+      <p class="dica">Combo: até 3 entre soco, chute e golpe próprio, depois o forte, depois o especial. <span class="sem-toque">&nbsp; <kbd>M</kbd> som</span></p>
       <div class="botoes"><button type="button" id="fechar-ajuda">Voltar</button></div>
     </section>
 
@@ -165,6 +177,24 @@
     </section>
   </main>
 
+  <!-- Celular: botões da luta, ao lado e por cima do palco -->
+  <div class="toque-luta" id="toque" aria-hidden="true">
+    <div class="area-direcional" id="area-direcional">
+      <div class="direcional" id="direcional">
+        <i data-comando="cima">▲</i><i data-comando="esquerda">◄</i><i data-comando="direita">►</i><i data-comando="baixo">▼</i>
+      </div>
+    </div>
+    <div class="acoes" id="acoes">
+      <i data-comando="esquivar">Esquivar</i><i data-comando="atacar">Próprio</i><i data-comando="especial">Especial</i>
+      <i data-comando="soco">Soco</i><i data-comando="forte">Forte</i>
+      <i data-comando="defender">Defender</i><i data-comando="chute">Chute</i>
+    </div>
+  </div>
+  <div class="deitar">
+    <p>Deite o celular para jogar</p>
+    <div class="botoes"><button type="button" id="virar">Virar a tela</button></div>
+  </div>
+
   <script src="js/habilidades.js"></script>
   <script src="js/personagens.js"></script>
   <script src="js/cenarios.js"></script>
@@ -176,5 +206,6 @@
   <script src="js/controle.js"></script>
   <script src="js/tutorial.js"></script>
   <script src="js/jogo.js"></script>
+  <script src="js/toque.js"></script>
 </body>
 </html>

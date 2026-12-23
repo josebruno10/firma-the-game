@@ -90,7 +90,7 @@ const EFEITOS = {
 function tocar(nome) {
   if (!som.ligado || somBloqueado()) return;
   som.contexto ??= new AudioContext();
-  if (som.contexto.state === 'suspended') som.contexto.resume().catch(() => {});
+  if (som.contexto.state !== 'running') som.contexto.resume().catch(() => {});
   EFEITOS[nome]();
 }
 
@@ -108,6 +108,7 @@ function pegarGravacao(quem, pasta, arquivo) {
     const audio = new Audio(`som/voz/${pasta}/${arquivo}.mp3`);
     audio.preload = 'auto';
     audio.volume = VOLUME.vozes;
+    audio.load();                   // dentro de um toque, isto libera a voz no iPhone
     gravacoes.set(chave, audio);
   }
   return gravacoes.get(chave);

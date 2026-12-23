@@ -1,7 +1,7 @@
 // Tutorial: uma luta sem tempo e sem nocaute contra um boneco de treino.
 // Cada passo diz o que apertar e termina quando a pessoa consegue fazer.
 
-/** Onde a pessoa está jogando: teclas do J1, teclas do J2 ou controle. @type {'j1' | 'j2' | 'controle'} */
+/** Onde a pessoa está jogando: teclas do J1, teclas do J2, controle ou tela. @type {'j1' | 'j2' | 'controle' | 'toque'} */
 let aparelho = 'j1';
 
 const NOMES_DAS_TECLAS = {
@@ -66,7 +66,7 @@ function comecarTutorial() {
   $('aviso').textContent = '';
   $('rotulo2').textContent = 'Boneco';
   palco.classList.add('treino');
-  aparelho = temControle() ? 'controle' : 'j1';
+  aparelho = noToque() ? 'toque' : temControle() ? 'controle' : 'j1';
   mostrarPasso();
 }
 
@@ -122,6 +122,7 @@ function nomeDoComando(comando) {
   if (aparelho === 'controle') {
     return SETAS_DO_CONTROLE[comando] ?? nomeDoBotao(Object.keys(BOTOES).find((i) => BOTOES[i] === comando));
   }
+  if (aparelho === 'toque') return SETAS_DO_CONTROLE[comando] ?? NOMES_DO_TOQUE[comando];
   const codigo = Object.keys(TECLAS).find((c) => TECLAS[c][0] === aparelho && TECLAS[c][1] === comando);
   return NOMES_DAS_TECLAS[codigo] ?? codigo.replace('Key', '');
 }
@@ -139,6 +140,10 @@ function mostrarPasso() {
     .join(passo.juntos ? ' + ' : ' ');
   $('painel').classList.toggle('feito', pronto > 0);
   $('painel').dataset.aparelho = aparelho;
+  for (const botao of $('toque').querySelectorAll('[data-comando]')) {
+    const { comando } = /** @type {HTMLElement} */ (botao).dataset;
+    botao.classList.toggle('acesa', passo.usa.includes(/** @type {NomeComando} */ (NA_LUTA[comando] ?? comando)));
+  }
   for (const peca of $('desenho-controle').querySelectorAll('[data-usa]')) {
     const comandos = /** @type {SVGElement} */ (peca).dataset.usa.split(' ');
     peca.classList.toggle('acesa', comandos.some((comando) => passo.usa.includes(/** @type {NomeComando} */ (comando))));

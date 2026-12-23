@@ -101,10 +101,15 @@ function criarCartas() {
       ${atributos.map(([nome, valor]) => `
         <span class="atributo">${nome}<i style="--valor:${Math.round(valor(ficha) / maior(valor) * 100)}%"></i></span>
       `).join('')}`;
+    // No celular, o primeiro toque só marca o lutador, para dar tempo de trocar a skin.
+    let jaMarcada = true;
+    carta.addEventListener('pointerdown', () => { jaMarcada = !noToque() || escolhas[quemToca()].indice === i; });
     carta.addEventListener('click', () => {
-      const quem = escolhas.j1.pronto ? 'j2' : 'j1';
+      const quem = quemToca();
       escolhas[quem].indice = i;
-      confirmar(quem);
+      if (jaMarcada) { confirmar(quem); return; }
+      tocar('mover');
+      atualizarCartas();
     });
     carta.addEventListener('focus', () => {
       const quem = vezDe('j1');
@@ -115,7 +120,7 @@ function criarCartas() {
     etiqueta.hidden = ficha.skins.length < 2;
     etiqueta.addEventListener('click', (evento) => {
       evento.stopPropagation();       // não confirma o lutador
-      const quem = escolhas.j1.pronto ? 'j2' : 'j1';
+      const quem = quemToca();
       escolhas[quem].indice = i;
       trocarSkin(quem);
     });
@@ -131,6 +136,9 @@ function criarCartas() {
 
 // Contra o computador, a mesma pessoa escolhe os dois: primeiro o seu, depois o adversário.
 const vezDe = (quem) => (contraComputador && escolhas.j1.pronto ? 'j2' : quem);
+// De quem é o clique ou o toque: do J1 até ele confirmar, depois do J2. Com um controle
+// ligado em 2 jogadores, a tela do celular é sempre do outro.
+const quemToca = () => (!contraComputador && noToque() && temControle() ? donoDoToque() : escolhas.j1.pronto ? 'j2' : 'j1');
 const apareceJ2 = () => !contraComputador || escolhas.j1.pronto;
 
 // O cursor do adversário já começa em alguém sorteado: é só confirmar ou trocar.
@@ -420,6 +428,7 @@ function atualizarPlacar() {
     $(`perda${i + 1}`).style.transform = escala;
     $(`energia${i + 1}`).style.transform = `scaleX(${lutador.energia / ENERGIA_CHEIA})`;
     $(`energia${i + 1}`).parentElement.classList.toggle('cheia', lutador.especialPronto);
+    if (quemE(lutador) === donoDoToque()) $('toque').classList.toggle('cheia', lutador.especialPronto);
   });
   $('tempo').textContent = String(Math.ceil(luta.tempo / 60));
 }
@@ -946,6 +955,7 @@ function abrirAjuda() {
 // Atualiza os textos quando um controle entra, sai ou troca de marca.
 function mostrarControles() {
   const ligado = temControle();
+  palco.classList.toggle('com-controle', ligado);
   $('estado-controle').textContent = !ligado ? 'Tem controle? Ligue e aperte um botão.'
     : somBloqueado() ? 'Controle pronto! Clique na tela para ter som.' : 'Controle pronto!';
   $('estado-controle').classList.toggle('pronto', ligado);
@@ -982,6 +992,7 @@ addEventListener('keydown', (evento) => {
 
   const tecla = TECLAS[evento.code];
   if (!tecla) return;
+  mostrarToque(false);
   if (!['luta', 'selecao', 'cenario'].includes(tela)) {
     andarNosBotoes(evento, tecla[1]);
     return;

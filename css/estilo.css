@@ -30,6 +30,7 @@ body {
 .palco {
   position: relative;
   width: min(100vw, 177.78vh);
+  width: min(100vw, 177.78dvh);     /* no celular, desconta a barra do navegador */
   aspect-ratio: 16 / 9;
   overflow: hidden;
   container-type: inline-size;
@@ -131,8 +132,6 @@ kbd {
 #niveis small { font-size: 1.9cqw; }
 .tela--fim .botoes { flex-wrap: wrap; justify-content: center; max-width: 94cqw; row-gap: 1.8cqw; }
 
-.so-toque { display: none; font-size: 2.4cqw; }
-@media (hover: none) and (pointer: coarse) { .so-toque { display: block; } }
 
 /* ---------- seleção ---------- */
 .cartas { display: flex; gap: 1.4cqw; }
@@ -396,3 +395,142 @@ kbd {
 .comandos thead th:nth-child(2) { color: var(--j1); }
 .comandos thead th:nth-child(3) { color: var(--j2); }
 .comandos thead th:nth-child(4) { color: var(--especial); }
+
+/* ---------- celular ----------
+   A classe "toque" entra no <html> quando alguém toca na tela (js/toque.js). */
+.so-toque, .botoes.so-toque, .pausar, .toque-luta, .deitar { display: none; }
+.toque .so-toque { display: revert; }
+.toque .botoes.so-toque { display: flex; }
+.toque .sem-toque, .toque .dica, .toque .estado-controle:not(.pronto), .toque .aparelhos { display: none; }
+.toque .tela--ajuda .dica, .toque .tela--formado .dica { display: block; }
+.toque .palco:not(.com-controle) #dois-jogadores { display: none; }       /* na tela só cabe um jogador */
+.toque .palco:not(.com-controle) .par:has(#dois-jogadores) { grid-template-columns: 1fr; }
+.toque body {
+  min-height: 100dvh;
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Botões maiores, para o dedo. */
+.toque .botoes button { padding: 1.4cqw 2.6cqw 1.6cqw; font-size: 3cqw; }
+.toque .tela--inicio { gap: 2cqw; }
+.toque .tela--inicio .botoes { width: 34cqw; }
+.toque .tela--inicio .botoes .par button { padding-inline: 0; }
+.toque #niveis { width: 56cqw; gap: 1.5cqw; }
+.toque .tela--dificuldade { gap: 2.4cqw; }
+.toque .tela--selecao { gap: 1.4cqw; }
+.toque .tela--selecao h2, .toque .tela--cenario h2 { font-size: 4.4cqw; }
+.toque .tela--selecao .botoes button, .toque .tela--cenario .botoes button { padding-block: 0.9cqw 1.1cqw; }
+.toque .tela--cenario { gap: 1.4cqw; }
+.toque .comandos :is(th, td):is(:nth-child(2), :nth-child(3), :nth-child(4)) { display: none; }
+.toque .comandos thead { display: none; }
+.toque .comandos { font-size: 2.4cqw; }
+html:not(.toque) .comandos :is(th, td):nth-child(5) { display: none; }
+
+.toque .palco:is([data-tela="luta"]):not(.conversa) .pausar { display: grid; }
+.pausar {
+  position: absolute;
+  top: 6.4cqw;
+  left: 50%;
+  translate: -50%;
+  place-items: center;
+  width: 6.6cqw;
+  height: 6.6cqw;
+  background: none;
+}
+.pausar i { width: 3.4cqw; height: 3.4cqw; background: linear-gradient(90deg, var(--sol) 35%, transparent 35% 65%, var(--sol) 65%); outline: 0.7cqw solid var(--noite); background-color: var(--noite); }
+.treino .pausar { top: 1cqw; }
+
+/* Direcional e golpes ficam por cima do palco e usam a sobra dos lados. */
+.toque .palco[data-tela="luta"]:not(.conversa) ~ .toque-luta { display: block; }
+.toque-luta {
+  --botao: min(17.5vh, 9vw);
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+.toque-luta i {
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  line-height: 1;
+  color: var(--sol);
+  -webkit-text-stroke: 0.7vh var(--noite);
+  paint-order: stroke fill;
+}
+.area-direcional {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 7vh 7vh 4vh calc(max(3vh, env(safe-area-inset-left)));
+  pointer-events: auto;
+}
+.direcional {
+  display: grid;
+  grid: repeat(3, 1fr) / repeat(3, 1fr);
+  width: calc(var(--botao) * 2.6);
+  aspect-ratio: 1;
+  font-size: 6vh;
+  background: rgb(29 16 38 / 0.45);
+  border: 0.6vh solid rgb(255 240 189 / 0.6);
+  border-radius: 50%;
+}
+.direcional [data-comando="cima"] { grid-area: 1 / 2; }
+.direcional [data-comando="esquerda"] { grid-area: 2 / 1; }
+.direcional [data-comando="direita"] { grid-area: 2 / 3; }
+.direcional [data-comando="baixo"] { grid-area: 3 / 2; }
+.direcional .apertado { color: var(--j1); scale: 1.3; }
+
+.acoes {
+  position: absolute;
+  right: max(2vh, env(safe-area-inset-right));
+  bottom: 3vh;
+  display: grid;
+  grid: repeat(3, var(--botao)) / repeat(3, var(--botao));
+  font-size: calc(var(--botao) * 0.225);
+}
+.acoes i { position: relative; pointer-events: auto; }
+.acoes i::before {
+  content: '';
+  position: absolute;
+  inset: 5%;
+  z-index: -1;
+  background: rgb(29 16 38 / 0.5);
+  border: 0.6vh solid var(--cor, rgb(255 240 189 / 0.6));
+  border-radius: 50%;
+}
+.acoes [data-comando="esquivar"] { grid-area: 1 / 1; }
+.acoes [data-comando="atacar"] { grid-area: 1 / 2; }
+.acoes [data-comando="especial"] { grid-area: 1 / 3; }
+.acoes [data-comando="soco"] { grid-area: 2 / 1 / auto / span 2; }
+.acoes [data-comando="forte"] { grid-area: 2 / 3; }
+.acoes [data-comando="defender"] { grid-area: 3 / 1; }
+.acoes [data-comando="chute"] { grid-area: 3 / 2 / auto / span 2; }
+.acoes .apertado::before { background: var(--brasa); }
+.acoes [data-comando="especial"] { --cor: var(--especial); opacity: 0.55; }
+.cheia .acoes [data-comando="especial"] { opacity: 1; }
+.cheia .acoes [data-comando="especial"]::before { background: rgb(70 130 40 / 0.85); }
+/* No tutorial, o botão do passo atual fica aceso. */
+.palco.treino ~ .toque-luta .acesa { --cor: var(--j1); color: var(--j1); opacity: 1; }
+
+/* Celular em pé */
+@media (orientation: portrait) {
+  .toque .deitar {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 6vw;
+    font-size: 8vw;
+    text-align: center;
+    container-type: inline-size;
+    background: var(--noite);
+  }
+  .toque .deitar .botoes button { padding: 3vw 6vw; font-size: 7vw; }
+}

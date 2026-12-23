@@ -80,18 +80,23 @@ function lerControles() {
       marcaDoControle = /playstation|dualshock|dualsense|054c|sony/i.test(controle.id) ? 'playstation' : 'xbox';
       const quem = donoDoControle(controle.index);
       if (telaAtual() === 'luta') usouAparelho('controle');
+      if (contraComputador || (controles.j1 !== null && controles.j2 !== null)) mostrarToque(false);
       mostrarControles();
       if (quem) novos.forEach((comando) => apertouNoControle(quem, comando));
     }
 
     const quem = ['j1', 'j2'].find((j) => controles[j] === controle.index);
-    if (quem && luta?.fase === 'lutando' && telaAtual() === 'luta') {
-      for (const comando of SEGURADOS) {
-        const botao = comando === 'abaixar' ? 'baixo' : comando;
-        if (agora.has(botao)) luta[quem].comandos[comando] = true;
-        else if (antes.has(botao)) luta[quem].comandos[comando] = false;
-      }
-    }
+    if (quem && telaAtual() === 'luta') manterApertado(quem, antes, agora);
+  }
+}
+
+// Comandos que valem enquanto o botão está apertado, no controle ou na tela.
+function manterApertado(quem, antes, agora) {
+  if (luta?.fase !== 'lutando') return;
+  for (const comando of SEGURADOS) {
+    const botao = comando === 'abaixar' ? 'baixo' : comando;
+    if (agora.has(botao)) luta[quem].comandos[comando] = true;
+    else if (antes.has(botao)) luta[quem].comandos[comando] = false;
   }
 }
 
@@ -131,7 +136,7 @@ function apertouNoControle(quem, botao) {
 function moverFoco(comando, confirma = false) {
   /** @type {NodeListOf<HTMLButtonElement>} */
   const lista = palco.querySelectorAll(`.tela--${telaAtual()} button:not([hidden])`);
-  const botoes = [...lista];
+  const botoes = [...lista].filter((botao) => botao.offsetWidth > 0);     // alguns só aparecem no celular
   if (botoes.length === 0) return;
   const atual = botoes.findIndex((botao) => botao === document.activeElement);
   if (!confirma) tocar('mover');
@@ -143,6 +148,7 @@ function moverFoco(comando, confirma = false) {
 
 // forca de 0 a 1. Nem todo controle vibra; nesse caso não acontece nada.
 function vibrar(quem, forca, duracao) {
+  if (noToque() && quem === donoDoToque()) navigator.vibrate?.(duracao * forca);
   const controle = controles[quem] === null ? null : navigator.getGamepads()[controles[quem]];
   controle?.vibrationActuator?.playEffect('dual-rumble', {
     duration: duracao, strongMagnitude: forca, weakMagnitude: Math.min(1, forca + 0.2)

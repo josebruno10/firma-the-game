@@ -28,6 +28,9 @@ O **Tutorial**, na tela inicial, ensina tudo isso contra um boneco de treino.
   seguido tira menos vida.
 - Controle: ligue e aperte um botão. Com um controle e um teclado em 2 jogadores, o
   teclado inteiro fica com o outro jogador. Contra o computador, tudo controla o J1.
+- Celular: jogue deitado. O direcional e os botões aparecem na tela quando alguém toca nela
+  e somem quando alguém usa um teclado ou controle. Na escolha, o primeiro toque marca o
+  lutador e o segundo confirma. Para 2 jogadores no celular, ligue um controle.
 - Contra o computador, você escolhe o seu lutador e depois o adversário. O cursor já começa
   em alguém sorteado: é só confirmar ou trocar.
 - Contra o computador há quatro dificuldades: Fácil, Normal, Difícil e Insano. A vida e o
@@ -43,6 +46,7 @@ O **Tutorial**, na tela inicial, ensina tudo isso contra um boneco de treino.
 | `js/lutador.js` | movimento, golpes, defesa, esquiva, combo e animação |
 | `js/computador.js` | decisões do computador e os números de cada dificuldade |
 | `js/controle.js` | controles de videogame: botões, menus e vibração |
+| `js/toque.js` | celular: direcional, botões na tela, tela cheia e aviso para deitar |
 | `js/tutorial.js` | passos do tutorial: textos, teclas e o que precisa fazer |
 | `js/som.js` | efeitos sonoros e vozes |
 | `js/jogo.js` | telas, teclado, placar e regras da luta |
