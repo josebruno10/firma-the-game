@@ -96,7 +96,12 @@ aparece uma carta "Vaga", que não pode ser escolhida.
   acarajé. `dorme` faz o outro dormir em vez de travar, e `pegaEsquiva` acerta quem esquiva.
 - `acordado`, na ficha, é um segundo modo do lutador: velocidade, força, golpes e imagens (na
   pasta `subpasta`). Ele começa depois de um golpe com `acorda: true` e vai até o fim da luta.
-  O Baiano usa: dorme na rede até o especial, depois luta de pé.
+  O Baiano usa: dorme na rede até o especial, depois luta de pé, vermelho de raiva. O modo
+  acordado tem golpes, especial e arte dele (`arte-acordado.svg`).
+- `numeros`, na ficha, faz subir um texto a cada soco, um por vez: o 6 e o 7 do Kevyn.
+- `suspende` deixa o outro parado no ar e depois derruba, `escurece` apaga a tela e `atravessa`
+  faz o que voa seguir depois de acertar, como o Apagão Absoluto. `agarra` pega o outro pelos
+  pés e bate no chão, como o gigante do Baiano, e `aCada` diz de quantos em quantos quadros.
 - O nome do golpe próprio e do forte aparece na tela quando eles acertam. Com `SEM_NOME`, não
   aparece nada, e a carta do lutador mostra `???`.
 - `skins: skinsCom('branca')` diz com qual skin a pessoa começa. A ordem é igual para todos.
@@ -111,8 +116,9 @@ aparece uma carta "Vaga", que não pode ser escolhida.
    uma pessoa, troque o `skins` da ficha dela por `[...skinsCom('branca'), { nome: 'Praia', pasta: 'praia' }]`.
 
 As skins de agora são desenhadas por `gerar_alunos.py` e `gerar_artes.py`, na parte `SKINS`.
-A cabeça da Aninha (pasta `ana`) é o desenho que ela mesma fez, em `ferramentas/aninha-cabeca.png`:
-48 x 48 pixels, olhando para a direita. Trocou a imagem, rode o gerador de novo.
+As cabeças da Aninha (pasta `ana`) e do Kevyn são os desenhos que eles mandaram, em
+`ferramentas/aninha-cabeca.png` e `ferramentas/kevyn-cabeca.png`: 48 x 48 pixels, olhando para a
+direita. Trocou a imagem, rode o gerador de novo.
 
 Para não esperar todos, diga o que desenhar: `python3 ferramentas/gerar_alunos.py ana vinho`.
 

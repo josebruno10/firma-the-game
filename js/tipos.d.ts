@@ -20,7 +20,13 @@ interface Golpe {
   salto?: { altura: number; passos: number; longe: number };
   joga?: number;
   quadros?: number;
-  projetil?: 'acaraje' | 'sono' | 'rede';
+  projetil?: 'acaraje' | 'sono' | 'rede' | 'sombra';
+  aCada?: number;
+  agarra?: number;
+  suspende?: number;
+  escurece?: boolean;
+  atravessa?: boolean;
+  som?: 'fogo' | 'rugido';
   pegaEsquiva?: boolean;
   dorme?: boolean;
   acorda?: boolean;
@@ -30,6 +36,7 @@ interface Golpe {
 interface Projetil {
   arquivo: string;
   quadros: number;
+  rastro?: number;
   imagem?: HTMLImageElement;    // preenchida quando a imagem carrega
 }
 
@@ -98,6 +105,7 @@ interface Ficha {
   peY: number;
   espaco?: number;
   forca?: number;               // multiplica o dano de todos os golpes
+  numeros?: string[];           // sobem na tela, um a cada soco, repetindo a lista
   subpasta?: string;            // onde ficam as imagens do outro modo, dentro da pasta da skin
   acordado?: Partial<Ficha>;    // o que muda depois de um golpe com "acorda"
   olhaPara: 1 | -1;

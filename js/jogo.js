@@ -399,6 +399,8 @@ function comecarLuta() {
     tremor: 0,
     festa: 0,                       // passos que a torcida ainda vai comemorar
     faiscas: [],
+    numeros: [],                    // o 6 e o 7 dos socos do Kevyn
+    escuro: 0,                      // de 0 a 1: quanto a tela já apagou
     combos: [{ golpes: 0, passos: 0 }, { golpes: 0, passos: 0 }],
     nomes: [0, 0]                   // passos que o nome do golpe ainda fica na tela
   };
@@ -465,14 +467,21 @@ function passo() {
   if (luta.fase !== 'lutando') soltarComandos();
 
   const antes = [j1.acao, j2.acao];
+  const fichas = [j1.ficha, j2.ficha];
   j1.atualizar(j2);
   j2.atualizar(j1);
   [j1, j2].forEach((lutador, i) => {
     if (lutador.atacando && lutador.quadro === 0 && lutador.contador === 1) comecouAtaque(lutador);
     if (lutador.acao === 'esquivar' && antes[i] !== 'esquivar') tocar('esquiva');
     if (lutador.acao === 'especial' && antes[i] !== 'especial') anunciarEspecial(i);
-    if (lutador.golpe?.voa && lutador.quadro === lutador.golpe.quadroAcerto && lutador.contador === 0) tocar(lutador.golpe.projetil ?? 'flecha');
+    if (lutador.atacando && lutador.quadro === lutador.golpe.quadroAcerto && lutador.contador === 0) golpeSaiu(lutador);
+    if (lutador.ficha !== fichas[i]) prepararEntrada(i + 1, lutador);      // acordou: a arte do especial é outra
   });
+  carregarNaMao(j1, j2);
+  carregarNaMao(j2, j1);
+  soltarFumaca(j1);
+  soltarFumaca(j2);
+  apagarTela();
   separar(j1, j2);
   manterNaTela(j1, j2);
   moverCamera(j1, j2);
@@ -497,7 +506,7 @@ function passo() {
 function separar(a, b) {
   const espaco = (a.ficha.espaco ?? 35) + (b.ficha.espaco ?? 35);
   const distancia = Math.abs(a.x - b.x);
-  if ([a, b].some((l) => l.acao === 'esquivar' || (l.golpe?.salto && !l.noChao))) return;      // a esquiva e o salto atravessam
+  if ([a, b].some((l) => l.preso || l.acao === 'esquivar' || (l.golpe?.salto && !l.noChao))) return;      // a esquiva e o salto atravessam
   if (!a.vivo || !b.vivo || distancia >= espaco || Math.abs(a.y - b.y) > 110) return;
   const empurrao = (espaco - distancia) / 2;
   const sentido = a.x <= b.x ? -1 : 1;
@@ -533,6 +542,18 @@ function comecouAtaque(lutador) {
   else falar(quem, lutador.ficha, 'golpe', 0.25);
 }
 
+// O golpe chegou no quadro em que acerta, pegando em alguém ou não.
+/** @param {Lutador} lutador */
+function golpeSaiu(lutador) {
+  const { golpe, acao, ficha } = lutador;
+  if (golpe.som) tocar(golpe.som);
+  else if (golpe.voa) tocar(golpe.projetil ?? 'flecha');
+  if (ficha.numeros && (acao === 'soco' || acao === 'atacar')) {
+    const vez = lutador.socos++ % ficha.numeros.length;
+    luta.numeros.push({ texto: ficha.numeros[vez], cor: ['#ffc13b', '#9be36a'][vez % 2], x: lutador.x + lutador.lado * 84, y: lutador.y - 150, vida: 48 });
+  }
+}
+
 // Peso de cada golpe na tela: pausa no impacto, tremor e vibração do controle.
 const IMPACTO = {
   soco: { congelar: 4, tremor: 4, faiscas: 8, vibra: 0.3 },
@@ -551,6 +572,70 @@ function segurar(atacante, alvo, direcao) {
   atacante.vx = alvo.vx = alvo.vy = 0;
   alvo.y = CHAO;
   alvo.x = limitarX(atacante.x + direcao * AGARRAO);
+}
+
+const FUMACA = ['#565366', '#35323f', '#15131c'];
+const POEIRA = ['#f4ead0', '#c4b18d', '#9c8a6c'];
+
+// Golpe que agarra: até largar, o outro vai pelos pés na mão do atacante e bate no chão dos dois lados.
+// As posições da mão são as mesmas do desenho (especial_gigante, em ferramentas/gerar_alunos.py).
+/** @param {Lutador} atacante @param {Lutador} alvo */
+function carregarNaMao(atacante, alvo) {
+  if (!atacante.segurando) return;
+  const { golpe, lado, quadro, contador } = atacante;
+  if (!golpe?.agarra || quadro >= golpe.agarra) {
+    atacante.segurando = false;
+    alvo.preso = null;
+    alvo.x = limitarX(atacante.x + lado * 150);
+    alvo.deitar(lado, 6);
+    return;
+  }
+  const { ritmo } = atacante.ficha.acoes[atacante.acao];
+  const volta = golpe.aCada * ritmo;                      // passos de uma batida até a outra
+  const passos = (quadro - golpe.quadroAcerto) * ritmo + contador;
+  const batidas = Math.floor(passos / volta);
+  const parte = (passos % volta) / volta;
+  const [de, ate] = batidas === 0 ? [50, -90] : batidas % 2 ? [-90, 90] : [90, -90];      // graus: 0 = de cabeça para cima
+  const giro = (batidas >= golpe.vezes - 1 ? 90 : de + (ate - de) * parte ** 2) * Math.PI / 180;
+
+  for (const s of [-1, 1]) atacante.x += (limitarX(atacante.x + s * 150) - atacante.x - s * 150) * 0.3;      // longe da parede
+  atacante.vx = alvo.vx = alvo.vy = 0;
+  alvo.lado = -lado;
+  alvo.x = limitarX(atacante.x + lado * AGARRAO);
+  alvo.y = CHAO;
+  alvo.preso = { x: atacante.x + lado * Math.sin(giro) * 92, y: CHAO - 28 - Math.cos(giro) * 216, angulo: lado * giro };
+  if (batidas > 0 && passos % volta === 0) baque(alvo.preso.x + lado * Math.sin(giro) * 90);
+}
+
+// Alguém bateu com tudo no chão.
+function baque(x) {
+  tocar('baque');
+  if (!menosMovimento.matches) luta.tremor = Math.max(luta.tremor, 14);
+  for (let i = 0; i < 14; i++) {
+    luta.faiscas.push({ x: x - 50 + Math.random() * 100, y: CHAO - 8, cores: POEIRA, vx: -5 + Math.random() * 10, vy: -5 + Math.random() * 3, vida: 14 + Math.random() * 12, tamanho: Math.random() < 0.5 ? 10 : 6 });
+  }
+}
+
+// Quem levou a onda de sombra solta fumaça preta no ar e enquanto escorrega.
+/** @param {Lutador} lutador */
+function soltarFumaca(lutador) {
+  if (lutador.caiu) { lutador.caiu = false; baque(lutador.x); }
+  if (!lutador.enfumacado) return;
+  if (!lutador.derrubado) { lutador.enfumacado = false; return; }
+  const alto = lutador.deitado > 0 ? 34 : 150;
+  for (let i = 0; i < 2; i++) {
+    luta.faiscas.push({
+      x: lutador.x - 45 + Math.random() * 90, y: lutador.y - Math.random() * alto, cores: FUMACA,
+      vx: -0.8 + Math.random() * 1.6, vy: -1.5 - Math.random(), peso: 0, vida: 20 + Math.random() * 14, tamanho: 6 + Math.floor(Math.random() * 3) * 2
+    });
+  }
+}
+
+// O golpe que escurece deixa só os dois na tela. A luz volta aos poucos.
+function apagarTela() {
+  const apaga = [luta.j1, luta.j2].some((l) => l.suspenso > 0 || l.despenca ||
+    (l.golpe?.escurece && l.quadro > 0 && l.quadro < l.ficha.acoes[l.acao].quadros - 2));
+  luta.escuro = Math.max(0, Math.min(1, luta.escuro + (apaga ? 0.1 : -0.07)));
 }
 
 // Perde 1 de vida a cada meio segundo, mas não chega a ser nocauteado por isso.
@@ -610,9 +695,10 @@ function aplicarGolpe(atacante, alvo, acerto) {
   atacante.contarAcerto(acerto.golpe, defendeu);
   atacante.podeEmendar = true;
   if (!defendeu && alvo.vivo) {
-    if (!atacante.jaAcertou && acerto.tipo === 'especial') segurar(atacante, alvo, direcao);
+    if (!atacante.jaAcertou && acerto.tipo === 'especial' && !acerto.golpe.agarra) segurar(atacante, alvo, direcao);
     else if (acerto.golpe.sangra) alvo.sangrando = acerto.golpe.sangra;
   }
+  if (!defendeu && acerto.golpe.agarra) atacante.segurando = true;
   if (luta.treino) luta.treino.ultimo = { atacante, tipo: acerto.tipo, defendeu, resposta: atacante.resposta };
   if (acerto.tipo !== 'especial') atacante.ganharEnergia(defendeu ? 5 : dano * 1.4);
   const absorveu = !defendeu && atacante.absorver(dano);
@@ -631,7 +717,7 @@ function aplicarGolpe(atacante, alvo, acerto) {
 
   const { topo, base } = acerto.area;
   const y = Math.max(alvo.y - 120, Math.min(alvo.y - 20, (topo + base) / 2));
-  const cores = defendeu ? ['#ffffff', '#a8d8fa', '#4f9fe8'] : ['#fff0bd', '#ffc13b', '#dd5426'];
+  const cores = defendeu ? ['#ffffff', '#a8d8fa', '#4f9fe8'] : acerto.golpe.suspende ? ['#ffffff', '#8b8a9c', '#35323f'] : ['#fff0bd', '#ffc13b', '#dd5426'];
   for (let i = 0; i < (defendeu ? 8 : parcial ? 6 : peso.faiscas); i++) {
     luta.faiscas.push({
       x: alvo.x - direcao * (defendeu ? 40 : 15), y, cores,
@@ -749,10 +835,15 @@ function moverFaiscas() {
   for (const f of luta.faiscas) {
     f.x += f.vx;
     f.y += f.vy;
-    f.vy += 0.4;
+    f.vy += f.peso ?? 0.4;
     f.vida--;
   }
   luta.faiscas = luta.faiscas.filter((f) => f.vida > 0);
+  for (const n of luta.numeros) {
+    n.vida--;
+    if (!menosMovimento.matches) n.y -= 1 + n.vida / 24;         // sobe depressa e vai parando
+  }
+  luta.numeros = luta.numeros.filter((n) => n.vida > 0);
 }
 
 function acabarLuta() {
@@ -834,6 +925,10 @@ function desenharLuta(agora) {
     ctx.fillStyle = 'rgba(29, 16, 38, 0.55)';
     ctx.fillRect(-20, -20, LARGURA + 40, ALTURA + 40);
   }
+  if (luta.escuro > 0) {
+    ctx.fillStyle = `rgba(0, 0, 0, ${luta.escuro})`;
+    ctx.fillRect(-20, -20, LARGURA + 40, ALTURA + 40);
+  }
   ctx.translate(-Math.round(camera / 2) * 2, 0);
 
   // Quem está atacando fica na frente.
@@ -851,14 +946,30 @@ function desenharLuta(agora) {
     ctx.fillStyle = f.cores[f.vida > 14 ? 0 : f.vida > 7 ? 1 : 2];
     ctx.fillRect(Math.round(f.x / 2) * 2, Math.round(f.y / 2) * 2, f.tamanho, f.tamanho);
   }
+  luta.numeros.forEach(desenharNumero);
+  ctx.restore();
+}
+
+// O número que sobe do punho a cada soco. No fim, some aos poucos.
+function desenharNumero({ texto, cor, x, y, vida }) {
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, vida / 14);
+  ctx.font = '76px "Jersey 25", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 14;
+  ctx.strokeStyle = '#1d1026';
+  ctx.strokeText(texto, Math.round(x), Math.round(y));
+  ctx.fillStyle = cor;
+  ctx.fillText(texto, Math.round(x), Math.round(y));
   ctx.restore();
 }
 
 // Setinha colorida sobre cada lutador, útil quando os dois escolhem o mesmo.
 function marcar(lutador, cor) {
-  if (!lutador.vivo) return;
+  if (!lutador.vivo || lutador.preso) return;
   const x = Math.round(lutador.x);
-  const y = Math.round(lutador.y) - 206;
+  const y = Math.round(lutador.y) - (lutador.golpe?.agarra ? 284 : 206);      // o gigante é mais alto
   ctx.fillStyle = '#1d1026';
   ctx.fillRect(x - 15, y - 3, 30, 12);
   ctx.fillRect(x - 9, y + 6, 18, 9);
@@ -883,10 +994,14 @@ function desenharQuadro({ imagem, quadros }, quadro, x, y, escala, lado = 1) {
 function desenharProjetil(lutador) {
   const { golpe, flecha, lado, jaAcertou } = lutador;
   const { escala, peY } = lutador.ficha;
-  if (flecha === 0 || jaAcertou || flecha >= golpe.alcance) return;
+  if (flecha === 0 || (jaAcertou && !golpe.atravessa) || flecha >= golpe.alcance) return;
+  const projetil = PROJETEIS[golpe.projetil];
   const x = lutador.x + lado * (flecha - golpe.voa) * escala;
   const y = lutador.y - (peY - (golpe.topo + golpe.base) / 2) * escala;
-  desenharQuadro(PROJETEIS[golpe.projetil], Math.floor(flecha / 22), x, y, escala, lado);
+  for (let i = projetil.rastro ?? 0; i >= 0; i--) {              // as cópias de trás são menores e ficam no chão
+    const tam = 1 - i * 0.13;
+    if (i === 0 || i * 34 < flecha - 30) desenharQuadro(projetil, Math.floor(flecha / 22) + i, x - lado * i * 68, y + projetil.imagem.height * (1 - tam), escala * tam, lado);
+  }
 }
 
 // Letrinhas subindo de quem está dormindo.

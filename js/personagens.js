@@ -6,6 +6,7 @@
 //   centroX  -> meio do corpo                        peY    -> linha dos pés
 //   espaco   -> quão perto do meio do corpo o outro pode chegar (opcional, 35 é o normal)
 //   forca    -> multiplica o dano de todos os golpes (opcional, 1 é o normal)
+//   numeros  -> o que sobe na tela a cada soco, um por vez, repetindo a lista (opcional)
 //   olhaPara -> 1 se o desenho olha para a direita, -1 para a esquerda
 //
 // arte: ilustração que cruza a tela no especial, em img/<pasta>/. PNG ou SVG de 1024 x 576,
@@ -119,12 +120,13 @@ const PERSONAGENS = [
     },
     skins: skinsCom('branca'),
     acoes: acoesPadrao(),
-    acordado: {                        // jogou a rede: de pé, rápido e bravo até o fim da luta
-      subpasta: 'acordado', velocidade: 6.8, forca: 1.08, espaco: 35,
+    acordado: {                        // jogou a rede: de pé, rápido e vermelho de raiva até o fim da luta
+      subpasta: 'acordado', velocidade: 6.3, forca: 1.02, espaco: 35,
+      arte: 'arte-acordado.svg', cor: '#e0a51c',
       golpes: {
-        atacar: { ...RAPIDOS.soco, nome: SEM_NOME },
-        forte: { ...FORTES.gancho, nome: SEM_NOME },
-        especial: { ...ESPECIAIS.rede, nome: SEM_NOME }
+        atacar: { ...RAPIDOS.fogo, nome: SEM_NOME },
+        forte: { ...FORTES.quiabo, nome: SEM_NOME },
+        especial: { ...ESPECIAIS.gigante, nome: SEM_NOME }       // o gigante amarelo
       },
       acoes: acoesPadrao()
     }
@@ -164,11 +166,12 @@ const PERSONAGENS = [
   },
   {
     nome: 'Kevyn', pasta: 'kevyn', talento: 'velocidade', ...CORPO,
-    arte: 'arte.svg', cor: '#e2702a',
+    arte: 'arte.svg', cor: '#0b0a11',
+    numeros: ['6', '7'],               // no soco comum e no Soco 67
     golpes: {
-      atacar: { ...RAPIDOS.soco, nome: SEM_NOME },
-      forte: { ...FORTES.gancho, nome: SEM_NOME },
-      especial: { ...ESPECIAIS.arremesso, nome: SEM_NOME }
+      atacar: { ...RAPIDOS.direto, nome: 'Soco 67' },
+      forte: { ...FORTES.punho, nome: SEM_NOME },
+      especial: { ...ESPECIAIS.apagao, nome: 'Apagão Absoluto' }
     },
     skins: skinsCom('barraverde'),
     acoes: acoesPadrao()

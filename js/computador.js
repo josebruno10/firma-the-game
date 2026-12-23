@@ -72,8 +72,8 @@ class Computador {
         direcao = -1;
         if (chance(0.7)) this.marcarEsquiva(adversario, distancia);
         else c.pular = MEMORIA_TECLA;
-      } else if ((adversario.acao === 'soco' || adversario.golpe.voa) && chance(0.4)) {
-        c.abaixar = true;             // o soco e a flecha passam por cima
+      } else if (adversario.golpe.base <= 96 && chance(0.4)) {
+        c.abaixar = true;             // o soco, a flecha e o fogo passam por cima
       } else {
         c.defender = true;
       }

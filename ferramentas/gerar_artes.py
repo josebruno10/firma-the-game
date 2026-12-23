@@ -11,7 +11,7 @@ from pathlib import Path
 
 IMG = Path(__file__).resolve().parent.parent / "img"
 TINTA = "#1d1026"
-PELE = {"palida": ("#f6e2d3", "#deb9a7"), "branca": ("#fbdcc4", "#e5b394"), "clara": ("#f6cba6", "#dfa27c"), "parda": ("#dca67c", "#b97f58"), "morena": ("#c08457", "#955f3c"), "negra": ("#8a5636", "#653a24")}
+PELE = {"palida": ("#f6e2d3", "#deb9a7"), "branca": ("#fbdcc4", "#e5b394"), "clara": ("#f6cba6", "#dfa27c"), "parda": ("#dca67c", "#b97f58"), "morena": ("#c08457", "#955f3c"), "negra": ("#8a5636", "#653a24"), "bronze": ("#be7b50", "#935739"), "raiva": ("#e0492f", "#a32a20"), "amarela": ("#f2c42e", "#c48f1c")}
 PRETO, CASTANHO = ("#2c2438", "#4a3f5e"), ("#6a3f26", "#93603a")
 VERDE_ESCURO = ("#1f5a2b", "#3d8a49")
 BRANCO, LIMAO, VERDE = ("#fbfaf5", "#cfd3e2"), ("#a5d02f", "#7aa51f"), ("#2f9e41", "#1f7430")
@@ -314,22 +314,61 @@ def arte_gabz(v):
     return s + ar + morcego(842, 150, 1.0, -8) + morcego(880, 372, 1.25, 7)
 
 
-def arte_kevyn(v):
-    r = 128
-    basquete = bola(0, 0, r, "#e07a30") + '<path d="M-118,40 A124,124 0 0 0 118,40 A150,150 0 0 1 -118,40 Z" fill="#a34a1c"/>' + risco(f"M-{r},0 L{r},0 M0,-{r} L0,{r} M-92,-88 C-40,-40 -40,40 -92,88 M92,-88 C40,-40 40,40 92,88", TINTA, 8) + risco("M-74,-70 Q-52,-94 -22,-102", "#ffb066", 12)
-    risca = "".join(risco(d, "#ffc13b", 13) for d in ("M900,400 L990,460", "M850,450 L910,520", "M930,330 L1016,360"))
-    return risca + braco(v, (670, 400), grupo(basquete, 772, 262, -18))
+def fumaca(x, y, tam, cor="#0b0a11", contorno="#5d5a6e"):
+    return f'<path d="M-46,22 C-74,4 -50,-34 -18,-26 C-10,-58 40,-54 40,-22 C74,-20 72,24 40,26 C24,42 -24,40 -46,22 Z" fill="{cor}" stroke="{contorno}" stroke-width="{5 / tam:.1f}" transform="translate({x} {y}) scale({tam})"/>'
+
+
+def cena_kevyn(v, _):
+    """Apagao Absoluto: do peito para cima, todo preto, com fumaca nos ombros e so os dois olhos acesos."""
+    rnd = random.Random(67)
+    s = '<rect x="-60" y="-80" width="1240" height="760" fill="#050408"/>'
+    for k in range(46):                                                       # riscos finos de luz nas bordas
+        g = rnd.uniform(0, 2 * math.pi)
+        a, b = rnd.uniform(0.86, 1.02), rnd.uniform(1.12, 1.5)
+        s += f'<path d="M{536 + math.cos(g) * 560 * a:.0f},{262 + math.sin(g) * 330 * a:.0f} L{536 + math.cos(g) * 560 * b:.0f},{262 + math.sin(g) * 330 * b:.0f}" stroke="#fff" stroke-width="{rnd.uniform(1.5, 5):.1f}" stroke-linecap="round" opacity="{rnd.uniform(0.45, 1):.2f}"/>'
+    corpo = "M214,640 C214,520 262,452 372,424 L446,396 L452,352 C404,322 380,270 384,214 L372,210 C352,196 356,164 376,158 C350,120 372,66 416,62 C430,28 486,14 520,32 C560,10 620,30 630,66 C668,82 674,134 650,164 C660,196 656,222 662,236 L678,262 C680,274 668,278 658,278 C656,316 640,344 610,352 L612,392 L690,420 C800,450 846,520 850,640 Z"
+    brilho = "".join(f'<path d="{corpo}" fill="none" stroke="#a7a5ba" stroke-width="{l}" opacity="{o}"/>' for l, o in ((34, 0.07), (20, 0.12), (9, 0.55)))
+    for x, y, t in ((250, 470, 1.5), (182, 400, 1.1), (300, 404, 1.0), (140, 300, .8), (232, 312, .66), (806, 462, 1.5), (880, 392, 1.15), (762, 396, 1.0), (926, 292, .8), (836, 306, .62), (180, 210, .5), (902, 200, .5)): s += fumaca(x, y, t)
+    s += brilho + f'<path d="{corpo}" fill="#0a0910"/>'
+    for x, y, t in ((286, 520, 1.3), (190, 566, 1.5), (780, 524, 1.3), (880, 572, 1.5), (420, 560, 1.0), (650, 566, 1.0)): s += fumaca(x, y, t, contorno="#3a3748")
+    for d in ("M470,196 L548,218 C542,246 484,240 470,196 Z", "M582,220 L642,200 C638,240 592,246 582,220 Z"):      # os olhos
+        s += "".join(f'<path d="{d}" fill="none" stroke="#fff" stroke-width="{l}" opacity="{o}" stroke-linejoin="round"/>' for l, o in ((44, 0.07), (26, 0.14), (12, 0.35))) + f'<path d="{d}" fill="#fff"/>'
+    return s
+
+
+def cena_gigante(v, cabeca_pronta):
+    """O Baiano gigante e amarelo, com um punho enorme vindo para a frente."""
+    luz, sombra = PELE["amarela"]
+    k = v.get("skin")
+    camisa, tom, estampa = (k["cor"], k["sombra"], k.get("estampa", "")) if k else (LIMAO[0], LIMAO[1], "") if v["uniforme"] == "lima" else (*BRANCO, "")
+    mangas = (camisa, tom) if k or v["uniforme"] == "branco" else LIMAO
+    tronco = BRANCO if not k else (camisa, tom)
+    pano = lambda d: forma(d, tronco[0], 11) + (forma(d, "url(#tecido)", 11) if estampa else "")
+    s = estampa + "".join(risco(d, "#fff0bd", 13) for d in ("M700,60 L800,10", "M880,520 L1010,560", "M620,30 L660,-30", "M960,90 L1060,40"))
+    s += forma("M-40,640 C-30,470 60,372 190,352 L560,352 C700,372 760,470 770,640 Z", luz, 11)                                # ombros e peito
+    s += '<path d="M-36,636 C-26,480 60,392 170,366 C80,440 50,540 60,636 Z" fill="%s"/>' % sombra
+    s += pano("M150,352 L574,352 L640,430 L612,470 L626,520 L586,508 L574,560 L532,524 L498,584 L462,530 L420,590 L386,532 L340,588 L306,528 L258,572 L236,516 L184,536 L176,478 L116,470 Z")
+    s += risco("M344,420 Q360,470 344,520 M212,440 Q340,486 470,436", tronco[1], 9) + logo(408, 424, 1.3, "#ffffff" if k else None)
+    s += forma("M250,340 L430,340 L452,372 C400,420 290,420 236,372 Z", luz, 9)
+    s += grupo(cabeca_pronta, 26, 24, 0, 0.9)
+    # o punho, muito maior que o resto porque esta mais perto
+    s += tubo([(600, 520), (806, 388)], luz, 150, 11) + risco("M640,586 L826,462", sombra, 26)
+    s += forma("M470,470 L560,372 L660,420 L640,470 L676,498 L632,526 L640,580 L590,572 L560,620 L500,600 Z", mangas[0], 11)
+    s += forma("M722,232 C742,168 940,160 978,226 C1010,300 996,402 926,436 C846,462 736,440 716,372 C704,330 708,276 722,232 Z", luz, 12)
+    s += '<path d="M726,380 C760,436 860,452 926,430 C990,396 1004,320 984,250 C980,330 930,392 850,396 C800,398 752,396 726,380 Z" fill="%s"/>' % sombra
+    s += risco("M790,186 C776,236 780,282 796,306 M858,176 C846,232 850,284 862,308 M922,186 C916,238 920,282 928,304", sombra, 11) + risco("M716,330 C780,306 880,312 936,338 C950,360 930,384 900,384", TINTA, 10)
+    return s + raios(1000, 160, 50, "#ffe07a", 8)
 
 
 TURMA = {
     "ze": dict(pele="parda", cabelo=PRETO, estilo=bone, oculos="redondo", boca="canto", uniforme="lima", arte=arte_ze),
     "vitor": dict(pele="parda", cabelo=PRETO, estilo=curto, oculos="redondo", boca="riso", uniforme="cheio", arte=arte_vitor),
     "carol": dict(pele="clara", cabelo=CASTANHO, estilo=longo, oculos="redondo", boca="canto", uniforme="lima", arte=arte_carol),
-    "baiano": dict(pele="morena", cabelo=PRETO, estilo=juba, oculos="reto", boca="furia", uniforme="branco", arte=arte_baiano),
+    "baiano": dict(pele="raiva", cabelo=PRETO, estilo=juba, oculos=None, boca="furia", uniforme="branco", arte=arte_baiano),
     "lucas": dict(pele="morena", cabelo=PRETO, estilo=reto, oculos=None, boca="grito", uniforme="branco", arte=arte_lucas),
     "ana": dict(pele="palida", cabelo=VERDE_ESCURO, estilo=chanel, oculos=None, boca="canto", uniforme="branco", arte=arte_garrafa, roupa=dict(cor="#302f37", sombra="#1c1b21", gola="#1c1b21"), moletom=True),
     "gabz": dict(pele="branca", cabelo=PRETO, estilo=cacheado, nuca=("#bd2a3c", "#ea5a62"), oculos=None, boca="beijo", pisca=True, uniforme="branco", arte=arte_gabz, roupa=dict(cor="#3a3748", sombra="#211f2c", gola="#211f2c")),
-    "kevyn": dict(pele="negra", cabelo=PRETO, estilo=black, oculos=None, boca="riso", uniforme="cheio", arte=arte_kevyn),
+    "kevyn": dict(pele="bronze", cabelo=PRETO, estilo=black, oculos=None, boca="canto", uniforme="cheio", cena=cena_kevyn),
 }
 
 # As mesmas roupas de gerar_alunos.py.
@@ -345,6 +384,10 @@ SKINS = {
 }
 
 
+def salvar(desenho, arquivo):
+    arquivo.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="576" viewBox="0 0 1024 576"><g transform="translate(14 42) scale(0.93)">{desenho}</g></svg>\n', encoding="utf-8")
+
+
 if __name__ == "__main__":
     for pasta, skin in [(pasta, skin) for pasta in TURMA for skin in ("", *UNIFORMES, *SKINS)]:
         roupa = TURMA[pasta].get("roupa")                        # quem tem roupa propria usa ela no lugar do uniforme
@@ -357,5 +400,8 @@ if __name__ == "__main__":
         rosto = cabeca(v) + (oculos(v["oculos"] == "redondo") if v["oculos"] else "") + frente
         desenho = v["cena"](v, tras + rosto) if v.get("cena") else tras + corpo(v) + rosto + v["arte"](v)      # cena = desenho inteiro proprio
         (IMG / pasta / skin).mkdir(parents=True, exist_ok=True)
-        (IMG / pasta / skin / "arte.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="576" viewBox="0 0 1024 576"><g transform="translate(14 42) scale(0.93)">{desenho}</g></svg>\n', encoding="utf-8")
+        salvar(desenho, IMG / pasta / skin / "arte.svg")
+        if pasta == "baiano":                                    # acordado, o especial dele e outro
+            g = {**v, "pele": "amarela"}
+            salvar(cena_gigante(g, tras + cabeca(g) + frente + risco("M284,150 L364,186 M390,186 L448,152", v["cabelo"][0], 20)), IMG / pasta / skin / "arte-acordado.svg")
     print("Artes geradas em", IMG)
