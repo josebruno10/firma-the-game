@@ -33,11 +33,18 @@ class Computador {
     this.nivel = nivel;
     this.espera = 30;
     this.pensouNoCombo = false;
+    this.pensouNaResposta = false;
+    this.esquivarEm = -1;             // passos até esquivar do golpe que está vindo; -1 = não vai
   }
 
   /** @param {Lutador} adversario */
   pensar(adversario) {
     this.emendar();
+    this.responder();
+    if (this.esquivarEm >= 0) {
+      if (this.esquivarEm-- === 0) this.lutador.comandos.esquivar = 2;
+      return;
+    }
     if (this.espera-- > 0) return;
     const { nivel } = this;
     this.espera = nivel.reacao + Math.floor(Math.random() * Math.min(8, nivel.reacao + 1));
@@ -63,7 +70,7 @@ class Computador {
       // O golpe forte quebra a defesa, então dele é melhor escapar.
       } else if (adversario.acao === 'forte' || chance(0.3)) {
         direcao = -1;
-        if (chance(0.7)) c.esquivar = MEMORIA_TECLA;
+        if (chance(0.7)) this.marcarEsquiva(adversario, distancia);
         else c.pular = MEMORIA_TECLA;
       } else if ((adversario.acao === 'soco' || adversario.golpe.voa) && chance(0.4)) {
         c.abaixar = true;             // o soco e a flecha passam por cima
@@ -96,6 +103,29 @@ class Computador {
     const paraDireita = adversario.x > eu.x ? direcao : -direcao;
     c.direita = paraDireita > 0;
     c.esquerda = paraDireita < 0;
+  }
+
+  // A esquiva só desvia no começo, então ele calcula quando o golpe chega. Quanto pior o nível, mais erra.
+  /** @param {Lutador} adversario */
+  marcarEsquiva(adversario, distancia) {
+    const { golpe, ficha } = adversario;
+    const ritmo = ficha.acoes[adversario.acao].ritmo;
+    const voando = golpe.voa ? Math.max(0, distancia - MEIO_CORPO - adversario.flecha * ficha.escala) / (golpe.voa * ficha.escala) : 0;
+    const falta = Math.max(0, (golpe.quadroAcerto - adversario.quadro) * ritmo - adversario.contador) + voando;
+    const erro = (Math.random() - 0.5) * this.nivel.reacao * 1.6;
+    this.esquivarEm = Math.max(0, Math.round(falta - 4 + erro));
+    this.lutador.comandos.direita = this.lutador.comandos.esquerda = false;
+  }
+
+  // Defendeu ou desviou: decide uma vez se aproveita a chance, depois do tempo de reação.
+  responder() {
+    const eu = this.lutador;
+    if (eu.contra === 0) { this.pensouNaResposta = false; return; }
+    if (this.pensouNaResposta || eu.contra > CONTRA[eu.chance] - this.nivel.reacao) return;
+    this.pensouNaResposta = true;
+    if (Math.random() > this.nivel.combo) return;
+    const golpe = eu.chance === 'esquiva' && Math.random() < 0.4 ? 'forte' : Math.random() < 0.5 ? 'soco' : 'chute';
+    eu.comandos[golpe] = MEMORIA_TECLA;
   }
 
   // Decide uma vez a cada golpe que acerta.

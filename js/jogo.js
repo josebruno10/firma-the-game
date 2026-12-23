@@ -6,7 +6,7 @@ const ctx = arena.getContext('2d');
 ctx.imageSmoothingEnabled = false;
 
 const PASSO = 1000 / 60;            // o jogo anda 60 passos por segundo em qualquer monitor
-const TEMPO_DE_LUTA = 60;
+const TEMPO_DE_LUTA = 120;
 const menosMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Usa a posição da tecla (event.code), então funciona com Caps Lock ligado.
@@ -423,7 +423,9 @@ function comecarLuta() {
 
 function atualizarPlacar() {
   [luta.j1, luta.j2].forEach((lutador, i) => {
-    const escala = `scaleX(${lutador.parteDaVida})`;
+    const { vida, barras, vidaPorBarra } = lutador;
+    const escala = `scaleX(${barras === 0 ? 0 : (vida - (barras - 1) * vidaPorBarra) / vidaPorBarra})`;
+    $(`vida${i + 1}`).parentElement.dataset.barras = String(barras);
     $(`vida${i + 1}`).style.transform = escala;
     $(`perda${i + 1}`).style.transform = escala;
     $(`energia${i + 1}`).style.transform = `scaleX(${lutador.energia / ENERGIA_CHEIA})`;
@@ -567,11 +569,32 @@ function sangrar(lutador) {
 // Quem está paralisado solta faíscas douradas.
 const OURO = ['#fff0a8', '#f2b93b', '#b9791c'];
 function faiscar(lutador) {
-  if (!lutador.congelado || lutador.dormindo || lutador.paralisado % 3 !== 0) return;
+  if (!lutador.congelado || lutador.dormindo || lutador.tonto || lutador.paralisado % 3 !== 0) return;
   luta.faiscas.push({
     x: lutador.x - 40 + Math.random() * 80, y: lutador.y - 20 - Math.random() * 130, cores: OURO,
     vx: 0, vy: -2.5, vida: 18, tamanho: Math.random() < 0.4 ? 8 : 6
   });
+}
+
+// Esquiva na hora certa: o golpe inteiro passa, o tempo para um instante e quem desviou pode responder.
+/** @param {Lutador} atacante @param {Lutador} alvo */
+function desviarDoGolpe(atacante, alvo) {
+  atacante.desviado = true;
+  alvo.ganharChance('esquiva');
+  alvo.ganharEnergia(8);
+  if (alvo.vx * alvo.lado < 0) alvo.vx *= 0.3;       // recuando, para perto o bastante para responder
+  if (luta.treino) luta.treino.ultimo = { atacante, desviou: true };
+  luta.congelar = 8;
+  escrever(alvo, 'Desviou!');
+  for (let i = 0; i < 12; i++) {
+    luta.faiscas.push({
+      x: alvo.x, y: alvo.y - 30 - Math.random() * 110, cores: ['#ffffff', '#9ff0ea', '#5fdcd3'],
+      vx: -6 + Math.random() * 12, vy: -3 + Math.random() * 3, vida: 14 + Math.random() * 10, tamanho: 6
+    });
+  }
+  tocar('desvio');
+  vibrar(quemE(alvo), 0.3, 80);
+  atualizarPlacar();
 }
 
 /**
@@ -580,6 +603,7 @@ function faiscar(lutador) {
  * @param {Acerto} acerto
  */
 function aplicarGolpe(atacante, alvo, acerto) {
+  if (acerto.desviou) { desviarDoGolpe(atacante, alvo); return; }
   const peso = IMPACTO[acerto.tipo];
   const direcao = atacante.x <= alvo.x ? 1 : -1;
   const { defendeu, dano } = alvo.sofrer(acerto, direcao);
@@ -589,16 +613,20 @@ function aplicarGolpe(atacante, alvo, acerto) {
     if (!atacante.jaAcertou && acerto.tipo === 'especial') segurar(atacante, alvo, direcao);
     else if (acerto.golpe.sangra) alvo.sangrando = acerto.golpe.sangra;
   }
-  if (luta.treino) luta.treino.ultimo = { atacante, tipo: acerto.tipo, defendeu };
+  if (luta.treino) luta.treino.ultimo = { atacante, tipo: acerto.tipo, defendeu, resposta: atacante.resposta };
   if (acerto.tipo !== 'especial') atacante.ganharEnergia(defendeu ? 5 : dano * 1.4);
   const absorveu = !defendeu && atacante.absorver(dano);
 
   const parcial = !atacante.jaAcertou && acerto.tipo !== 'especial';      // ainda vem outro acerto logo depois
-  luta.congelar = defendeu ? 4 : !alvo.vivo ? 18 : parcial ? 3 : peso.congelar;
-  luta.tremor = menosMovimento.matches || defendeu ? 0 : !alvo.vivo ? 20 : parcial ? 3 : peso.tremor;
+  const counter = atacante.resposta === 'esquiva';
+  luta.congelar = defendeu ? 4 : !alvo.vivo || alvo.perdeuBarra ? 18 : parcial ? 3 : peso.congelar + (counter ? 6 : 0);
+  luta.tremor = menosMovimento.matches || defendeu ? 0 : !alvo.vivo || alvo.perdeuBarra ? 20 : parcial ? 3 : peso.tremor + (counter ? 5 : 0);
   if (!defendeu) {
     luta.festa = 75;
-    if (atacante.acertos === 1) mostrarNome(atacante, acerto.golpe);
+    if (alvo.perdeuBarra) escrever(atacante, 'Tirou uma barra!');
+    else if (alvo.tonto) escrever(atacante, 'Quebrou a defesa!');
+    else if (atacante.acertos === 1 && atacante.resposta) escrever(atacante, counter ? 'Counter!' : 'Contra-ataque!');
+    else if (atacante.acertos === 1) mostrarNome(atacante, acerto.golpe);
   }
 
   const { topo, base } = acerto.area;
@@ -620,7 +648,7 @@ function aplicarGolpe(atacante, alvo, acerto) {
     }
     tocar('absorver');
   }
-  tocar(defendeu ? 'defesa' : alvo.vivo ? acerto.tipo : 'nocaute');
+  tocar(defendeu ? 'defesa' : !alvo.vivo || alvo.perdeuBarra ? 'nocaute' : counter ? 'counter' : alvo.tonto ? 'quebra' : acerto.tipo);
   if (!alvo.vivo) falar(quemE(alvo), alvo.ficha, 'derrota', 1, atacante.ficha);
   else if (!defendeu) falar(quemE(alvo), alvo.ficha, 'apanhar', LEVES.includes(acerto.tipo) ? 0.25 : 1);
 
@@ -682,10 +710,15 @@ function anunciarEspecial(i) {
 // O nome do golpe próprio e do forte aparece quando eles acertam. O do especial já vem com a arte.
 function mostrarNome(lutador, golpe) {
   const { atacar, forte } = lutador.ficha.golpes;
-  if ((golpe !== atacar && golpe !== forte) || golpe.nome === SEM_NOME) return;
+  if ((golpe === atacar || golpe === forte) && golpe.nome !== SEM_NOME) escrever(lutador, golpe.nome);
+}
+
+// Aviso curto embaixo da vida de quem fez.
+/** @param {Lutador} lutador */
+function escrever(lutador, frase) {
   const i = lutador === luta.j1 ? 0 : 1;
   const texto = $(`golpe${i + 1}`);
-  texto.textContent = golpe.nome;
+  texto.textContent = frase;
   luta.nomes[i] = 75;
   if (!menosMovimento.matches) texto.animate([{ scale: 1.5 }, { scale: 1 }], { duration: 140, easing: 'ease-out' });
 }
@@ -808,6 +841,7 @@ function desenharLuta(agora) {
   ordem.forEach((lutador) => lutador.desenhar(ctx));
   ordem.forEach((lutador) => (lutador.golpe?.projetil ? desenharProjetil : desenharFlecha)(lutador));
   ordem.forEach(desenharSono);
+  ordem.forEach(desenharTontura);
   if (luta.fase !== 'conversa') {
     marcar(j1, '#ffc13b');
     marcar(j2, '#5fdcd3');
@@ -865,6 +899,23 @@ function desenharSono(lutador) {
     desenharQuadro(PROJETEIS.sono, i, lutador.x - lutador.lado * (16 + (1 - sobe) * 34), lutador.y - 150 - (1 - sobe) * 70, 0.8 + (1 - sobe) * 0.5);
   }
   ctx.globalAlpha = 1;
+}
+
+// Estrelas girando em volta da cabeça de quem teve a defesa quebrada.
+/** @param {Lutador} lutador */
+function desenharTontura(lutador) {
+  if (!lutador.congelado || !lutador.tonto) return;
+  for (let i = 0; i < 3; i++) {
+    const giro = menosMovimento.matches ? i * 2.1 : lutador.paralisado / 6 + i * 2.1;
+    const x = Math.round((lutador.x - lutador.lado * 14 + Math.cos(giro) * 40) / 2) * 2;
+    const y = Math.round((lutador.y - 196 + Math.sin(giro) * 10) / 2) * 2;
+    for (const [cor, folga] of /** @type {[string, number][]} */ ([['#1d1026', 2], ['#ffc13b', 0]])) {
+      ctx.fillStyle = cor;
+      ctx.fillRect(x - 10 - folga, y - 2 - folga, 20 + folga * 2, 4 + folga * 2);
+      ctx.fillRect(x - 2 - folga, y - 10 - folga, 4 + folga * 2, 20 + folga * 2);
+      ctx.fillRect(x - 5 - folga, y - 5 - folga, 10 + folga * 2, 10 + folga * 2);
+    }
+  }
 }
 
 // Flecha do especial: um feixe de luz sai da mão, vai até a ponta e afina com o tempo.

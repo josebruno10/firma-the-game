@@ -30,9 +30,11 @@ const PASSOS_DO_TUTORIAL = [
   { titulo: 'Chute', texto: 'Alcança mais longe que o soco. Acerte o boneco.', usa: ['chute'], feito: acertou('chute') },
   { titulo: 'Rasteira', texto: 'Segure para baixo e chute.', usa: ['abaixar', 'chute'], juntos: true, feito: acertou('rasteira') },
   { titulo: 'Golpe próprio', texto: 'Cada lutador tem o seu. Acerte o boneco.', usa: ['atacar'], feito: acertou('atacar') },
-  { titulo: 'Golpe forte', texto: 'O boneco está defendendo. O forte é lento, mas quebra a defesa.', usa: ['forte'], boneco: (b) => { b.comandos.defender = true; }, feito: acertou('forte') },
-  { titulo: 'Defender', texto: 'O boneco vai chutar. Segure para se proteger.', usa: ['defender'], boneco: bonecoAtaca('chute'), feito: (t) => t.ultimo?.atacante === luta.j2 && t.ultimo.defendeu },
-  { titulo: 'Esquivar', texto: 'Agora vem um golpe forte, que quebra a defesa. Esquive na hora do aviso.', usa: ['esquivar'], boneco: bonecoAtaca('forte'), feito: () => luta.j1.acao === 'esquivar' && luta.j2.atacando },
+  { titulo: 'Golpe forte', texto: 'O boneco está defendendo. O forte é lento, mas quebra a defesa e deixa tonto.', usa: ['forte'], boneco: (b) => { b.comandos.defender = true; }, feito: acertou('forte') },
+  { titulo: 'Defender', texto: 'O boneco vai chutar. Segure: a defesa para tudo, menos o golpe forte.', usa: ['defender'], boneco: bonecoAtaca('chute'), feito: (t) => t.ultimo?.atacante === luta.j2 && t.ultimo.defendeu },
+  { titulo: 'Contra-ataque', texto: 'Defenda o chute e solte um soco logo em seguida. O seu chega antes.', usa: ['defender', 'soco'], boneco: bonecoAtaca('chute'), feito: (t) => t.ultimo?.atacante === luta.j1 && t.ultimo.resposta === 'defesa' },
+  { titulo: 'Esquivar', texto: 'Agora vem um golpe forte. Esquive bem na hora: antes ou depois não desvia.', usa: ['esquivar'], boneco: bonecoAtaca('forte'), feito: (t) => t.ultimo?.desviou && t.ultimo.atacante === luta.j2 },
+  { titulo: 'Counter', texto: 'Desviou na hora? Bata em seguida: o golpe sai mais forte.', usa: ['esquivar', 'soco'], boneco: bonecoAtaca('forte'), feito: (t) => t.ultimo?.atacante === luta.j1 && t.ultimo.resposta === 'esquiva' },
   { titulo: 'Combo', texto: 'Quando um golpe acerta, emende outro na hora. Faça 3 seguidos, misturando à vontade.', usa: ['soco', 'chute', 'atacar'], feito: () => luta.j2.apanhou >= 3 },
   { titulo: 'Especial', texto: 'Na luta, a barra verde enche batendo, apanhando e defendendo. Aqui ela já está cheia: acerte o boneco.', usa: ['especial'], energia: true, feito: acertou('especial') }
 ];
@@ -79,7 +81,7 @@ function guiarTreino() {
   const passo = PASSOS_DO_TUTORIAL[treino.indice];
   const antes = j1.vida + j2.vida + j1.energia + j2.energia;
   for (const lutador of [j1, j2]) {   // ninguém perde aqui
-    lutador.vida = Math.min(lutador.vidaCheia, Math.max(80, lutador.vida + (lutador.apanhou === 0 ? 2 : 0)));
+    lutador.vida = Math.min(lutador.vidaCheia, Math.max(lutador.vidaCheia * 0.6, lutador.vida + (lutador.apanhou === 0 ? 2 : 0)));
   }
   j2.energia = 0;
   if (!j1.atacando) j1.energia = passo.energia ? ENERGIA_CHEIA : 0;

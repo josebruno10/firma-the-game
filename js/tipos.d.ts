@@ -60,6 +60,8 @@ type NomeAcao = 'parado' | 'correr' | 'pular' | 'cair' | 'dano' | 'derrota' | 'd
 interface Acerto {
   tipo: NomeAtaque;
   golpe: Golpe;
+  forca?: number;               // o counter bate mais forte
+  desviou?: boolean;            // o outro esquivou na hora certa
   ultimo: boolean;              // falso enquanto ainda vem outro acerto do mesmo golpe
   area: { esquerda: number; direita: number; topo: number; base: number };
 }

@@ -44,7 +44,7 @@ const FORTES = {
   voadora: { dano: 19, quadroAcerto: 3, alcance: 66, topo: 76, base: 124, descanso: 20, avanco: 12 },
   gancho: { dano: 19, quadroAcerto: 3, alcance: 58, topo: 40, base: 124, descanso: 20, avanco: 8 },
   quadrilada: { dano: 19, quadroAcerto: 3, alcance: 58, topo: 62, base: 122, descanso: 20, avanco: 8 },
-  salto: { dano: 10, quadroAcerto: 5, alcance: 72, topo: 40, base: 160, descanso: 24, ritmo: 5, quadros: 8, vezes: 2, dosLados: true, salto: { altura: 125, passos: 23, longe: 285 } },
+  salto: { dano: 11, quadroAcerto: 5, alcance: 72, topo: 40, base: 160, descanso: 16, ritmo: 5, quadros: 8, vezes: 2, dosLados: true, salto: { altura: 125, passos: 23, longe: 285 } },
   sono: { dano: 5, quadroAcerto: 3, alcance: 260, topo: 118, base: 150, descanso: 16, ritmo: 6, quadros: 8, voa: 9, projetil: 'sono', paralisa: 75, dorme: true, pegaEsquiva: true }     // só escapa quem pula
 };
 
@@ -75,5 +75,5 @@ const TALENTOS = {
   velocidade: { nome: 'Mais velocidade', velocidade: 1.28, pulo: 1.05 },
   defesa: { nome: 'Defesa firme', defesa: 0.25 },         // dano que passa enquanto defende
   energia: { nome: 'Especial rápido', energia: 1.3 },     // a barra enche mais depressa
-  vampiro: { nome: 'Rouba vida', roubo: 0.12 }            // parte do dano que volta como vida
+  vampiro: { nome: 'Rouba vida', roubo: 0.09 }            // parte do dano que volta como vida
 };

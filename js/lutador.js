@@ -2,7 +2,8 @@ const LARGURA = 1024;
 const ALTURA = 576;
 const CHAO = 520;
 const GRAVIDADE = 0.8;
-const VIDA_CHEIA = 140;
+const BARRAS = 2;           // barras de vida, tudo no mesmo round
+const VIDA_CHEIA = 140 * BARRAS;
 const MARGEM = 45;          // distância mínima até a borda da tela
 const MEIO_CORPO = 36;      // metade da largura que pode ser atingida
 const ALTURA_CORPO = 150;
@@ -10,9 +11,16 @@ const ALTURA_ABAIXADO = 104;   // o soco passa por cima
 const DISTANCIA_MAXIMA = 900;  // para os dois caberem sempre na tela
 const MEMORIA_TECLA = 8;    // um aperto adiantado ainda vale por 8 passos
 
-const CORTE_DEFESA = 0.2;     // parte do dano que ainda passa pela defesa
+// A defesa segura tudo, menos o golpe forte, que quebra ela e deixa tonto. Do especial passa um pouco.
+const CORTE_DEFESA = 0.2;     // parte do dano do especial que passa
+const TONTO = 45;             // passos parado depois de ter a defesa quebrada
 const ENERGIA_CHEIA = 100;    // barra do especial
-const ESQUIVA = { passos: 14, velocidade: 13, descanso: 34 };
+// Só o começo da esquiva desvia (janela). Desviar na hora do golpe abre o counter.
+const ESQUIVA = { passos: 16, janela: 10, velocidade: 13, descanso: 40 };
+// Passos para responder depois de defender ou de desviar. O golpe sai na hora e ninguém interrompe.
+const CONTRA = { defesa: 22, esquiva: 45 };
+const FORCA_DO_COUNTER = 1.5;
+const ATRITO = 0.82;          // atacando ou ferido, desliza até parar
 const EMPURRAO = { soco: 4, chute: 6, rasteira: 5, atacar: 5.5, forte: 13, especial: 16 };
 
 // Combo: quem acerta pode emendar o próximo golpe sem esperar o anterior acabar.
@@ -46,7 +54,7 @@ class Lutador {
 
     /** @type {Partial<Talento>} */
     const talento = TALENTOS[ficha.talento] ?? {};
-    this.vidaCheia = Math.round(VIDA_CHEIA * (talento.vida ?? 1));
+    this.vidaCheia = Math.round(VIDA_CHEIA / BARRAS * (talento.vida ?? 1)) * BARRAS;
     this.velocidade = ficha.velocidade * (talento.velocidade ?? 1);
     this.pulo = ficha.pulo * (talento.pulo ?? 1);
     this.defesa = talento.defesa ?? 1;           // quanto do dano passa enquanto defende
@@ -65,6 +73,16 @@ class Lutador {
     this.sangrando = 0;     // quanto falta para parar de perder vida aos poucos
     this.paralisado = 0;    // quanto falta para voltar a se mexer
     this.dormindo = false;  // paralisado de sono
+    this.tonto = false;     // paralisado porque quebraram a defesa
+    this.semDefesa = false; // a defesa quebrou neste golpe
+    this.perdeuBarra = false;
+    this.contra = 0;        // quanto falta para perder a chance de responder
+    /** @type {'' | 'defesa' | 'esquiva'} o que deu a chance de responder */
+    this.chance = '';
+    /** @type {'' | 'defesa' | 'esquiva'} o golpe de agora é uma resposta? */
+    this.resposta = '';
+    this.inicioDaEsquiva = x;
+    this.desviado = false;  // o outro desviou deste golpe
     this.flecha = 0;        // até onde já chegou o golpe que voa
     this.peso = GRAVIDADE;  // no golpe com salto a queda é mais rápida
     this.pouso = x;         // e já se sabe onde ele termina
@@ -92,6 +110,8 @@ class Lutador {
 
   get noChao() { return this.y >= CHAO; }
   get vivo() { return this.vida > 0; }
+  get vidaPorBarra() { return this.vidaCheia / BARRAS; }
+  get barras() { return Math.ceil(this.vida / this.vidaPorBarra); }      // quantas ainda tem, contando a de agora
   get parteDaVida() { return this.vida / this.vidaCheia; }     // de 0 a 1
   get atacando() { return this.golpe !== undefined; }
   get abaixado() { return this.acao === 'abaixar' || this.acao === 'rasteira'; }
@@ -104,9 +124,12 @@ class Lutador {
   /** @returns {Golpe | undefined} o golpe que está sendo dado agora */
   get golpe() { return this.ficha.golpes[this.acao]; }
 
-  // Esquivando, protegido ou no começo do especial: nada acerta.
+  get desviando() { return this.acao === 'esquivar' && ESQUIVA.passos - this.esquivando < ESQUIVA.janela; }
+
+  // Protegido, respondendo ou no começo do especial: nada acerta.
   get intocavel() {
-    return this.protecao > 0 || this.acao === 'esquivar' ||
+    return this.protecao > 0 ||
+      (this.resposta !== '' && LEVES.includes(this.acao) && this.quadro <= this.golpe.quadroAcerto) ||
       (this.acao === 'especial' && this.quadro < this.golpe.quadroAcerto + (this.golpe.vezes ?? 1));
   }
 
@@ -127,11 +150,14 @@ class Lutador {
 
   atualizar(adversario) {
     const c = this.comandos;
-    for (const nome of ['descanso', 'descansoEsquiva', 'travado', 'protecao']) {
+    for (const nome of ['descanso', 'descansoEsquiva', 'travado', 'protecao', 'contra']) {
       if (this[nome] > 0) this[nome]--;
     }
 
-    if (this.livre) {
+    const resposta = this.qualResposta();
+    if (resposta) {
+      this.responder(resposta, adversario);
+    } else if (this.livre) {
       this.virarPara(adversario);
       const direcao = Number(c.direita) - Number(c.esquerda);
       const defendendo = c.defender && this.noChao;
@@ -145,6 +171,7 @@ class Lutador {
       } else if (c.esquivar > 0 && this.noChao && this.descansoEsquiva === 0) {
         c.esquivar = 0;
         this.esquivando = ESQUIVA.passos;
+        this.inicioDaEsquiva = this.x;
         this.vx = (direcao || -this.lado) * ESQUIVA.velocidade;   // sem direção, recua
         this.mudarAcao('esquivar');
       } else if (c.pular > 0 && this.noChao && !defendendo) {
@@ -157,7 +184,7 @@ class Lutador {
         this.mudarAcao('parado');
       }
     } else {
-      if (this.noChao) this.vx *= 0.82;      // atacando ou ferido, desliza até parar
+      if (this.noChao) this.vx *= ATRITO;
       const ataque = ATAQUES.find((nome) => c[nome] > 0 && this.consegueEmendar(nome));
       if (ataque) {
         this.virarPara(adversario);
@@ -181,6 +208,35 @@ class Lutador {
     }
     this.animar();
     this.voar();
+  }
+
+  // Defendeu ou desviou agora há pouco: qual golpe foi apertado para responder?
+  /** @returns {NomeAtaque | undefined} */
+  qualResposta() {
+    if (this.contra === 0 || !this.noChao || !(this.livre || this.acao === 'defender' || this.acao === 'esquivar')) return undefined;
+    const servem = this.chance === 'esquiva' ? [...LEVES, 'forte'] : LEVES;        // depois de defender, só os rápidos
+    return ATAQUES.find((nome) => servem.includes(nome) && this.comandos[nome] > 0);
+  }
+
+  // Avança o bastante para o golpe alcançar o outro.
+  /** @param {NomeAtaque} nome @param {Lutador} adversario */
+  responder(nome, adversario) {
+    this.virarPara(adversario);
+    this.travado = 0;
+    this.contra = 0;
+    this.leves = 0;
+    this.iniciarAtaque(nome);
+    this.resposta = this.chance;
+    const { golpe } = this;
+    const passos = golpe.quadroAcerto * this.ficha.acoes[this.acao].ritmo;
+    const falta = golpe.voa ? 0 : Math.abs(adversario.x - this.x) - golpe.alcance * this.ficha.escala;
+    this.vx = this.lado * Math.max(6, Math.min(32, falta * (1 - ATRITO) / (1 - ATRITO ** passos)));
+  }
+
+  /** @param {'defesa' | 'esquiva'} como */
+  ganharChance(como) {
+    this.chance = como;
+    this.contra = CONTRA[como];
   }
 
   // Golpe com salto: dá um passo para trás, passa por cima do outro e cai de frente para as costas dele.
@@ -236,6 +292,8 @@ class Lutador {
     this.jaAcertou = false;
     this.acertos = 0;
     this.flecha = 0;
+    this.resposta = '';
+    this.desviado = false;
     this.podeEmendar = false;
     if (LEVES.includes(nome)) this.leves++;
     if (nome === 'especial') this.energia = 0;
@@ -268,7 +326,7 @@ class Lutador {
       this.descanso = this.golpe.descanso;
       this.mudarAcao('parado');
     } else if (this.acao === 'dano') {
-      this.protecao = 14;
+      this.protecao = Math.max(this.protecao, 14);
       this.apanhou = 0;
       this.mudarAcao('parado');
     } else if (this.acao !== 'derrota') {
@@ -302,39 +360,62 @@ class Lutador {
   /** @returns {Acerto | null} */
   acerta(adversario) {
     const { golpe } = this;
-    if (!golpe || this.jaAcertou) return null;
+    if (!golpe || this.jaAcertou || this.desviado) return null;
     if (golpe.voa ? this.flecha === 0 : this.quadro !== golpe.quadroAcerto + this.acertos) return null;
     if (golpe.projetil && this.flecha >= golpe.alcance) return null;        // caiu no chão
-    const escapou = golpe.pegaEsquiva && adversario.acao === 'esquivar' ? adversario.protecao > 0 : adversario.intocavel;
-    if (!adversario.vivo || escapou) return null;
+    if (!adversario.vivo || adversario.intocavel) return null;
     const a = this.areaDoGolpe;
     const b = adversario.corpo;
+    const desvia = adversario.desviando && !golpe.pegaEsquiva;
+    if (desvia) {                       // vale de onde a esquiva começou, porque ela já saiu do lugar
+      b.esquerda = Math.min(b.esquerda, adversario.inicioDaEsquiva - MEIO_CORPO);
+      b.direita = Math.max(b.direita, adversario.inicioDaEsquiva + MEIO_CORPO);
+    }
     const encostou = a.esquerda < b.direita && a.direita > b.esquerda && a.topo < b.base && a.base > b.topo;
     const ultimo = this.acertos + 1 >= (golpe.vezes ?? 1);
-    return encostou ? { tipo: /** @type {NomeAtaque} */ (this.acao), golpe, area: a, ultimo } : null;
+    if (!encostou) return null;
+    return {
+      tipo: /** @type {NomeAtaque} */ (this.acao), golpe, area: a, ultimo, desviou: desvia,
+      forca: this.resposta === 'esquiva' ? FORCA_DO_COUNTER : 1
+    };
   }
 
   /** @param {Acerto} acerto */
-  sofrer({ tipo, golpe, ultimo }, direcao) {
-    // O golpe forte quebra a defesa. Os outros passam só um pouco e não nocauteiam.
-    if (this.acao === 'defender' && tipo !== 'forte') {
-      const dano = Math.min(this.vida - 1, Math.ceil(golpe.dano * CORTE_DEFESA * this.defesa));
+  sofrer({ tipo, golpe, ultimo, forca = 1 }, direcao) {
+    this.perdeuBarra = false;
+    const defendendo = this.acao === 'defender';
+    if (defendendo && tipo !== 'forte') {
+      const dano = tipo === 'especial' ? Math.min(this.vida - 1, Math.ceil(golpe.dano * CORTE_DEFESA * this.defesa)) : 0;
       this.vida -= dano;
-      this.vx = direcao * 10;
+      this.vx = direcao * 6;
+      this.ganharChance('defesa');
       this.travado = 14;
       this.ganharEnergia(6);
       return { defendeu: true, dano };
     }
     const reducao = REDUCAO_COMBO[Math.min(this.apanhou, REDUCAO_COMBO.length - 1)];
-    const firmeza = this.acao === 'defender' ? this.defesa : 1;
-    const dano = Math.max(1, Math.round(golpe.dano * reducao * firmeza));
-    this.vida = Math.max(0, this.vida - dano);
+    const firmeza = defendendo ? this.defesa : 1;
+    // Um golpe não passa de uma barra para a outra: ele para no fim dela.
+    const nestaBarra = this.vida - (this.barras - 1) * this.vidaPorBarra;
+    const dano = Math.min(nestaBarra, Math.max(1, Math.round(golpe.dano * reducao * firmeza * forca)));
+    this.vida -= dano;
+    this.perdeuBarra = dano === nestaBarra && this.vivo;
+    this.contra = 0;
     this.dormindo = golpe.dorme === true && this.apanhou === 0;
     this.paralisado = golpe.dorme && !this.dormindo ? 0 : Math.round((golpe.paralisa ?? 0) * reducao);
+    this.semDefesa ||= defendendo;
+    this.tonto = this.semDefesa && ultimo && !golpe.dorme;
+    if (this.tonto) this.paralisado = Math.max(this.paralisado, TONTO);
+    if (ultimo) this.semDefesa = false;
     this.apanhou++;
     this.podeEmendar = false;
     this.travado = 0;
     this.vx = direcao * (ultimo ? golpe.joga ?? EMPURRAO[tipo] : 2);     // no meio da sequência quase não sai do lugar
+    if (this.perdeuBarra) {             // tempo para os dois se separarem e recomeçarem
+      this.paralisado = 0;
+      this.protecao = 80;
+      this.vx = direcao * 17;
+    }
     this.ganharEnergia(dano);
     this.mudarAcao(this.vivo ? 'dano' : 'derrota', true);
     return { defendeu: false, dano };
@@ -353,7 +434,7 @@ class Lutador {
     this.cura += dano * this.roubo;
     const inteiro = Math.floor(this.cura + 1e-6);     // a folga evita perder 1 no arredondamento
     this.cura -= inteiro;
-    this.vida = Math.min(this.vidaCheia, this.vida + inteiro);
+    this.vida = Math.min(this.barras * this.vidaPorBarra, this.vida + inteiro);       // barra perdida não volta
     return inteiro > 0;
   }
 
@@ -384,7 +465,7 @@ class Lutador {
       ctx.globalAlpha = opacidade;
       ctx.translate(Math.round(this.x - this.vx * atraso) + treme, Math.round(this.y));
       if (this.congelado && this.dormindo) ctx.filter = 'saturate(0.6) brightness(0.8)';
-      else if (this.congelado && this.paralisado % 16 < 10) ctx.filter = 'sepia(1) saturate(5) brightness(1.25)';     // dourado
+      else if (this.congelado && !this.tonto && this.paralisado % 16 < 10) ctx.filter = 'sepia(1) saturate(5) brightness(1.25)';     // dourado
       ctx.scale(this.lado * ficha.olhaPara * ficha.escala, ficha.escala * (ficha.acoes[this.acao].achatar ?? 1));
       ctx.drawImage(
         imagem,

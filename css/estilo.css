@@ -236,7 +236,22 @@ kbd {
 .lado--j2 .vida i { transform-origin: left; }
 .vida__atual { background: linear-gradient(var(--sol) 25%, var(--j1) 25%); }
 .lado--j2 .vida__atual { background: linear-gradient(var(--sol) 25%, var(--j2) 25%); }
-.vida__perda { background: var(--brasa); transition: transform 0.45s 0.3s; }
+.vida__perda { background: #fff; transition: transform 0.45s 0.3s; }
+/* Com duas barras, a de baixo aparece conforme a de cima esvazia. */
+.vida::after {
+  position: absolute;
+  inset: 50% auto auto 0.7cqw;
+  translate: 0 -55%;
+  font-size: 2cqw;
+  line-height: 1;
+  color: var(--noite);
+}
+.lado--j2 .vida::after { inset: 50% 0.7cqw auto auto; }
+.vida[data-barras="2"] { background: #ef7d35; }
+.lado--j2 .vida[data-barras="2"] { background: #3d86dd; }
+.vida[data-barras="2"]::after { content: 'x2'; }
+.vida[data-barras="1"] .vida__atual { background: linear-gradient(#ffd0a0 25%, #ef7d35 25%); }
+.lado--j2 .vida[data-barras="1"] .vida__atual { background: linear-gradient(#b5d8ff 25%, #3d86dd 25%); }
 
 /* contorno escuro: os cenários do IF têm céu e parede claros atrás do placar */
 .lado__nome, .tempo, .aviso, .combo, .golpe, .corte strong { -webkit-text-stroke: 0.5cqw var(--noite); paint-order: stroke fill; }

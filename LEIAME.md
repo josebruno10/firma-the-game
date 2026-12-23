@@ -21,7 +21,13 @@ Na escolha do lutador, F (J1), K (J2) ou X no controle troca a skin.
 O **Tutorial**, na tela inicial, ensina tudo isso contra um boneco de treino.
 
 - O soco passa por cima de quem está abaixado. O pulo escapa da rasteira.
-- O golpe forte quebra a defesa. A esquiva atravessa golpes e o adversário.
+- Cada lutador tem duas barras de vida no mesmo round. O golpe que acaba com a primeira para
+  ali, e quem perdeu a barra fica protegido por um instante.
+- A defesa segura tudo, menos o golpe forte, que quebra ela e deixa tonto. Do especial passa um pouco.
+- Contra-ataque: logo depois de defender, soco, chute ou golpe próprio saem na hora e ganham
+  de quem continuar batendo.
+- A esquiva só desvia no começo, então precisa ser na hora do golpe. Quem acerta o tempo pode
+  dar um counter, que bate 1,5 vez mais forte. Esquivar à toa deixa a pessoa aberta.
 - A barra verde enche ao bater, apanhar e defender. Cheia, libera o especial.
 - Combo: quando um golpe acerta, dá para emendar o próximo sem esperar. A ordem é até
   3 entre soco, chute e golpe próprio, depois o forte, depois o especial. Cada golpe
@@ -37,6 +43,8 @@ O **Tutorial**, na tela inicial, ensina tudo isso contra um boneco de treino.
   dano são iguais em todas, muda só o jeito de lutar. No fim da luta dá para trocar.
 
 ## Onde mexer
+
+Os números da defesa, da esquiva, do counter e das barras de vida ficam no começo de `js/lutador.js`.
 
 | Arquivo | O que tem |
 |---|---|

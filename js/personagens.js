@@ -120,7 +120,7 @@ const PERSONAGENS = [
     skins: skinsCom('branca'),
     acoes: acoesPadrao(),
     acordado: {                        // jogou a rede: de pé, rápido e bravo até o fim da luta
-      subpasta: 'acordado', velocidade: 6.8, forca: 1.2, espaco: 35,
+      subpasta: 'acordado', velocidade: 6.8, forca: 1.08, espaco: 35,
       golpes: {
         atacar: { ...RAPIDOS.soco, nome: SEM_NOME },
         forte: { ...FORTES.gancho, nome: SEM_NOME },
