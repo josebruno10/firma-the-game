@@ -1632,7 +1632,7 @@ def projeteis():
     folha("baiano/sono.png", 48, 36, [lambda t, k=k: zes((31, 18 - k, 22), (11, 21 + k, 13))(t, lambda c: c, atras=False) for k in (0, 1, 0, -1)])
     folha("baiano/rede.png", 96, 96, [lambda t, g=g: feixe(t, 48, 48, g) for g in range(0, 360, 45)])
     folha("ze/bug.png", 48, 32, [lambda t, k=k: besouro(t, 22, 15 - k % 2, k) for k in range(4)])
-    folha("ze/rosa.png", 84, 40, [lambda t: rosa_de_texto(t, 2, 0)])
+    folha("ze/rosa.png", 80, 80, [lambda t, g=g: rosa_gigante(t, 40, 40, g) for g in range(0, 72, 12)])
     clara = dict(b=cor("#d3243f"), c=cor("#f2505a"), d=cor("#ff8a94"), e=cor("#ffe0de"))
     def solta(m, cores):                                         # com contorno, para aparecer no tijolo
         x0, y0 = 5 - len(m[0]) // 2, 5 - len(m) // 2
@@ -1915,15 +1915,17 @@ def forte_empurra(d, arma, altura=-62):
 
 
 def especial_claude(d):
-    """Pede ajuda, aponta, e a espada pega fogo. 12 quadros, dispara no 6o."""
+    """Escreve um textao, pede um resumo e atira a rosa que sobrou; as petalas voltam e acendem a espada. 20 quadros, dispara no 11o.
+    O textao, a janela e a rosa sao desenhados pelo jogo (janelas.js)."""
     J, C, b = espada_jardim, espada_chama, dict(humor="bravo")
-    chama_alguem = dict(quadril=(-2, -36), tronco=-4, mao_perto=(-14, -44), mao_longe=(15, -71), humor="grito")
+    digita = lambda i: d(quadril=(-2, -36), tronco=3, cabeca=8, mao_perto=(-14, -44), mao_longe=(23 + (i % 2) * 3, -56 - (i % 2) * 5), item=J(-150 - i % 2), balanco=i, humor="normal")
+    junta = dict(quadril=(-4, -35), tronco=-8, mao_perto=(-15, -46), mao_longe=(28, -72))
     aponta = dict(quadril=(7, -34), tronco=14, pe_perto=(-17, -3), pe_longe=(22, -3), mao_perto=(-14, -46), mao_longe=(46, -66))
     acende = lambda k, y, ang, **e: d(quadril=(0, -36), tronco=2, mao_perto=(17, y), mao_longe=(-12, -46), balanco=6 + k * 4, item=C(ang, k * 9, k), **b, **e)
-    return carga(d, RASTRO_ROSA, mao_perto=(14, -48), mao_longe=(-8, -46), item=J(24)) + [
-        d(**chama_alguem, item=J(-150)), d(**chama_alguem, item=J(-152), balanco=1),
-        d(quadril=(-5, -35), tronco=-10, mao_perto=(-16, -48), mao_longe=(-4, -66), item=J(-60), balanco=2, **b),
-        d(**aponta, item=J(-76), balanco=3, efeito=impacto(56, -66, 11, RASTRO_ROSA), **b), d(**aponta, item=J(-78), balanco=4, **b),
+    return carga(d, RASTRO_ROSA, mao_perto=(14, -48), mao_longe=(-8, -46), item=J(24)) + [digita(i) for i in range(5)] + [
+        d(**junta, item=J(-64), balanco=5, **b), d(**junta, item=J(-66), balanco=6, **b), d(quadril=(-6, -34), tronco=-13, mao_perto=(-17, -48), mao_longe=(20, -70), item=J(-70), balanco=7, **b),
+        d(**aponta, item=J(-76), balanco=8, efeito=impacto(56, -66, 13, RASTRO_ROSA), **b), d(**aponta, item=J(-78), balanco=9, **b),
+        *[d(quadril=(2, -36), tronco=3, mao_perto=(-12, -47), mao_longe=(30 - i * 5, -64 + i * 5), item=J(-84 - i * 8), balanco=10 + i, humor="normal") for i in range(3)],      # espera as petalas voltarem
         acende(0.25, -56, 20, efeito=redemoinho(0, 58)), acende(0.55, -60, 14, efeito=redemoinho(50, 50)), acende(0.85, -64, 8, efeito=redemoinho(100, 38)),
         acende(1, -66, 4, efeito=petalas(7, 18, -40, 64, -140, -30), fundo=aura(50, RASTRO_CHAMA)), acende(1, -54, 26)]
 
@@ -1998,15 +2000,26 @@ def besouro(t, x, y, passo):
     for e in range(4): t.ponto(x + 9 + e, y - 2 - e, LINHA)
 
 
-def rosa_de_texto(t, x, y):
-    """--<-{@ na fonte do jogo, com contorno."""
-    letra = ImageFont.truetype(str(DESENHOS.parent / "fontes" / "Jersey25-Regular.ttf"), 25)
-    for k, trecho in enumerate(("--<-{", "@")):
-        mascara = Image.new("1", (90, 40)); ImageDraw.Draw(mascara).text((4, 4), trecho, font=letra, fill=1)
-        larg = ImageDraw.Draw(mascara).textlength(trecho, font=letra)
-        t.colar({(x + i, y + j): ([cor("#1f6a3f"), cor("#4fae4a"), cor("#86d060")] if k == 0 else [ROSA_VIVA["c"], ROSA_VIVA["d"], ROSA_VIVA["e"]])[0 if j > 22 else 1 if j > 15 else 2]
-                 for i in range(90) for j in range(40) if mascara.getpixel((i, j))}, ROSA_VIVA["L"])
-        x += round(larg)
+def rosa_gigante(t, cx, cy, giro):
+    """O textao inteiro resumido em uma rosa. Cinco petalas por volta: girando 72 graus, repete."""
+    c = [ROSA_VIVA[k] for k in "abcde"]
+    for longe, meia, alto, tons_, g0 in ((23, 15, 11, (c[0], c[1], c[2], c[3]), 0), (16, 13, 10, (c[1], c[2], c[3], c[4]), 36), (9.5, 9.5, 8, (c[1], c[2], c[3], c[4]), 10), (4.5, 6, 5.5, (c[0], c[2], c[3], c[4]), 48)):
+        for k in range(5):
+            g = g0 + giro + k * 72
+            mx, my = polar((cx, cy), g, longe)
+            fx, fy = polar((0, 0), g, 1)                         # para fora
+            peca = {}
+            for y in range(int(my) - 18, int(my) + 19):
+                for x in range(int(mx) - 18, int(mx) + 19):
+                    n, l = (x - mx) * fx + (y - my) * fy, (x - mx) * -fy + (y - my) * fx
+                    borda = alto * math.sqrt(max(0, 1 - (l / meia) ** 2)) + (1.4 if abs(l) < meia * 0.2 else 0) - 1.2 * (abs(l) < meia * 0.08)      # a borda tem uma pontinha
+                    if abs(l) > meia or not -alto <= n <= borda: continue
+                    perto = borda - n
+                    peca[x, y] = tons_[3] if perto < 1.7 and l < meia * 0.5 else tons_[2] if perto < alto * 0.62 else tons_[1] if perto < alto * 1.15 else tons_[0]
+            t.colar(peca, ROSA_VIVA["L"])
+    for i in range(46):                                          # miolo enrolado
+        x, y = polar((cx, cy), giro + i * 17, 0.6 + i * 0.075)
+        t.ponto(x, y, c[4] if i % 23 < 9 else c[0])
 
 
 def especial_chutes(d):

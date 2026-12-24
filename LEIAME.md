@@ -106,6 +106,8 @@ aparece uma carta "Vaga", que não pode ser escolhida.
 - `alterna` muda o golpe a cada vez que ele sai (bem me quer, mal me quer), `cura` devolve vida a
   quem bate, `troca` inverte a esquerda e a direita do outro, `corta` atravessa a tela e
   `silencio` para tudo por um instante antes de o corte abrir.
+- `textao` enche a tela de texto antes do golpe e resume tudo no projétil. As frases do Zé estão em
+  `TEXTAO`, em `js/janelas.js`: é só trocar. `floresce` explode o projétil em pétalas que voltam.
 - `petalas`, na ficha, é quantas pétalas caem a cada golpe que acerta. Com o chão cheio, o outro
   anda mais devagar e a barra do especial do dono enche mais rápido. `colhe` gasta todas em um golpe.
 - `janela` e `resposta`, no golpe, e `despedida`, na ficha, abrem uma janela da lista `JANELAS`.

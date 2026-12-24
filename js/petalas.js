@@ -24,6 +24,18 @@ function soltarPetalas(dono, x, y, quantas) {
   }
 }
 
+// Explosão de pétalas que voltam girando para a espada de quem bateu.
+/** @param {Lutador} quem */
+function florescer(quem, x, y) {
+  const antes = luta.petalas.length;
+  soltarPetalas(null, x, y, 44);
+  luta.petalas.slice(antes).forEach((p, i) => {
+    const giro = i * 2.4;
+    Object.assign(p, { vx: Math.cos(giro) * (6 + i % 5 * 2), vy: Math.sin(giro) * (5 + i % 4 * 2) - 2, vida: 80 });
+    if (i % 3) p.volta = quem;                                  // uma em cada três cai ali mesmo
+  });
+}
+
 /** @param {Lutador} dono */
 const petalasDe = (dono) => luta.petalas.filter((p) => p.dono === dono && !p.sobe);
 
@@ -32,6 +44,13 @@ function moverPetalas() {
     p.vida--;
     if (p.pousou) continue;
     p.giro += 0.09;
+    if (p.volta && p.vida < 70) {
+      const puxa = (70 - p.vida) / 170;
+      p.x += (p.volta.x + p.volta.lado * 40 - p.x) * puxa * 2 + Math.cos(p.giro * 3) * 3;
+      p.y += (p.volta.y - 190 - p.y) * puxa * 2 + Math.sin(p.giro * 3) * 3;
+      if (p.vida < 42) p.vida = 0;
+      continue;
+    }
     p.x += p.vx + Math.sin(p.giro) * 0.9;
     p.y += p.vy;
     p.vx *= 0.95;

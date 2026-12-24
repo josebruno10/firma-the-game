@@ -484,6 +484,8 @@ function passo() {
     if (lutador.acao === 'especial' && antes[i] !== 'especial') anunciarEspecial(i);
     if (lutador.atacando && lutador.quadro === lutador.golpe.quadroAcerto && lutador.contador === 0) golpeSaiu(lutador);
     if (lutador.atacando && lutador.quadro === 2 && lutador.contador === 0) prepararGolpe(lutador);
+    if (lutador.golpe?.textao && lutador.quadro === 7 && lutador.contador === 0) tocar('resumir');
+    soltarNoCaminho(lutador);
     if (lutador.ficha !== fichas[i]) prepararEntrada(i + 1, lutador);      // acordou: a arte do especial é outra
   });
   carregarNaMao(j1, j2);
@@ -570,6 +572,15 @@ function prepararGolpe(lutador) {
   const { golpe } = lutador;
   if (golpe.janela) { abrirJanela(golpe.janela, lutador, 70); tocar('digitar'); }
   if (golpe.colhe) { lutador.colheita = colherPetalas(lutador); tocar('florir'); }
+}
+
+// O projétil com "solta" deixa pétalas pelo caminho.
+/** @param {Lutador} lutador */
+function soltarNoCaminho(lutador) {
+  const { golpe, flecha, jaAcertou } = lutador;
+  if (!golpe?.projetil || !PROJETEIS[golpe.projetil].solta || flecha === 0 || jaAcertou || flecha >= golpe.alcance || luta.passos % 2) return;
+  const { peY, escala } = lutador.ficha;
+  soltarPetalas(null, lutador.x + lutador.lado * (flecha - golpe.voa) * escala, lutador.y - (peY - (golpe.topo + golpe.base) / 2) * escala, 2);
 }
 
 // O corte já acertou, mas o mundo parou. Agora ele abre: chuva de pétalas, som e a vida desce.
@@ -734,6 +745,7 @@ function aplicarGolpe(atacante, alvo, acerto) {
   if (!defendeu && acerto.golpe.cura) curarDoGolpe(atacante, acerto.golpe.cura);
   if (!defendeu && acerto.golpe.resposta) abrirJanela(acerto.golpe.resposta, alvo);
   if (alvo.trocado > 0 && acerto.golpe.troca) abrirJanela('trocado', alvo, alvo.trocado);
+  if (acerto.golpe.floresce) { florescer(atacante, alvo.x, alvo.y - 130); tocar('florir'); }
   if (alvo.voltando) { abrirJanela('desfazer', alvo, 60); tocar('desfazer'); }
 
   const parcial = !atacante.jaAcertou && acerto.tipo !== 'especial';      // ainda vem outro acerto logo depois
@@ -979,6 +991,8 @@ function desenharLuta(agora) {
   }
   ctx.translate(-Math.round(camera / 2) * 2, 0);
 
+  desenharTextao(j1);
+  desenharTextao(j2);
   desenharPetalas(false);
   // Quem está atacando fica na frente.
   const ordem = j1.atacando ? [j2, j1] : [j1, j2];

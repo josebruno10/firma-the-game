@@ -97,6 +97,7 @@ const EFEITOS = {
   lamina: () => { chiado(4200, 1800, 0.09, 0.8); tom(1900, 1300, 0.1, 0.07, 'triangle'); },
   corte: () => { chiado(5200, 1200, 0.16, 1.4); tom(2400, 900, 0.3, 0.14, 'triangle', 0.03); },
   digitar: () => { for (let i = 0; i < 7; i++) chiado(2600 + (i % 3) * 500, 1800, 0.03, 0.6, i * 0.055); },
+  resumir: () => { chiado(400, 4200, 0.36, 0.9); tom(220, 1320, 0.36, 0.16, 'triangle'); },
   florir: () => { [523, 659, 784, 1047].forEach((nota, i) => tom(nota, nota, 0.16, 0.12, 'triangle', i * 0.06)); },
   desfazer: () => { tom(1200, 200, 0.4, 0.2, 'triangle'); chiado(3000, 400, 0.4, 0.7); tom(400, 800, 0.14, 0.2, 'square', 0.42); },
   baque: () => { chiado(500, 60, 0.28, 1.7); tom(120, 32, 0.26, 0.6); },

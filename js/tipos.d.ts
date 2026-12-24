@@ -38,6 +38,8 @@ interface Golpe {
   colhe?: number;
   silencio?: number;
   apaga?: boolean;
+  textao?: boolean;
+  floresce?: boolean;
   janela?: NomeJanela;
   resposta?: NomeJanela;
   frase?: string;               // texto que aparece com a arte, se for diferente do nome
@@ -50,6 +52,8 @@ interface Projetil {
   quadros: number;
   rastro?: number;
   reto?: boolean;
+  solta?: boolean;
+  ritmo?: number;
   imagem?: HTMLImageElement;    // preenchida quando a imagem carrega
 }
 

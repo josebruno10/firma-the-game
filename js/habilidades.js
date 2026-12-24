@@ -30,6 +30,8 @@
 //   corta = atravessa correndo até o alcance e para do outro lado de quem estiver no caminho
 //   colhe = levanta as pétalas do chão, que somem, e bate até esta parte mais forte (0.35 = 35%)
 //   silencio = passos em que tudo para depois do acerto, antes de o corte abrir
+//   textao = antes de sair, um texto enche a tela e se resume no projétil (frases em janelas.js)
+//   floresce = ao acertar, o projétil explode em pétalas que voltam para quem bateu
 //   apaga = depois do golpe o lutador volta do outro modo para o primeiro
 //   janela, resposta = janela de terminal que abre em quem bate e, se acertar, no outro (lista JANELAS)
 
@@ -85,13 +87,14 @@ const ESPECIAIS = {
   flecha: { dano: 20, quadroAcerto: 4, alcance: 450, topo: 76, base: 92, descanso: 14, voa: 24, paralisa: 50 },     // passa por cima de quem abaixa
   rede: { dano: 25, quadroAcerto: 4, alcance: 420, topo: 62, base: 122, descanso: 14, ritmo: 5, quadros: 10, voa: 16, projetil: 'rede', joga: 18 },
   apagao: { dano: 26, quadroAcerto: 5, alcance: 450, topo: 48, base: 148, descanso: 14, ritmo: 5, quadros: 11, voa: 20, projetil: 'sombra', atravessa: true, suspende: 38, escurece: true },
-  resuma: { dano: 22, quadroAcerto: 5, alcance: 430, topo: 64, base: 104, descanso: 12, ritmo: 5, quadros: 12, voa: 18, projetil: 'rosa', acorda: true, janela: 'claude', resposta: 'resumo' },
+  resuma: { dano: 19, quadroAcerto: 10, alcance: 430, topo: 48, base: 120, descanso: 12, ritmo: 5, quadros: 20, voa: 18, projetil: 'rosa', acorda: true, textao: true, floresce: true, janela: 'claude', resposta: 'resumo' },
   declaracao: { dano: 24, quadroAcerto: 6, alcance: 240, topo: 30, base: 150, descanso: 12, ritmo: 5, quadros: 15, corta: true, colhe: 0.35, silencio: 42, apaga: true, som: 'corte' },
   gigante: { dano: 6.5, quadroAcerto: 4, alcance: 66, topo: 40, base: 150, descanso: 16, ritmo: 5, quadros: 16, avanco: 22, vezes: 5, aCada: 2, agarra: 13, som: 'rugido' }
 };
 
 // Desenhos do que sai voando: quadros lado a lado, trocando enquanto voam. rastro = cópias menores que vêm atrás.
-// reto = tem coisa escrita: vai no tamanho do arquivo e não espelha.
+// reto = tem coisa escrita: vai no tamanho do arquivo e não espelha. solta = deixa pétalas pelo caminho.
+// ritmo, nas janelas = passos entre um quadro e outro.
 /** @type {Record<string, Projetil>} */
 const PROJETEIS = {
   acaraje: { arquivo: 'img/baiano/acaraje.png', quadros: 4 },
@@ -100,14 +103,14 @@ const PROJETEIS = {
   sombra: { arquivo: 'img/kevyn/sombra.png', quadros: 4, rastro: 5 },
   push: { arquivo: 'img/ze/janela-push.png', quadros: 2, reto: true },
   bug: { arquivo: 'img/ze/bug.png', quadros: 4, rastro: 2 },
-  rosa: { arquivo: 'img/ze/rosa.png', quadros: 1 },
+  rosa: { arquivo: 'img/ze/rosa.png', quadros: 6, solta: true },
   petala: { arquivo: 'img/ze/petalas.png', quadros: 10 }
 };
 
 // Janelas de terminal. Os quadros aparecem um depois do outro, como se alguém digitasse.
 /** @type {Record<NomeJanela, Projetil>} */
 const JANELAS = {
-  claude: { arquivo: 'img/ze/janela-claude.png', quadros: 5 },
+  claude: { arquivo: 'img/ze/janela-claude.png', quadros: 5, ritmo: 5 },
   resumo: { arquivo: 'img/ze/janela-resumo.png', quadros: 2 },
   desfazer: { arquivo: 'img/ze/janela-desfazer.png', quadros: 3 },
   trocado: { arquivo: 'img/ze/janela-trocado.png', quadros: 1 },
