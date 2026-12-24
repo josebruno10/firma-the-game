@@ -1891,6 +1891,16 @@ def golpe_corte(d, arma, rastro, fogo=False):
             d(quadril=(2, -36), tronco=7, mao_perto=(20, -50), mao_longe=(-10, -45), item=arma(48, 18), balanco=6, **b)]
 
 
+def corte_rapido(d, arma, rastro, fogo=False):
+    """No lugar do soco: corte curto, de baixo para a frente. 4 quadros, acerta no 2o."""
+    b, firme = dict(humor="bravo"), dict(quadril=(6, -35), tronco=13, pe_perto=(-16, -3), pe_longe=(21, -3), mao_longe=(-8, -48))
+    lua = juntar(*(arco(4, -56, 80 if fogo else 76, 138 - k, 66, 9 if fogo else 5, rastro) for k in (0, 0.45)))
+    return [d(quadril=(-2, -35), tronco=2, mao_perto=(-9, -42), mao_longe=(20, -58), item=arma(-128, 0), **b),
+            d(**firme, mao_perto=(29, -61), item=arma(80, 4), balanco=1, efeito=juntar(lua, petalas(8, 7 if fogo else 4, 50, 92, -60, -20)), **b),
+            d(**firme, mao_perto=(28, -68), item=arma(56, 8), balanco=2, efeito=petalas(9, 4, 50, 96, -92, -50), **b),
+            d(quadril=(2, -36), tronco=7, mao_perto=(20, -54), mao_longe=(-10, -45), item=arma(38, 12), balanco=3, **b)]
+
+
 def forte_empurra(d, arma, altura=-62):
     """Empurra com a mao livre: o que sai voando e desenhado pelo jogo. 7 quadros, sai no 4o."""
     b = dict(humor="bravo")
@@ -1945,7 +1955,7 @@ def segura_espada(arma):
     def segura(acao, m):
         fase, y = m.get("balanco", 0) * 3, m.get("quadril", (0, -37))[1]
         if acao == "correr": return {**m, "mao_perto": (-13, -46 + math.sin(fase / 3) * 1.5), "item": arma(-106 + math.sin(fase / 3) * 4, fase)}
-        if acao == "soco": return {**m, "mao_perto": (-13, -47), "mao_longe": m["mao_perto"], "item": arma(-72, fase)}      # o soco vai com a outra mao
+        if acao == "soco": return m                              # e um corte: a pose ja vem com a espada
         if acao == "queda" and y > -24:                          # soltou
             baixo = {-22: (30, -34, 128), -12: (36, -16, 104)}.get(y, (38, -5, 90))
             larga = lambda t, P, atras: (arma if y == -22 else espada_jardim)(baixo[2], fase)(t, P(baixo[:2]), dict(pele=VERDE))
@@ -1968,7 +1978,8 @@ def romantico(v, pasta):
     """Os dois modos: a katana do jardim e, dentro de chama/, a mesma katana pegando fogo."""
     corpo = {k: x for k, x in v.items() if k != "folhas"}
     def modo(arma, golpe, forte, especial, destino):
-        personagem({**corpo, "segura": segura_espada(arma), "parado": lambda d: espera_ze(d, arma), "vitoria": lambda d: vitoria_ze(d, arma), "defesa": lambda d: defesa_espada(d, arma),
+        rastro = RASTRO_ROSA if arma is espada_jardim else RASTRO_CHAMA
+        personagem({**corpo, "soco": lambda d: corte_rapido(d, arma, rastro, arma is espada_chama), "segura": segura_espada(arma), "parado": lambda d: espera_ze(d, arma), "vitoria": lambda d: vitoria_ze(d, arma), "defesa": lambda d: defesa_espada(d, arma),
                     "golpe": golpe, "forte": forte, "especial": especial}, destino)
     modo(espada_jardim, lambda d: golpe_corte(d, espada_jardim, RASTRO_ROSA), lambda d: forte_empurra(d, espada_jardim), especial_claude, pasta)
     modo(espada_chama, lambda d: golpe_corte(d, espada_chama, RASTRO_CHAMA, True), lambda d: forte_empurra(d, espada_chama, -30), especial_declaracao, pasta / "chama")
@@ -2204,7 +2215,7 @@ def personagem(v, pasta):
             mao_longe=(26, -72 - i), balanco=i * 2 + 1) for i in range(2)], pasta / "cair.png")
     for chave, arquivo in (("golpe", "atacar"), ("forte", "forte"), ("especial", "especial"), ("defesa", "defender")):
         tira(v[chave](d), pasta / f"{arquivo}.png")
-    for arquivo, poses in (("soco", soco_comum), ("chute", chute_comum), ("abaixar", abaixar), ("rasteira", rasteira)):
+    for arquivo, poses in (("soco", v.get("soco", soco_comum)), ("chute", chute_comum), ("abaixar", abaixar), ("rasteira", rasteira)):
         tira(poses(com(arquivo)), pasta / f"{arquivo}.png")
 
     d = com("queda")

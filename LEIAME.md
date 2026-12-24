@@ -102,6 +102,7 @@ aparece uma carta "Vaga", que não pode ser escolhida.
   acordado tem golpes, especial e arte dele (`arte-acordado.svg`).
 - `apaga: true` faz o contrário de `acorda`: o lutador volta para o primeiro modo. O Zé usa os
   dois: "Claude, resuma!" acende a espada e "Declaração" gasta a chama.
+- O soco pode virar outro golpe: ponha `soco` nos `golpes` da ficha, como o `CORTE_RAPIDO` do Zé.
 - `alterna` muda o golpe a cada vez que ele sai (bem me quer, mal me quer), `cura` devolve vida a
   quem bate, `troca` inverte a esquerda e a direita do outro, `corta` atravessa a tela e
   `silencio` para tudo por um instante antes de o corte abrir.

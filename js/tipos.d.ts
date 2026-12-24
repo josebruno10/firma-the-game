@@ -26,7 +26,7 @@ interface Golpe {
   suspende?: number;
   escurece?: boolean;
   atravessa?: boolean;
-  som?: 'fogo' | 'rugido' | 'corte';
+  som?: 'fogo' | 'rugido' | 'corte' | 'lamina';
   pegaEsquiva?: boolean;
   dorme?: boolean;
   acorda?: boolean;

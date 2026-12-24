@@ -41,6 +41,10 @@ const COMUNS = {
   rasteira: { nome: 'Rasteira', dano: 7, quadroAcerto: 2, alcance: 68, topo: 118, base: 150, descanso: 14, ritmo: 4 }
 };
 
+// Para quem não larga a arma: entra no lugar do soco. Alcança mais longe, mas demora mais para sair.
+/** @type {Golpe} */
+const CORTE_RAPIDO = { nome: 'Corte rápido', dano: 6, quadroAcerto: 1, alcance: 80, topo: 70, base: 96, descanso: 19, ritmo: 5, som: 'lamina' };
+
 // Golpe próprio de cada um.
 /** @satisfies {Record<string, Omit<Golpe, 'nome'>>} */
 const RAPIDOS = {

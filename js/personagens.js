@@ -15,7 +15,7 @@
 //   fundo transparente, olhando para a direita. É opcional. cor: a da faixa atrás dela.
 //
 // golpes: atacar = golpe próprio, forte = lento e quebra a defesa, especial = gasta a barra.
-//   Soco, chute e rasteira entram sozinhos, iguais para todos.
+//   Soco, chute e rasteira entram sozinhos, iguais para todos. O soco pode virar outro golpe, como o corte do Zé.
 //   O tipo de cada golpe e o talento vêm do cardápio em habilidades.js. Para um ajuste
 //   só deste lutador, escreva o valor depois: { ...RAPIDOS.soco, nome: 'Soco', dano: 10 }.
 
@@ -89,6 +89,7 @@ const PERSONAGENS = [
     arte: 'arte.svg',
     cor: '#d8404a',
     golpes: {
+      soco: { ...CORTE_RAPIDO },
       atacar: { ...RAPIDOS.malmequer, nome: 'Bem me quer, mal me quer' },
       forte: { ...FORTES.push, nome: 'git push --force' },
       especial: { ...ESPECIAIS.resuma, nome: 'Claude, resuma!', frase: 'Claude, resuma!' }
@@ -102,6 +103,7 @@ const PERSONAGENS = [
       arte: 'arte-acordado.svg',
       cor: '#e23a6e',
       golpes: {
+        soco: { ...CORTE_RAPIDO },
         atacar: { ...RAPIDOS.chama, nome: 'Chama de Rosas' },
         forte: { ...FORTES.bug, nome: 'Bug' },
         especial: { ...ESPECIAIS.declaracao, nome: 'Declaração' }
