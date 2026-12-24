@@ -76,7 +76,7 @@ def cabeca(v):
         s += forma("M290,176 C304,152 336,144 366,160 L364,175 C340,164 314,168 295,185 Z M388,172 C404,154 430,151 446,165 L443,177 C426,169 406,171 392,183 Z", c, 3)
         s += risco("M352,250 Q356,262 368,258 Q380,268 392,257 Q402,260 404,248", sombra, 7)
         s += '<path d="M342,294 C356,298 392,297 404,289 C398,304 386,309 372,309 C358,309 348,304 342,294 Z" fill="#c67a63"/>' + risco("M322,281 C340,300 396,299 419,271", "#6e3527", 7)
-        s += f'<path d="M321,282 C330,269 350,266 374,272 C394,264 410,262 420,270 C414,279 406,281 398,282 C390,280 382,280 375,284 C356,281 342,284 332,288 Z" fill="{c}" opacity="0.7"/>'
+        s += f'<path d="M321,283 C332,273 352,270 374,275 C394,267 410,265 420,271 C414,279 406,281 398,282 C390,280 382,280 375,284 C356,281 342,284 332,288 Z" fill="{c}" opacity="0.62"/>'
         s += f'<clipPath id="queixo"><path d="{ROSTO}"/></clipPath><g clip-path="url(#queixo)" fill="#43210f">'        # barba fechada e fina: a pele aparece por baixo
         s += '<path d="M240,222 L258,222 C264,256 284,280 316,287 C320,303 332,316 350,320 C368,324 388,321 400,312 C411,303 417,293 420,279 L434,268 L460,268 L460,360 L240,360 Z" opacity="0.3"/>'
         s += '<path d="M240,262 L262,262 C276,290 304,312 334,326 C352,322 374,328 392,322 C408,314 420,298 430,282 L460,282 L460,360 L240,360 Z" opacity="0.34"/></g>'
@@ -97,10 +97,10 @@ def cabeca(v):
 
 
 def oculos_fino():
-    """Armacao redonda de metal, bem fina."""
-    s = '<circle cx="330" cy="214" r="43" fill="#eaf6ff" fill-opacity="0.16"/><ellipse cx="418" cy="212" rx="32" ry="42" fill="#eaf6ff" fill-opacity="0.16"/>'
+    """Armacao redonda, fina e preta, com lente amarela."""
+    s = '<circle cx="330" cy="214" r="43" fill="#f9c31c" fill-opacity="0.5"/><ellipse cx="418" cy="212" rx="32" ry="42" fill="#f9c31c" fill-opacity="0.5"/>'
     linhas = "M287,214 A43,43 0 1 1 373,214 A43,43 0 1 1 287,214 M386,212 A32,42 0 1 1 450,212 A32,42 0 1 1 386,212 M372,206 Q380,198 387,206 M288,206 L250,199"
-    return s + risco(linhas, TINTA, 9) + risco(linhas, "#aab2c2", 4.5) + risco("M302,194 Q308,184 318,180 M398,190 Q403,182 410,179", "#ffffff", 5, 'opacity="0.85"')
+    return s + risco(linhas, TINTA, 9) + risco(linhas, "#3d3846", 3) + risco("M302,194 Q308,184 318,180 M398,190 Q403,182 410,179", "#ffffff", 5, 'opacity="0.85"')
 
 
 def oculos(redondo):
@@ -123,13 +123,18 @@ def reto(c):
 def cachinhos(c):
     """O cabelo do Ze: cachos com volume em cima e degrade do lado, do cabelo ate a pele."""
     pele = "#c88655"                                         # a pele dourada do lado da sombra
-    fade = f'<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" y1="138" x2="0" y2="208"><stop offset="0" stop-color="{c[0]}"/><stop offset="0.35" stop-color="{c[0]}" stop-opacity="0.72"/><stop offset="1" stop-color="{c[0]}" stop-opacity="0"/></linearGradient>'
+    fade = f'<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" y1="156" x2="0" y2="212"><stop offset="0" stop-color="{c[0]}"/><stop offset="0.35" stop-color="{c[0]}" stop-opacity="0.72"/><stop offset="1" stop-color="{c[0]}" stop-opacity="0"/></linearGradient>'
     nuca = "M262,96 C224,120 212,170 222,214 C226,240 238,256 256,268 L284,268 L284,96 Z"
     atras = fade + forma(nuca, pele) + f'<path d="{nuca}" fill="url(#fade)"/>'
-    lado = f'<clipPath id="lado"><path d="{ROSTO}"/></clipPath><path clip-path="url(#lado)" d="M236,90 L322,90 C318,122 306,140 299,160 C295,176 290,192 285,208 L236,208 Z" fill="url(#fade)"/>'
+    lado = f'<clipPath id="lado"><path d="{ROSTO}"/></clipPath><path clip-path="url(#lado)" d="M236,90 L316,90 C312,130 302,148 296,164 C292,180 287,196 282,212 L236,212 Z" fill="url(#fade)"/>'
     emenda = "M239,120 L253,120 L252,173 L240,173 Z"          # tira o contorno do rosto do meio do degrade
-    lado += f'<path d="{emenda}" fill="{pele}"/><path d="{emenda}" fill="url(#fade)"/>'
-    return atras, lado + cachos([(250, 114, 25), (260, 78, 32), (296, 52, 36), (344, 38, 37), (392, 44, 36), (432, 70, 32), (452, 106, 23), (294, 98, 28), (338, 86, 31), (382, 88, 30), (422, 108, 23)], c, 5)
+    lado += f'<g shape-rendering="crispEdges"><path d="{emenda}" fill="{pele}"/><path d="{emenda}" fill="url(#fade)"/></g>'
+    soltos = "M302,44 C294,28 306,18 318,26 M408,38 C410,22 426,20 432,32 M232,96 C218,94 214,82 222,74 M462,104 C476,98 484,108 478,120 M356,32 C356,18 368,14 376,20"
+    massa = ("M234,160 C216,154 216,136 227,129 C212,119 217,99 232,95 C226,77 243,62 259,65 C262,46 287,35 301,43 C312,25 341,20 355,32 C370,18 399,22 408,38 C428,32 448,47 449,64 "
+             "C466,69 474,90 463,104 C476,114 472,134 458,138 C458,150 444,154 437,145 C428,156 413,152 409,141 C398,151 382,145 378,134 C367,146 350,143 345,132 C333,146 316,144 309,135 C304,149 288,154 281,145 C274,162 249,168 234,160 Z")
+    fios = ("M247,92 C258,78 276,84 270,98 C266,109 277,115 287,106 M291,66 C304,51 322,58 314,74 C309,85 321,92 332,83 M341,53 C355,41 372,48 366,62 C361,73 373,79 384,70 M396,60 C409,51 425,59 419,73 C414,84 426,90 437,82 "
+            "M239,132 C248,118 264,122 260,136 M296,118 C305,105 322,108 318,122 M341,108 C352,96 369,101 363,116 M386,110 C397,99 413,104 408,119 M430,114 C440,104 454,110 450,124")
+    return atras, lado + risco(soltos, TINTA, 6) + forma(massa, c[0]) + risco(fios, c[1], 6)
 
 
 def cacheado(c):

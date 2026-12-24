@@ -266,11 +266,15 @@ def cabeca(v, humor):
             for x in (30, 31): t.ponto(x, 19, cab[0]); t.ponto(x, 20, cab[0])
         if humor in ("normal", "bravo"):
             for y in (23, 24, 25) if humor == "normal" else (23, 24): t.ponto(30, y, branco)
-    if v.get("oculos") == "fino":                             # armacao redonda de metal
-        metal, claro = cor("#59606f"), cor("#e6ecf5")
+    if v.get("oculos") == "fino":                             # armacao redonda fina e preta, com lente amarela
+        metal, claro, lente = cor("#2a2631"), cor("#fff6c9"), cor("#f7c325")
+        for x0, x1 in ((23, 28), (30, 33)):
+            for x in range(x0, x1 + 1):
+                for y in range(22, 27):
+                    if t.px[x, y][3] and t.px[x, y] != LINHA: t.ponto(x, y, mistura(t.px[x, y], lente, 0.62))
         for x, y in ((24, 21), (25, 21), (26, 21), (27, 21), (23, 22), (28, 22), (22, 23), (22, 24), (22, 25), (29, 23), (29, 24), (29, 25), (23, 26), (28, 26), (24, 27), (25, 27), (26, 27), (27, 27),
                      (31, 21), (32, 21), (30, 22), (33, 22), (33, 23), (33, 24), (33, 25), (30, 26), (32, 27), (31, 27), (18, 23), (19, 23), (20, 23), (21, 23)): t.ponto(x, y, metal)
-        for x, y in ((24, 21), (23, 22), (31, 21), (24, 22)): t.ponto(x, y, claro)
+        for x, y in ((24, 22), (24, 23), (31, 22)): t.ponto(x, y, claro)
     elif v.get("oculos"):
         for x0, x1 in ((23, 28), (30, 33)):
             for x in range(x0, x1 + 1):
@@ -291,13 +295,14 @@ def cabeca(v, humor):
         t.colar(tufos([(16, 14, 6), (22, 11.5, 6), (28, 13, 4.6), (14, 21, 4.4), (15, 28, 3.6)], cab, 9))
     elif estilo == "cachos":
         topo = {}
-        for x, y, r in ((14.5, 14, 3.3), (16, 11.5, 4), (20.5, 9, 4.2), (25.5, 8.4, 4), (30, 10.4, 3.6), (19, 13, 3.4), (24, 12, 3.6), (29, 13, 2.8)): capsula((x, y), (x, y), r, r, [cab[1]] * 3, topo)
-        for x, y in ((14, 14), (16, 11), (20, 7), (25, 6), (30, 8), (19, 13), (24, 11), (28, 12)):      # cada cacho e uma voltinha
+        for x, y, r in ((13, 16.4, 3.2), (14.5, 12.8, 3.8), (18.5, 10.4, 4), (23.5, 9.4, 4), (28.5, 10.4, 3.9), (31.6, 13.4, 3), (18, 15.4, 3.2), (22.5, 14, 3.4), (27, 14.2, 3), (30.6, 15.8, 1.8)): capsula((x, y), (x, y), r, r, [cab[1]] * 3, topo)
+        for q in ((16, 7), (21, 5), (26, 5), (31, 8), (24, 17), (28, 17), (20, 18), (32, 17)): topo[q] = cab[1]      # pontas soltas
+        for x, y in ((13, 16), (14, 12), (18, 9), (23, 7), (28, 8), (32, 12), (18, 14), (22, 12), (27, 13)):      # cada cacho e uma voltinha
             for g, tom in ((-100, 2), (-60, 2), (-20, 2), (20, 2), (60, 2), (120, 0), (160, 0), (200, 0)):
                 q = tuple(round(k) for k in polar((x, y), g, 2.1 if tom else 2.6))
                 if q in topo: topo[q] = cab[tom]
         t.colar(topo)
-        tons_do_degrade = {15: 1, 16: 1, 17: 0.92, 18: 0.78, 19: 0.6, 20: 0.42, 21: 0.26, 22: 0.12}
+        tons_do_degrade = {15: 1, 16: 1, 17: 1, 18: 1, 19: 0.85, 20: 0.62, 21: 0.4, 22: 0.2}
         for x, y in {**nuca, **rosto}:                        # degrade: do cabelo ate a pele, em volta da orelha
             if y in tons_do_degrade and (x, y) not in topo and x < 21 - max(0, y - 18) * 0.6:
                 t.ponto(x, y, mistura(pele[0], cab[0], tons_do_degrade[y]))
