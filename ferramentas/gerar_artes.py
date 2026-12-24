@@ -11,7 +11,8 @@ from pathlib import Path
 
 IMG = Path(__file__).resolve().parent.parent / "img"
 TINTA = "#1d1026"
-PELE = {"palida": ("#f6e2d3", "#deb9a7"), "branca": ("#fbdcc4", "#e5b394"), "clara": ("#f6cba6", "#dfa27c"), "parda": ("#dca67c", "#b97f58"), "morena": ("#c08457", "#955f3c"), "negra": ("#8a5636", "#653a24"), "bronze": ("#be7b50", "#935739"), "raiva": ("#e0492f", "#a32a20"), "amarela": ("#f2c42e", "#c48f1c")}
+PELE = {"palida": ("#f6e2d3", "#deb9a7"), "branca": ("#fbdcc4", "#e5b394"), "clara": ("#f6cba6", "#dfa27c"), "parda": ("#dca67c", "#b97f58"), "dourada": ("#dc9c68", "#b87446"), "morena": ("#c08457", "#955f3c"), "negra": ("#8a5636", "#653a24"), "bronze": ("#be7b50", "#935739"), "raiva": ("#e0492f", "#a32a20"), "amarela": ("#f2c42e", "#c48f1c")}
+CAFE = ("#35211a", "#6b4833")
 PRETO, CASTANHO = ("#2c2438", "#4a3f5e"), ("#6a3f26", "#93603a")
 VERDE_ESCURO = ("#1f5a2b", "#3d8a49")
 BRANCO, LIMAO, VERDE = ("#fbfaf5", "#cfd3e2"), ("#a5d02f", "#7aa51f"), ("#2f9e41", "#1f7430")
@@ -67,8 +68,19 @@ def cabeca(v):
         s += risco("M388,216 Q414,236 440,212", traco=10) + risco("M432,222 L446,230", traco=7)
     for d, iris in (("M302,206 Q330,184 360,209 Q352,236 328,235 Q308,232 302,206 Z", (337, 214)), ("M392,209 Q412,186 436,202 Q434,230 416,233 Q396,232 392,209 Z", (418, 213)))[:1 if v.get("pisca") else 2]:
         s += f'<path d="{d}" fill="#fff"/><ellipse cx="{iris[0]}" cy="{iris[1]}" rx="12" ry="16" fill="#3a2118"/><circle cx="{iris[0] + 4}" cy="{iris[1] - 6}" r="5" fill="#fff"/>'
-    s += risco("M298,207 Q330,181 363,211", traco=10) + ("" if v.get("pisca") else risco("M389,211 Q412,183 440,201", traco=10))
+    if v.get("barba_rala"): s += risco("M303,205 Q331,186 359,209 M393,208 Q414,189 435,202", traco=6)
+    else: s += risco("M298,207 Q330,181 363,211", traco=10) + ("" if v.get("pisca") else risco("M389,211 Q412,183 440,201", traco=10))
     leve = v["boca"] == "beijo"                              # sobrancelhas relaxadas
+    if v.get("barba_rala"):                                  # rosto do Ze: sobrancelha grossa, sorriso fechado, bigode e barba rala
+        c = v["cabelo"][0]
+        s += forma("M290,176 C304,152 336,144 366,160 L364,175 C340,164 314,168 295,185 Z M388,172 C404,154 430,151 446,165 L443,177 C426,169 406,171 392,183 Z", c, 3)
+        s += risco("M352,250 Q356,262 368,258 Q380,268 392,257 Q402,260 404,248", sombra, 7)
+        s += '<path d="M342,294 C356,298 392,297 404,289 C398,304 386,309 372,309 C358,309 348,304 342,294 Z" fill="#c67a63"/>' + risco("M322,281 C340,300 396,299 419,271", "#6e3527", 7)
+        s += f'<path d="M321,282 C330,269 350,266 374,272 C394,264 410,262 420,270 C414,279 406,281 398,282 C390,280 382,280 375,284 C356,281 342,284 332,288 Z" fill="{c}" opacity="0.7"/>'
+        s += f'<clipPath id="queixo"><path d="{ROSTO}"/></clipPath><g clip-path="url(#queixo)" fill="#43210f">'        # barba fechada e fina: a pele aparece por baixo
+        s += '<path d="M240,222 L258,222 C264,256 284,280 316,287 C320,303 332,316 350,320 C368,324 388,321 400,312 C411,303 417,293 420,279 L434,268 L460,268 L460,360 L240,360 Z" opacity="0.3"/>'
+        s += '<path d="M240,262 L262,262 C276,290 304,312 334,326 C352,322 374,328 392,322 C408,314 420,298 430,282 L460,282 L460,360 L240,360 Z" opacity="0.34"/></g>'
+        return s + risco("M246,214 C250,260 262,280 285,300 C315,328 345,344 374,341 C404,332 430,294 441,250", traco=9)
     s += risco("M298,176 Q328,156 360,166" if leve else "M296,170 L360,184", v["cabelo"][0], 14) + risco("M392,182 Q416,170 440,180" if leve else "M392,184 L440,164", v["cabelo"][0], 14)
     s += risco("M386,226 Q402,248 388,257 Q378,260 371,255", sombra, 7)
     if v["boca"] == "grito":
@@ -82,6 +94,13 @@ def cabeca(v):
     else:
         s += risco("M328,290 Q366,304 408,276", traco=9) + risco("M404,268 Q416,272 416,282", traco=6)
     return s
+
+
+def oculos_fino():
+    """Armacao redonda de metal, bem fina."""
+    s = '<circle cx="330" cy="214" r="43" fill="#eaf6ff" fill-opacity="0.16"/><ellipse cx="418" cy="212" rx="32" ry="42" fill="#eaf6ff" fill-opacity="0.16"/>'
+    linhas = "M287,214 A43,43 0 1 1 373,214 A43,43 0 1 1 287,214 M386,212 A32,42 0 1 1 450,212 A32,42 0 1 1 386,212 M372,206 Q380,198 387,206 M288,206 L250,199"
+    return s + risco(linhas, TINTA, 9) + risco(linhas, "#aab2c2", 4.5) + risco("M302,194 Q308,184 318,180 M398,190 Q403,182 410,179", "#ffffff", 5, 'opacity="0.85"')
 
 
 def oculos(redondo):
@@ -99,6 +118,18 @@ def curto(c):
 def reto(c):
     alto = [(262, 92, 34), (300, 62, 36), (346, 54, 36), (392, 60, 36), (428, 88, 32), (440, 122, 22), (252, 134, 26), (250, 170, 18)]
     return "", cachos(alto + [(300, 108, 32), (346, 104, 32), (392, 106, 32)], c, 4)
+
+
+def cachinhos(c):
+    """O cabelo do Ze: cachos com volume em cima e degrade do lado, do cabelo ate a pele."""
+    pele = "#c88655"                                         # a pele dourada do lado da sombra
+    fade = f'<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" y1="138" x2="0" y2="208"><stop offset="0" stop-color="{c[0]}"/><stop offset="0.35" stop-color="{c[0]}" stop-opacity="0.72"/><stop offset="1" stop-color="{c[0]}" stop-opacity="0"/></linearGradient>'
+    nuca = "M262,96 C224,120 212,170 222,214 C226,240 238,256 256,268 L284,268 L284,96 Z"
+    atras = fade + forma(nuca, pele) + f'<path d="{nuca}" fill="url(#fade)"/>'
+    lado = f'<clipPath id="lado"><path d="{ROSTO}"/></clipPath><path clip-path="url(#lado)" d="M236,90 L322,90 C318,122 306,140 299,160 C295,176 290,192 285,208 L236,208 Z" fill="url(#fade)"/>'
+    emenda = "M239,120 L253,120 L252,173 L240,173 Z"          # tira o contorno do rosto do meio do degrade
+    lado += f'<path d="{emenda}" fill="{pele}"/><path d="{emenda}" fill="url(#fade)"/>'
+    return atras, lado + cachos([(250, 114, 25), (260, 78, 32), (296, 52, 36), (344, 38, 37), (392, 44, 36), (432, 70, 32), (452, 106, 23), (294, 98, 28), (338, 86, 31), (382, 88, 30), (422, 108, 23)], c, 5)
 
 
 def cacheado(c):
@@ -361,7 +392,7 @@ def cena_gigante(v, cabeca_pronta):
 
 
 TURMA = {
-    "ze": dict(pele="parda", cabelo=PRETO, estilo=bone, oculos="redondo", boca="canto", uniforme="lima", arte=arte_ze),
+    "ze": dict(pele="dourada", cabelo=CAFE, estilo=cachinhos, oculos="fino", barba_rala=True, boca="canto", uniforme="lima", arte=arte_ze),
     "vitor": dict(pele="parda", cabelo=PRETO, estilo=curto, oculos="redondo", boca="riso", uniforme="cheio", arte=arte_vitor),
     "carol": dict(pele="clara", cabelo=CASTANHO, estilo=longo, oculos="redondo", boca="canto", uniforme="lima", arte=arte_carol),
     "baiano": dict(pele="raiva", cabelo=PRETO, estilo=juba, oculos=None, boca="furia", uniforme="branco", arte=arte_baiano),
@@ -397,7 +428,7 @@ if __name__ == "__main__":
         if skin in UNIFORMES: v["uniforme"] = UNIFORMES[skin]
         tras, frente = v["estilo"](v["cabelo"])
         if v.get("nuca"): tras = cachos([(238, 226, 28), (252, 262, 26), (228, 264, 20)], v["nuca"], 4) + tras        # parte de baixo colorida
-        rosto = cabeca(v) + (oculos(v["oculos"] == "redondo") if v["oculos"] else "") + frente
+        rosto = cabeca(v) + (oculos_fino() if v["oculos"] == "fino" else oculos(v["oculos"] == "redondo") if v["oculos"] else "") + frente
         desenho = v["cena"](v, tras + rosto) if v.get("cena") else tras + corpo(v) + rosto + v["arte"](v)      # cena = desenho inteiro proprio
         (IMG / pasta / skin).mkdir(parents=True, exist_ok=True)
         salvar(desenho, IMG / pasta / skin / "arte.svg")

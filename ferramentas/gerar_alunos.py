@@ -55,6 +55,7 @@ PELES = {
     "branca": tons("#d8a283", "#f8d3b6", "#ffeadb"),
     "clara": tons("#c98d68", "#efbd95", "#ffdcbc"),
     "parda": tons("#ab744e", "#d79d72", "#f1c39b"),
+    "dourada": tons("#a8683f", "#d2935f", "#edb686"),
     "morena": tons("#96603f", "#c68a5e", "#e3ad80"),
     "negra": tons("#5b3626", "#855239", "#a8714f"),
     "bronze": tons("#935739", "#be7b50", "#d69a70"),
@@ -71,6 +72,7 @@ CEREJA = tons("#7a1424", "#bd2a3c", "#ea5a62")
 CABELOS = {
     "preto": tons("#17131f", "#2c2637", "#4c4460"),
     "castanho": tons("#3a2119", "#5d3827", "#875840"),
+    "cafe": tons("#1c110d", "#38231a", "#6b4833"),
 }
 
 
@@ -161,6 +163,11 @@ def estampar(peca, base, estampa, f, origem):
     return peca
 
 
+def mistura(a, b, quanto):
+    """Cor entre a e b: 0 e so a primeira, 1 e so a segunda."""
+    return tuple(round(m + (n - m) * quanto) for m, n in zip(a[:3], b[:3])) + (255,)
+
+
 def cabeca(v, humor):
     """Desenha a cabeca olhando para a direita em uma folha de 48 x 48."""
     t = Tela(48, 48, 48)
@@ -175,6 +182,9 @@ def cabeca(v, humor):
         t.colar(tufos([(15, 18, 8), (12, 25, 6), (10, 32, 5.5), (13, 39, 5), (18, 35, 5), (17, 43, 3.6)], cab, 7))
     elif estilo in ("rabo", "curto"):
         t.colar(capsula((17, 20), (17, 24), 7.5, 5, cab))
+    elif estilo == "cachos":                                  # atras e raspado: o degrade entra depois dos cachos
+        nuca = capsula((17.5, 19), (17, 24), 7.2, 4.6, [pele[0], pele[0], pele[1]])
+        t.colar(nuca)
     rosto = capsula((23, 22), (24, 26), 8.6, 7.2, pele)
     if estilo is None:                                        # careca, para o kit
         rosto = {**capsula((19, 20), (18, 23), 8.6, 6.4, pele), **rosto}
@@ -182,6 +192,9 @@ def cabeca(v, humor):
     for y in (25, 26):
         rosto[32, y] = pele[1]                                  # nariz
     t.colar(rosto)
+    if estilo == "cachos":
+        for (x, y), c in nuca.items():
+            if x < 17 and y > 21: t.ponto(x, y, pele[0])
     t.colar(capsula((17.5, 25), (17.5, 26), 2.2, 2, pele), None)       # orelha
     t.ponto(18, 26, pele[0]); t.ponto(17, 25, pele[0])
 
@@ -236,7 +249,29 @@ def cabeca(v, humor):
                 t.ponto(x, 22 + i * 0.7, olho); t.ponto(x, 26 - i * 0.7, olho)
             t.ponto(30, 23, olho); t.ponto(31, 24, olho); t.ponto(30, 25, olho)
             t.colar(capsula((27, 30), (28, 30), 1.8, 1.6, VERMELHO))
-    if v.get("oculos"):
+    if v.get("barba_rala"):                                   # barba fechada, mas fina: a pele aparece por baixo
+        for x in range(17, 32):                               # linha do maxilar, da orelha ao queixo
+            fim = max([y for y in range(26, 36) if t.px[x, y] in pele], default=None)
+            if fim is None: continue
+            for k, forca in enumerate((0.72, 0.6, 0.28) if x > 24 else (0.55, 0.3) if x > 18 else (0.3,)):
+                if t.px[x, fim - k] in pele: t.ponto(x, fim - k, mistura(pele[0], cab[1], forca))
+        for y in (29, 30, 31):                                # do bigode ate o queixo
+            if t.px[24, y] in pele: t.ponto(24, y, mistura(pele[1], cab[1], 0.3))
+        for x in range(25, 32): t.ponto(x, 28, mistura(pele[0], cab[1], 0.4 if x in (25, 31) else 0.75))
+        if humor == "normal":                                 # sorriso de canto
+            for x in range(26, 32): t.ponto(x, 29, pele[1])
+            for x in range(27, 31): t.ponto(x, 30, cor("#a34c3c"))
+            t.ponto(26, 29, pele[0])
+            for x in (23, 24, 25, 26, 27): t.ponto(x, 19, cab[0]); t.ponto(x, 20, cab[0] if x < 27 else pele[1])      # sobrancelha grossa
+            for x in (30, 31): t.ponto(x, 19, cab[0]); t.ponto(x, 20, cab[0])
+        if humor in ("normal", "bravo"):
+            for y in (23, 24, 25) if humor == "normal" else (23, 24): t.ponto(30, y, branco)
+    if v.get("oculos") == "fino":                             # armacao redonda de metal
+        metal, claro = cor("#59606f"), cor("#e6ecf5")
+        for x, y in ((24, 21), (25, 21), (26, 21), (27, 21), (23, 22), (28, 22), (22, 23), (22, 24), (22, 25), (29, 23), (29, 24), (29, 25), (23, 26), (28, 26), (24, 27), (25, 27), (26, 27), (27, 27),
+                     (31, 21), (32, 21), (30, 22), (33, 22), (33, 23), (33, 24), (33, 25), (30, 26), (32, 27), (31, 27), (18, 23), (19, 23), (20, 23), (21, 23)): t.ponto(x, y, metal)
+        for x, y in ((24, 21), (23, 22), (31, 21), (24, 22)): t.ponto(x, y, claro)
+    elif v.get("oculos"):
         for x0, x1 in ((23, 28), (30, 33)):
             for x in range(x0, x1 + 1):
                 t.ponto(x, 21, LINHA); t.ponto(x, 27, LINHA)
@@ -254,6 +289,18 @@ def cabeca(v, humor):
         t.colar(tufos([(16, 15, 5), (22, 12, 5.6), (28, 13, 5), (31, 16, 3.2), (15, 20, 3.4)], cab, 6))
     elif estilo == "longo":
         t.colar(tufos([(16, 14, 6), (22, 11.5, 6), (28, 13, 4.6), (14, 21, 4.4), (15, 28, 3.6)], cab, 9))
+    elif estilo == "cachos":
+        topo = {}
+        for x, y, r in ((14.5, 14, 3.3), (16, 11.5, 4), (20.5, 9, 4.2), (25.5, 8.4, 4), (30, 10.4, 3.6), (19, 13, 3.4), (24, 12, 3.6), (29, 13, 2.8)): capsula((x, y), (x, y), r, r, [cab[1]] * 3, topo)
+        for x, y in ((14, 14), (16, 11), (20, 7), (25, 6), (30, 8), (19, 13), (24, 11), (28, 12)):      # cada cacho e uma voltinha
+            for g, tom in ((-100, 2), (-60, 2), (-20, 2), (20, 2), (60, 2), (120, 0), (160, 0), (200, 0)):
+                q = tuple(round(k) for k in polar((x, y), g, 2.1 if tom else 2.6))
+                if q in topo: topo[q] = cab[tom]
+        t.colar(topo)
+        tons_do_degrade = {15: 1, 16: 1, 17: 0.92, 18: 0.78, 19: 0.6, 20: 0.42, 21: 0.26, 22: 0.12}
+        for x, y in {**nuca, **rosto}:                        # degrade: do cabelo ate a pele, em volta da orelha
+            if y in tons_do_degrade and (x, y) not in topo and x < 21 - max(0, y - 18) * 0.6:
+                t.ponto(x, y, mistura(pele[0], cab[0], tons_do_degrade[y]))
     elif estilo == "curto":
         topo = capsula((19, 17), (27, 17), 6.4, 5, cab)
         capsula((15, 18), (15, 22), 3.4, 2, cab, topo)
@@ -1749,7 +1796,7 @@ UNIFORMES = {"branca": BRANCA, "mangaverde": LIMA, "barraverde": LIMA_CHEIA}
 # Visual de cada integrante. Com foto ou cartaz na pasta do Drive: ze, vitor, carol, baiano e lucas.
 # Ana e Kevyn mandaram o proprio desenho.
 ALUNOS = {
-    "ze": dict(pele=PELES["parda"], cabelo="curto", cor_cabelo=CABELOS["preto"], bone=BRANCO, oculos=True, **LIMA, calca=JEANS, corte="longa", tenis=BRANCO,
+    "ze": dict(pele=PELES["dourada"], cabelo="cachos", cor_cabelo=CABELOS["cafe"], barba_rala=True, oculos="fino", **LIMA, calca=JEANS, corte="longa", tenis=BRANCO,
                golpe=golpe_com(rosa, RASTRO_ROSA), forte=forte_com(buque, RASTRO_ROSA), especial=especial_rosas, defesa=defesa_bracos),
     "vitor": dict(pele=PELES["parda"], cabelo="curto", cor_cabelo=CABELOS["preto"], oculos=True, **LIMA_CHEIA, calca=PRETO, corte="longa", tenis=BRANCO,
                   golpe=golpe_com(lambda ang: livro(ang, 0.9, BRANCO), RASTRO_ROXO), forte=forte_com(carimbo, RASTRO_ROXO),
