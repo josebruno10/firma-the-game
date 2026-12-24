@@ -253,11 +253,12 @@ def cabeca(v, humor):
         for x in range(17, 32):                               # linha do maxilar, da orelha ao queixo
             fim = max([y for y in range(26, 36) if t.px[x, y] in pele], default=None)
             if fim is None: continue
-            for k, forca in enumerate((0.72, 0.6, 0.28) if x > 24 else (0.55, 0.3) if x > 18 else (0.3,)):
+            for k, forca in enumerate((0.8, 0.7, 0.42) if x > 24 else (0.68, 0.52, 0.3) if x > 18 else (0.52, 0.34)):
                 if t.px[x, fim - k] in pele: t.ponto(x, fim - k, mistura(pele[0], cab[1], forca))
-        for y in (29, 30, 31):                                # do bigode ate o queixo
-            if t.px[24, y] in pele: t.ponto(24, y, mistura(pele[1], cab[1], 0.3))
-        for x in range(25, 32): t.ponto(x, 28, mistura(pele[0], cab[1], 0.4 if x in (25, 31) else 0.75))
+        for x, forca in ((24, 0.34), (25, 0.5)):              # do bigode ate o queixo
+            for y in (29, 30, 31):
+                if t.px[x, y] in pele: t.ponto(x, y, mistura(pele[1], cab[1], forca))
+        for x in range(25, 32): t.ponto(x, 28, mistura(pele[0], cab[1], 0.55 if x in (25, 31) else 0.82))
         if humor == "normal":                                 # sorriso de canto
             for x in range(26, 32): t.ponto(x, 29, pele[1])
             for x in range(27, 31): t.ponto(x, 30, cor("#a34c3c"))
