@@ -124,9 +124,9 @@ const PERSONAGENS = [
       subpasta: 'acordado', velocidade: 6.3, forca: 1.02, espaco: 35,
       arte: 'arte-acordado.svg', cor: '#e0a51c',
       golpes: {
-        atacar: { ...RAPIDOS.fogo, nome: SEM_NOME },
+        atacar: { ...RAPIDOS.fogo, nome: 'Pimenta Baiana' },
         forte: { ...FORTES.quiabo, nome: SEM_NOME },
-        especial: { ...ESPECIAIS.gigante, nome: SEM_NOME }       // o gigante amarelo
+        especial: { ...ESPECIAIS.gigante, nome: 'HURR EU SOU O BAIANO' }       // o gigante amarelo
       },
       acoes: acoesPadrao()
     }
