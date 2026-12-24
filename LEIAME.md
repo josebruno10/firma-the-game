@@ -55,6 +55,8 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `js/computador.js` | decisões do computador e os números de cada dificuldade |
 | `js/controle.js` | controles de videogame: botões, menus e vibração |
 | `js/toque.js` | celular: direcional, botões na tela, tela cheia e aviso para deitar |
+| `js/petalas.js` | pétalas que caem no chão e o que elas fazem quando ele enche |
+| `js/janelas.js` | janelas de terminal que abrem em cima de um lutador |
 | `js/tutorial.js` | passos do tutorial: textos, teclas e o que precisa fazer |
 | `js/som.js` | efeitos sonoros e vozes |
 | `js/jogo.js` | telas, teclado, placar e regras da luta |
@@ -98,6 +100,15 @@ aparece uma carta "Vaga", que não pode ser escolhida.
   pasta `subpasta`). Ele começa depois de um golpe com `acorda: true` e vai até o fim da luta.
   O Baiano usa: dorme na rede até o especial, depois luta de pé, vermelho de raiva. O modo
   acordado tem golpes, especial e arte dele (`arte-acordado.svg`).
+- `apaga: true` faz o contrário de `acorda`: o lutador volta para o primeiro modo. O Zé usa os
+  dois: "Claude, resuma!" acende a espada e "Declaração" gasta a chama.
+- `alterna` muda o golpe a cada vez que ele sai (bem me quer, mal me quer), `cura` devolve vida a
+  quem bate, `troca` inverte a esquerda e a direita do outro, `corta` atravessa a tela e
+  `silencio` para tudo por um instante antes de o corte abrir.
+- `petalas`, na ficha, é quantas pétalas caem a cada golpe que acerta. Com o chão cheio, o outro
+  anda mais devagar e a barra do especial do dono enche mais rápido. `colhe` gasta todas em um golpe.
+- `janela` e `resposta`, no golpe, e `despedida`, na ficha, abrem uma janela da lista `JANELAS`.
+  Os textos delas são desenhados em `janelas_do_ze`, em `ferramentas/gerar_alunos.py`.
 - `numeros`, na ficha, faz subir um texto a cada soco, um por vez: o 6 e o 7 do Kevyn.
 - `suspende` deixa o outro parado no ar e depois derruba, `escurece` apaga a tela e `atravessa`
   faz o que voa seguir depois de acertar, como o Apagão Absoluto. `agarra` pega o outro pelos

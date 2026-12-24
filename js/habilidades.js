@@ -24,6 +24,14 @@
 //   atravessa = o que voa não some quando acerta: segue até o fim
 //   som = efeito que toca no quadroAcerto, da lista EFEITOS em som.js
 //   paralisa = passos em que o outro fica sem se mexer (menos se já vinha apanhando em um combo)
+//   alterna = o golpe muda a cada vez que sai: uma lista só com o que cada versão tem de diferente
+//   cura = vida que quem bate recupera ao acertar, sem passar da barra de agora
+//   troca = passos em que a esquerda e a direita do outro ficam trocadas
+//   corta = atravessa correndo até o alcance e para do outro lado de quem estiver no caminho
+//   colhe = levanta as pétalas do chão, que somem, e bate até esta parte mais forte (0.35 = 35%)
+//   silencio = passos em que tudo para depois do acerto, antes de o corte abrir
+//   apaga = depois do golpe o lutador volta do outro modo para o primeiro
+//   janela, resposta = janela de terminal que abre em quem bate e, se acertar, no outro (lista JANELAS)
 
 // Golpes que todo mundo tem. A rasteira é o chute de quem está abaixado.
 // O soco passa por cima de quem abaixa; o chute pega.
@@ -43,6 +51,8 @@ const RAPIDOS = {
   pesado: { dano: 11, quadroAcerto: 3, alcance: 78, topo: 50, base: 130, descanso: 17 },
   estocadas: { dano: 3, quadroAcerto: 2, alcance: 78, topo: 62, base: 112, descanso: 13, ritmo: 4, quadros: 8, avanco: 6, vezes: 5, joga: 11 },
   acaraje: { dano: 11, quadroAcerto: 3, alcance: 270, topo: 56, base: 92, descanso: 16, ritmo: 5, quadros: 7, voa: 13, projetil: 'acaraje' },     // só escapa quem abaixa
+  malmequer: { dano: 9, quadroAcerto: 3, alcance: 88, topo: 40, base: 120, descanso: 20, ritmo: 4, quadros: 7, alterna: [{ nome: 'Bem me quer...', cura: 4 }, { nome: 'Mal me quer!', dano: 12 }] },
+  chama: { dano: 12, quadroAcerto: 3, alcance: 94, topo: 34, base: 122, descanso: 20, ritmo: 4, quadros: 7, som: 'fogo' },
   fogo: { dano: 3.5, quadroAcerto: 2, alcance: 88, topo: 66, base: 96, descanso: 15, ritmo: 4, quadros: 7, vezes: 3, joga: 9, som: 'fogo' }     // passa por cima de quem abaixa
 };
 
@@ -55,6 +65,8 @@ const FORTES = {
   quiabo: { dano: 17, quadroAcerto: 3, alcance: 86, topo: 56, base: 150, descanso: 22, avanco: 14 },
   quadrilada: { dano: 19, quadroAcerto: 3, alcance: 58, topo: 62, base: 122, descanso: 20, avanco: 8 },
   salto: { dano: 11, quadroAcerto: 5, alcance: 72, topo: 40, base: 160, descanso: 16, ritmo: 5, quadros: 8, vezes: 2, dosLados: true, salto: { altura: 125, passos: 23, longe: 285 } },
+  push: { dano: 15, quadroAcerto: 3, alcance: 175, topo: 50, base: 126, descanso: 20, ritmo: 6, quadros: 7, voa: 11, projetil: 'push', joga: 30 },
+  bug: { dano: 10, quadroAcerto: 3, alcance: 235, topo: 118, base: 150, descanso: 18, ritmo: 7, quadros: 7, voa: 9, projetil: 'bug', troca: 120 },
   sono: { dano: 5, quadroAcerto: 3, alcance: 260, topo: 118, base: 150, descanso: 16, ritmo: 6, quadros: 8, voa: 9, projetil: 'sono', paralisa: 75, dorme: true, pegaEsquiva: true }     // só escapa quem pula
 };
 
@@ -69,16 +81,33 @@ const ESPECIAIS = {
   flecha: { dano: 20, quadroAcerto: 4, alcance: 450, topo: 76, base: 92, descanso: 14, voa: 24, paralisa: 50 },     // passa por cima de quem abaixa
   rede: { dano: 25, quadroAcerto: 4, alcance: 420, topo: 62, base: 122, descanso: 14, ritmo: 5, quadros: 10, voa: 16, projetil: 'rede', joga: 18 },
   apagao: { dano: 26, quadroAcerto: 5, alcance: 450, topo: 48, base: 148, descanso: 14, ritmo: 5, quadros: 11, voa: 20, projetil: 'sombra', atravessa: true, suspende: 38, escurece: true },
+  resuma: { dano: 22, quadroAcerto: 5, alcance: 430, topo: 64, base: 104, descanso: 12, ritmo: 5, quadros: 12, voa: 18, projetil: 'rosa', acorda: true, janela: 'claude', resposta: 'resumo' },
+  declaracao: { dano: 24, quadroAcerto: 6, alcance: 240, topo: 30, base: 150, descanso: 12, ritmo: 5, quadros: 15, corta: true, colhe: 0.35, silencio: 42, apaga: true, som: 'corte' },
   gigante: { dano: 6.5, quadroAcerto: 4, alcance: 66, topo: 40, base: 150, descanso: 16, ritmo: 5, quadros: 16, avanco: 22, vezes: 5, aCada: 2, agarra: 13, som: 'rugido' }
 };
 
 // Desenhos do que sai voando: quadros lado a lado, trocando enquanto voam. rastro = cópias menores que vêm atrás.
+// reto = tem coisa escrita: vai no tamanho do arquivo e não espelha.
 /** @type {Record<string, Projetil>} */
 const PROJETEIS = {
   acaraje: { arquivo: 'img/baiano/acaraje.png', quadros: 4 },
   sono: { arquivo: 'img/baiano/sono.png', quadros: 4 },
   rede: { arquivo: 'img/baiano/rede.png', quadros: 8 },
-  sombra: { arquivo: 'img/kevyn/sombra.png', quadros: 4, rastro: 5 }
+  sombra: { arquivo: 'img/kevyn/sombra.png', quadros: 4, rastro: 5 },
+  push: { arquivo: 'img/ze/janela-push.png', quadros: 2, reto: true },
+  bug: { arquivo: 'img/ze/bug.png', quadros: 4, rastro: 2 },
+  rosa: { arquivo: 'img/ze/rosa.png', quadros: 1 },
+  petala: { arquivo: 'img/ze/petalas.png', quadros: 10 }
+};
+
+// Janelas de terminal. Os quadros aparecem um depois do outro, como se alguém digitasse.
+/** @type {Record<NomeJanela, Projetil>} */
+const JANELAS = {
+  claude: { arquivo: 'img/ze/janela-claude.png', quadros: 5 },
+  resumo: { arquivo: 'img/ze/janela-resumo.png', quadros: 2 },
+  desfazer: { arquivo: 'img/ze/janela-desfazer.png', quadros: 3 },
+  trocado: { arquivo: 'img/ze/janela-trocado.png', quadros: 1 },
+  erro: { arquivo: 'img/ze/janela-erro.png', quadros: 2 }
 };
 
 // Cada número multiplica o valor normal.
@@ -88,5 +117,6 @@ const TALENTOS = {
   velocidade: { nome: 'Mais velocidade', velocidade: 1.28, pulo: 1.05 },
   defesa: { nome: 'Defesa firme', defesa: 0.25 },         // dano que passa enquanto defende
   energia: { nome: 'Especial rápido', energia: 1.3 },     // a barra enche mais depressa
-  vampiro: { nome: 'Rouba vida', roubo: 0.09 }            // parte do dano que volta como vida
+  vampiro: { nome: 'Rouba vida', roubo: 0.09 },           // parte do dano que volta como vida
+  desfaz: { nome: 'Ctrl + Z', desfaz: 0.04 }              // uma vez por luta, em vez de perder a primeira barra volta 2 s no tempo com esta parte da vida
 };

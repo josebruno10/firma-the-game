@@ -81,6 +81,8 @@ class Computador {
       c.especial = MEMORIA_TECLA;
     } else if (golpes.atacar.voa && distancia > 230 && distancia < alcanceDe(eu, golpes.atacar) - 60 && chance(0.3)) {
       c[chance(0.35) ? 'forte' : 'atacar'] = MEMORIA_TECLA;     // joga de longe
+    } else if (golpes.forte.voa && !golpes.atacar.voa && distancia > 210 && distancia < alcanceDe(eu, golpes.forte) - 50 && chance(0.12)) {
+      c.forte = MEMORIA_TECLA;
     } else if (distancia > alcanceDe(eu, golpes.atacar.voa ? golpes.chute : golpes.atacar) - 25) {
       direcao = chance(0.88) ? 1 : 0;
       if (chance(0.04)) c.pular = MEMORIA_TECLA;

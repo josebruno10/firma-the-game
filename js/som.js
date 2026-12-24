@@ -91,6 +91,13 @@ const EFEITOS = {
   sombra: () => { tom(140, 38, 0.9, 0.5, 'sawtooth'); chiado(220, 1400, 0.8, 1.5); },
   fogo: () => { chiado(700, 2400, 0.36, 1.3); tom(120, 70, 0.34, 0.2, 'sawtooth'); },
   rugido: () => { tom(150, 62, 0.6, 0.45, 'sawtooth'); tom(97, 48, 0.6, 0.4, 'square'); chiado(500, 160, 0.5, 0.9); },
+  push: () => { chiado(600, 3000, 0.3, 1.2); tom(180, 720, 0.26, 0.25, 'square'); },
+  rosa: () => { tom(660, 1320, 0.2, 0.2, 'triangle'); tom(990, 1980, 0.24, 0.16, 'triangle', 0.07); chiado(900, 3600, 0.26, 0.6); },
+  bug: () => { for (let i = 0; i < 5; i++) tom(140 + (i % 2) * 260, 90 + (i % 3) * 120, 0.05, 0.2, 'square', i * 0.06); },
+  corte: () => { chiado(5200, 1200, 0.16, 1.4); tom(2400, 900, 0.3, 0.14, 'triangle', 0.03); },
+  digitar: () => { for (let i = 0; i < 7; i++) chiado(2600 + (i % 3) * 500, 1800, 0.03, 0.6, i * 0.055); },
+  florir: () => { [523, 659, 784, 1047].forEach((nota, i) => tom(nota, nota, 0.16, 0.12, 'triangle', i * 0.06)); },
+  desfazer: () => { tom(1200, 200, 0.4, 0.2, 'triangle'); chiado(3000, 400, 0.4, 0.7); tom(400, 800, 0.14, 0.2, 'square', 0.42); },
   baque: () => { chiado(500, 60, 0.28, 1.7); tom(120, 32, 0.26, 0.6); },
   especial: () => { chiado(1200, 90, 0.5, 1.7); tom(220, 35, 0.5, 0.6); tom(880, 220, 0.3, 0.2, 'square', 0.03); },
   nocaute: () => { chiado(700, 60, 0.8, 1.8); tom(200, 30, 0.8, 0.6); }

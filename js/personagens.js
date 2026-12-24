@@ -6,6 +6,8 @@
 //   centroX  -> meio do corpo                        peY    -> linha dos pés
 //   espaco   -> quão perto do meio do corpo o outro pode chegar (opcional, 35 é o normal)
 //   forca    -> multiplica o dano de todos os golpes (opcional, 1 é o normal)
+//   petalas  -> quantas caem no chão a cada golpe que acerta (opcional, regras em petalas.js)
+//   despedida -> janela que abre quando a pessoa é nocauteada, da lista JANELAS (opcional)
 //   numeros  -> o que sobe na tela a cada soco, um por vez, repetindo a lista (opcional)
 //   olhaPara -> 1 se o desenho olha para a direita, -1 para a esquerda
 //
@@ -77,15 +79,35 @@ const SEM_NOME = '???';
 /** @type {Ficha[]} */
 const PERSONAGENS = [
   {
-    nome: 'Zé', pasta: 'ze', talento: 'energia', ...CORPO,
-    arte: 'arte.svg', cor: '#d8404a',
+    nome: 'Zé',
+    pasta: 'ze',
+    talento: 'desfaz',
+    ...CORPO,
+    forca: 0.86,                       // com a espada apagada bate mais fraco
+    petalas: 7,
+    despedida: 'erro',
+    arte: 'arte.svg',
+    cor: '#d8404a',
     golpes: {
-      atacar: { ...RAPIDOS.objeto, nome: SEM_NOME },
-      forte: { ...FORTES.pancada, nome: SEM_NOME },
-      especial: { ...ESPECIAIS.onda, nome: SEM_NOME }
+      atacar: { ...RAPIDOS.malmequer, nome: 'Bem me quer, mal me quer' },
+      forte: { ...FORTES.push, nome: 'git push --force' },
+      especial: { ...ESPECIAIS.resuma, nome: 'Claude, resuma!', frase: 'Claude, resuma!' }
     },
     skins: skinsCom('mangaverde'),
-    acoes: acoesPadrao()
+    acoes: { ...acoesPadrao(), vitoria: { quadros: 8, ritmo: 7 } },
+    // A chama de rosas: acende no primeiro especial e apaga no segundo.
+    acordado: {
+      subpasta: 'chama',
+      forca: 0.97,
+      arte: 'arte-acordado.svg',
+      cor: '#e23a6e',
+      golpes: {
+        atacar: { ...RAPIDOS.chama, nome: 'Chama de Rosas' },
+        forte: { ...FORTES.bug, nome: 'Bug' },
+        especial: { ...ESPECIAIS.declaracao, nome: 'Declaração' }
+      },
+      acoes: { ...acoesPadrao(), vitoria: { quadros: 8, ritmo: 7 } }
+    }
   },
   {
     nome: 'Vitor', pasta: 'vitor', talento: 'vida', ...CORPO,
@@ -206,6 +228,8 @@ function completarFicha(ficha) {
     acoes[nome].ritmo = golpes[nome].ritmo ?? acoes[nome].ritmo;
     acoes[nome].quadros = golpes[nome].quadros ?? acoes[nome].quadros;
     golpes[nome].dano *= ficha.forca ?? 1;
+    golpes[nome].versoes = golpes[nome].alterna?.map((muda) =>
+      ({ ...golpes[nome], ...muda, dano: muda.dano ? muda.dano * (ficha.forca ?? 1) : golpes[nome].dano }));
   }
   if (ficha.acordado) {                // o outro modo é uma ficha igual, só com o que muda
     const { acordado, ...resto } = ficha;
@@ -230,7 +254,7 @@ const caminhoDaImagem = (ficha, pastaDaSkin, arquivo) =>
 
 // Carrega todas as imagens de todas as fichas antes de o jogo começar.
 function carregarPersonagens() {
-  const esperas = Object.values(PROJETEIS)
+  const esperas = [...Object.values(PROJETEIS), ...Object.values(JANELAS)]
     .map((projetil) => carregarImagem(projetil.arquivo).then((img) => { projetil.imagem = img; }));
   for (const ficha of /** @type {Ficha[]} */ (PERSONAGENS.flatMap((f) => (f.acordado ? [f, f.acordado] : [f])))) {
     for (const [nome, acao] of Object.entries(ficha.acoes)) {

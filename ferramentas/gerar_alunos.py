@@ -11,7 +11,7 @@ import random
 from multiprocessing import Pool
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 IMG = Path(__file__).resolve().parent.parent / "img"
 DESENHOS = Path(__file__).resolve().parent                    # partes desenhadas a mao pela turma
@@ -588,27 +588,6 @@ def livro(ang, tam=1.0, cores=VERDE, mao=True):
     return item
 
 
-def flor(t, c, r=4.6):
-    t.colar(capsula(c, c, r, r, VERMELHO))
-    for x, y in ((0, 0), (1, 0), (1, -1), (-1, 1), (-2, 0), (-2, -1), (0, -3), (2, 2)): t.ponto(c[0] + x, c[1] + y, VERMELHO[0])
-
-
-def rosa(ang):
-    def item(t, m, v):
-        t.colar(capsula(m, polar(m, ang, 17), 0.9, 0.9, VERDE))
-        f = polar(m, ang, 9)
-        t.colar(capsula(f, polar(f, ang + 60, 4), 1.7, 0.7, VERDE))
-        flor(t, polar(m, ang, 20), 5.4)
-    return item
-
-
-def buque(ang):
-    def item(t, m, v):
-        t.colar(capsula(m, polar(m, ang, 14), 2.6, 9, BRANCO))
-        for g, d in ((-32, 21), (32, 21), (0, 25), (-14, 17), (16, 17)): flor(t, polar(m, ang + g, d))
-    return item
-
-
 def carimbo(ang):
     def item(t, m, v):
         c, l = polar(m, ang, 15), polar((0, 0), ang + 90, 1)
@@ -721,13 +700,6 @@ def anel(raio, y, grosso, paleta, metade):
 
 def livros_no_ar(*lista):
     return frente(lambda t, P: [livro(g, 0.95, c, mao=False)(t, P((x, y)), None) for x, y, g, c in lista])
-
-
-def petalas(semente, n, x0, x1, y0, y1):
-    """Petalas soltas no ar."""
-    rnd = random.Random(semente)
-    pos = [(rnd.uniform(x0, x1), rnd.uniform(y0, y1), rnd.choice((1.5, 1.9, 2.3)), rnd.uniform(0, 180)) for _ in range(n)]
-    return frente(lambda t, P: [t.colar(capsula(P((x, y)), polar(P((x, y)), g, 2.4), r, r * 0.7, VERMELHO)) for x, y, r, g in pos])
 
 
 def ondas(x, y, raios, paleta, abre=38):
@@ -1619,6 +1591,36 @@ def defesa_juba(d):
               efeito=frente(lambda t, P, r=35 + i * 2: escudo_de_juba(t, *P((31, -52)), r, CABELOS["preto"]))) for i in range(2)]
 
 
+def janela(nome, *quadros, icone=False):
+    """Janela de terminal, um quadro ao lado do outro. Cada quadro e uma lista de linhas (texto, cor). Vai para a tela sem ampliar."""
+    letra = ImageFont.truetype(str(DESENHOS.parent / "fontes" / "Jersey25-Regular.ttf"), 25)
+    linhas, lado = max(map(len, quadros)), 34 if icone else 0
+    larg = 24 + lado + 2 * math.ceil(max(letra.getlength(texto) for q in quadros for texto, _ in q) / 2)
+    alt = 28 + 26 * linhas
+    im = Image.new("RGBA", (larg * len(quadros), alt))
+    for i, quadro in enumerate(quadros):
+        d = ImageDraw.Draw(im); d.fontmode = "1"
+        x = i * larg
+        d.rectangle((x, 2, x + larg - 1, alt - 3), fill=LINHA); d.rectangle((x + 2, 0, x + larg - 3, alt - 1), fill=LINHA)
+        d.rectangle((x + 2, 2, x + larg - 3, alt - 3), fill="#1b192e"); d.rectangle((x + 2, 2, x + larg - 3, 15), fill="#3e3a5c")
+        for k, c in enumerate(("#ff5f56", "#ffbd2e", "#27c93f")): d.rectangle((x + 8 + k * 12, 6, x + 13 + k * 12, 11), fill=c)
+        if icone:
+            t = Tela(15, 17, 17); carimbar(t, (7.5, 8.5), ESTRELA, dict(o=cor("#ffa25c"), e=cor("#ffe2c4")))
+            f = t.im.resize((30, 34), Image.NEAREST); im.paste(f, (x + 8, 20), f)
+        for k, (texto, c) in enumerate(quadro): d.text((x + 12 + lado, 13 + k * 26), texto, font=letra, fill=c)
+    im.save(IMG / "ze" / f"janela-{nome}.png", optimize=True)
+
+
+def janelas_do_ze():
+    verde, claro, rosado, azul = "#86ef96", "#ececf6", "#ff96aa", "#8fe1ff"
+    janela("push", [("$ git push --force", verde), ("enviando: 42%", claro)], [("$ git push --force", verde), ("enviando: 99%", claro)])
+    janela("claude", *([(f"> {digitado}", verde)] for digitado in ("_", "cla_", "claude,_", "claude, res_", "claude, resuma!")), icone=True)
+    janela("resumo", [("Resumo:", rosado), ("", claro)], [("Resumo:", rosado), ("já era.", claro)], icone=True)
+    janela("desfazer", [("Ctrl + Z", azul), ("desfazendo.", claro)], [("Ctrl + Z", azul), ("desfazendo..", claro)], [("Ctrl + Z", azul), ("desfazendo...", claro)])
+    janela("trocado", [("bug:", rosado), ("esquerda = direita", claro)])
+    janela("erro", [("erro 404", rosado), ("", claro)], [("erro 404", rosado), ("vida não encontrada", claro)])
+
+
 def projeteis():
     """O que sai voando nos golpes: um quadro ao lado do outro. O tamanho dobra na tela."""
     def folha(nome, larg, alt, quadros):
@@ -1629,6 +1631,14 @@ def projeteis():
     folha("baiano/acaraje.png", 36, 36, [lambda t, g=g: acaraje(t, 18, 18, 13, g) for g in (0, 90, 180, 270)])
     folha("baiano/sono.png", 48, 36, [lambda t, k=k: zes((31, 18 - k, 22), (11, 21 + k, 13))(t, lambda c: c, atras=False) for k in (0, 1, 0, -1)])
     folha("baiano/rede.png", 96, 96, [lambda t, g=g: feixe(t, 48, 48, g) for g in range(0, 360, 45)])
+    folha("ze/bug.png", 48, 32, [lambda t, k=k: besouro(t, 22, 15 - k % 2, k) for k in range(4)])
+    folha("ze/rosa.png", 84, 40, [lambda t: rosa_de_texto(t, 2, 0)])
+    clara = dict(b=cor("#d3243f"), c=cor("#f2505a"), d=cor("#ff8a94"), e=cor("#ffe0de"))
+    def solta(m, cores):                                         # com contorno, para aparecer no tijolo
+        x0, y0 = 5 - len(m[0]) // 2, 5 - len(m) // 2
+        return lambda t: t.colar({(x0 + x, y0 + y): cores[c] for y, linha in enumerate(m) for x, c in enumerate(linha) if c != "."}, ROSA_VIVA["L"])
+    folha("ze/petalas.png", 10, 10, [solta(m, cores) for cores in (clara, ROSA_VIVA) for m in PETALAS])
+    janelas_do_ze()
     folha("kevyn/sombra.png", 112, 106, [lambda t, k=k: onda_de_sombra(t, k) for k in range(4)])
 
 
@@ -1703,6 +1713,291 @@ def rede(v, pasta):
     personagem({**bravo, "golpe": golpe_fogo, "forte": forte_com(quiabo, RASTRO_VERDE), "especial": lambda d: especial_gigante(d, bravo), "defesa": defesa_juba}, pasta / "acordado")
 
 
+# ---- Ze: programador romantico. Katana do jardim, que pega fogo e vira a chama de rosas
+def cores_de(texto): return dict(zip("Labcde", (cor(c) for c in texto.split()), strict=True), g=cor("#1c4a35"), G=cor("#2f8a45"), H=cor("#86d060"))
+
+
+ROSA_VIVA = cores_de("#2b0a1c #5c0d2a #961536 #d3243f #f2505a #ffa59a")
+CHAMA = [cor(c) for c in ("#8a0f3c", "#d61f48", "#ff5a78", "#ffb0b4", "#fff6ec")]      # da borda para o miolo
+RASTRO_CHAMA = [CHAMA[1], CHAMA[2], CHAMA[4]]
+ROSA_GRANDE = """.....LLLLL......
+...LLdeedcLL....
+..LdebaabddcL...
+.LdcbacdbabecL..
+.LebacebdabddL..
+LLdbabddbabceLL.
+LdLcbaabbacdLdL.
+LddLccbbbcdLdcL.
+LcedLLcccLLdecL.
+LbcddeLLLeddcbL.
+.LbcdddeeddcbL..
+.LabccdddccbaL..
+..LabbccccbaL...
+...LGabbbbaGL...
+....LGGLLGGL....
+.....LLGgLL.....""".split("\n")
+ROSA_MEDIA = """...LLLLL...
+..LdeedcL..
+.LebaabdcL.
+LdcacebadbL
+LebabdbacdL
+LdcLbbbLdcL
+LcdeLLLedbL
+.LbcdddcbL.
+..LabccbL..
+..LGabaGL..
+...LLGLL...""".split("\n")
+PETALAS = [m.split() for m in (".ee. eddc .cb.", "..ee .edc ddcb .b..", "ee.. dde. .cdd ..b.", ".ed. edcb", "ed dc")]
+ESTRELA = """.......o....e..
+.......o...eee.
+......ooo...e..
+......ooo......
+.....ooooo.....
+....ooeeeoo....
+.oooooeeeooooo.
+....ooeeeoo....
+.....ooooo.....
+......ooo......
+......ooo......
+.......o.......
+.......o.......""".split("\n")
+
+
+def carimbar(t, centro, mapa, cores):
+    """Desenho feito de letras, sempre em pe, com o meio em centro."""
+    x0, y0 = round(centro[0] - len(mapa[0]) / 2), round(centro[1] - len(mapa) / 2)
+    for y, linha in enumerate(mapa):
+        for x, c in enumerate(linha):
+            if c != ".": t.ponto(x0 + x, y0 + y, cores[c])
+
+
+def lamina_de(t, m, ang, pinta, ate, folga):
+    """Pinta pixel a pixel em volta da linha da lamina: pinta(u, w), u = distancia da mao, w = para o lado de baixo."""
+    n, l, peca = polar((0, 0), ang, 1), polar((0, 0), ang + 90, 1), {}
+    for y in range(int(m[1] - ate - folga), int(m[1] + ate + folga) + 1):
+        for x in range(int(m[0] - ate - folga), int(m[0] + ate + folga) + 1):
+            dx, dy = x - m[0], y - m[1]
+            u, w = dx * n[0] + dy * n[1], dx * l[0] + dy * l[1]
+            c = pinta(u, w) if 5 <= u <= ate and abs(w) <= folga else None
+            if c: peca[x, y] = c
+    return peca
+
+
+ACO_CLARO = [cor("#7c86a3"), cor("#cfd6e6"), cor("#ffffff")]
+curva = lambda u: -5.2 * (max(0, u - 4) / 50) ** 2               # a katana entorta para o lado das costas
+
+
+def cabo_de_katana(t, m, ang):
+    """Cabo comprido, trancado em losangos, com a guarda dourada."""
+    peca = capsula(polar(m, ang, -13), polar(m, ang, 5), 1.7, 1.7, PRETO)
+    for x, y in peca:
+        u, w = -(x - m[0]) * -math.sin(math.radians(ang)) - (y - m[1]) * math.cos(math.radians(ang)), (x - m[0]) * math.cos(math.radians(ang)) + (y - m[1]) * math.sin(math.radians(ang))
+        if abs((u + 40) % 5 - 2.5) + abs(w) * 0.9 < 1.5: peca[x, y] = ROSA_VIVA["d"]
+    t.colar(peca)
+    t.colar(capsula(polar(m, ang, -14), polar(m, ang, -13), 1.9, 1.9, OURO))
+    meio = polar(m, ang, 6)
+    t.colar(capsula(polar(meio, ang - 90, 6.5), polar(meio, ang + 90, 6.5), 1.3, 1.3, OURO))
+
+
+def espada_jardim(ang, fase=0):
+    """Katana com uma trepadeira subindo da guarda e uma rosa no lugar do escudo."""
+    def item(t, m, v):
+        def pinta(u, w):
+            w -= curva(u)
+            if w < -1.9 or w > min(1.9, (54 - u) * 0.62 - 1.9): return None      # a ponta e cortada na diagonal
+            if u < 25 and abs(w - 2.3 * math.sin(u / 2.7)) < 0.9: return ROSA_VIVA["G"] if w < 0.6 else ROSA_VIVA["g"]
+            return ACO_CLARO[0] if w < -0.8 else ACO_CLARO[2] if w > 0.55 + 0.5 * math.sin(u * 0.9) else ACO_CLARO[1]      # costas, tempera e fio
+        cabo_de_katana(t, m, ang)
+        t.colar(lamina_de(t, m, ang, pinta, 55, 8))
+        ramo = polar(polar(m, ang, 24), ang + 90, curva(24))
+        t.colar(capsula(ramo, polar(ramo, ang + 56, 4.5), 1.6, 0.5, VERDE))
+        carimbar(t, polar(m, ang, 6), ROSA_MEDIA, ROSA_VIVA)
+        t.colar(capsula(m, m, 2.6, 2.6, v["pele"]))
+    return item
+
+
+def espada_chama(ang, fase=0, ate=1.0):
+    """A mesma katana pegando fogo. ate: quanto da lamina ja queimou, de 0 a 1."""
+    fim = 6 + 53 * ate
+    def item(t, m, v):
+        if ate < 1: espada_jardim(ang)(t, m, v)
+        else: cabo_de_katana(t, m, ang)
+        def pinta(u, w):
+            w -= curva(u)
+            k, a, b = (u - 5) / (fim - 5), ((u + fase) % 8.5) / 8.5, ((u * 1.7 + fase * 2 + 3) % 13) / 13
+            sobe = (2.8 + 4.4 * a ** 1.6 + 2.2 * b) * (1 - k ** 3) * min(1, (u - 3) / 5)      # linguas de fogo, saindo das costas da lamina
+            desce = (2.6 + 0.9 * ((u + fase + 4) % 7) / 7) * (1 - k ** 3)
+            q = -w / max(0.1, sobe) if w < 0 else w / max(0.1, desce)
+            if q > 1: return None
+            if -1.1 < w < 1.5 and u < fim * 0.9: return CHAMA[3] if w < -0.2 else CHAMA[4]      # a lamina em brasa
+            return CHAMA[4 if q < 0.2 else 3 if q < 0.45 else 2 if q < 0.74 else 1]
+        t.colar(lamina_de(t, m, ang, pinta, fim, 16), CHAMA[0])
+        rnd = random.Random(5 + round(fase))
+        for _ in range(int(7 * ate)):                            # as brasas sao petalas
+            carimbar(t, polar(polar(m, ang, rnd.uniform(14, fim + 6)), ang - 90, rnd.uniform(9, 20)), rnd.choice(PETALAS[:4]), dict(b=CHAMA[0], c=CHAMA[1], d=CHAMA[2], e=CHAMA[3]))
+        carimbar(t, polar(m, ang, 6), ROSA_MEDIA, ROSA_VIVA)
+        t.colar(capsula(m, m, 2.6, 2.6, v["pele"]))
+    return item
+
+
+def rosa(ang):
+    """Uma rosa de haste comprida, com folhas e espinhos."""
+    def item(t, m, v):
+        t.colar(capsula(polar(m, ang, -5), polar(m, ang, 19), 0.9, 0.9, VERDE))
+        for d, g in ((6, 60), (11, -58)): t.colar(capsula(polar(m, ang, d), polar(polar(m, ang, d), ang + g, 4.5), 1.6, 0.6, VERDE))
+        carimbar(t, polar(m, ang, 22), ROSA_GRANDE, ROSA_VIVA)
+        t.colar(capsula(m, m, 2.6, 2.6, v["pele"]))
+    return item
+
+
+def petalas(semente, n, x0, x1, y0, y1, cores=ROSA_VIVA):
+    """Petalas soltas no ar."""
+    rnd = random.Random(semente)
+    lista = [((rnd.uniform(x0, x1), rnd.uniform(y0, y1)), rnd.choice(PETALAS[:4])) for _ in range(n)]
+    return frente(lambda t, P: [carimbar(t, P(c), m, cores) for c, m in lista])
+
+
+def corte_de_petalas(semente, rastro, fogo=False):
+    """Meia-lua do corte, com petalas indo junto."""
+    rnd = random.Random(semente)
+    soltas = [(rnd.uniform(-30, 104), rnd.uniform(58, 92), rnd.choice(PETALAS[:4])) for _ in range(22 if fogo else 14)]
+    luas = [arco(6, -54, 80, -30 + k, 100, 14, rastro) for k in (0, 0.45)] + [arco(6, -54, 65, -6, 92, 5, rastro)] if fogo else [arco(6, -54, 74, -20 + k, 96, 7, rastro) for k in (0, 0.45)]
+    return juntar(*luas, frente(lambda t, P: [carimbar(t, polar(P((8, -54)), g, r), m, ROSA_VIVA) for g, r, m in soltas]))
+
+
+def redemoinho(giro, raio, n=16):
+    """Petalas girando em volta do corpo."""
+    def efeito(t, P):
+        for i in range(n):
+            a = math.radians(giro + i * 360 / n * 2.4)
+            carimbar(t, P((math.cos(a) * raio * (0.6 + 0.4 * (i % 3) / 2), -8 - i * 104 / n + math.sin(a) * 7)), PETALAS[i % 4], ROSA_VIVA)
+    return frente(efeito)
+
+
+def espera_ze(d, arma):
+    s = lambda i: math.sin(math.pi * i / 4)
+    return [d(quadril=(0, -36.4 + s(i) * 1.1), tronco=4, mao_perto=(17, -49 + s(i) * 1.6), mao_longe=(-11, -44 + s(i)), item=arma(30 + s(i) * 2, i * 3.1), balanco=math.pi * i / 4) for i in range(8)]
+
+
+def golpe_corte(d, arma, rastro, fogo=False):
+    """Corte largo, de cima para a frente. 7 quadros, acerta no 4o."""
+    b, firme = dict(humor="bravo"), dict(pe_perto=(-18, -3), pe_longe=(26, -3))
+    return [d(quadril=(-3, -36), tronco=-4, mao_perto=(-8, -64), mao_longe=(20, -58), item=arma(-28, 0), **b),
+            d(quadril=(-6, -35), tronco=-12, mao_perto=(-16, -78), mao_longe=(22, -60), item=arma(-52, 3), balanco=1, **b),
+            d(quadril=(1, -36), tronco=4, mao_perto=(8, -86), mao_longe=(12, -54), item=arma(2, 6), balanco=2, **b),
+            d(quadril=(10, -33), tronco=20, **firme, mao_perto=(42, -60), mao_longe=(-6, -50), item=arma(92, 9), balanco=3, efeito=corte_de_petalas(2, rastro, fogo), **b),
+            d(quadril=(11, -33), tronco=22, **firme, mao_perto=(43, -52), mao_longe=(-7, -48), item=arma(104, 12), balanco=4, efeito=petalas(3, 9, 40, 104, -70, -14), **b),
+            d(quadril=(8, -35), tronco=14, pe_longe=(22, -3), mao_perto=(33, -45), mao_longe=(-8, -46), item=arma(112, 15), balanco=5, efeito=petalas(4, 5, 46, 100, -40, -4), **b),
+            d(quadril=(2, -36), tronco=7, mao_perto=(20, -50), mao_longe=(-10, -45), item=arma(48, 18), balanco=6, **b)]
+
+
+def forte_empurra(d, arma, altura=-62):
+    """Empurra com a mao livre: o que sai voando e desenhado pelo jogo. 7 quadros, sai no 4o."""
+    b = dict(humor="bravo")
+    vai = dict(quadril=(9, -33), tronco=17, pe_perto=(-18, -3), pe_longe=(25, -3), mao_perto=(-15, -45), mao_longe=(47, altura))
+    return [d(quadril=(-3, -35), tronco=-6, mao_perto=(-8, -47), mao_longe=(8, -58), item=arma(-50, 0), **b),
+            d(quadril=(-6, -34), tronco=-13, mao_perto=(-17, -50), mao_longe=(-4, -60), item=arma(-64, 3), balanco=1, **b),
+            d(quadril=(-5, -33), tronco=-10, mao_perto=(-18, -48), mao_longe=(-2, -56), item=arma(-70, 6), balanco=2, efeito=petalas(1, 5, -20, 24, -80, -40), **b),
+            d(**vai, item=arma(-78, 9), balanco=3, efeito=impacto(56, altura, 9, RASTRO_ROSA), **b),
+            d(**vai, item=arma(-80, 12), balanco=4, **b),
+            d(quadril=(6, -35), tronco=11, pe_longe=(20, -3), mao_perto=(-10, -46), mao_longe=(34, altura + 8), item=arma(-66, 15), balanco=5, **b),
+            d(quadril=(1, -36), tronco=5, mao_perto=(10, -48), mao_longe=(4, -48), item=arma(10, 18), balanco=6, **b)]
+
+
+def especial_claude(d):
+    """Pede ajuda, aponta, e a espada pega fogo. 12 quadros, dispara no 6o."""
+    J, C, b = espada_jardim, espada_chama, dict(humor="bravo")
+    chama_alguem = dict(quadril=(-2, -36), tronco=-4, mao_perto=(-14, -44), mao_longe=(15, -71), humor="grito")
+    aponta = dict(quadril=(7, -34), tronco=14, pe_perto=(-17, -3), pe_longe=(22, -3), mao_perto=(-14, -46), mao_longe=(46, -66))
+    acende = lambda k, y, ang, **e: d(quadril=(0, -36), tronco=2, mao_perto=(17, y), mao_longe=(-12, -46), balanco=6 + k * 4, item=C(ang, k * 9, k), **b, **e)
+    return carga(d, RASTRO_ROSA, mao_perto=(14, -48), mao_longe=(-8, -46), item=J(24)) + [
+        d(**chama_alguem, item=J(-150)), d(**chama_alguem, item=J(-152), balanco=1),
+        d(quadril=(-5, -35), tronco=-10, mao_perto=(-16, -48), mao_longe=(-4, -66), item=J(-60), balanco=2, **b),
+        d(**aponta, item=J(-76), balanco=3, efeito=impacto(56, -66, 11, RASTRO_ROSA), **b), d(**aponta, item=J(-78), balanco=4, **b),
+        acende(0.25, -56, 20, efeito=redemoinho(0, 58)), acende(0.55, -60, 14, efeito=redemoinho(50, 50)), acende(0.85, -64, 8, efeito=redemoinho(100, 38)),
+        acende(1, -66, 4, efeito=petalas(7, 18, -40, 64, -140, -30), fundo=aura(50, RASTRO_CHAMA)), acende(1, -54, 26)]
+
+
+def especial_declaracao(d):
+    """Ajoelha, oferece a rosa, some em um corte e a chama se apaga. 15 quadros, corta no 7o."""
+    J, C, b = espada_jardim, espada_chama, dict(humor="bravo")
+    joelho = dict(quadril=(-4, -22), tronco=2, cabeca=0, pe_perto=(-24, -3), pe_longe=(14, -3), pe_ang=(48, 0), mao_perto=(-16, -26), mao_longe=(30, -56))
+    oferta = frente(lambda t, P: rosa(18)(t, P((30, -56)), dict(pele=PELES["dourada"])))
+    saque = dict(quadril=(-6, -28), tronco=26, cabeca=8, pe_perto=(-26, -3), pe_longe=(18, -3), mao_perto=(-14, -40), mao_longe=(14, -40))
+    passou = dict(quadril=(8, -31), tronco=24, pe_perto=(-24, -3), pe_longe=(26, -3), mao_perto=(42, -66), mao_longe=(-16, -44))
+    guarda = lambda k, ang, item, **e: d(quadril=(1, -36), tronco=4, mao_perto=(18, -50), mao_longe=(-11, -45), balanco=k, item=item, **e)
+    return [d(**joelho, item=C(-128, 0), efeito=oferta), d(**joelho, item=C(-128, 4), balanco=1, efeito=juntar(oferta, petalas(1, 6, 10, 60, -110, -40))),
+            d(**joelho, item=C(-128, 8), balanco=2, efeito=juntar(oferta, petalas(2, 12, 0, 80, -124, -20))),
+            d(quadril=(-5, -33), tronco=12, mao_perto=(-12, -44), mao_longe=(8, -46), item=C(-112, 12), balanco=3, efeito=redemoinho(30, 62), **b),
+            d(**saque, item=C(-108, 16), balanco=4, efeito=redemoinho(80, 48), **b), d(**saque, item=C(-108, 20), balanco=5, efeito=juntar(redemoinho(130, 32), brilho(-24, -50, 14, [CHAMA[2], CHAMA[3], CHAMA[4]])), **b),
+            d(**passou, item=C(74, 24), balanco=6, efeito=corte_de_petalas(5, RASTRO_CHAMA, True), **b),
+            d(**passou, item=C(76, 28), balanco=6, efeito=petalas(6, 12, -60, 90, -120, -20), **b), d(**passou, item=C(76, 32), balanco=7, efeito=petalas(7, 9, -60, 90, -90, -8), **b),
+            d(quadril=(5, -34), tronco=12, pe_longe=(20, -3), mao_perto=(32, -48), mao_longe=(-14, -44), item=C(104, 36), balanco=8),
+            guarda(9, 0, C(40, 40)), guarda(10, 0, C(36, 44, 0.7)), guarda(11, 0, C(33, 48, 0.4)), guarda(12, 0, C(31, 52, 0.15)), guarda(13, 0, J(30))]
+
+
+def defesa_espada(d, arma):
+    return [d(quadril=(-2, -35), tronco=-3, mao_perto=(19, -46), mao_longe=(24, -68), humor="bravo", item=arma(6, i * 4), balanco=i) for i in range(2)]
+
+
+def segura_espada(arma):
+    """Correndo, apanhando ou caindo, a espada continua com ele. Caido, ela fica no chao."""
+    def segura(acao, m):
+        fase, y = m.get("balanco", 0) * 3, m.get("quadril", (0, -37))[1]
+        if acao == "correr": return {**m, "mao_perto": (-13, -46 + math.sin(fase / 3) * 1.5), "item": arma(-106 + math.sin(fase / 3) * 4, fase)}
+        if acao == "soco": return {**m, "mao_perto": (-13, -47), "mao_longe": m["mao_perto"], "item": arma(-72, fase)}      # o soco vai com a outra mao
+        if acao == "queda" and y > -24:                          # soltou
+            baixo = {-22: (30, -34, 128), -12: (36, -16, 104)}.get(y, (38, -5, 90))
+            larga = lambda t, P, atras: (arma if y == -22 else espada_jardim)(baixo[2], fase)(t, P(baixo[:2]), dict(pele=VERDE))
+            return {**m, "fundo": larga}
+        return {**m, "item": arma({"pular": 38, "cair": -42, "chute": -64, "rasteira": -80, "abaixar": 44, "queda": -62 if y == -31 else 58}[acao], fase)}
+    return segura
+
+
+def vitoria_ze(d, arma):
+    """Finca a espada no chao e cheira uma rosa enquanto chovem petalas."""
+    def fincada(i): return lambda t, P, atras: arma(180, i * 3)(t, P((33, -50)), dict(pele=VERDE))
+    chuva = random.Random(12)
+    gotas = [(chuva.uniform(-46, 58), chuva.uniform(0, 128), PETALAS[k % 4]) for k in range(13)]
+    cai = lambda i: frente(lambda t, P: [carimbar(t, P((x + 5 * math.sin(i * math.pi / 4 + y), -132 + (y + i * 16) % 128)), m, ROSA_VIVA) for x, y, m in gotas])
+    s = lambda i: math.sin(math.pi * i / 4)
+    return [d(quadril=(0, -36.5 + s(i)), tronco=-2, cabeca=1, mao_perto=(12, -50 + s(i)), mao_longe=(-10, -42), humor="riso", item=rosa(8), balanco=math.pi * i / 4, fundo=fincada(i), efeito=cai(i)) for i in range(8)]
+
+
+def romantico(v, pasta):
+    """Os dois modos: a katana do jardim e, dentro de chama/, a mesma katana pegando fogo."""
+    corpo = {k: x for k, x in v.items() if k != "folhas"}
+    def modo(arma, golpe, forte, especial, destino):
+        personagem({**corpo, "segura": segura_espada(arma), "parado": lambda d: espera_ze(d, arma), "vitoria": lambda d: vitoria_ze(d, arma), "defesa": lambda d: defesa_espada(d, arma),
+                    "golpe": golpe, "forte": forte, "especial": especial}, destino)
+    modo(espada_jardim, lambda d: golpe_corte(d, espada_jardim, RASTRO_ROSA), lambda d: forte_empurra(d, espada_jardim), especial_claude, pasta)
+    modo(espada_chama, lambda d: golpe_corte(d, espada_chama, RASTRO_CHAMA, True), lambda d: forte_empurra(d, espada_chama, -30), especial_declaracao, pasta / "chama")
+
+
+def besouro(t, x, y, passo):
+    """Um bug, literalmente."""
+    for i, px in enumerate((-5, -1, 3)):
+        for lado in (-1, 1):
+            k = 1 if (i + passo) % 2 else 0
+            for e in range(4): t.ponto(x + px + (k if e > 1 else 0) - (e == 3), y + 3 + e, LINHA) if lado > 0 else t.ponto(x + px + 1 - k, y + 4 + e * 0.6, LINHA)
+    t.colar(capsula((x - 3, y), (x + 3, y), 5.4, 5, [cor("#5a1020"), cor("#c9203f"), cor("#ff7a86")]))
+    t.colar(capsula((x + 8, y + 1), (x + 8, y + 1), 2.8, 2.8, [cor("#1c1626"), cor("#2c2438"), cor("#5b4c74")]))
+    for dx, dy in ((-4, -2), (0, 1), (-3, 3), (3, -3)): t.ponto(x + dx, y + dy, LINHA); t.ponto(x + dx + 1, y + dy, LINHA)
+    t.ponto(x + 9, y, cor("#9ff0ea"))
+    for e in range(4): t.ponto(x + 9 + e, y - 2 - e, LINHA)
+
+
+def rosa_de_texto(t, x, y):
+    """--<-{@ na fonte do jogo, com contorno."""
+    letra = ImageFont.truetype(str(DESENHOS.parent / "fontes" / "Jersey25-Regular.ttf"), 25)
+    for k, trecho in enumerate(("--<-{", "@")):
+        mascara = Image.new("1", (90, 40)); ImageDraw.Draw(mascara).text((4, 4), trecho, font=letra, fill=1)
+        larg = ImageDraw.Draw(mascara).textlength(trecho, font=letra)
+        t.colar({(x + i, y + j): ([cor("#1f6a3f"), cor("#4fae4a"), cor("#86d060")] if k == 0 else [ROSA_VIVA["c"], ROSA_VIVA["d"], ROSA_VIVA["e"]])[0 if j > 22 else 1 if j > 15 else 2]
+                 for i in range(90) for j in range(40) if mascara.getpixel((i, j))}, ROSA_VIVA["L"])
+        x += round(larg)
+
+
 def especial_chutes(d):
     b = dict(humor="bravo")
     chute = lambda pe, ang, k, *ef: d(quadril=(6, -38), tronco=-28, pe_perto=pe, pe_longe=(2, -3), pe_ang=(ang, 0), mao_perto=(-20, -52), mao_longe=(10, -66), balanco=k, efeito=juntar(*ef), **b)
@@ -1728,18 +2023,6 @@ def especial_livros(d):
         d(**aponta, balanco=5, efeito=juntar(impacto(74, -24, 13, rastro), livros_no_ar((54, -14, 160, A), (86, -10, 80, B), (112, -22, 190, C), (74, -48, 70, D)), poeira(94, 5))),
         d(**aponta, balanco=6, efeito=juntar(livros_no_ar((56, -6, 180, A), (88, -6, 90, B), (114, -6, 184, C), (74, -14, 100, D)), poeira(76, 6))),
         d(quadril=(1, -37), tronco=6, mao_perto=(20, -52), item=livro(60, 1.1, capa), efeito=livros_no_ar((56, -5, 180, A), (88, -5, 90, B), (114, -5, 184, C)))]
-
-
-def especial_rosas(d):
-    """Joga um punhado de rosas, e as petalas tomam conta da tela."""
-    oferece = dict(quadril=(6, -34), tronco=16, pe_perto=(-16, -3), pe_longe=(22, -3), mao_perto=(42, -62), mao_longe=(-2, -48), humor="bravo")
-    return carga(d, RASTRO_ROSA, mao_perto=(12, -56), item=buque(10)) + [
-        d(quadril=(-4, -34), tronco=-10, mao_perto=(-18, -72), mao_longe=(22, -60), item=buque(-40), humor="bravo", balanco=2, efeito=petalas(1, 6, -40, 10, -120, -70)),
-        d(**oferece, balanco=3, item=buque(80), efeito=juntar(arco(6, -56, 58, -40, 80, 10, RASTRO_ROSA), petalas(2, 12, 20, 90, -110, -20))),
-        d(**oferece, balanco=4, item=buque(90), efeito=juntar(ondas(30, -60, (46, 60), RASTRO_ROSA, 44), impacto(86, -60, 22, RASTRO_ROSA), petalas(3, 22, 30, 130, -120, -8))),
-        d(**oferece, balanco=5, item=buque(90), efeito=juntar(ondas(30, -60, (70, 84), RASTRO_ROSA, 40), petalas(4, 24, 40, 140, -112, -6))),
-        d(**oferece, balanco=6, item=rosa(80), efeito=petalas(5, 18, 40, 144, -70, -4)),
-        d(quadril=(1, -37), tronco=4, mao_perto=(20, -58), item=rosa(20), efeito=petalas(6, 10, 30, 140, -26, -3))]
 
 
 def especial_som(item, prepara, rastro, altura):
@@ -1802,8 +2085,8 @@ UNIFORMES = {"branca": BRANCA, "mangaverde": LIMA, "barraverde": LIMA_CHEIA}
 # Visual de cada integrante. Com foto ou cartaz na pasta do Drive: ze, vitor, carol, baiano e lucas.
 # Ana e Kevyn mandaram o proprio desenho.
 ALUNOS = {
-    "ze": dict(pele=PELES["dourada"], cabelo="cachos", cor_cabelo=CABELOS["cafe"], barba_rala=True, oculos="fino", **LIMA, calca=JEANS, corte="longa", tenis=BRANCO,
-               golpe=golpe_com(rosa, RASTRO_ROSA), forte=forte_com(buque, RASTRO_ROSA), especial=especial_rosas, defesa=defesa_bracos),
+    "ze": dict(pele=PELES["dourada"], cabelo="cachos", cor_cabelo=CABELOS["cafe"], barba_rala=True, oculos="fino", **LIMA, calca=PRETO, calca_sempre=True, corte="longa", tenis=BRANCO,
+               folhas=romantico),
     "vitor": dict(pele=PELES["parda"], cabelo="curto", cor_cabelo=CABELOS["preto"], oculos=True, **LIMA_CHEIA, calca=PRETO, corte="longa", tenis=BRANCO,
                   golpe=golpe_com(lambda ang: livro(ang, 0.9, BRANCO), RASTRO_ROXO), forte=forte_com(carimbo, RASTRO_ROXO),
                   especial=especial_som(megafone(84), dict(mao_perto=(26, -72), mao_longe=(-6, -46)), RASTRO_ROXO, -72), defesa=defesa_bracos),
@@ -1896,6 +2179,9 @@ def personagem(v, pasta):
     pasta.mkdir(parents=True, exist_ok=True)
     if v.get("folhas"): return v["folhas"](v, pasta)            # nao e um corpo em pe: desenha tudo do seu jeito
     d = lambda **m: desenhar(v, **{"humor": v.get("humor", "normal"), **m})
+    segura = v.get("segura") or (lambda acao, m: m)              # quem nunca larga a arma: muda a pose para ela caber na mao
+    livre = d
+    com = lambda acao: lambda **m: livre(**segura(acao, m))
     volta = 2 * math.pi
     s = lambda i, n=8: math.sin(volta * i / n)
     if v.get("vitoria"): tira(v["vitoria"](d), pasta / "vitoria.png")
@@ -1907,20 +2193,21 @@ def personagem(v, pasta):
         f = volta * i / 8
         pe = lambda g: (2 + 21 * math.cos(g), -3 - max(0, -math.sin(g)) * 14)
         ang = lambda g: 38 * max(0, -math.sin(g)) * (1 if math.cos(g) < 0.3 else -0.4)
-        correr.append(d(quadril=(0, -37 - abs(math.sin(f)) * 2.4), tronco=15, cabeca=6, pe_perto=pe(f), pe_longe=pe(f + math.pi),
+        correr.append(com("correr")(quadril=(0, -37 - abs(math.sin(f)) * 2.4), tronco=15, cabeca=6, pe_perto=pe(f), pe_longe=pe(f + math.pi),
                         pe_ang=(ang(f), ang(f + math.pi)), mao_perto=(8 - 19 * math.cos(f), -46 - 5 * math.sin(f)),
                         mao_longe=(13 + 17 * math.cos(f), -48 + 5 * math.sin(f)), balanco=f * 2))
     tira(correr, pasta / "correr.png")
 
-    tira([d(quadril=(0, -41), tronco=10, pe_perto=(-12, -14), pe_longe=(15, -22 + i), pe_ang=(35, 10), mao_perto=(18, -72 + i),
+    tira([com("pular")(quadril=(0, -41), tronco=10, pe_perto=(-12, -14), pe_longe=(15, -22 + i), pe_ang=(35, 10), mao_perto=(18, -72 + i),
             mao_longe=(26, -78 + i), balanco=i * 2) for i in range(2)], pasta / "pular.png")
-    tira([d(quadril=(0, -41), tronco=2, pe_perto=(-12, -6), pe_longe=(11, -9), pe_ang=(20, 15), mao_perto=(-18, -70 + i),
+    tira([com("cair")(quadril=(0, -41), tronco=2, pe_perto=(-12, -6), pe_longe=(11, -9), pe_ang=(20, 15), mao_perto=(-18, -70 + i),
             mao_longe=(26, -72 - i), balanco=i * 2 + 1) for i in range(2)], pasta / "cair.png")
     for chave, arquivo in (("golpe", "atacar"), ("forte", "forte"), ("especial", "especial"), ("defesa", "defender")):
         tira(v[chave](d), pasta / f"{arquivo}.png")
     for arquivo, poses in (("soco", soco_comum), ("chute", chute_comum), ("abaixar", abaixar), ("rasteira", rasteira)):
-        tira(poses(d), pasta / f"{arquivo}.png")
+        tira(poses(com(arquivo)), pasta / f"{arquivo}.png")
 
+    d = com("queda")
     dor = dict(quadril=(-4, -36), tronco=-15, cabeca=-22, mao_perto=(2, -46), mao_longe=(16, -50), humor="dor")
     tira([d(quadril=(-2, -36), tronco=-6, cabeca=-8, humor="dor"), branquear(d(**dor)), d(**dor, balanco=1),
           d(quadril=(-2, -36), tronco=-4, cabeca=-5, humor="dor", balanco=2)], pasta / "dano.png")
@@ -1937,6 +2224,7 @@ def gerar(quem):
     nome, skin = quem
     aluno = ALUNOS[nome]
     troca = aluno.get("roupa", {}) if skin is None else SKINS.get(skin, {})
+    if aluno.get("calca_sempre"): troca = {k: x for k, x in troca.items() if k != "calca"}      # a mesma calca em todas as roupas
     personagem({**aluno, **troca}, IMG / nome / (skin or ""))
 
 

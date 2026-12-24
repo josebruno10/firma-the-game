@@ -20,27 +20,40 @@ interface Golpe {
   salto?: { altura: number; passos: number; longe: number };
   joga?: number;
   quadros?: number;
-  projetil?: 'acaraje' | 'sono' | 'rede' | 'sombra';
+  projetil?: 'acaraje' | 'sono' | 'rede' | 'sombra' | 'push' | 'bug' | 'rosa';
   aCada?: number;
   agarra?: number;
   suspende?: number;
   escurece?: boolean;
   atravessa?: boolean;
-  som?: 'fogo' | 'rugido';
+  som?: 'fogo' | 'rugido' | 'corte';
   pegaEsquiva?: boolean;
   dorme?: boolean;
   acorda?: boolean;
+  alterna?: Partial<Golpe>[];
+  versoes?: Golpe[];            // feitas a partir de "alterna", em personagens.js
+  cura?: number;
+  troca?: number;
+  corta?: boolean;
+  colhe?: number;
+  silencio?: number;
+  apaga?: boolean;
+  janela?: NomeJanela;
+  resposta?: NomeJanela;
   frase?: string;               // texto que aparece com a arte, se for diferente do nome
 }
+
+type NomeJanela = 'claude' | 'resumo' | 'desfazer' | 'trocado' | 'erro';
 
 interface Projetil {
   arquivo: string;
   quadros: number;
   rastro?: number;
+  reto?: boolean;
   imagem?: HTMLImageElement;    // preenchida quando a imagem carrega
 }
 
-type NomeTalento = 'vida' | 'velocidade' | 'defesa' | 'energia' | 'vampiro';
+type NomeTalento = 'vida' | 'velocidade' | 'defesa' | 'energia' | 'vampiro' | 'desfaz';
 
 interface Talento {
   nome: string;
@@ -50,6 +63,7 @@ interface Talento {
   defesa?: number;
   energia?: number;
   roubo?: number;
+  desfaz?: number;
 }
 
 interface Acao {
@@ -108,6 +122,8 @@ interface Ficha {
   numeros?: string[];           // sobem na tela, um a cada soco, repetindo a lista
   subpasta?: string;            // onde ficam as imagens do outro modo, dentro da pasta da skin
   acordado?: Partial<Ficha>;    // o que muda depois de um golpe com "acorda"
+  petalas?: number;             // quantas caem no chão a cada golpe que acerta
+  despedida?: NomeJanela;       // janela que abre quando é nocauteado
   olhaPara: 1 | -1;
   velocidade: number;
   pulo: number;
