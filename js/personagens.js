@@ -114,9 +114,9 @@ const PERSONAGENS = [
     arte: 'arte.svg', cor: '#7a4fd0',
     velocidade: 4.5, forca: 0.8,       // dormindo é mais lento e bate mais fraco
     golpes: {
-      atacar: { ...RAPIDOS.acaraje, nome: 'Acarajé' },
+      atacar: { ...RAPIDOS.acaraje, nome: 'Iguaria da Bahia' },
       forte: { ...FORTES.sono, nome: 'Zzzzz' },
-      especial: { ...ESPECIAIS.rede, nome: SEM_NOME, acorda: true }
+      especial: { ...ESPECIAIS.rede, nome: 'Hora de Acordar', acorda: true }
     },
     skins: skinsCom('branca'),
     acoes: acoesPadrao(),
