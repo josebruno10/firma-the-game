@@ -2,6 +2,8 @@
 // dá o golpe forte dele e pula fora. Ninguém acerta quem só veio ajudar.
 // Na dupla (dupla.js), o mesmo comando troca de lutador, com esta mesma chegada e esta mesma saída.
 //
+// Quem vem é escolhido depois dos lutadores, em "Quem vem te ajudar?". O do computador é sempre sorteado.
+//
 //   lutador.visita -> true para quem não é da luta
 //   lutador.cena   -> 'chegando' (caindo), 'batendo' (só a visita) ou 'saindo'; vazio = lutando
 
@@ -14,15 +16,24 @@ const MIRA = 7;                     // quanto o amigo ainda corrige o lugar enqu
 /** @param {Ficha} ficha */
 const distanciaBoa = ({ escala, golpes: { forte } }) => (forte.salto ? forte.salto.longe * 0.6 : forte.voa ? 170 : forte.alcance * escala * 0.8);
 
+/** Quem cada lado quer de ajuda, pela pasta. Vazio = surpresa. @type {{ j1: string, j2: string }} */
+let ajudantes = { j1: '', j2: '', ...lerGuardado('firma-amigos', {}) };
+
+// No desafio do dia não: o amigo é sorteado igual para todo mundo.
+const daParaEscolherAmigo = () => noModo('amigo')(1) && noModo('semente')() === undefined && !noModo('regras')().includes('umgolpe');
+
 function sortearAmigos() {
   for (const time of [1, 2]) if (noModo('amigo')(time) && !valeRegra('umgolpe')) sortearAmigo(time);
 }
 
-// Quem vem ajudar este lado: alguém que não está nesta luta.
+// Quem vem ajudar este lado: o escolhido ou, se ele está nesta luta, um sorteado que não está.
 function sortearAmigo(time) {
   const ocupados = [...luta.todos, ...luta.reservas].map(({ ficha }) => ficha.pasta);
   const doOutro = luta.amigos[3 - time]?.ficha;
-  const ficha = sortear(PERSONAGENS.filter((outra) => !ocupados.includes(outra.pasta) && outra !== doOutro));
+  const livres = PERSONAGENS.filter(({ pasta }) => !ocupados.includes(pasta));
+  const doComputador = time === 2 && contraComputador;
+  const escolhido = !doComputador && daParaEscolherAmigo() ? livres.find(({ pasta }) => pasta === ajudantes[`j${time}`]) : undefined;
+  const ficha = escolhido ?? sortear(livres.filter((outra) => outra !== doOutro));
   luta.amigos[time] = { ficha, usado: false };
   prepararVozes('amigo', ficha);
 }
@@ -99,6 +110,59 @@ const despedirVisitas = () => { luta.todos = luta.todos.filter(({ cena, y }) => 
 
 /** O amigo do outro lado, no meio do golpe dele. O computador também foge disso. @param {Lutador} lutador */
 const visitaBatendo = (lutador) => luta.todos.find((outro) => outro.visita && outro.time !== lutador.time && outro.atacando && !outro.jaAcertou);
+
+/* ==================== escolha ==================== */
+
+/** De quem é a vez de escolher o amigo. @type {'j1' | 'j2'} */
+let vezDoAmigo = 'j1';
+
+// O que vem depois de escolher os lutadores.
+function seguirDaEscolha() {
+  if (daParaEscolherAmigo()) abrirAmigos();
+  else noModo('escolheu')();
+}
+
+/** @param {'j1' | 'j2'} quem */
+function abrirAmigos(quem = 'j1') {
+  vezDoAmigo = quem;
+  luta = null;
+  const naLuta = [escolhas.j1.indice, ...(escolheUm() ? [] : [escolhas.j2.indice])];
+  const botoes = [undefined, ...PERSONAGENS.filter((_, i) => !naLuta.includes(i))].map(criarAjudante);
+  $('ajudantes').replaceChildren(...botoes);
+  const nome = modo === 'torneio' ? nomeDaPessoa(inscritos.length) : contraComputador ? '' : quem.toUpperCase();
+  $('titulo-amigo').textContent = nome ? `${nome}, quem vem te ajudar?` : 'Quem vem te ajudar?';
+  $('voltar-amigo').innerHTML = comoVoltar();
+  mostrarTela('amigo');
+  (botoes.find(({ dataset }) => dataset.pasta === ajudantes[quem]) ?? botoes[0]).focus();      // já marca o da última vez
+}
+
+// Sem ficha é a Surpresa.
+/** @param {Ficha} [ficha] */
+function criarAjudante(ficha) {
+  const botao = document.createElement('button');
+  botao.type = 'button';
+  botao.dataset.pasta = ficha?.pasta ?? '';
+  botao.innerHTML = ficha ? '<canvas width="96" height="96"></canvas><strong></strong>' : '<b>?</b><strong></strong>';
+  botao.querySelector('strong').textContent = ficha?.nome ?? 'Surpresa';
+  if (ficha) desenharRetrato(botao.querySelector('canvas'), ficha, skinPadrao(ficha));
+  const dica = !ficha ? 'Um sorteado a cada luta' : `Golpe da ajuda: ${ficha.golpes.forte.nome}${escolheUm() ? ' · Se for o adversário, vem outro' : ''}`;
+  for (const gesto of ['focus', 'pointerenter']) botao.addEventListener(gesto, () => { $('dica-amigo').textContent = dica; });
+  botao.addEventListener('click', () => escolherAmigo(botao.dataset.pasta));
+  return botao;
+}
+
+function escolherAmigo(pasta) {
+  tocar('confirmar');
+  ajudantes[vezDoAmigo] = pasta;
+  guardar('firma-amigos', ajudantes);
+  if (vezDoAmigo === 'j1' && !contraComputador && !escolheUm()) abrirAmigos('j2');
+  else noModo('escolheu')();
+}
+
+function voltarDoAmigo() {
+  if (vezDoAmigo === 'j2') abrirAmigos('j1');
+  else abrirSelecao();
+}
 
 /* ==================== placar ==================== */
 

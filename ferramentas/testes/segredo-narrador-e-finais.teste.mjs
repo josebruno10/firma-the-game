@@ -80,9 +80,10 @@ const vol = await noJogo(async () => {
   toqueNoAr = null;
   return o;
 });
+// estoura a partir de 1; o chiado do nocaute é sorteado e, em 150 medidas, foi de 0,46 a 0,71
 conferir(
   'toques sem estourar',
-  Object.values(vol).every(([pico]) => pico < 0.6),
+  Object.values(vol).every(([pico]) => pico < 0.9),
   vol
 );
 // segredo pelo teclado

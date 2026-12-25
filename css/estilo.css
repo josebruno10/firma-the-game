@@ -55,6 +55,7 @@ canvas { display: block; image-rendering: pixelated; }
 [data-tela="instalar"] .tela--instalar,
 [data-tela="dificuldade"] .tela--dificuldade,
 [data-tela="selecao"] .tela--selecao,
+[data-tela="amigo"] .tela--amigo,
 [data-tela="cenario"] .tela--cenario,
 [data-tela="pausa"] .tela--pausa,
 [data-tela="menu"] .tela--menu,
@@ -73,7 +74,7 @@ canvas { display: block; image-rendering: pixelated; }
 [data-tela="formado"] .tela--formado,
 [data-tela="fim"] .tela--fim { display: flex; }
 
-.tela--dificuldade, .tela--instalar, .tela--selecao, .tela--cenario, .tela--pausa, .tela--formado, .tela--arcade, .tela--menu, .tela--desafio, .tela--inscricao, .tela--chave, .tela--titulos, .tela--numeros, .tela--vestir, .tela--figurinhas, .tela--ajuste, .tela--foto { background: rgb(29 16 38 / 0.8); }
+.tela--dificuldade, .tela--instalar, .tela--selecao, .tela--amigo, .tela--cenario, .tela--pausa, .tela--formado, .tela--arcade, .tela--menu, .tela--desafio, .tela--inscricao, .tela--chave, .tela--titulos, .tela--numeros, .tela--vestir, .tela--figurinhas, .tela--ajuste, .tela--foto { background: rgb(29 16 38 / 0.8); }
 .tela--ajuda { gap: 1.5cqw; background: var(--noite); }
 .tela--fim {
   justify-content: flex-start;
@@ -131,6 +132,25 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; }
 }
 .botoes .botao-fino { padding: 0.5cqw 1cqw 0.7cqw; font-size: 2.1cqw; color: var(--sol); background: rgb(29 16 38 / 0.82); box-shadow: inset 0 0 0 0.25cqw var(--sol); }
 .botoes button:hover { color: var(--noite); background: var(--j1); }
+/* No canto dos menus: leva direto para a tela inicial. */
+.ir-ao-inicio {
+  position: absolute;
+  top: 1.3cqw;
+  left: 1.3cqw;
+  display: flex;
+  gap: 0.7cqw;
+  align-items: center;
+  padding: 0.6cqw 1.3cqw 0.8cqw;
+  font-size: 2.1cqw;
+  line-height: 1.2;
+  background: rgb(29 16 38 / 0.82);
+  box-shadow: inset 0 0 0 0.25cqw var(--sol);
+}
+.ir-ao-inicio[hidden] { display: none; }
+.ir-ao-inicio svg { width: 2.2cqw; fill: currentcolor; shape-rendering: crispedges; }
+.ir-ao-inicio:hover { color: var(--noite); background: var(--j1); }
+.toque .ir-ao-inicio { top: 0.8cqw; left: 0.8cqw; padding: 0.5cqw 1.4cqw 0.7cqw; }
+.toque .ir-ao-inicio::after { content: ''; position: absolute; inset: -0.8cqw -1.6cqw 0 -0.8cqw; }      /* o dedo não precisa acertar bem no meio */
 .botoes button:active { translate: 0 0.3cqw; box-shadow: 0 0.2cqw 0 var(--brasa); }
 .botoes button:focus, button:focus-visible { outline: 0.35cqw solid var(--j2); outline-offset: 0.35cqw; }
 
@@ -399,6 +419,9 @@ kbd {
 .cartas--muitas:has(> :nth-child(9)) { row-gap: 1.7cqw; }
 .tela--selecao:has(.cartas--muitas) { gap: 2.4cqw; }
 
+/* O nome completo ocupa duas linhas. */
+.cartas--muitas .carta strong.carta__inteiro.carta__inteiro.carta__inteiro { font-size: 1.6cqw; line-height: 1.45cqw; }
+
 /* O que a pessoa diz ao ser escolhida, enquanto não existe a gravação */
 .carta__fala {
   position: absolute;
@@ -469,6 +492,18 @@ kbd {
 .lugar canvas { width: 100%; }
 .lugar strong { display: block; margin-top: 0.4cqw; font-size: 2.6cqw; font-weight: 400; line-height: 1; }
 .lugar.escolhido { background: var(--j1); color: var(--noite); }
+
+/* ---------- quem vem ajudar ---------- */
+.tela--amigo { gap: 2.2cqw; }
+.tela--amigo h2 { font-size: 5cqw; }
+.tela--amigo .detalhe { font-size: 2.2cqw; }
+.ajudantes { display: flex; flex-wrap: wrap; gap: 1.4cqw; justify-content: center; max-width: 86cqw; }
+.ajudantes button { width: 15.6cqw; padding: 0.6cqw 0.6cqw 0.8cqw; color: var(--sol); background: var(--ameixa); }
+.ajudantes :is(canvas, b) { display: block; width: 11cqw; height: 11cqw; margin: 0 auto; }
+.ajudantes b { font-size: 9cqw; font-weight: 400; line-height: 11cqw; color: var(--especial); }
+.ajudantes strong { display: block; font-size: 2.1cqw; font-weight: 400; line-height: 1.1; white-space: nowrap; }
+.ajudantes button:is(:hover, :focus) { color: var(--noite); background: var(--j1); outline: 0; }
+.ajudantes button:is(:hover, :focus) b { color: var(--noite); }
 
 /* ---------- arcade ---------- */
 .escada { display: flex; gap: 1.1cqw; align-items: flex-end; max-width: 96cqw; }

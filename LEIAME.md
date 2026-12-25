@@ -20,6 +20,7 @@ Abra o `index.html` no navegador ou use o Live Server.
 | Pausar | Esc | Esc | Start |
 
 Nos menus: direções para escolher, Espaço, Enter ou A para confirmar, Esc ou B para voltar.
+O botão **Início**, no canto dos menus e na pausa, vai direto para a tela inicial (atalho: Home, ou Back no controle).
 Na escolha do lutador, a tecla do soco (F, K ou X no controle) troca a skin.
 As teclas da tabela são as de fábrica. Cada pessoa muda as dela em **Opções**, **Trocar as teclas**:
 vale para o teclado e para o controle. Nos menus, as de fábrica continuam funcionando.
@@ -38,9 +39,10 @@ vale para o teclado e para o controle. Nos menus, as de fábrica continuam funci
   ganha dele, e quem erra fica parado. Quem foi agarrado escapa se apertar agarrar logo em seguida.
   Segurando para trás, quem agarrou joga o outro para as costas.
 - Provocar: a pose dura quase um segundo. Se ninguém interromper, a barra verde enche um pouco.
-- Amigo: uma vez por luta. O rosto embaixo da vida mostra quem pode vir. Ele cai perto do outro, dá o
-  golpe forte dele e vai embora. Ninguém acerta o amigo, mas dá para fugir dele. No celular, é só
-  tocar no rosto.
+- Amigo: uma vez por luta. Depois dos lutadores, a pessoa escolhe quem vem, ou deixa na Surpresa. Se
+  o escolhido for o adversário, vem outro. No desafio do dia, o amigo é o mesmo para todo mundo.
+  Ele cai perto do outro, dá o golpe forte dele e vai embora. Ninguém acerta o amigo, mas dá para
+  fugir dele. O rosto embaixo da vida mostra quem pode vir; no celular, é só tocar nele.
 - A barra verde enche ao bater, apanhar e defender. Cheia, libera o especial.
 - Combo: quando um golpe acerta, dá para emendar o próximo sem esperar. A ordem é até
   3 entre soco, chute e golpe próprio, depois o forte, depois o especial. Cada golpe
@@ -112,9 +114,9 @@ Os recordes ficam guardados no navegador de cada um.
 
 ## Coisas da Firma
 
-- **Lugares**: nove cenários, desenhados a partir de fotos do campus e da cidade. No laboratório, os
-  computadores travam quando alguém apanha. O refeitório segue a projeção que o IFMS divulgou. No ponto,
-  o abrigo e o ônibus são os de Três Lagoas, e de tempos em tempos o ônibus passa atrás da luta.
+- **Lugares**: oito cenários, desenhados a partir de fotos do campus e da cidade. No laboratório, os
+  computadores travam quando alguém apanha. No ponto, o abrigo e o ônibus são os de Três Lagoas, e de
+  tempos em tempos o ônibus passa atrás da luta.
 - **Torcida**: quem não está lutando assiste no fundo do cenário e comemora a cada golpe.
 - **Foto da vitória**: no fim da luta e na festa do campeão, o botão **Foto** monta a imagem com quem
   ganhou, quem perdeu e a frase do vencedor. No celular ela vai direto para o grupo; no computador, dá
@@ -295,6 +297,8 @@ aparece uma carta "Vaga", que não pode ser escolhida.
   com `codigo`, um texto voando. `tonteia` deixa tonto até quem não está defendendo.
 - `bugs` quebra a tela inteira enquanto o golpe se prepara, `raio` troca o feixe por um raio
   gigante e `lanca` joga o outro para longe pelo ar.
+- `nomeCompleto`, na ficha, é opcional: aparece na escolha, na conversa antes da luta e no arcade.
+  Nos lugares apertados, como a barra de vida, continua o `nome`.
 - `trava`, na ficha, é uma espera a mais depois de cada golpe. `forma`, no segundo modo, dá o nome
   que aparece quando ele começa, os códigos em volta do corpo e o rastro digital.
 - `falas`, na ficha, é o que a pessoa diz ao ser escolhida, ao apanhar e no golpe próprio. Aparece

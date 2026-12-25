@@ -18,6 +18,12 @@ conferir(
     (x) => x.includes('O Baiano') && x.includes('Glissando')
   )
 );
+conferir(
+  'nome completo na carta',
+  await noJogo(() =>
+    PERSONAGENS.every((f, i) => $('cartas').querySelectorAll('.carta strong')[i].textContent === (f.nomeCompleto ?? f.nome))
+  )
+);
 await noJogo(() => {
   $('cartas').querySelectorAll('.carta')[2].click();
 });
@@ -25,6 +31,8 @@ await dormir(150);
 await noJogo(() => {
   $('cartas').querySelectorAll('.carta')[3].click();
 });
+conferir('pergunta quem ajuda', await esperar(() => telaAtual() === 'amigo', 3000));
+await tecla('Enter');
 conferir('lugares', await esperar(() => telaAtual() === 'cenario', 3000));
 await noJogo(() => {
   $('lugares').children[1].click();

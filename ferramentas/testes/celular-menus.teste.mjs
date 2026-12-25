@@ -78,6 +78,8 @@ conferir(
   await noJogo(() => escolhas.j2.pronto && escolhas.j2.indice === 1),
   await noJogo(() => JSON.stringify(escolhas))
 );
+conferir('pergunta quem ajuda', await esperar(() => telaAtual() === 'amigo', 3000));
+await toca('#ajudantes button:nth-child(3)');
 conferir('cenário', await esperar(() => telaAtual() === 'cenario', 3000));
 await foto('cen');
 await cabe('cabe o cenário', 'button, h2');

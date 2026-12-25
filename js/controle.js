@@ -132,6 +132,8 @@ function apertouNoControle(quem, botao) {
   if (comando === 'forte') {                                        // B
     if (tela === 'selecao' && !contraComputador && escolhas[quem].pronto) confirmar(quem);
     else voltar();
+  } else if (comando === 'provocar') {                              // Back
+    atalhoDoInicio();
   } else if (tela === 'selecao') {
     if (confirma) confirmar(quem);
     else if (comando === 'soco') trocarSkin(quem);                  // X
@@ -149,7 +151,7 @@ function apertouNoControle(quem, botao) {
 // Anda pelos botões da tela atual; com confirma, aperta o que está marcado.
 function moverFoco(comando, confirma = false) {
   /** @type {NodeListOf<HTMLButtonElement>} */
-  const lista = palco.querySelectorAll(`.tela--${telaAtual()} :is(button:not([hidden]), input)`);
+  const lista = palco.querySelectorAll(`.tela--${telaAtual()} :is(button:not([hidden]), input), #ir-ao-inicio:not([hidden])`);
   const botoes = [...lista].filter((botao) => botao.offsetWidth > 0);     // alguns só aparecem no celular
   if (botoes.length === 0) return;
   if (telaAtual() === 'inicio' && !confirma) anotarDirecao(comando);      // pode ser o segredo (segredos.js)

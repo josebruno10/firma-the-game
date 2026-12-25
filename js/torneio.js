@@ -2,7 +2,10 @@
 // As vagas que sobram na chave ficam com o computador. Luta de computador contra computador sai no
 // sorteio, para ninguém ficar esperando.
 
-/** @typedef {{ nome: string, indice: number, skin: number, pc: boolean }} Inscrito */
+/** @typedef {{ nome: string, indice: number, skin: number, pc: boolean, amigo?: string }} Inscrito */
+// Um torneio guardado pode ser de quando havia mais lugares.
+const lugarDaLuta = ({ lugar }) => CENARIOS[lugar] ?? CENARIOS[0];
+
 /** a, b e venceu são posições em gente; NINGUEM é quem ainda não se sabe. @typedef {{ a: number, b: number, venceu: number, lugar: number }} LutaDaChave */
 /** @typedef {{ quantos: number, nomes: string[], gente: Inscrito[], fases: LutaDaChave[][] }} Torneio */
 
@@ -103,7 +106,7 @@ function comecarInscricao() {
 
 function inscrever() {
   const { indice } = escolhas.j1;
-  inscritos.push({ nome: nomeDaPessoa(inscritos.length), indice, skin: roupas.j1[indice], pc: false });
+  inscritos.push({ nome: nomeDaPessoa(inscritos.length), indice, skin: roupas.j1[indice], pc: false, amigo: ajudantes.j1 });
   if (inscritos.length < torneio.quantos) abrirSelecao();
   else montarChave();
 }
@@ -166,7 +169,7 @@ function abrirChave() {
   $('chave-lados').hidden = contraComputador;
   $('chave-titulo').textContent = vez ? NOME_DA_FASE[faseDeAgora().length] : 'Deu computador!';
   if (vez) {
-    cenario = CENARIOS[vez.lugar];
+    cenario = lugarDaLuta(vez);
     for (const { indice, skin } of duplaDe(vez)) carregarSkin(PERSONAGENS[indice], skin);
   }
   mostrarProximaLuta();
@@ -246,11 +249,12 @@ function lutarNoTorneio() {
   const vez = lutaDeAgora();
   const [um, dois] = duplaDe(vez);
   entrarNoModo('torneio', dois.pc);
+  ajudantes = { j1: um.amigo ?? '', j2: dois.amigo ?? '' };
   escolhas.j1.indice = um.indice;
   escolhas.j2.indice = dois.indice;
   roupas.j1[um.indice] = um.skin;
   roupas.j2[dois.indice] = dois.skin;
-  cenario = CENARIOS[vez.lugar];
+  cenario = lugarDaLuta(vez);
   comecarLuta();
 }
 

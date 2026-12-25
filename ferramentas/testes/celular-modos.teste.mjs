@@ -68,6 +68,8 @@ conferir('seleção', (await tela()) === 'selecao');
 await toca('.carta:nth-child(3)');
 await dormir(60);
 if (!(await noJogo(() => escolhas.j1.pronto))) await toca('.carta:nth-child(3)');
+conferir('pergunta quem ajuda', await esperar(() => telaAtual() === 'amigo', 3000));
+await toca('#ajudantes button:nth-child(3)');
 conferir('chave', await esperar(() => telaAtual() === 'chave', 3000), await tela());
 await dormir(300);
 await olhar('chave', 'chave');
@@ -100,6 +102,8 @@ await bot('Sobreviv');
 await toca('.carta:nth-child(1)');
 await dormir(60);
 if (!(await noJogo(() => escolhas.j1.pronto))) await toca('.carta:nth-child(1)');
+conferir('pergunta quem ajuda', await esperar(() => telaAtual() === 'amigo', 3000));
+await toca('#ajudantes button:nth-child(3)');
 conferir('fila começa', await esperar(() => telaAtual() === 'luta', 3000));
 await noJogo(() => {
   luta.fase = 'lutando';

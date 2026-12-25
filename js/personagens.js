@@ -84,6 +84,10 @@ const skinsCom = (padrao) => SKINS.map((skin) => (skin.pasta === padrao ? { nome
 /** @param {Ficha} ficha */
 const skinPadrao = (ficha) => Math.max(0, ficha.skins.findIndex((skin) => !skin.pasta));
 
+// O nome inteiro, para onde há espaço: a escolha, a conversa antes da luta e o arcade.
+/** @param {Ficha} ficha */
+const nomeInteiro = ({ nome, nomeCompleto }) => nomeCompleto ?? nome;
+
 // Uma roupa qualquer para o computador. A que a pessoa montou (visual.js) é sempre a última, e fica de fora.
 /** @param {Ficha} ficha */
 const sortearRoupa = ({ skins }) => Math.floor(Math.random() * skins.filter((skin) => !skin.visual).length);
@@ -221,7 +225,7 @@ const PERSONAGENS = [
     acoes: acoesPadrao()
   },
   {
-    nome: 'The Professor', pasta: 'professor', icone: 'aura', talento: 'performance', ...CORPO,
+    nome: 'The Professor', nomeCompleto: 'Rafael “The Professor” Moreira', pasta: 'professor', icone: 'aura', talento: 'performance', ...CORPO,
     arte: 'arte.svg', cor: '#14803f',
     velocidade: 4.6, trava: 10,        // preso ao FlutterFlow: anda devagar e trava depois de cada golpe
     tom: 'verde', coracoes: true,

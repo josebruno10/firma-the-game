@@ -17,6 +17,8 @@ await dormir(60);
 if (!(await noJogo(() => escolhas.j1.pronto))) await toca('.carta:nth-child(2)');
 await dormir(150);
 await foto('sel');
+conferir('pergunta quem ajuda', await esperar(() => telaAtual() === 'amigo', 3000));
+await toca('#ajudantes button:nth-child(3)');
 conferir('chega na escada sozinho', await esperar(() => telaAtual() === 'arcade', 3000), await tela());
 await dormir(300);
 await foto('escada');

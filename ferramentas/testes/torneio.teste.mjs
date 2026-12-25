@@ -65,6 +65,8 @@ const escolhe = async (i) => {
     confirmar('j1');
     return inscritos.length;
   }, i);
+  await esperar(() => telaAtual() === 'amigo', 4000);
+  await tecla('Enter');
   await esperar((q1) => inscritos.length === q1, 4000, q + 1);
   await dormir(60);
 };

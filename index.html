@@ -254,6 +254,15 @@
       </div>
     </section>
 
+    <!-- Quem vem ajudar: os rostos são criados em js/amigo.js -->
+    <section class="tela tela--amigo">
+      <h2 id="titulo-amigo"></h2>
+      <div class="ajudantes" id="ajudantes"></div>
+      <p class="detalhe" id="dica-amigo"></p>
+      <p class="dica sem-toque" id="voltar-amigo"></p>
+      <div class="botoes so-toque"><button type="button" class="voltar">Voltar</button></div>
+    </section>
+
     <!-- Cenário -->
     <section class="tela tela--cenario">
       <h2>Escolha o lugar</h2>
@@ -403,6 +412,7 @@
         <button type="button" id="comandos-pausa">Comandos</button>
         <button type="button" class="botao-som">Som: sim</button>
         <button type="button" id="sair">Trocar larper</button>
+        <button type="button" id="pausa-inicio">Início</button>
       </div>
       <!-- Só no treino livre -->
       <div class="botoes" id="pausa-treino" hidden>
@@ -484,6 +494,9 @@
         <button type="button" id="foto-voltar">Voltar</button>
       </div>
     </section>
+
+    <!-- Em todos os menus, no canto: vai direto para a tela inicial. Em quais aparece está em js/jogo.js -->
+    <button type="button" class="ir-ao-inicio" id="ir-ao-inicio" title="Ir para o início (tecla Home)" hidden><svg viewBox="0 0 11 10" aria-hidden="true"><path d="M5 0h1v1h1v1h1v1h1v1h1v1h1v1h-2v4H7V7H4v3H2V6H0V5h1V4h1V3h1V2h1V1h1z"/></svg>Início</button>
   </main>
 
   <!-- Celular: botões da luta, ao lado e por cima do palco -->

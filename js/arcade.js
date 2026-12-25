@@ -24,7 +24,7 @@ const CHEFOES = [{ pasta: 'professor', lugar: 'sala' }, { pasta: 'ze', lugar: 'l
 
 /** @typedef {{ indice: number, skin: number, lugar: number, nivel: number, chefe: boolean }} Degrau */
 
-/** A subida de agora. Fica guardada se a pessoa voltar ao início. @type {{ quem: number, etapa: number, derrotas: number, passos: number, degraus: Degrau[] } | null} */
+/** A subida de agora. Fica guardada se a pessoa voltar ao início. @type {{ quem: number, etapa: number, derrotas: number, passos: number, amigo: string, degraus: Degrau[] } | null} */
 let subida = null;
 
 /** Quem aparece na tela final. @type {{ quem: number, skin: number, desde: number, titulo: string, texto: string, frase: string } | null} */
@@ -56,7 +56,7 @@ function comecarSubida() {
     nivel: Math.floor(i * DIFICULDADES.length / (outros.length + 1))
   }));
   degraus.push({ indice: chefao, chefe: true, lugar: casa, skin: skinPadrao(PERSONAGENS[chefao]), nivel: DIFICULDADES.length - 1 });
-  subida = { quem, etapa: 0, derrotas: 0, passos: 0, degraus };
+  subida = { quem, etapa: 0, derrotas: 0, passos: 0, amigo: ajudantes.j1, degraus };
   abrirEscada();
 }
 
@@ -77,7 +77,7 @@ function abrirEscada() {
   carregarSkin(PERSONAGENS[indice], skin);
   cenario = CENARIOS[lugar];        // o lugar já aparece atrás
   $('arcade-titulo').textContent = chefe ? 'Última luta: o chefão' : `Luta ${etapa + 1} de ${degraus.length}`;
-  $('arcade-texto').textContent = `${PERSONAGENS[indice].nome} · ${CENARIOS[lugar].nome} · ${DIFICULDADES[nivel].nome}${derrotas ? ` · Derrotas: ${derrotas}` : ''}`;
+  $('arcade-texto').textContent = `${nomeInteiro(PERSONAGENS[indice])} · ${CENARIOS[lugar].nome} · ${DIFICULDADES[nivel].nome}${derrotas ? ` · Derrotas: ${derrotas}` : ''}`;
   mostrarTela('arcade');
   $('arcade-lutar').focus();
 }
@@ -97,6 +97,7 @@ function criarDegrau({ indice, skin, chefe }, i) {
 function lutarNoArcade() {
   const { indice, skin, lugar } = degrauDeAgora();
   escolhas.j1.indice = subida.quem;
+  ajudantes.j1 = subida.amigo;
   escolhas.j2.indice = indice;
   roupas.j2[indice] = skin;
   cenario = CENARIOS[lugar];

@@ -25,8 +25,12 @@ const roupas = { j1: PERSONAGENS.map(atualizarVisual), j2: PERSONAGENS.map(atual
 
 let telaDesde = 0;                  // quando a tela atual apareceu
 
+// Telas com o botão Início no canto. As que faltam já têm um deles, ou o Voltar delas já leva para lá.
+const COM_INICIO_NO_CANTO = ['dificuldade', 'selecao', 'amigo', 'cenario', 'menu', 'titulos', 'vestir', 'figurinhas', 'numeros', 'desafio', 'inscricao', 'chave', 'ajuda'];
+
 function mostrarTela(nome) {
   palco.dataset.tela = nome;
+  $('ir-ao-inicio').hidden = !COM_INICIO_NO_CANTO.includes(nome);
   palco.classList.toggle('conversa', nome === 'luta' && luta?.fase === 'conversa');
   if (nome !== 'luta' && nome !== 'pausa') palco.classList.remove('bugado');
   telaDesde = performance.now();
@@ -87,7 +91,7 @@ function criarCartas() {
       <span class="etiqueta etiqueta--j2">J2</span>
       <canvas width="126" height="98"></canvas>
       <span class="carta__skin" title="Trocar skin"><i></i><b></b></span>
-      <strong style="--letras:${ficha.nome.length}">${ficha.nome}</strong>
+      <strong${ficha.nomeCompleto ? ' class="carta__inteiro"' : ''} style="--letras:${ficha.nome.length}">${nomeInteiro(ficha)}</strong>
       <span class="carta__fala" hidden>${ficha.falas?.escolha ?? ''}</span>
       <span class="carta__golpe">${ficha.golpes.especial.nome}</span>
       <span class="carta__talento">${ficha.golpes.especial.nome === SEM_NOME ? SEM_NOME : TALENTOS[ficha.talento]?.nome ?? ''}</span>
@@ -210,7 +214,7 @@ function confirmar(quem) {
   atualizarCartas();
   if (escolhas.j1.pronto && (escolheUm() || escolhas.j2.pronto)) {
     setTimeout(() => {
-      if (telaAtual() === 'selecao' && escolhas.j1.pronto && (escolheUm() || escolhas.j2.pronto)) noModo('escolheu')();
+      if (telaAtual() === 'selecao' && escolhas.j1.pronto && (escolheUm() || escolhas.j2.pronto)) seguirDaEscolha();
     }, 500);
   }
 }
@@ -233,6 +237,8 @@ function vizinho(grade, i, comando) {
   if (comando === 'esquerda') return (i - 1 + total) % total;
   const porFileira = cartas.filter((carta) => carta.offsetTop === cartas[0].offsetTop).length;
   const destino = i + (comando === 'baixo' ? porFileira : comando === 'cima' ? -porFileira : 0);
+  const temFileiraEmbaixo = Math.ceil((i + 1) / porFileira) < Math.ceil(total / porFileira);
+  if (destino >= total && temFileiraEmbaixo) return total - 1;      // a de baixo é mais curta
   return destino >= 0 && destino < total ? destino : i;
 }
 
@@ -322,7 +328,7 @@ function legendar(lutador = undefined, texto = '') {
   $('legenda').hidden = !texto;
   if (!texto) return;
   $('legenda').className = `legenda legenda--${lutador.time === 1 ? 'j1' : 'j2'}`;
-  $('legenda-nome').textContent = lutador.ficha.nome;
+  $('legenda-nome').textContent = !luta || luta.fase === 'conversa' ? nomeInteiro(lutador.ficha) : lutador.ficha.nome;
   $('legenda-texto').textContent = texto;
 }
 
@@ -1409,6 +1415,8 @@ function voltar() {
   else if (tela === 'ajuste') abrirMenu('opcoes');
   else if (tela === 'foto') fecharFoto();
   else if (['menu', 'formado', 'arcade', 'campeao', 'instalar'].includes(tela)) irAoInicio();
+  else if (tela === 'amigo') voltarDoAmigo();
+  else if (tela === 'cenario' && daParaEscolherAmigo()) abrirAmigos(contraComputador ? 'j1' : 'j2');
   else if (tela === 'cenario') abrirSelecao();
   else if (tela === 'ajuda' && telaDaAjuda === 'menu') abrirMenu('opcoes');
   else if (tela === 'ajuda') mostrarTela(telaDaAjuda);
@@ -1423,10 +1431,18 @@ function sairDaDificuldade() {
 function irAoInicio() {
   luta = null;
   modo = 'livre';
+  esperando = null;                 // saiu no meio da troca de teclas
   regrasLigadas.clear();
   mostrarIcone(null);
   calar();
   mostrarTela('inicio');
+}
+
+// Do canto dos menus, da tecla Home ou do Back do controle.
+function atalhoDoInicio() {
+  if ($('ir-ao-inicio').hidden) return;
+  tocar('confirmar');
+  irAoInicio();
 }
 
 let telaDaAjuda = 'inicio';         // de onde a tela de comandos foi aberta
@@ -1490,6 +1506,7 @@ addEventListener('keydown', (evento) => {
     voltar();
     return;
   }
+  if (evento.code === 'Home' && !evento.repeat) { atalhoDoInicio(); return; }
   if (evento.code === 'KeyM' && !evento.repeat) trocarSom();
   // Segurar Enter ou Espaço no fim da luta não pode acionar os botões.
   if (evento.repeat && (evento.code === 'Enter' || evento.code === 'Space')) evento.preventDefault();
@@ -1572,6 +1589,8 @@ $('treino-areas').addEventListener('click', () => ligarNoTreino('areas'));
 $('formado-basico').addEventListener('click', () => comecarTutorial(true));
 $('formado-lutar').addEventListener('click', abrirDificuldade);
 $('formado-inicio').addEventListener('click', irAoInicio);
+$('pausa-inicio').addEventListener('click', irAoInicio);
+$('ir-ao-inicio').addEventListener('click', atalhoDoInicio);
 $('trocar').addEventListener('click', abrirSelecao);
 $('trocar-lugar').addEventListener('click', abrirCenarios);
 $('revanche').addEventListener('click', () => noModo('seguir')());

@@ -53,6 +53,7 @@ await noJogo(() => {
 });
 await dormir(700);
 await foto('escada7');
+await testar('nome completo na escada', () => $('arcade-texto').textContent.startsWith('Rafael “The Professor” Moreira · '));
 await testar('título', () => $('arcade-titulo').textContent === 'Última luta: o chefão' || $('arcade-titulo').textContent);
 await noJogo(() => {
   $('arcade-lutar').click();
