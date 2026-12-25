@@ -57,17 +57,22 @@ canvas { display: block; image-rendering: pixelated; }
 [data-tela="selecao"] .tela--selecao,
 [data-tela="cenario"] .tela--cenario,
 [data-tela="pausa"] .tela--pausa,
+[data-tela="menu"] .tela--menu,
+[data-tela="desafio"] .tela--desafio,
+[data-tela="inscricao"] .tela--inscricao,
+[data-tela="chave"] .tela--chave,
 [data-tela="arcade"] .tela--arcade,
 [data-tela="campeao"] .tela--campeao,
 [data-tela="ajuda"] .tela--ajuda,
 [data-tela="formado"] .tela--formado,
 [data-tela="fim"] .tela--fim { display: flex; }
 
-.tela--dificuldade, .tela--instalar, .tela--selecao, .tela--cenario, .tela--pausa, .tela--formado, .tela--arcade { background: rgb(29 16 38 / 0.8); }
+.tela--dificuldade, .tela--instalar, .tela--selecao, .tela--cenario, .tela--pausa, .tela--formado, .tela--arcade, .tela--menu, .tela--desafio, .tela--inscricao, .tela--chave { background: rgb(29 16 38 / 0.8); }
 .tela--ajuda { gap: 1.8cqw; background: var(--noite); }
 .tela--fim {
   justify-content: flex-start;
-  padding-top: 13cqw;
+  gap: 2.2cqw;
+  padding-top: 11.5cqw;
   background: linear-gradient(transparent 8%, rgb(29 16 38 / 0.75) 24% 48%, transparent 66%);
 }
 
@@ -148,6 +153,78 @@ kbd {
 .formado__texto:empty { display: none; }
 .tela--formado { gap: 2.4cqw; }
 
+
+/* ---------- listas de opções (js/menus.js) ---------- */
+.tela--menu { gap: 2.6cqw; }
+.menu { display: grid; grid-template-columns: repeat(2, 41cqw); gap: 1.7cqw 1.6cqw; }
+.menu button { display: grid; grid-template-columns: 1fr auto; gap: 0 1.2cqw; align-items: center; text-align: left; line-height: 1; }
+.menu b { padding: 0 0.8cqw 0.2cqw; font-size: 2cqw; font-weight: 400; color: var(--sol); background: var(--noite); }
+.menu small { grid-column: 1 / -1; margin-top: 0.4cqw; font-size: 1.9cqw; }
+.menu button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.menu [aria-pressed="true"] { background: var(--especial); }
+
+/* ---------- retratos e desafio do dia ---------- */
+.dupla { display: flex; gap: 3cqw; align-items: center; }
+.dupla > b { font-size: 6cqw; font-weight: 400; }
+.retrato { position: relative; width: 16cqw; padding-bottom: 0.6cqw; background: var(--ameixa); }
+.retrato canvas { width: 100%; }
+.retrato strong { display: block; overflow: hidden; font-size: min(2.8cqw, 29cqw / var(--letras)); font-weight: 400; line-height: 1.1; white-space: nowrap; }
+.retrato i { position: absolute; inset: 0 auto auto 0; padding: 0 0.8cqw 0.2cqw; font-size: 1.9cqw; font-style: normal; color: var(--noite); background: var(--j1); }
+.retrato:last-child i { inset: 0 0 auto auto; background: var(--j2); }
+.retrato i:empty { display: none; }
+.tela--desafio { gap: 2.2cqw; }
+.detalhe { font-size: 2.6cqw; line-height: 1.1; }
+.detalhe:empty { display: none; }
+.tela--fim .detalhe { margin-top: -1cqw; }
+
+/* ---------- torneio ---------- */
+.tela--inscricao { gap: 2cqw; }
+#quantos[hidden] { display: none; }
+#quantos button { width: 6cqw; padding-inline: 0; }
+#quantos [aria-pressed="true"] { background: var(--especial); }
+.nomes { display: grid; grid-template-columns: repeat(2, 30cqw); gap: 1cqw 1.6cqw; }
+.nomes input {
+  min-width: 0;
+  padding: 0.5cqw 1.4cqw 0.7cqw;
+  font: inherit;
+  font-size: 2.5cqw;
+  line-height: 1.1;
+  color: var(--sol);
+  background: var(--ameixa);
+  border: 0.25cqw solid var(--laranja);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.nomes input::placeholder { color: var(--sol); opacity: 0.6; }
+.nomes input:focus { outline: 0.35cqw solid var(--j2); }
+.nomes input:only-child { grid-column: 1 / -1; justify-self: center; width: 30cqw; }
+
+.tela--chave { gap: 2.4cqw; }
+.chave { display: flex; gap: 2.6cqw; align-items: stretch; }
+.chave__coluna { position: relative; display: flex; flex-direction: column; gap: 2.6cqw; justify-content: space-around; }
+.chave__luta { width: 16.6cqw; background: var(--ameixa); }
+.chave:not(:has(> :nth-child(4))) .chave__luta { width: 21cqw; }      /* na chave de 4 sobra lugar */
+.chave__coluna--meio .chave__luta { box-shadow: 0 0 0 0.35cqw var(--laranja); }
+.chave__luta--agora, .chave__coluna--meio .chave__luta--agora { box-shadow: 0 0 0 0.45cqw var(--j1); }
+/* As linhas que ligam uma fase à outra. */
+.chave__coluna:not(.chave__coluna--meio)::after {
+  position: absolute;
+  top: 50%;
+  width: 1.7cqw;
+  height: 0.35cqw;
+  content: '';
+  background: var(--laranja);
+}
+.chave__coluna--esquerda::after { left: calc(100% + 0.45cqw); }
+.chave__coluna--direita::after { right: calc(100% + 0.45cqw); }
+.vaga { display: grid; grid-template: "rosto nome" 1fr "rosto quem" 1fr / 5.4cqw 1fr; align-items: center; height: 5.6cqw; padding-right: 0.8cqw; line-height: 1; text-align: left; }
+.vaga + .vaga { border-top: 0.25cqw solid var(--noite); }
+.vaga canvas { grid-area: rosto; width: 5cqw; align-self: end; }
+.vaga b { grid-area: nome; align-self: end; font-size: min(2.2cqw, 24cqw / var(--letras)); font-weight: 400; white-space: nowrap; }
+.vaga small { grid-area: quem; align-self: start; font-size: 1.5cqw; color: var(--laranja); white-space: nowrap; }
+.vaga--vazia { opacity: 0.45; }
+.vaga--caiu { opacity: 0.35; }
+.vaga--passou { color: var(--especial); }
 
 /* ---------- seleção ---------- */
 .cartas { display: flex; gap: 1.4cqw; }
@@ -357,13 +434,46 @@ kbd {
 @keyframes pronto { to { background: #fff; } }
 @media (prefers-reduced-motion: reduce) { .energia.cheia i { animation: none; } }
 
+/* O amigo que pode vir ou o parceiro que espera a vez (js/amigo.js). No celular, chama com um toque. */
+.lado { position: relative; }
+.ajuda { position: absolute; top: 6.6cqw; left: 0; width: 5.6cqw; padding: 0; line-height: 0; background: var(--ameixa); border: 0.35cqw solid var(--noite); }
+.lado--j2 .ajuda { left: auto; right: 0; }
+.ajuda[hidden], .parceiro[hidden] { display: none; }
+.ajuda canvas { width: 100%; }
+.ajuda i { position: absolute; inset: 0 0 auto; height: 0.8cqw; background: var(--especial); transform-origin: left; }
+.ajuda kbd { position: absolute; top: 100%; left: 50%; translate: -50% -40%; margin: 0; padding: 0 0.5cqw 0.1cqw; font-size: 1.7cqw; line-height: 1; }
+.ajuda kbd:empty { display: none; }
+.ajuda--usada { opacity: 0.4; filter: grayscale(1); }
+.ajuda--usada kbd { display: none; }
+.lado .ajuda:not([hidden]) ~ :is(.combo, .golpe) { padding-inline: 6.8cqw; }
+.toque .ajuda { width: 7.4cqw; pointer-events: auto; }
+.toque .lado .ajuda:not([hidden]) ~ :is(.combo, .golpe) { padding-inline: 8.6cqw; }
+
+/* Contra o chefão, a vida de quem luta junto fica embaixo, menor e verde. */
+.parceiro { width: 72%; margin-top: 0.8cqw; }
+.parceiro .vida { height: 1.9cqw; }
+.parceiro .vida__atual { background: linear-gradient(var(--sol) 25%, var(--especial) 25%); }
+.parceiro .vida[data-barras="2"] { background: #3f8f3a; }
+.parceiro .vida[data-barras="1"] .vida__atual { background: linear-gradient(#d3f5b8 25%, #3f8f3a 25%); }
+.parceiro .vida::after { font-size: 1.6cqw; }
+.parceiro .lado__nome { font-size: 1.9cqw; }
+.parceiro .lado__nome b { color: var(--especial); }
+.parceiro .energia { width: 13cqw; height: 1.4cqw; }
+.vida[data-barras="4"] { background: #8f6be0; }
+.lado--j2 .vida[data-barras="4"] { background: #8f6be0; }
+.vida[data-barras="4"] .vida__atual, .lado--j2 .vida[data-barras="4"] .vida__atual { background: linear-gradient(#ffd6e4 25%, #e0508a 25%); }
+.vida[data-barras="4"]::after { content: 'x4'; }
+
 .combo { min-height: 1.1em; font-size: 3.6cqw; line-height: 1.1; color: var(--j1); }
 .golpe { font-size: 3.2cqw; line-height: 1.1; transform-origin: left; }
 .lado--j2 .golpe { transform-origin: right; }
 .treino .golpe { display: none; }      /* o painel do tutorial já diz o nome */
 .lado__nome b { font-weight: 400; color: var(--j1); }
 .lado--j2 b { color: var(--j2); }
-.tempo { width: 7cqw; font-size: 5cqw; line-height: 0.75; text-align: center; }
+.relogio { width: 7cqw; text-align: center; }
+.tempo { font-size: 5cqw; line-height: 0.75; }
+.contagem { margin: 1.1cqw -4cqw 0; font-size: 2.1cqw; line-height: 1; -webkit-text-stroke: 0.4cqw var(--noite); paint-order: stroke fill; }
+.contagem:empty { display: none; }
 /* Raio Desbugador: enquanto a tela está cheia de bugs, até o placar sai do lugar. */
 .bugado .lado--j1 { translate: 2.6cqw 3.4cqw; rotate: 3.4deg; }
 .bugado .lado--j2 { translate: -4cqw 0.6cqw; rotate: -2.2deg; }
@@ -383,7 +493,7 @@ kbd {
 /* ---------- falas: conversa antes da luta e frases do fim ---------- */
 .legenda {
   position: absolute;
-  inset: 48.5% 0 auto;              /* no fim da luta: entre os botões e os lutadores */
+  inset: 48.5% 0 auto;              /* no nocaute: em cima dos lutadores */
   z-index: 1;
   display: none;
   padding: 0 6cqw;
@@ -395,6 +505,7 @@ kbd {
   pointer-events: none;
 }
 [data-tela="luta"] .legenda:not([hidden]), [data-tela="fim"] .legenda:not([hidden]) { display: block; }
+.tela--fim .legenda { position: static; margin-top: 0.8cqw; }      /* na tela do resultado, logo abaixo dos botões */
 .legenda b { font-weight: 400; color: var(--j1); }
 .legenda--j2 b { color: var(--j2); }
 .legenda b::after { content: ':'; }
@@ -564,6 +675,7 @@ html:not(.toque) .comandos :is(th, td):nth-child(5) { display: none; }
 }
 .pausar i { width: 4.4cqw; aspect-ratio: 1; opacity: 0.88; }
 .treino .pausar { top: 1cqw; }
+.palco:has(.contagem:not(:empty)) .pausar { top: 8.4cqw; }
 
 /* Direcional e golpes ficam por cima do palco e usam a sobra dos lados. As duas imagens vêm de
    ferramentas/gerar_botoes.py, e quem as carrega é o js/toque.js. --u é a medida de tudo aqui:

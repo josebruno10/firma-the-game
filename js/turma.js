@@ -4,6 +4,7 @@
 //   luta.todos    -> quem está em cena agora
 //   luta.reservas -> quem está esperando a vez, na luta em dupla
 //   lutador.time  -> 1 ou 2
+//   lutador.visita -> só veio ajudar (amigo.js): não conta como rival de ninguém
 
 // O rival mais perto que ainda está de pé. Se todos caíram, o primeiro.
 /** @param {Lutador} lutador @returns {Lutador} */

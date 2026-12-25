@@ -81,6 +81,8 @@ const EFEITOS = {
   rasteira: () => { chiado(800, 200, 0.14, 1.1); tom(150, 60, 0.12, 0.35); },
   voadora: () => { chiado(1500, 300, 0.12, 1.1); tom(260, 70, 0.14, 0.4); },
   agarrar: () => { chiado(700, 260, 0.1, 1.2); tom(130, 210, 0.09, 0.35, 'triangle'); },
+  chamar: () => { tom(440, 1760, 0.24, 0.16, 'triangle'); tom(1760, 1320, 0.16, 0.12, 'triangle', 0.24); },
+  trocar: () => { tom(392, 784, 0.12, 0.16, 'square'); tom(784, 1175, 0.14, 0.14, 'square', 0.1); chiado(900, 3200, 0.2, 0.6); },
   provocar: () => { tom(620, 930, 0.12, 0.14, 'triangle'); tom(930, 700, 0.18, 0.14, 'triangle', 0.14); },
   atacar: () => { chiado(1600, 400, 0.1, 1); tom(240, 80, 0.12, 0.35); },
   forte: () => { chiado(900, 150, 0.22, 1.4); tom(170, 45, 0.25, 0.5); },
@@ -136,7 +138,7 @@ function tocar(nome, nota) {
 /* ==================== vozes ==================== */
 
 /** @type {Record<string, { fala: string, audio: HTMLAudioElement } | null>} */
-const falando = { j1: null, j2: null, pc: null };
+const falando = { j1: null, j2: null, pc: null, amigo: null };
 /** @type {Map<string, HTMLAudioElement>} */
 const gravacoes = new Map();
 

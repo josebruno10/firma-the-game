@@ -80,7 +80,7 @@ function moverCaixas() {
     if (caixa.dono.flex === 0) caixa.vida = Math.min(caixa.vida, 20);      // o flex ou a luta acabou
     if (caixa.espera > 0) caixa.espera--;
     caixa.amassa *= 0.86;
-    caixa.vy += CAIXA.peso;
+    caixa.vy += CAIXA.peso * mundo.gravidade / GRAVIDADE;
     caixa.x += caixa.vx;
     caixa.y += caixa.vy;
     if (caixa.y > CHAO - meia) {

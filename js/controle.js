@@ -4,12 +4,12 @@
 // O número é a posição do botão no padrão dos navegadores (o do Xbox).
 const BOTOES = {
   0: 'chute', 1: 'forte', 2: 'soco', 3: 'atacar',
-  4: 'agarrar', 5: 'defender', 6: 'esquivar', 7: 'especial', 8: 'provocar', 9: 'pausar',
+  4: 'agarrar', 5: 'defender', 6: 'esquivar', 7: 'especial', 8: 'provocar', 9: 'pausar', 10: 'chamar', 11: 'chamar',
   12: 'cima', 13: 'baixo', 14: 'esquerda', 15: 'direita'
 };
 const NOMES_DOS_BOTOES = {
-  xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Back', 'Start'],
-  playstation: ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Share', 'Options']
+  xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Back', 'Start', 'LS', 'RS'],
+  playstation: ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Share', 'Options', 'L3', 'R3']
 };
 const FOLGA = 0.45;                 // quanto inclinar o analógico para valer
 const SEGURADOS = ['esquerda', 'direita', 'abaixar', 'defender'];
@@ -135,7 +135,7 @@ function apertouNoControle(quem, botao) {
 // Anda pelos botões da tela atual; com confirma, aperta o que está marcado.
 function moverFoco(comando, confirma = false) {
   /** @type {NodeListOf<HTMLButtonElement>} */
-  const lista = palco.querySelectorAll(`.tela--${telaAtual()} button:not([hidden])`);
+  const lista = palco.querySelectorAll(`.tela--${telaAtual()} :is(button:not([hidden]), input)`);
   const botoes = [...lista].filter((botao) => botao.offsetWidth > 0);     // alguns só aparecem no celular
   if (botoes.length === 0) return;
   const atual = botoes.findIndex((botao) => botao === document.activeElement);

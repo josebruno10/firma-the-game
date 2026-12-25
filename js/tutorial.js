@@ -2,13 +2,20 @@
 // Na primeira vez vêm os comandos básicos e depois os golpes de quem ela escolheu. Nas outras, só os golpes.
 // Cada passo diz o que apertar e termina quando a pessoa consegue fazer.
 
-MODOS.tutorial = { escolheUm: true, titulo: () => 'Com quem quer treinar?', escolheu: () => comecarTutorial() };
+MODOS.tutorial = {
+  escolheUm: true,
+  titulo: () => 'Com quem quer treinar?',
+  escolheu: () => comecarTutorial(),
+  voltar: () => irAoInicio(),
+  regras: () => [],
+  amigo: () => false                  // só aparece no passo dele
+};
 
 /** Onde a pessoa está jogando: teclas do J1, teclas do J2, controle ou tela. @type {'j1' | 'j2' | 'controle' | 'toque'} */
 let aparelho = 'j1';
 
 const NOMES_DAS_TECLAS = {
-  Space: 'Espaço', Semicolon: 'Ç', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓'
+  Space: 'Espaço', Semicolon: 'Ç', Comma: ',', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓'
 };
 const SETAS_DO_CONTROLE = { esquerda: '◄', direita: '►', pular: '▲', abaixar: '▼' };
 
@@ -81,6 +88,7 @@ const BASICO = [
   { titulo: 'Escapar do agarrão', texto: 'Agora é o boneco que agarra. Quando ele pegar você, aperte agarrar também.', usa: ['agarrar'], boneco: bonecoAtaca('agarrar', 108), feito: (t) => t.ultimo?.escapou },
   { titulo: 'Combo', texto: 'Quando um golpe acerta, emende outro na hora. Faça 3 seguidos, misturando à vontade.', usa: ['soco', 'chute', 'atacar'], feito: () => luta.j2.apanhou >= 3 },
   { titulo: 'Provocar', texto: 'De longe, faça a pose. Se ninguém interromper, a barra do especial enche um pouco.', usa: ['provocar'], feito: acertou('provocar') },
+  { titulo: 'Chamar o amigo', texto: 'O rosto embaixo da sua vida é de quem pode ajudar. Ele cai do lado do outro, bate e vai embora. Só uma vez por luta.', usa: ['chamar'], amigo: true, feito: (t) => t.ultimo?.atacante.visita },
   { titulo: 'Barra do especial', texto: 'É a verde, embaixo da vida. Enche quando você bate, apanha ou defende. Bata até encher.', usa: ['soco', 'chute'], enche: true, feito: () => luta.j1.especialPronto }
 ];
 
@@ -198,12 +206,8 @@ const passosDe = (ficha) => (TREINOS[ficha.pasta] ?? TREINO_COMUM).passos.map((p
 
 // O que a pessoa já fez fica guardado no navegador: 'basico' e a pasta de cada lutador.
 /** @returns {string[]} */
-function treinados() {
-  try { return JSON.parse(localStorage.getItem('firma-treino') ?? '[]'); } catch { return []; }
-}
-function guardarTreino(nome) {
-  try { localStorage.setItem('firma-treino', JSON.stringify([...new Set([...treinados(), nome])])); } catch { /* sem memória no navegador */ }
-}
+const treinados = () => lerGuardado('firma-treino', []);
+const guardarTreino = (nome) => guardar('firma-treino', [...new Set([...treinados(), nome])]);
 
 function escolherTreino() {
   entrarNoModo('tutorial');         // contra o computador, todas as teclas e qualquer controle movem o J1
@@ -221,7 +225,7 @@ function comecarTutorial(basico = !treinados().includes('basico')) {
   cenario = CENARIOS[0];
   comecarLuta();
   acabarConversa();
-  luta.computador = null;
+  luta.computadores = [];
   luta.fase = 'lutando';
   luta.passos = 200;                  // sem a contagem do começo
   luta.treino = { passos: [...(basico ? BASICO : []), ...passosDe(luta.j1.ficha)], indice: 0, ultimo: null, pronto: 0 };
@@ -241,6 +245,10 @@ function guiarTreino() {
     lutador.vida = Math.min(lutador.vidaCheia, Math.max(lutador.vidaCheia * 0.6, lutador.vida + (lutador.apanhou === 0 ? 2 : 0)));
   }
   j2.energia = 0;
+  if (passo.amigo && luta.todos.length === 2 && luta.amigos[1]?.usado !== false) {      // se ele errar, dá para chamar de novo
+    sortearAmigo(1);
+    mostrarAjuda(j1);
+  }
   if (passo.enche) {
     if (treino.ultimo?.atacante === j1) j1.ganharEnergia(12);      // mais depressa que na luta
   } else if (!j1.atacando) j1.energia = passo.energia ? ENERGIA_CHEIA : 0;
@@ -277,6 +285,8 @@ function irParaPasso(indice) {
   if (passos[indice - 1] === BASICO[BASICO.length - 1]) guardarTreino('basico');
   if (indice >= passos.length) { formar(); return; }
   luta.treino = { passos, indice, ultimo: null, pronto: 0 };
+  luta.amigos[1] = null;
+  mostrarAjuda(luta.j1);
   mostrarPasso();
 }
 
@@ -306,7 +316,7 @@ function nomeDoComando(comando) {
   if (aparelho === 'controle') {
     return SETAS_DO_CONTROLE[comando] ?? nomeDoBotao(Object.keys(BOTOES).find((i) => BOTOES[i] === comando));
   }
-  if (aparelho === 'toque') return SETAS_DO_CONTROLE[comando] ?? NOMES_DO_TOQUE[comando];
+  if (aparelho === 'toque') return SETAS_DO_CONTROLE[comando] ?? NOMES_DO_TOQUE[comando] ?? 'Rosto';
   const codigo = Object.keys(TECLAS).find((c) => TECLAS[c][0] === aparelho && TECLAS[c][1] === comando);
   return NOMES_DAS_TECLAS[codigo] ?? codigo.replace('Key', '');
 }

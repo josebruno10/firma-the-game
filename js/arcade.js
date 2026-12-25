@@ -5,14 +5,18 @@
 MODOS.arcade = {
   escolheUm: true,
   escolheu: comecarSubida,
+  voltar: () => abrirMenu('modos'),
+  regras: () => [],
   nivel: () => DIFICULDADES[degrauDeAgora().nivel],
   abertura: () => (degrauDeAgora().chefe ? 'Chefão!' : 'Preparar'),
+  amigo: (time) => time === 1 || !degrauDeAgora().chefe,       // o chefão luta sozinho
   comecou() { if (degrauDeAgora().chefe) luta.j2.trocarDeModo(); },
   acabou: contarNoArcade,
   seguir: continuarArcade,
   botoes: [],
   sair: 'Sair da luta',
-  aoSair: abrirEscada
+  aoSair: abrirEscada,
+  deNovo: abrirArcade
 };
 
 // Vale o primeiro que não for a própria pessoa: quem joga com o Professor enfrenta o Zé de espada acesa.
@@ -23,7 +27,7 @@ const CHEFOES = [{ pasta: 'professor', lugar: 'sala' }, { pasta: 'ze', lugar: 'l
 /** A subida de agora. Fica guardada se a pessoa voltar ao início. @type {{ quem: number, etapa: number, derrotas: number, passos: number, degraus: Degrau[] } | null} */
 let subida = null;
 
-/** Quem aparece na tela final. @type {{ quem: number, desde: number } | null} */
+/** Quem aparece na tela final. @type {{ quem: number, skin: number, desde: number } | null} */
 let campeao = null;
 
 /** @template T @param {T[]} lista @returns {T[]} */
@@ -69,7 +73,8 @@ function abrirEscada() {
   calar();
   const { degraus, etapa, derrotas } = subida;
   $('escada').replaceChildren(...degraus.map(criarDegrau));
-  const { indice, lugar, nivel, chefe } = degraus[etapa];
+  const { indice, skin, lugar, nivel, chefe } = degraus[etapa];
+  carregarSkin(PERSONAGENS[indice], skin);
   cenario = CENARIOS[lugar];        // o lugar já aparece atrás
   $('arcade-titulo').textContent = chefe ? 'Última luta: o chefão' : `Luta ${etapa + 1} de ${degraus.length}`;
   $('arcade-texto').textContent = `${PERSONAGENS[indice].nome} · ${CENARIOS[lugar].nome} · ${DIFICULDADES[nivel].nome}${derrotas ? ` · Derrotas: ${derrotas}` : ''}`;
@@ -85,21 +90,7 @@ function criarDegrau({ indice, skin, chefe }, i) {
   const carta = document.createElement('div');
   carta.className = `degrau degrau--${estado}${chefe ? ' degrau--chefe' : ''}`;
   carta.innerHTML = `<canvas width="96" height="96"></canvas><strong style="--letras:${ficha.nome.length}">${estado === 'depois' ? '?' : ficha.nome}</strong>`;
-  const retratar = () => {
-    const c = carta.querySelector('canvas').getContext('2d');
-    const [largura, altura] = ficha.quadro;
-    const imagem = imagemDa(ficha, 'parado', skin);
-    c.imageSmoothingEnabled = false;
-    c.clearRect(0, 0, 96, 96);
-    c.save();
-    c.translate(46, 158);
-    c.scale(ficha.olhaPara * ficha.escala * 0.8, ficha.escala * 0.8);
-    if (estado === 'depois') c.drawImage(silhueta(imagem, 0, largura, altura, '#0d0716'), -ficha.centroX, -ficha.peY);
-    else c.drawImage(imagem, 0, 0, largura, altura, -ficha.centroX, -ficha.peY, largura, altura);
-    c.restore();
-  };
-  retratar();
-  carregarSkin(comum, skin).then(retratar);
+  desenharRetrato(carta.querySelector('canvas'), ficha, skin, estado === 'depois');
   return carta;
 }
 
@@ -135,12 +126,10 @@ const minutos = (segundos) => `${Math.floor(segundos / 60)}:${String(segundos % 
 
 // O melhor tempo de cada larper fica guardado no navegador. Devolve o que havia antes.
 function guardarRecorde(pasta, segundos) {
-  try {
-    const recordes = JSON.parse(localStorage.getItem('firma-arcade') ?? '{}');
-    const antes = recordes[pasta];
-    if (!(antes <= segundos)) localStorage.setItem('firma-arcade', JSON.stringify({ ...recordes, [pasta]: segundos }));
-    return antes;
-  } catch { return undefined; }     // sem memória no navegador
+  const recordes = lerGuardado('firma-arcade', {});
+  const antes = recordes[pasta];
+  if (!(antes <= segundos)) guardar('firma-arcade', { ...recordes, [pasta]: segundos });
+  return antes;
 }
 
 function abrirFinal() {
@@ -148,13 +137,20 @@ function abrirFinal() {
   const { nome, pasta } = PERSONAGENS[quem];
   const segundos = Math.round(passos / 60);
   const antes = guardarRecorde(pasta, segundos);
-  luta = subida = null;
+  subida = null;
+  mostrarCampeao(quem, roupas.j1[quem], `${nome} zerou a Firma!`, `Tempo: ${minutos(segundos)} · Derrotas: ${derrotas}${
+    antes === undefined ? '' : antes <= segundos ? ` · Recorde: ${minutos(antes)}` : ` · Novo recorde! Antes era ${minutos(antes)}`}`);
+}
+
+// A festa do fim do arcade, que também serve para o torneio.
+/** @param {number} quem posição em PERSONAGENS */
+function mostrarCampeao(quem, skin, titulo, texto) {
+  luta = null;
   calar();
-  campeao = { quem, desde: performance.now() };
+  campeao = { quem, skin, desde: performance.now() };
   cenario = CENARIOS[0];
-  $('campeao-titulo').textContent = `${nome} zerou a Firma!`;
-  $('campeao-texto').textContent = `Tempo: ${minutos(segundos)} · Derrotas: ${derrotas}${
-    antes === undefined ? '' : antes <= segundos ? ` · Recorde: ${minutos(antes)}` : ` · Novo recorde! Antes era ${minutos(antes)}`}`;
+  $('campeao-titulo').textContent = titulo;
+  $('campeao-texto').textContent = texto;
   tocar('lutem');
   mostrarTela('campeao');
   $('campeao-de-novo').focus();
@@ -165,7 +161,7 @@ const CONFETE = ['#ffc13b', '#5fdcd3', '#9be36a', '#e03a5a', '#8f6be0', '#fff0bd
 // A turma inteira reunida na frente do IF, com quem venceu no meio, de coroa.
 function desenharFinal(agora) {
   desenharCenario(ctx, cenario, 0, agora, true);
-  const { quem, desde } = campeao;
+  const { quem, skin, desde } = campeao;
   const outros = PERSONAGENS.map((_, i) => i).filter((i) => i !== quem);
   outros.splice(Math.ceil(outros.length / 2), 0, quem);
   const espaco = Math.min(124, (LARGURA - 110) / (outros.length - 1));
@@ -185,7 +181,7 @@ function desenharFinal(agora) {
     ctx.save();
     ctx.translate(Math.round(lugarDe(i)), CHAO - Math.round(pulo));
     ctx.scale(lado * ficha.olhaPara * ficha.escala, ficha.escala);
-    ctx.drawImage(imagemDa(ficha, acao, i === meio ? roupas.j1[quem] : undefined), (Math.floor(agora / (ritmo * PASSO)) + i * 3) % quadros * largura, 0, largura, altura, -ficha.centroX, -ficha.peY, largura, altura);
+    ctx.drawImage(imagemDa(ficha, acao, i === meio ? skin : undefined), (Math.floor(agora / (ritmo * PASSO)) + i * 3) % quadros * largura, 0, largura, altura, -ficha.centroX, -ficha.peY, largura, altura);
     ctx.restore();
     if (i === meio) desenharCoroa(lugarDe(i), CHAO - 216 - pulo);
   }

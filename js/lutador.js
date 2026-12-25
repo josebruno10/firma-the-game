@@ -35,7 +35,7 @@ const REDUCAO_COMBO = [1, 0.8, 0.65, 0.5, 0.4];   // cada golpe seguido tira men
 const ATAQUES = ['especial', 'agarrar', 'forte', 'atacar', 'chute', 'soco'];
 
 // Tamanho do mundo: muda com o cenário, porque a câmera anda para os lados.
-const mundo = { sobra: 0 };
+const mundo = { sobra: 0, gravidade: GRAVIDADE, impulso: 1 };      // as duas últimas mudam na gravidade de lua (regras.js)
 const limitarX = (x) => Math.max(MARGEM - mundo.sobra, Math.min(LARGURA - MARGEM + mundo.sobra, x));
 
 const COLADO = 50;            // distância de quem aparece nas costas do outro
@@ -89,11 +89,15 @@ class Lutador {
 
     // De que time é, quem controla e onde aparece. Os modos com mais gente mudam isto (turma.js).
     this.time = lado > 0 ? 1 : 2;
-    /** @type {'j1' | 'j2' | 'pc'} */
+    /** @type {'j1' | 'j2' | 'pc' | 'amigo'} */
     this.quem = lado > 0 ? 'j1' : 'j2';
     this.lugar = this.time;                      // número das barras dele no placar
     this.cor = lado > 0 ? '#ffc13b' : '#5fdcd3'; // da setinha em cima da cabeça
-    this.visita = false;                         // só passou para ajudar: ninguém acerta
+    this.visita = false;                         // só passou para ajudar: ninguém acerta (amigo.js)
+    /** @type {'' | 'chegando' | 'batendo' | 'saindo'} */
+    this.cena = '';
+    this.caido = 0;                              // há quantos passos está no chão, sem vida (dupla.js)
+    this.teto = 0;                               // até onde a vida volta enquanto descansa
 
     /** @type {Partial<Talento>} */
     const talento = TALENTOS[ficha.talento] ?? {};
@@ -186,7 +190,7 @@ class Lutador {
     // linha valem enquanto a tecla está segurada; os outros são apertos.
     this.comandos = {
       esquerda: false, direita: false, abaixar: false, defender: false,
-      pular: 0, soco: 0, chute: 0, atacar: 0, forte: 0, especial: 0, esquivar: 0, agarrar: 0, provocar: 0
+      pular: 0, soco: 0, chute: 0, atacar: 0, forte: 0, especial: 0, esquivar: 0, agarrar: 0, provocar: 0, chamar: 0
     };
 
     /** @type {NomeAcao} */
@@ -230,7 +234,7 @@ class Lutador {
 
   // Protegido, caído, respondendo ou no começo do especial: nada acerta.
   get intocavel() {
-    return this.protecao > 0 || this.derrubado || this.voltando ||
+    return this.protecao > 0 || this.derrubado || this.voltando || this.cena === 'chegando' ||
       (this.resposta !== '' && LEVES.includes(this.acao) && this.quadro <= this.golpe.quadroAcerto) ||
       (this.acao === 'especial' && this.quadro <= this.golpe.quadroAcerto + ((this.golpe.vezes ?? 1) - 1) * (this.golpe.aCada ?? 1));
   }
@@ -293,7 +297,7 @@ class Lutador {
         this.mudarAcao('provocar');
       } else if (c.pular > 0 && this.noChao && !defendendo) {
         c.pular = 0;
-        this.vy = -this.pulo;
+        this.vy = -this.pulo * mundo.impulso;
       }
     } else if (this.acao === 'esquivar') {
       if (--this.esquivando <= 0) {
@@ -313,7 +317,7 @@ class Lutador {
       if (this.golpe?.corta) this.cortar(adversario);
       if (this.espreitando && adversario.acao !== 'esquivar') this.seguirDePerto(adversario);
     }
-    for (const nome of ['pular', 'soco', 'chute', 'atacar', 'forte', 'especial', 'esquivar', 'agarrar', 'provocar']) {
+    for (const nome of ['pular', 'soco', 'chute', 'atacar', 'forte', 'especial', 'esquivar', 'agarrar', 'provocar', 'chamar']) {
       if (c[nome] > 0) c[nome]--;
     }
 
@@ -431,6 +435,17 @@ class Lutador {
     this.vx = this.vy = 0;
   }
 
+  // Saiu da luta em dupla: larga tudo o que estava fazendo e vai recuperar um pouco de vida.
+  descansar() {
+    this.limpar();
+    for (const nome of ['descanso', 'descansoEsquiva', 'esquivando', 'travado', 'protecao', 'contra', 'flex', 'maximo', 'constrangido', 'carregando', 'apanhou', 'leves', 'caido']) this[nome] = 0;
+    this.florido = this.lento = this.podeEmendar = this.voltando = false;
+    this.segurando = null;
+    this.y = CHAO;
+    this.teto = Math.min(this.vidaCheia, this.vida + DESCANSO_MAXIMO);
+    this.mudarAcao('parado', true);
+  }
+
   // Ctrl + Z: em vez de perder a barra, volta pelo caminho que fez e recupera um pouco de vida.
   desfazer() {
     this.vida += Math.round(this.vidaCheia * this.desfaz);
@@ -531,7 +546,7 @@ class Lutador {
       if (this.despenca) this.deitar(this.sentido, this.enfumacado ? 20 : 9);
       else if (this.golpe?.aereo && this.quadro < 3) { this.quadro = 3; this.contador = 0; }      // tocou o chão
     } else {
-      this.vy += this.golpe?.salto ? this.peso : GRAVIDADE;
+      this.vy += this.golpe?.salto ? this.peso : mundo.gravidade;
     }
   }
 
@@ -661,7 +676,8 @@ class Lutador {
     const firmeza = defendendo ? this.defesa : 1;
     // Um golpe não passa de uma barra para a outra: ele para no fim dela.
     const nestaBarra = this.vida - (this.barras - 1) * this.vidaPorBarra;
-    const dano = Math.min(nestaBarra, Math.max(1, Math.round(golpe.dano * reducao * firmeza * forca)));
+    const vale = !valeRegra('especial') || tipo === 'especial' || golpe.centraliza;
+    const dano = !vale ? 0 : Math.min(nestaBarra, Math.max(1, Math.round(golpe.dano * reducao * firmeza * forca)));
     this.vida -= dano;
     this.perdeuBarra = dano === nestaBarra && this.vivo;
     if (this.perdeuBarra && this.desfaz > 0) {

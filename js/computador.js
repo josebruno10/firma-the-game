@@ -13,10 +13,10 @@
 //   escapa   -> chance de escapar quando é agarrado
 /** @type {Dificuldade[]} */
 const DIFICULDADES = [
-  { nome: 'Fácil', dica: 'Distraído, quase não defende', reacao: 15, hesita: 0.12, agressao: 0.5, reflexo: 0.28, combo: 0.2, especial: 0.3, quebra: 0.15, previne: 0, aprende: 0, escapa: 0.1 },
-  { nome: 'Normal', dica: 'Ataca e defende na medida', reacao: 11, hesita: 0, agressao: 0.6, reflexo: 0.5, combo: 0.4, especial: 0.45, quebra: 0.4, previne: 0.1, aprende: 0.25, escapa: 0.25 },
-  { nome: 'Difícil', dica: 'Defende bem e emenda combos', reacao: 9, hesita: 0, agressao: 0.66, reflexo: 0.6, combo: 0.55, especial: 0.55, quebra: 0.55, previne: 0.25, aprende: 0.3, escapa: 0.45 },
-  { nome: 'Insano', dica: 'Reage a quase tudo', reacao: 7, hesita: 0, agressao: 0.74, reflexo: 0.7, combo: 0.75, especial: 0.7, quebra: 0.65, previne: 0.45, aprende: 0.35, escapa: 0.65 }
+  { nome: 'Fácil', dica: 'Distraído, quase não defende', reacao: 15, hesita: 0.12, agressao: 0.5, reflexo: 0.28, combo: 0.2, especial: 0.3, quebra: 0.15, previne: 0, aprende: 0, escapa: 0.1, ajuda: 0.008 },
+  { nome: 'Normal', dica: 'Ataca e defende na medida', reacao: 11, hesita: 0, agressao: 0.6, reflexo: 0.5, combo: 0.4, especial: 0.45, quebra: 0.4, previne: 0.1, aprende: 0.25, escapa: 0.25, ajuda: 0.014 },
+  { nome: 'Difícil', dica: 'Defende bem e emenda combos', reacao: 9, hesita: 0, agressao: 0.66, reflexo: 0.6, combo: 0.55, especial: 0.55, quebra: 0.55, previne: 0.25, aprende: 0.3, escapa: 0.45, ajuda: 0.02 },
+  { nome: 'Insano', dica: 'Reage a quase tudo', reacao: 7, hesita: 0, agressao: 0.74, reflexo: 0.7, combo: 0.75, especial: 0.7, quebra: 0.65, previne: 0.45, aprende: 0.35, escapa: 0.65, ajuda: 0.025 }
 ];
 
 let dificuldade = 1;                // posição em DIFICULDADES
@@ -48,6 +48,7 @@ class Computador {
   /** @param {Lutador} adversario */
   pensar(adversario) {
     if (luta.agarrao) { this.noAgarrao(); return; }
+    if (!adversario.vivo) { this.parar(); return; }      // na dupla, espera o próximo entrar
     this.emendar();
     this.esperteza = adversario.seguidos >= 4 ? this.nivel.aprende : 0;      // já sabe o que vem
     this.responder();
@@ -67,7 +68,9 @@ class Computador {
     const { golpes } = eu.ficha;
     const deLonge = golpes.atacar.voa || golpes.atacar.alcance === 0;      // o golpe próprio não serve de medida para chegar perto
     const distancia = Math.abs(adversario.x - eu.x);
-    const vemGolpe = adversario.atacando && distancia < (adversario.golpe.salto?.longe ?? alcanceDe(adversario, adversario.golpe) + 20);
+    const ameaca = visitaBatendo(eu) ?? adversario;                         // o amigo do outro também bate
+    const ateEla = Math.abs(ameaca.x - eu.x);
+    const vemGolpe = ameaca.atacando && ateEla < (ameaca.golpe.salto?.longe ?? alcanceDe(ameaca, ameaca.golpe) + 20);
     const vemGente = adversario.livre && distancia < alcanceDe(adversario, adversario.ficha.golpes.chute) + 40 &&
       (this.esperteza > 0 || adversario.vx * (eu.x - adversario.x) > 0);
     const vemOnda = luta.ondas.find((o) => o.dono !== eu && !o.pegou && (eu.x - o.x) * o.lado > 0 && Math.abs(eu.x - o.x) < o.passo * 28 + MEIO_CORPO);
@@ -80,14 +83,14 @@ class Computador {
     if (chance(nivel.hesita)) {
       // distraído: fica parado desta vez
     } else if (vemGolpe && chance(nivel.reflexo + this.esperteza)) {
-      if (adversario.golpe.pegaEsquiva || adversario.golpe.pega) {
-        this.marcarFuga('pular', adversario, distancia);      // do sono só se escapa pulando, e do agarrão também dá
+      if (ameaca.golpe.pegaEsquiva || ameaca.golpe.pega) {
+        this.marcarFuga('pular', ameaca, ateEla);      // do sono só se escapa pulando, e do agarrão também dá
       // O golpe forte quebra a defesa, então dele é melhor escapar.
-      } else if (adversario.acao === 'forte' || adversario.golpe.certeiro || chance(0.3)) {
+      } else if (ameaca.acao === 'forte' || ameaca.golpe.certeiro || chance(0.3)) {
         direcao = -1;
-        if (adversario.golpe.certeiro || chance(0.7)) this.marcarFuga('esquivar', adversario, distancia);
+        if (ameaca.golpe.certeiro || chance(0.7)) this.marcarFuga('esquivar', ameaca, ateEla);
         else c.pular = MEMORIA_TECLA;
-      } else if (adversario.golpe.base <= 96 && chance(0.4)) {
+      } else if (ameaca.golpe.base <= 96 && chance(0.4)) {
         c.abaixar = true;             // o soco, a flecha e o fogo passam por cima
       } else {
         c.defender = true;
@@ -102,6 +105,8 @@ class Computador {
     } else if (vemGente && chance(nivel.previne + this.esperteza)) {
       if (chance(0.6)) c.defender = true;
       else c.chute = MEMORIA_TECLA;
+    } else if (this.querAjuda(adversario, distancia)) {
+      c.chamar = 2;
     } else if (golpes.atacar.versoes?.[0].liga && this.usarCss(distancia)) {
       c.atacar = MEMORIA_TECLA;
     } else if (eu.especialPronto && distancia < alcanceDe(eu, golpes.especial) - 25 && chance(nivel.especial)) {
@@ -112,7 +117,7 @@ class Computador {
       c.forte = MEMORIA_TECLA;
     } else if (distancia > alcanceDe(eu, deLonge ? golpes.chute : golpes.atacar) - 25) {
       direcao = chance(0.88) ? 1 : 0;
-      const salto = eu.velocidade * eu.pulo * 2 / GRAVIDADE;           // até onde um pulo leva
+      const salto = alcanceDoPulo(eu);
       if (distancia > salto * 0.8 && distancia < salto * 1.25 && chance(0.03 + nivel.agressao * 0.06)) {      // chega pelo ar
         direcao = 1;
         c.pular = MEMORIA_TECLA;
@@ -142,6 +147,21 @@ class Computador {
     const paraDireita = adversario.x > eu.x ? direcao : -direcao;
     c.direita = paraDireita > 0;
     c.esquerda = paraDireita < 0;
+  }
+
+  parar() {
+    const { comandos } = this.lutador;
+    for (const nome of SEGURADOS) comandos[nome] = false;
+    this.fugirEm = -1;
+  }
+
+  // Chama o amigo quando o outro está ao alcance. Na dupla, troca quando está pior do que quem descansa.
+  /** @param {Lutador} adversario */
+  querAjuda(adversario, distancia) {
+    const eu = this.lutador;
+    const parceiro = reservaDe(eu);
+    if (parceiro) return podeTrocar(eu) && distancia > 190 && eu.parteDaVida < 0.45 && parceiro.parteDaVida > eu.parteDaVida + 0.15 && acaso() < this.nivel.ajuda * 12;
+    return podeChamar(eu) && distancia < 380 && !adversario.intocavel && acaso() < this.nivel.ajuda;
   }
 
   // Agarrado, decide uma vez se escapa. Agarrando, às vezes joga para trás.

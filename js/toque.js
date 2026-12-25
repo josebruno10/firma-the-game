@@ -8,7 +8,7 @@ const NOMES_DO_TOQUE = {
   soco: 'Soco', chute: 'Chute', atacar: 'Próprio', forte: 'Forte',
   especial: 'Especial', defender: 'Defender', esquivar: 'Esquivar',
   agarrar: 'Agarrar', provocar: 'Provocar'
-};
+};      // o amigo é chamado tocando no rosto dele, embaixo da vida
 
 // O golpe próprio tem um desenho para cada lutador (o "icone" da ficha). A ordem é a de PROPRIOS, em
 // ferramentas/gerar_botoes.py, e o primeiro deles é o 12º botão da imagem.
@@ -132,6 +132,14 @@ palco.addEventListener('pointerup', ({ pointerType, target }) => {
 });
 
 $('pausar').addEventListener('click', pausar);
+// O rosto do amigo, ou do parceiro na dupla, também é um botão: o do lado de quem está na tela.
+for (const time of [1, 2]) {
+  $(`ajuda${time}`).addEventListener('pointerdown', () => {
+    const dono = luta?.todos.find((lutador) => lutador.lugar === time && !lutador.visita);
+    if (dono && telaAtual() === 'luta' && !controladoPeloPC(dono)) apertouNoControle(dono.quem, 'chamar');
+  });
+  $(`ajuda${time}`).addEventListener('click', tirarFoco);
+}
 for (const botao of palco.querySelectorAll('.voltar')) botao.addEventListener('click', voltar);
 $('trocar-skin').addEventListener('click', () => trocarSkin(quemToca()));
 $('escolher').addEventListener('click', () => confirmar(quemToca()));
@@ -148,7 +156,7 @@ async function deitarTela() {
 }
 $('virar').hidden = !document.fullscreenEnabled;
 $('virar').addEventListener('click', deitarTela);
-for (const id of ['um-jogador', 'arcade', 'dois-jogadores', 'tutorial']) {
+for (const id of ['um-jogador', 'modos', 'dois-jogadores', 'tutorial']) {
   $(id).addEventListener('click', () => { if (noToque()) deitarTela(); });
 }
 

@@ -16,6 +16,7 @@ Abra o `index.html` no navegador ou use o Live Server.
 | Esquivar | Y | P | LT |
 | Agarrar | V | J | LB |
 | Provocar | B | U | Back |
+| Chamar o amigo (em dupla, trocar) | C | , | apertar o analógico |
 | Pausar | Esc | Esc | Start |
 
 Nos menus: direções para escolher, Espaço, Enter ou A para confirmar, Esc ou B para voltar.
@@ -37,6 +38,9 @@ Na primeira vez vêm os comandos básicos. Depois, só os golpes e o segundo mod
   ganha dele, e quem erra fica parado. Quem foi agarrado escapa se apertar agarrar logo em seguida.
   Segurando para trás, quem agarrou joga o outro para as costas.
 - Provocar: a pose dura quase um segundo. Se ninguém interromper, a barra verde enche um pouco.
+- Amigo: uma vez por luta. O rosto embaixo da vida mostra quem pode vir. Ele cai perto do outro, dá o
+  golpe forte dele e vai embora. Ninguém acerta o amigo, mas dá para fugir dele. No celular, é só
+  tocar no rosto.
 - A barra verde enche ao bater, apanhar e defender. Cheia, libera o especial.
 - Combo: quando um golpe acerta, dá para emendar o próximo sem esperar. A ordem é até
   3 entre soco, chute e golpe próprio, depois o forte, depois o especial. Cada golpe
@@ -54,11 +58,31 @@ Na primeira vez vêm os comandos básicos. Depois, só os golpes e o segundo mod
 - Contra o computador há quatro dificuldades: Fácil, Normal, Difícil e Insano. A vida e o
   dano são iguais em todas, muda só o jeito de lutar. No fim da luta dá para trocar.
   Do Normal para cima, o computador percebe quem só repete o mesmo golpe.
-- Arcade: oito lutas, uma contra cada um dos outros, em ordem e lugares sorteados. A última é
+
+## Modos
+
+Ficam no botão **Modos**, na tela inicial.
+
+- **Arcade**: oito lutas, uma contra cada um dos outros, em ordem e lugares sorteados. A última é
   contra o chefão: o Professor, na sala de aula e já na Forma Suprema. Quem joga com ele
-  enfrenta o Zé de espada acesa. Começa no
-  Fácil e termina no Insano. Quem perde tenta a mesma luta de novo. No fim aparecem o tempo
-  de luta e as derrotas, e o melhor tempo com cada lutador fica guardado no navegador.
+  enfrenta o Zé de espada acesa. Começa no Fácil e termina no Insano. Quem perde tenta a mesma luta
+  de novo. No fim aparecem o tempo de luta e as derrotas.
+- **Sobrevivência**: uma vida só e uma fila de larpers, cada um com uma barra. A vida que sobrou vai
+  para a luta seguinte, com um pouco de volta a cada vitória. A cada dois, o computador sobe um nível.
+- **Desafio do dia**: a data decide o lutador, o adversário, o lugar, a regra e até a sorte do
+  computador, então é igual para todo mundo. Ganha quem vencer mais rápido, e um botão manda o tempo
+  no grupo.
+- **Torneio**: de 1 a 8 pessoas no mesmo aparelho, com nome (opcional) e chave de 4 ou 8. As vagas que
+  sobram ficam com o computador. Fechar a página no meio não acaba com ele. No celular sem controle
+  só dá para uma pessoa.
+- **Luta em dupla**: cada lado leva dois larpers, com uma barra de vida cada, e troca no meio da luta com
+  o comando do amigo. Quem descansa recupera um pouco. Quando um cai, o outro entra.
+- **Dois contra o chefão**: duas pessoas, ou uma com o computador de parceiro, contra o Professor na Forma
+  Suprema, com três barras. Se ele for escolhido, o chefão é o Zé de espada acesa.
+- **Modos malucos**: gravidade de lua, dobro de velocidade, só especial, um golpe e acabou. Dá para
+  ligar vários juntos.
+
+Os recordes ficam guardados no navegador de cada um.
 
 ## Instalar no celular ou no computador
 
@@ -97,9 +121,19 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `js/janelas.js` | janelas de terminal que abrem em cima de um lutador |
 | `js/caixas.js` | quadrados, formas, div centralizada e setas do Vitor |
 | `js/professor.js` | ondas, raio, tela com bugs, Forma Suprema e corações do Professor |
+| `js/amigo.js` | o amigo que ajuda: quem vem, como chega e como sai, e o rosto no placar |
 | `js/agarrao.js` | agarrão: quem pega, como escapa e para onde joga |
 | `js/modos.js` | lista dos modos de jogo e o que cada um pode mudar |
+| `js/menus.js` | telas que são uma lista de opções: Modos e Modos malucos |
+| `js/regras.js` | as regras malucas e o que cada uma muda |
 | `js/arcade.js` | modo arcade: ordem das lutas, chefão, recorde e tela final |
+| `js/sobrevivencia.js` | modo sobrevivência: a fila, a vida que sobra e o recorde |
+| `js/desafio.js` | desafio do dia: o que a data sorteia, o tempo e o texto para o grupo |
+| `js/torneio.js` | torneio: inscrição, chave e quem passa de fase |
+| `js/dupla.js` | luta em dupla: escolha dos dois, troca e quem descansa |
+| `js/chefao.js` | dois contra o chefão |
+| `js/retratos.js` | rosto de um lutador em um quadradinho |
+| `js/guardar.js` | recordes guardados no navegador e o "Mandar no grupo" |
 | `js/tutorial.js` | tutorial: comandos básicos e os passos de cada lutador |
 | `js/som.js` | efeitos sonoros e vozes |
 | `js/jogo.js` | telas, teclado, placar e regras da luta |

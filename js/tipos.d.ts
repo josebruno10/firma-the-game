@@ -133,10 +133,38 @@ interface Acerto {
   area: { esquerda: number; direita: number; topo: number; base: number };
 }
 
-type NomeComando = 'esquerda' | 'direita' | 'pular' | 'abaixar' | 'soco' | 'chute' | 'atacar' | 'forte' | 'especial' | 'defender' | 'esquivar' | 'agarrar' | 'provocar';
+type NomeComando = 'esquerda' | 'direita' | 'pular' | 'abaixar' | 'soco' | 'chute' | 'atacar' | 'forte' | 'especial' | 'defender' | 'esquivar' | 'agarrar' | 'provocar' | 'chamar';
+
+type NomeRegra = 'lua' | 'dobro' | 'especial' | 'umgolpe';
+
+// Um botão das telas de lista. Os campos estão explicados em menus.js.
+interface Opcao {
+  nome: string;
+  dica?: string;
+  abrir: () => void;
+  valor?: () => string;
+  ligada?: () => boolean;
+  some?: () => boolean;
+}
+
+interface Menu {
+  titulo: string;
+  volta?: string;
+  opcoes: Opcao[];
+  rodape?: Opcao[];             // aparecem embaixo, do lado do Voltar
+}
 
 // O que um modo de jogo muda. Os campos estão explicados em modos.js.
 interface Modo {
+  voltar?: () => void;
+  regras?: () => NomeRegra[];
+  semente?: () => number | undefined;
+  contagem?: () => string;
+  terminou?: () => void;
+  detalhe?: () => string;
+  rotulo?: (lutador: Lutador) => string;
+  amigo?: (time: number) => boolean;
+  deNovo?: () => void;
   escolheUm?: boolean;
   titulo?: () => string;
   escolheu?: () => void;
@@ -160,6 +188,7 @@ interface PassoDoTutorial {
   acordado?: boolean;           // o passo é no segundo modo do lutador
   energia?: boolean;            // deixa a barra do especial cheia
   enche?: boolean;              // a barra enche como na luta, só que mais depressa
+  amigo?: boolean;              // dá para chamar o amigo
   boneco?: (boneco: any, treino: any) => void;
   feito?: (treino: any) => boolean;
 }
@@ -230,6 +259,7 @@ interface Dificuldade {
   previne: number;
   aprende: number;
   escapa: number;
+  ajuda: number;                // chance, a cada decisão, de chamar o amigo
 }
 
 interface Camada {
