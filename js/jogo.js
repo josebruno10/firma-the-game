@@ -606,10 +606,13 @@ function manterNaTela() {
   direito.baterNaBeirada();
 }
 
-// Quem está mais à esquerda e quem está mais à direita. Quem caiu só conta se era o último do time.
+// Quem está mais à esquerda e quem está mais à direita. Quem caiu só conta se era o último do time, ou se
+// ninguém ficou de pé: na dupla, os dois podem cair juntos enquanto os parceiros esperam a vez.
 /** @returns {[Lutador, Lutador]} */
 function pontas() {
-  const emFila = luta.todos.filter((lutador) => !lutador.visita && (lutador.vivo || timeCaiu(lutador.time))).sort((a, b) => a.x - b.x);
+  const naLuta = luta.todos.filter((lutador) => !lutador.visita).sort((a, b) => a.x - b.x);
+  const contam = naLuta.filter((lutador) => lutador.vivo || timeCaiu(lutador.time));
+  const emFila = contam.length > 0 ? contam : naLuta;
   return [emFila[0], emFila[emFila.length - 1]];
 }
 
