@@ -980,7 +980,466 @@ def biblioteca():
     return dict(parede=p, estantes=e, gente=tira([lendo, silencio], caixa=(0, 70, L, 216)), mesas=mesa, telas=tira([telas], caixa=(0, 0, 42, 28)), chao=f)
 
 
-CENAS = {"letreiro": letreiro, "fachada": fachada, "quadra": quadra, "sala": sala, "patio": patio, "biblioteca": biblioteca}
+# ---------------------------------------------------------------- Laboratorio de informatica
+def granilite(c, y0, base, junta, vao, alto, pedras, quantas):
+    """O piso do campus: placas grandes, pedrinhas de varias cores e juntas escuras."""
+    piso(c, y0, base, junta, vao, alto, None, 1.5)
+    for _ in range(quantas):
+        y = c.rnd.randint(y0 + 2, A - 1); x = c.rnd.randint(0, L)
+        c.ret(x, y, x + (1 if y > y0 + 40 and c.rnd.random() < 0.4 else 0), y, c.rnd.choice(pedras))
+
+
+def cadeira_preta(c, x, y, vira=0):
+    """Cadeira estofada do laboratorio, vista por tras, com o pe em esqui."""
+    ferro, preto, luz = cor("#17161d"), cor("#25242e"), cor("#3c3b49")
+    for s in (-1, 1):
+        c.linha([(x + s * 13, y - 20), (x + s * 14, y - 2)], ferro, 3); c.linha([(x + s * 14, y - 1), (x + s * 7, y + 2)], ferro, 3)
+    c.linha([(x - 14, y - 1), (x + 14, y - 1)], ferro, 2)
+    c.d.rounded_rectangle((x - 15, y - 26, x + 15, y - 19), 3, fill=preto, outline=cor("#0f0e14"))
+    c.ret(x - 2 + vira, y - 34, x + 2 + vira, y - 25, ferro)
+    c.d.rounded_rectangle((x - 13 + vira, y - 54, x + 13 + vira, y - 31), 6, fill=preto, outline=cor("#0f0e14"))
+    c.linha([(x - 8 + vira, y - 52), (x + 8 + vira, y - 52)], luz); c.linha([(x - 11 + vira, y - 48), (x - 11 + vira, y - 38)], luz)
+    c.ret(x + 5 + vira, y - 36, x + 8 + vira, y - 35, cor("#d9b64a"))                  # etiqueta de patrimonio
+
+
+TELAS = ((50, 0), (114, 1), (178, 2), (474, 3), (534, 4), (594, 5))      # meio de cada monitor e o que passa nele
+
+
+def laboratorio():
+    """O laboratorio das fotos: parede branca com ripa de madeira, cortina bege, mesas brancas e granilite."""
+    p = Camada(91)
+    p.ret(0, 21, L, 206, cor("#dcdad3")); p.ret(0, 21, L, 34, cor("#d0cec7"))
+    for k, t in enumerate(("#dfddd6", "#e2e0d9", "#e5e3dd")):              # a luz na parede
+        for x in (96, 320, 544): p.bola(x, 34, 92 - k * 22, 74 - k * 18, cor(t))
+    p.ret(0, 0, L, 18, cor("#c5c9cf")); p.ret(0, 18, L, 21, cor("#9da1a8"))
+    for x in (96, 320, 544):                                             # calhas de luz fluorescente
+        p.poli([(x - 48, 3), (x + 48, 3), (x + 40, 15), (x - 40, 15)], cor("#f7faff"), cor("#8f95a1"))
+        for a in range(-40, 41, 8): p.linha([(x + a, 4), (x + a * 0.85, 14)], cor("#b9c6dd"))
+        for y in (7, 11): p.linha([(x - 42, y), (x + 42, y)], cor("#dfeaff"))
+    p.ret(0, 21, L, 24, cor("#cbc9c2"))
+    p.ret(0, 154, L, 206, cor("#c9c6bf"))
+    p.ret(0, 146, L, 153, cor("#5e2c24"), cor("#3a1a16")); p.linha([(0, 147), (L, 147)], cor("#8a4a3a")); p.linha([(0, 154), (L, 154)], cor("#b0ada5"))     # ripa de madeira
+    p.ret(0, 164, L, 167, cor("#eceae4"), cor("#b3b0a8"))                # canaleta dos fios
+    for x in (150, 410, 610): p.ret(x, 159, x + 12, 171, cor("#f4f2ec"), cor("#a5a29a")); p.ret(x + 4, 163, x + 5, 165, ESCURO); p.ret(x + 7, 163, x + 8, 165, ESCURO)
+    p.ret(0, 199, L, 206, cor("#a9a397")); p.linha([(0, 199), (L, 199)], cor("#8c867b"))
+    for _ in range(170): x = p.rnd.randint(0, L); p.ret(x, p.rnd.randint(200, 205), x, 205, p.rnd.choice(tons("#7d776c", "#c9c3b6")))
+    # armario marrom com a mochila em cima
+    p.ret(4, 92, 62, 206, cor("#6a452f"), cor("#38221a")); p.ret(4, 89, 64, 94, cor("#84583c"), cor("#38221a")); p.linha([(33, 95), (33, 205)], cor("#38221a")); p.linha([(6, 96), (6, 204)], cor("#8a6046"))
+    for x in (28, 36): p.ret(x, 144, x + 2, 152, cor("#c9ced6"), ESCURO)
+    p.d.rounded_rectangle((16, 58, 46, 90), 8, fill=cor("#24232d"), outline=cor("#0f0e14")); p.d.rounded_rectangle((20, 72, 42, 88), 4, fill=cor("#31303c"), outline=cor("#0f0e14")); p.linha([(22, 76), (40, 76)], cor("#5b5a68")); p.d.arc((26, 53, 36, 63), 180, 360, fill=cor("#0f0e14"), width=2)
+    # quadro branco pequeno, com os papeis
+    p.ret(80, 58, 190, 124, cor("#b9b6ae")); p.ret(77, 55, 187, 121, cor("#f3f5f6"), cor("#8e949d")); p.ret(79, 57, 185, 58, cor("#ffffff")); p.ret(98, 121, 150, 124, cor("#a7adb6"), cor("#6f757f"))
+    p.ret(101, 122, 109, 123, cor("#d63a42")); p.ret(112, 122, 120, 123, cor("#3a5fa8"))
+    p.texto(88, 60, "css", 13, cor("#d8505a")); p.linha([(90, 80), (90, 92)], cor("#5b6070")); p.linha([(95, 80), (95, 92)], cor("#5b6070")); p.ret(89, 98, 95, 100, cor("#d63a42")); p.linha([(88, 108), (108, 106)], cor("#5f8fd0"))
+    for x, y, w, h in ((118, 76, 24, 32), (158, 60, 23, 15), (158, 77, 23, 18), (156, 97, 15, 20), (172, 98, 12, 19)):
+        p.ret(x, y, x + w, y + h, cor("#ffffff"), cor("#a9afb8"))
+        for a in range(y + 4, y + h - 2, 4): p.linha([(x + 3, a), (x + w - 3 - (a * 7) % 6, a)], cor("#3f8f57") if a == y + 4 else cor("#9aa2b0"))
+        p.ret(x + w // 2, y - 1, x + w // 2 + 1, y, cor("#d63a42"))
+    # ar-condicionado
+    p.ret(412, 26, 528, 50, cor("#f1f0ea"), cor("#8d8c86")); p.poli([(413, 44), (527, 44), (521, 50), (419, 50)], cor("#c9c7bf")); p.ret(418, 30, 514, 38, cor("#d9d3c2"), cor("#a8a496")); p.linha([(413, 27), (527, 27)], cor("#ffffff"))
+    for y in (32, 34, 36): p.linha([(420, y), (512, y)], cor("#bcb6a4"))
+    p.ret(503, 41, 517, 46, cor("#8f959e"), cor("#5f646d")); p.ret(506, 43, 509, 44, cor("#8ff0a0")); p.linha([(214, 54), (412, 48)], cor("#e8e6df"), 3); p.linha([(528, 40), (L, 40)], cor("#e8e6df"), 3)
+
+    def cortina(fase):
+        """A cortina bege balanca com o vento do ar."""
+        c = Camada()
+        c.ret(212, 66, L, 171, cor("#f8efcf"))                           # a claridade da rua, que vaza pelas frestas
+        for y in (92, 128): c.linha([(212, y), (L, y)], cor("#d6c9a0"))
+        t = tons("#a59d8e", "#c2bbad", "#d8d2c6", "#e8e3d9")
+        x, k, fendas = 214, 0, (322, 470)
+        while x < L + 12:
+            if any(abs(x - q) < 5 for q in fendas): x += 7; continue
+            w = 5 + (k * 5) % 4
+            d = lambda y: math.sin(fase + x * 0.045) * 2.6 * ((y - 60) / 116) ** 1.6
+            c.poli([(x, 60), (x + w, 60), (x + w + d(176), 176), (x + d(176), 176)], t[(1, 2, 3, 2, 0)[k % 5]])
+            c.linha([(x + w, 62), (x + w + d(118) * 0.6, 118), (x + w + d(176), 176)], t[0])
+            x += w; k += 1
+        c.ret(206, 57, L, 60, cor("#8a5a3a"), cor("#4d2f20")); c.bola(206, 58, 3, 3, cor("#8a5a3a"))
+        for x in range(216, L, 13): c.d.ellipse((x - 2, 55, x + 2, 62), outline=cor("#4d2f20"))
+        return c
+
+    m = Camada(94)
+    for x0, x1 in ((14, 214), (426, 626)):                               # mesas brancas, com os fios pendurados
+        for x in range(x0 + 34, x1 - 20, 64):
+            m.d.arc((x - 9, 172, x + 9, 212), 10, 170, fill=cor("#2a2a34"), width=2)
+            m.linha([(x + 12, 182), (x + 15, 198), (x + 11, 215)], cor("#c2333b") if x % 3 else cor("#2a2a34"), 1)
+        m.ret(x0 + 8, 182, x1 - 8, 197, cor("#d5d3cc"), cor("#a3a19a")); m.linha([(x0 + 9, 183), (x1 - 9, 183)], cor("#b7b5ae"))
+        for x in (x0 + 8, (x0 + x1) // 2, x1 - 12):
+            m.ret(x, 182, x + 4, 222, cor("#c3c1ba"), cor("#8b8982")); m.ret(x - 7, 221, x + 11, 224, cor("#b2b0a9"), cor("#7d7b75"))
+        m.poli([(x0 + 5, 171), (x1 - 5, 171), (x1, 178), (x0, 178)], cor("#f5f4f0"), cor("#a3a19a")); m.ret(x0, 178, x1, 182, cor("#dddbd4"), cor("#8b8982")); m.linha([(x0 + 1, 179), (x1 - 1, 179)], cor("#ffffff"))
+    for x, _ in TELAS:
+        m.ret(x - 3, 164, x + 3, 173, cor("#1b1b24")); m.poli([(x - 11, 172), (x + 11, 172), (x + 13, 175), (x - 13, 175)], cor("#2a2a34"), cor("#0d0d13"))
+        m.d.rounded_rectangle((x - 25, 134, x + 25, 166), 2, fill=cor("#15151c"), outline=cor("#08080c")); m.linha([(x - 23, 135), (x + 23, 135)], cor("#3a3a46"))
+        m.poli([(x - 19, 176), (x + 13, 176), (x + 14, 179), (x - 20, 179)], cor("#23222c"), cor("#0d0d13")); m.linha([(x - 17, 177), (x + 11, 177)], cor("#5b5a68")); m.ret(x + 18, 176, x + 21, 178, cor("#23222c"))
+    m.ret(80, 157, 86, 174, cor("#8a93a0"), cor("#4b525d")); m.ret(81, 153, 85, 157, cor("#4b525d")); m.linha([(82, 159), (82, 172)], cor("#c3cad4"))          # a garrafa cinza das fotos
+    m.d.arc((140, 162, 152, 178), 180, 360, fill=cor("#23222c"), width=2); m.ret(139, 169, 142, 175, cor("#23222c")); m.ret(150, 169, 153, 175, cor("#23222c"))   # fone
+    # o trofeu do Front-End Teams Cup
+    ouro = tons("#8a5a14", "#d99a24", "#f6c94a", "#fff0a8")
+    m.ret(430, 172, 446, 175, ouro[1], ouro[0]); m.bola(438, 160, 11, 11, ouro[0]); m.bola(438, 160, 10, 10, ouro[2]); m.bola(438, 160, 6, 6, ouro[0]); m.bola(438, 160, 5, 5, cor("#3a2414"))
+    m.ret(434, 158, 437, 163, cor("#4fa6ea")); m.ret(439, 158, 442, 163, cor("#e2662d")); m.linha([(430, 155), (433, 152)], ouro[3], 2)
+
+    def quadro_da_tela(c, x, y, n, fase):
+        """Uma tela de 44 x 26. O desenho se repete a cada 8 quadros."""
+        q, r = round(fase * QUADROS / (2 * math.pi)), random.Random(n * 7 + 3)
+        X, Y, X1, Y1 = x, y, x + 43, y + 25
+        def codigo(x0, x1):
+            c.ret(x0, Y, x1, Y1, cor("#1c1c28")); linhas = [(r.randint(0, 3), [(r.choice(("#c586c0", "#9cdcfe", "#ce9178", "#4ec9b0", "#dcdcaa", "#6a9955")), r.randint(3, 8)) for _ in range(r.randint(1, 3))]) for _ in range(8)]
+            for j in range(9):
+                recuo, partes = linhas[(j + q) % 8]; a, b = x0 + 2 + recuo * 2, Y + 1 + j * 3
+                for t, w in partes:
+                    if a + w < x1 and b < Y1: c.ret(a, b, a + w, b, cor(t))
+                    a += w + 2
+        if n == 0:                                                       # editor de codigo
+            codigo(X + 8, X1); c.ret(X, Y, X + 7, Y1, cor("#2a2a3a")); c.ret(X, Y1, X1, Y1, cor("#2f7fd0"))
+            for j in range(6): c.ret(X + 2, Y + 3 + j * 3, X + 5, Y + 3 + j * 3, cor("#7c7c94"))
+        elif n == 1:                                                     # o site com os quatro quadros coloridos
+            c.ret(X, Y, X1, Y1, cor("#20202c")); c.ret(X + 4, Y + 2, X + 20, Y + 3, cor("#d8d8e4")); c.ret(X + 4, Y + 5, X + 30, Y + 5, cor("#6b6b80"))
+            for k, t in enumerate(("#7a4fc0", "#e8b820", "#2f6fd0", "#c8323a")):
+                a, b = X + 6 + k % 2 * 16, Y + 8 + k // 2 * 8; c.ret(a, b, a + 14, b + 6, cor(t)); c.bola(a + 7, b + 3, 2, 2, cor("#8a5638")); c.ret(a + 5, b, a + 9, b + 1, cor("#1f1a24"))
+            a, b = X + 34 + math.sin(fase) * 6, Y + 12 + math.cos(fase) * 7; c.poli([(a, b), (a, b + 5), (a + 3, b + 3)], cor("#ffffff"))
+        elif n == 2:                                                     # codigo e o quebra-cabeca colorido
+            codigo(X, X + 21); c.ret(X + 22, Y, X1, Y1, cor("#f2ead2")); paleta = ("#d63a42", "#2f9e53", "#3a5fa8", "#f2c53d", "#e98a94", "#17a3a2")
+            for a in range(6):
+                for b in range(6): c.ret(X + 24 + a * 3, Y + 3 + b * 3, X + 26 + a * 3, Y + 5 + b * 3, cor(paleta[(a * 5 + b * 3 + (a * b + q) // 4) % 6]))
+        elif n == 3:                                                     # o proprio jogo
+            c.ret(X, Y, X1, Y1, cor("#69b2f0")); c.ret(X, Y + 10, X1, Y + 17, cor("#58a546")); c.ret(X, Y + 18, X1, Y1, cor("#b9765c")); c.ret(X + 8, Y + 8, X1 - 8, Y + 13, cor("#eef2f8"))
+            c.ret(X + 1, Y + 1, X + 18, Y + 2, cor("#ffc13b")); c.ret(X + 25, Y + 1, X1 - 1 - (q // 3) * 3, Y + 2, cor("#5fe0d4"))
+            for lado, a, camisa in ((1, X + 14 + round(math.sin(fase) * 4), "#8cc030"), (-1, X + 29 + round(math.sin(fase) * 3), "#2b2935")):
+                b = Y + 22 - (3 if q in (2, 3) and lado > 0 else 0); c.ret(a - 1, b - 3, a + 1, b, cor("#23222c")); c.ret(a - 2, b - 8, a + 2, b - 4, cor(camisa)); c.ret(a - 1, b - 12, a + 2, b - 9, cor("#c98a5e")); c.ret(a - 2, b - 13, a + 2, b - 12, cor("#1f1a24"))
+                if q % 4 == (0 if lado > 0 else 2): c.ret(min(a + lado * 3, a + lado * 6), b - 7, max(a + lado * 3, a + lado * 6), b - 6, cor("#c98a5e"))
+        elif n == 4:                                                     # area de trabalho
+            c.ret(X, Y, X1, Y1, cor("#1c5fc0")); c.poli([(X + 12, Y1), (X1, Y + 6), (X1, Y1)], cor("#3f8fe8")); c.poli([(X + 24, Y1), (X1, Y + 13), (X1, Y1)], cor("#7fc0ff")); c.ret(X, Y1 - 2, X1, Y1, cor("#e8edf5"))
+            for i in range(2):
+                for j in range(3): c.ret(X + 2 + i * 6, Y + 3 + j * 6, X + 4 + i * 6, Y + 5 + j * 6, cor(("#f2c53d", "#ffffff", "#f0846a")[(i + j) % 3]))
+            for i in range(4): c.ret(X + 14 + i * 4, Y1 - 1, X + 15 + i * 4, Y1 - 1, cor(("#2f7fd0", "#d63a42", "#2f9e53", "#f2a53d")[i]))
+            a, b = X + 26 + math.sin(fase) * 8, Y + 9 + math.sin(fase * 2) * 4; c.poli([(a, b), (a, b + 5), (a + 3, b + 3)], cor("#ffffff"))
+        else:                                                            # aula de redes: os pacotes andam pelos cabos
+            c.ret(X, Y, X1, Y1, cor("#f4f6fa")); c.ret(X, Y, X1, Y + 2, cor("#c3cad4")); nos = ((X + 21, Y + 8), (X + 8, Y + 19), (X + 21, Y + 20), (X + 35, Y + 19))
+            for a, b in nos[1:]: c.linha([nos[0], (a, b)], cor("#2f9e53"))
+            for k, (a, b) in enumerate(nos): c.ret(a - 3, b - 2, a + 3, b + 2, cor("#3a5fa8") if k else cor("#17a3a2"), ESCURO)
+            for k, (a, b) in enumerate(nos[1:]): u = (q / QUADROS + k / 3) % 1; c.ret(nos[0][0] + (a - nos[0][0]) * u - 1, nos[0][1] + (b - nos[0][1]) * u - 1, nos[0][0] + (a - nos[0][0]) * u, nos[0][1] + (b - nos[0][1]) * u, cor("#d63a42"))
+
+    def ligadas(fase):
+        c = Camada()
+        for x, n in TELAS: quadro_da_tela(c, x - 22, 137, n, fase)
+        return c
+
+    def tela_azul(fase):
+        """Alguem levou um golpe: todos os computadores travam."""
+        c, q = Camada(), round(fase * QUADROS / (2 * math.pi))
+        for x, n in TELAS:
+            X, Y = x - 22, 137
+            if (q + n * 3) % 8 == 0: c.ret(X, Y, X + 43, Y + 25, cor("#0a0a10")); c.ret(X, Y + 12, X + 43, Y + 12, cor("#e8edf5")); continue
+            c.ret(X, Y, X + 43, Y + 25, cor("#0b63c4")); c.texto(X + 4, Y - 1, ":(", 17, cor("#ffffff"))
+            for k, w in enumerate((30, 24)): c.ret(X + 4, Y + 16 + k * 3, X + 4 + w, Y + 16 + k * 3, cor("#a9cdf6"))
+            c.ret(X + 4, Y + 22, X + 38, Y + 23, cor("#0a4a94")); c.ret(X + 4, Y + 22, X + 6 + (q * 4 + n * 5) % 32, Y + 23, cor("#ffffff"))
+        return c
+
+    d = Camada(95)
+    d.d.rounded_rectangle((218, 186, 244, 213), 7, fill=cor("#24232d"), outline=cor("#0f0e14")); d.d.rounded_rectangle((222, 198, 240, 211), 3, fill=cor("#31303c"), outline=cor("#0f0e14")); d.linha([(224, 201), (238, 201)], cor("#5b5a68"))      # mochila no chao
+    for i, (x, _) in enumerate(TELAS): cadeira_preta(d, x + (-6, 4, 2)[i % 3], 229 + i % 2 * 2, (0, -2, 1)[i % 3])
+    f = Camada(96)
+    granilite(f, 206, cor("#b8b2a5"), cor("#4d4943"), 118, 13, tons("#968f83", "#a39d90", "#cdc7ba", "#d8d2c5", "#d8d2c5", "#7f796e", "#a88874"), 2400)
+    f.ret(0, 206, L, 208, cor("#7d786f"))
+    return dict(parede=p, cortina=tira([cortina], caixa=(202, 54, L, 178)), chao=f, mesas=m, telas=tira([ligadas, tela_azul], caixa=(28, 137, 612, 163)), cadeiras=d)
+
+
+# ---------------------------------------------------------------- Refeitorio
+def refeitorio():
+    """O refeitorio do campus, pela projecao que o IFMS divulgou: faixa verde, porta de vidro em X e arbustos redondos."""
+    sky, nuv = ceu(101, [(60, 40, 40), (210, 22, 30), (380, 50, 34), (545, 28, 44)], 190)
+    b = Camada(102)
+    for x in range(-10, L + 20, 32): b.copa(x, 158, 26, 24, MATA, 9)
+    for x, topo in ((22, 104), (606, 96)): b.palmeira(x, 176, 176 - topo, 34, MATA)
+    b.ret(0, 172, L, 215, GRAMA[1]); b.ret(0, 172, L, 174, GRAMA[0])
+
+    verde, bege, lado, cinza = tons("#256b2c", "#38a03c", "#55bd4f"), tons("#6f685d", "#8b8377", "#9d9588"), tons("#a9a294", "#c4bdae", "#d6d0c3"), tons("#4d483f", "#7a7368", "#a19a8d")
+    p = Camada(103)
+    # caixas do telhado: a chamine da cozinha e a caixa d'agua
+    p.ret(186, 62, 214, 82, cinza[1], cinza[0]); p.ret(183, 59, 217, 64, cinza[2], cinza[0]); p.ret(207, 65, 213, 81, cinza[0])
+    p.ret(446, 50, 562, 82, cinza[1], cinza[0]); p.ret(443, 47, 565, 53, cinza[2], cinza[0]); p.ret(540, 54, 561, 81, cor("#665f55"))
+    # parede do lado, mais clara, e a da frente
+    p.ret(44, 108, 118, 210, lado[1], lado[0]); p.poli([(45, 109), (117, 109), (117, 124), (45, 116)], lado[0]); p.ret(45, 176, 117, 209, lado[2])
+    for x in (58, 86): p.ret(x, 138, x + 17, 156, cor("#2c3340"), cor("#4d483f")); p.linha([(x + 9, 139), (x + 9, 155)], cor("#4d483f")); p.linha([(x + 2, 153), (x + 7, 141)], cor("#5b6b85"))
+    p.ret(118, 108, 592, 210, bege[1], bege[0]); p.ret(118, 112, 592, 118, bege[0])                      # sombra da faixa
+    p.ret(118, 108, 128, 210, bege[0])
+    for _ in range(420): x, y = p.rnd.randint(129, 590), p.rnd.randint(120, 208); p.ret(x, y, x, y, p.rnd.choice((bege[0], bege[2])))
+    p.ret(400, 164, 482, 209, lado[2]); p.linha([(400, 164), (482, 164)], lado[0]); p.linha([(400, 119), (400, 209)], bege[0])
+    # a faixa verde com o letreiro
+    p.ret(38, 82, 604, 110, verde[1], verde[0]); p.ret(38, 82, 118, 109, verde[0]); p.ret(39, 84, 117, 108, cor("#2f8a35")); p.ret(119, 84, 603, 86, verde[2]); p.ret(38, 106, 603, 109, verde[0])
+    p.ret(36, 78, 606, 82, cor("#d9d5cb"), cinza[0]); p.linha([(118, 83), (118, 109)], verde[0])
+    for dx, dy, t in ((2, 2, verde[0]), (1, 1, cor("#0f1712")), (0, 0, cor("#26302a"))): p.texto(320 + dx, 97 + dy, "REFEITÓRIO", 30, t, "mm")
+    # marca do IF ao lado da porta
+    for i, linha in enumerate(("rgg", "gg.", "ggg", "gg.")):
+        for j, k in enumerate(linha):
+            if k != ".": p.ret(133 + j * 7, 132 + i * 7, 140 + j * 7, 139 + i * 7, cor("#1f2a1f"))
+    p.logo(134, 133, 6, 1)
+    # portas de vidro em X, janelas azul-escuras e o portal vermelho
+    def porta(x0, x1, y0):
+        p.ret(x0 - 3, y0 - 3, x1 + 3, 210, cor("#4d483f"), cor("#2f2b26")); meio = (x0 + x1) // 2
+        for a, z in ((x0, meio - 1), (meio + 1, x1)):
+            p.ret(a, y0, z, 208, cor("#8fb8c4")); p.poli([(a + 2, 206), (a + 2, 180), (z - 1, y0 + 8), (z - 1, y0 + 34)], cor("#b5d6de")); p.ret(a, y0, z, y0 + 6, cor("#6d97a6"))
+            p.linha([(a, y0), (z, 208)], cor("#4d483f")); p.linha([(z, y0), (a, 208)], cor("#4d483f")); p.d.rectangle((a, y0, z, 208), outline=cor("#3a362f"))
+        p.ret(meio - 5, 168, meio - 3, 178, cor("#e8edf4"), ESCURO); p.ret(meio + 3, 168, meio + 5, 178, cor("#e8edf4"), ESCURO)
+    porta(166, 226, 134); porta(518, 560, 140)
+    for x in JANELAS: p.ret(x - 2, 130, x + 42, 172, cor("#4d483f"), cor("#2f2b26")); p.ret(x - 4, 172, x + 44, 175, cinza[2], cinza[0])
+    for x in (492, 508): p.ret(x, 116, x + 5, 210, cor("#c8322c"), cor("#6e1a18")); p.linha([(x + 1, 117), (x + 1, 209)], cor("#ec6a58"))
+    p.ret(498, 116, 507, 120, cor("#c8322c"), cor("#6e1a18")); p.ret(498, 121, 507, 209, cor("#5d564c"))
+    p.ret(570, 112, 592, 210, bege[0]); p.ret(575, 150, 578, 184, cinza[0]); p.ret(583, 150, 586, 184, cinza[0])
+    # calcada clara na frente
+    p.ret(0, 208, L, 230, cor("#cdc6ba")); p.ret(0, 208, L, 210, cor("#8f887b")); p.linha([(0, 211), (L, 211)], cor("#e2dcd1"))
+    for x in range(-40, L, 58): p.linha([(x, 211), (x - 9, 230)], cor("#aaa395"))
+    p.linha([(0, 219), (L, 219)], cor("#b7b0a2"))
+
+    def janelas(fase):
+        """Gente almocando atras do vidro."""
+        c = Camada(105); vidro(c, fase)
+        for i, x in enumerate(JANELAS):
+            for k, dx in enumerate((11, 29)):
+                come = max(0, math.sin(fase + i * 1.7 + k * 2.6)); y = 157 + round(come)
+                c.bola(x + dx, y, 4, 4, cor("#33507f")); c.d.pieslice((x + dx - 5, y - 6, x + dx + 5, y + 4), 180, 360, fill=cor("#1b2845")); c.ret(x + dx - 6, y + 5, x + dx + 6, 169, cor("#2c4570"))
+                s = 1 if k == 0 else -1; c.linha([(x + dx + s * 5, 167), (x + dx + s * 6, 164 - come * 5), (x + dx + s * 3, 163 - come * 4)], cor("#33507f"), 2)
+            c.ret(x + 1, 166, x + 39, 169, cor("#5674a4")); c.ret(x + 16, 163, x + 24, 165, cor("#9db4d8")); reflexo(c, x)
+        return c
+
+    def espiando(fase):
+        """Alguem apanhou la fora: todo mundo levanta para ver."""
+        c = Camada(105); vidro(c, fase)
+        for i, x in enumerate(JANELAS):
+            for k, dx in enumerate((8, 20, 32)):
+                g = fase + i * 1.7 + k * 2.1; y = 148 + round(1.5 * math.sin(g))
+                c.bola(x + dx, y, 4, 4, cor("#3d5d92")); c.d.pieslice((x + dx - 5, y - 6, x + dx + 5, y + 4), 180, 360, fill=cor("#1b2845")); c.ret(x + dx - 5, y + 5, x + dx + 5, 169, cor("#2c4570"))
+                if k != 1: s = -1 if k == 0 else 1; c.linha([(x + dx + s * 5, y + 8), (x + dx + s * 6, y - 2 + 3 * math.sin(g))], cor("#3d5d92"), 2)
+            reflexo(c, x)
+        return c
+
+    def vidro(c, fase):
+        for x in JANELAS: c.ret(x, 132, x + 40, 170, cor("#22335a")); c.ret(x, 132, x + 40, 140, cor("#1a2847"))
+
+    def reflexo(c, x):
+        for a in (6, 11): c.linha([(x + a, 169), (x + a + 14, 133)], cor("#4a6796"))
+        c.linha([(x + 20, 132), (x + 20, 170)], cor("#2f2b26"), 2); c.d.rectangle((x, 132, x + 40, 170), outline=cor("#2f2b26"))
+
+    def fumaca(fase):
+        """O almoco esta no fogo. Cada bolinha sobe um andar por volta, e o fim emenda no comeco."""
+        c, r = Camada(), random.Random(4)
+        for k in range(5):
+            u = (fase / (2 * math.pi) + k) / 5; x = 24 + math.sin(u * 5 + k) * 4 + u * 12; q = 3 + u * 7
+            if u < 0.9: c.d.ellipse((x - q, 56 - u * 50 - q * 0.8, x + q, 56 - u * 50 + q * 0.8), fill=(240, 244, 249, int(190 * (1 - u))))
+        return c
+
+    def arbustos(fase):
+        a = Camada(106, fase); t = tons("#3b4a35", "#576a4c", "#74875f", "#98a97a")
+        for x0, x1 in ((236, 388), (404, 478)): a.ret(x0, 199, x1, 211, cinza[2], cinza[0]); a.ret(x0, 199, x1, 201, cor("#c3bcae"))
+        for i, x in enumerate((250, 281, 312, 343, 374, 422, 458)):
+            dx = a.sopro(x, 186, 1)[0]; q = 13 if i % 2 else 12
+            a.bola(x + dx * 0.4, 187, q + 1, q + 1, cor("#26301f")); a.bola(x + dx * 0.4, 187, q, q, t[1]); a.bola(x + 2 + dx * 0.4, 191, q - 3, q - 5, t[0]); a.bola(x - 2 + dx * 0.4, 184, q - 4, q - 5, t[2])
+            for _ in range(34):
+                g, k = a.rnd.uniform(0, 2 * math.pi), math.sqrt(a.rnd.random()) * (q - 2); px, py = x + math.cos(g) * k + dx, 187 + math.sin(g) * k
+                a.linha([(px, py), (px + 1, py)], t[3] if py < 184 else t[0] if py > 191 else a.rnd.choice((t[0], t[2])))
+        return a
+
+    f = Camada(107)
+    f.ret(0, 226, L, A, cor("#6b6660"))
+    f.ret(0, 226, L, 232, cor("#ddd3c6")); f.linha([(0, 226), (L, 226)], cor("#f0e8dd")); f.ret(0, 230, L, 232, cor("#a89d8f")); f.ret(0, 233, L, 235, cor("#4b4742"))
+    for x in range(30, L, 62): f.linha([(x, 227), (x, 231)], cor("#a89d8f"))
+    for _ in range(1500):                                                # pedrinhas do asfalto
+        y = f.rnd.randint(236, A - 1); x = f.rnd.randint(0, L); f.ret(x, y, x + (y > 262), y, f.rnd.choice(tons("#7b766f", "#7b766f", "#5b5751", "#57534d", "#8a847c")))
+    for pts in ([(70, 246), (96, 250), (118, 248), (150, 255)], [(420, 270), (452, 266), (470, 271), (505, 268)], [(560, 243), (584, 246), (600, 244)]): f.linha(pts, cor("#4b4742"))
+    return dict(ceu=sky, nuvens=nuv, fundo=b, predio=p, fumaca=tira([fumaca], caixa=(0, 0, 60, 62)), janelas=tira([janelas, espiando], caixa=(246, 132, 388, 172)), arbustos=tira([arbustos], caixa=(234, 172, 480, 212)), chao=f)
+
+
+JANELAS = (247, 296, 345)                                                # onde comeca cada janela do refeitorio
+
+
+# ---------------------------------------------------------------- Ponto de onibus
+MINI = {"A": "010 101 111 101 101", "C": "011 100 100 100 011", "D": "110 101 101 101 110", "E": "111 100 110 100 111", "F": "111 100 110 100 100", "G": "0110 1000 1011 1001 0110",
+        "I": "1 1 1 1 1", "L": "100 100 100 100 111", "M": "10001 11011 10101 10001 10001", "N": "1001 1101 1011 1001 1001", "O": "0110 1001 1001 1001 0110", "R": "110 101 110 101 101",
+        "S": "011 100 010 001 110", "T": "111 010 010 010 010", "U": "101 101 101 101 111", "B": "110 101 110 101 110", "0": "111 101 101 101 111", "1": "01 11 01 01 01", "3": "111 001 011 001 111", " ": "00 00 00 00 00"}
+
+
+def letrinhas(c, x, y, txt, t):
+    """Texto miudo, de 5 pixels de altura. Devolve onde ele termina."""
+    for l in txt:
+        chapeu = l in "ÊÔ"; linhas = MINI[{"Ê": "E", "Ô": "O"}.get(l, l)].split()
+        if chapeu: c.linha([(x + 1, y - 2), (x + len(linhas[0]) - 2, y - 2)], t)
+        for j, linha in enumerate(linhas):
+            for i, v in enumerate(linha):
+                if v == "1": c.ret(x + i, y + j, x + i, y + j, t)
+        x += len(linhas[0]) + 1
+    return x
+
+
+def busto(i, alto):
+    """Cabeca e ombros de um lutador (posicao em TURMA), da folha da torcida."""
+    q = Image.open(RAIZ / "img" / "torcida" / "perto.png").convert("RGBA").crop((0, i * 84, 72, i * 84 + 84))
+    topo = q.getbbox()[1]
+    return q.crop((22, topo, 50, topo + alto))
+
+
+def ponto():
+    """Ponto de onibus com o abrigo azul e vermelho de Tres Lagoas, das fotos da prefeitura."""
+    sky, nuv = ceu(111, [(70, 44, 38), (250, 26, 28), (400, 58, 36), (560, 34, 32)], 186)
+    concreto, telha = tons("#7f8a92", "#aab4ba", "#ccd4d8"), tons("#7d3a26", "#a9553a", "#c9714f")
+    b = Camada(112)
+    for x in range(-10, L + 20, 30): b.copa(x, 164, 25, 15, MATA, 8)
+    # predinhos cor de creme, com telhado de telha e antena parabolica
+    def predinho(x0, x1, topo, cume):
+        b.ret(x0, topo, x1, 190, cor("#e6d8b2"), cor("#8f7f5c")); b.ret(x0, 150, x1, 154, cor("#cdbd94")); b.ret(x1 - 12, topo + 1, x1 - 1, 189, cor("#d3c39b"))
+        b.poli([(x0 - 8, topo + 3), ((x0 + x1) // 2, cume), (x1 + 8, topo + 3)], cor("#e6d8b2"), telha[0]); b.linha([(x0 - 9, topo + 3), ((x0 + x1) // 2, cume - 1), (x1 + 9, topo + 3)], telha[1], 4); b.linha([(x0 - 9, topo + 1), ((x0 + x1) // 2, cume - 3), (x1 + 9, topo + 1)], telha[2])
+        for y in (topo + 14, 162):
+            for x in range(x0 + 12, x1 - 18, 30): b.ret(x, y, x + 13, y + 11, cor("#3a4a5e"), cor("#8f7f5c")); b.linha([(x + 6, y), (x + 6, y + 11)], cor("#cfd6df")); b.linha([(x + 2, y + 9), (x + 5, y + 2)], cor("#7f93ab"))
+        b.ret((x0 + x1) // 2 - 6, topo - 8, (x0 + x1) // 2 + 6, topo - 3, cor("#8f7f5c"))
+        for k in range(-4, 6, 3): b.linha([((x0 + x1) // 2 + k, topo - 8), ((x0 + x1) // 2 + k, topo - 3)], cor("#cdbd94"))
+    predinho(60, 196, 112, 86); predinho(446, 600, 106, 78)
+    b.linha([(452, 146), (460, 140)], concreto[0], 2); b.bola(464, 136, 8, 9, concreto[0]); b.bola(465, 135, 7, 8, cor("#eef2f6")); b.linha([(465, 135), (471, 131)], concreto[0]); b.ret(471, 130, 473, 132, ESCURO)
+    # casas baixas
+    for x0, x1, topo in ((214, 300, 146), (330, 432, 150)):
+        b.ret(x0, topo + 10, x1, 190, cor("#c98a62") if x0 < 300 else cor("#e9e2d0"), cor("#7f6a52")); b.poli([(x0 - 6, topo + 12), (x0 + 12, topo), (x1 - 12, topo), (x1 + 6, topo + 12)], telha[1], telha[0])
+        for x in range(x0, x1, 7): b.linha([(x, topo + 11), (x + 4, topo + 2)], telha[2] if x % 2 else telha[0])
+    # postes e fios
+    for x in (28, 316, 612):
+        b.poli([(x - 3, 190), (x - 2, 60), (x + 2, 60), (x + 3, 190)], concreto[1], concreto[0]); b.ret(x - 17, 66, x + 17, 69, cor("#7a6048"), cor("#4d3b2c"))
+        for k in (-15, -6, 6, 15): b.ret(x + k - 1, 62, x + k, 65, cor("#4d5862"))
+    b.d.rounded_rectangle((318, 74, 330, 90), 2, fill=concreto[1], outline=concreto[0])
+    for k, (a, z) in enumerate(((28, 316), (316, 612), (-250, 28), (612, 900))):
+        for d in (-15, -6, 6, 15):
+            pts = [(a + d + (z - a) * u / 24, 62 + 17 * (1 - (u / 12 - 1) ** 2)) for u in range(25)]; b.linha(pts, cor("#55606c"))
+
+    def mato(fase):
+        """Arvore, cerca de arame com moirao torto e o capim alto."""
+        v = Camada(113, fase)
+        v.ret(0, 182, L, 212, GRAMA[1]); v.ret(0, 182, L, 185, GRAMA[0])
+        v.tufos(0, L, 180, 190, 190, GRAMA[0]); v.tufos(0, L, 181, 191, 120, GRAMA[2])
+        tronco = tons("#4a4038", "#7a6c5e", "#988a7a")                    # a arvore de tronco cinza, aberta em Y
+        v.poli([(98, 208), (101, 168), (84, 132), (90, 128), (106, 154), (120, 124), (127, 128), (112, 166), (113, 208)], tronco[1], tronco[0]); v.linha([(103, 206), (105, 168), (90, 134)], tronco[2])
+        v.copa(74, 98, 42, 28, FOLHA, 12); v.copa(130, 92, 44, 30, FOLHA, 12); v.copa(102, 76, 40, 24, FOLHA, 11)
+        for x in range(-6, L + 40, 62):                                  # moiroes com a ponta virada
+            v.poli([(x - 3, 208), (x - 3, 150), (x - 11, 138), (x - 7, 135), (x + 3, 148), (x + 3, 208)], concreto[2], concreto[0]); v.linha([(x + 1, 150), (x + 1, 207)], concreto[1])
+        for y in (139, 144): v.linha([(0, y), (L, y)], cor("#6f7880"))
+        for x in range(-40, L + 40, 9):                                  # tela de arame
+            for a, z in (((x, 151), (x + 40, 191)), ((x + 40, 151), (x, 191))): v.linha([a, z], (96, 108, 116, 120))
+        v.linha([(0, 150), (L, 150)], cor("#6f7880")); v.linha([(0, 170), (L, 170)], cor("#6f7880"))
+        for _ in range(420):                                             # capim alto na frente da cerca
+            x, h = v.rnd.randint(0, L), v.rnd.randint(8, 24); s = v.sopro(x, 190, 2.2)[0]
+            v.linha([(x, 206), (x + s * 0.4 + v.rnd.randint(-2, 2), 206 - h * 0.6), (x + s + v.rnd.randint(-4, 4), 206 - h)], v.rnd.choice((GRAMA[0], GRAMA[1], GRAMA[2], cor("#a9b04e"), MATA[1])))
+        v.cerca_viva(452, 566, 176, 206, MATA)
+        return v
+
+    azul, vermelho = tons("#17489a", "#2a78dc", "#64aef8"), tons("#8a1512", "#dc2a24", "#ff6a56")
+    p = Camada(114)
+    # calcada avermelhada, com a sombra do abrigo
+    chao = tons("#8f4d33", "#b8694a", "#cd8262")
+    p.ret(0, 204, L, 228, chao[1]); p.ret(0, 204, L, 206, GRAMA[0]); p.linha([(0, 207), (L, 207)], chao[2])
+    for _ in range(620): x, y = p.rnd.randint(0, L), p.rnd.randint(208, 227); p.ret(x, y, x + p.rnd.randint(0, 2), y, p.rnd.choice((chao[2], cor("#a85c3f"), cor("#c4785a"))))
+    for x in range(-30, L + 60, 72): p.linha([(x, 207), (320 + (x - 320) * 1.06, 228)], chao[0])
+    p.poli([(226, 212), (406, 212), (430, 225), (240, 225)], cor("#8a4c36"))
+    # placa ONIBUS
+    p.ret(157, 118, 161, 219, cor("#f2f4f8"), cor("#7f8a92")); p.linha([(160, 119), (160, 218)], cor("#b9c2ca"))
+    p.ret(143, 84, 175, 126, cor("#ffffff"), cor("#5b6470")); p.bola(159, 100, 13, 13, cor("#d8232c")); p.bola(159, 100, 10, 10, cor("#ffffff"))
+    p.d.rounded_rectangle((152, 93, 166, 106), 2, fill=ESCURO); p.ret(154, 95, 164, 100, cor("#ffffff")); p.ret(154, 103, 155, 104, cor("#ffffff")); p.ret(163, 103, 164, 104, cor("#ffffff")); p.ret(153, 107, 155, 108, ESCURO); p.ret(163, 107, 165, 108, ESCURO)
+    letrinhas(p, 147, 118, "ÔNIBUS", ESCURO)
+    # placa de travessia de pedestres
+    p.ret(482, 126, 486, 219, cor("#f2f4f8"), cor("#7f8a92")); p.linha([(485, 127), (485, 218)], cor("#b9c2ca"))
+    p.poli([(484, 86), (504, 106), (484, 126), (464, 106)], cor("#f2b81c"), ESCURO); p.poli([(484, 89), (501, 106), (484, 123), (467, 106)], cor("#f6c832"), ESCURO)
+    p.bola(484, 96, 2, 2, ESCURO); p.linha([(484, 98), (484, 106)], ESCURO, 3); p.linha([(484, 106), (480, 114)], ESCURO, 2); p.linha([(484, 106), (489, 113)], ESCURO, 2); p.linha([(483, 100), (478, 104)], ESCURO); p.linha([(485, 100), (490, 103)], ESCURO)
+    for x in (474, 480, 486, 492): p.linha([(x, 116), (x - 1, 118)], ESCURO)
+    # o abrigo: postes azuis, painel de propaganda, banco vermelho pendurado e cobertura azul transparente
+    for x in (236, 404):
+        p.ret(x - 9, 211, x + 9, 214, azul[1], azul[0]); p.ret(x - 3, 104, x + 3, 212, azul[1], azul[0]); p.linha([(x - 1, 106), (x - 1, 210)], azul[2])
+    p.ret(240, 118, 400, 122, azul[1], azul[0])
+    p.ret(240, 122, 400, 190, cor("#2a1840"), azul[0])
+    p.ret(240, 190, 400, 195, vermelho[1], vermelho[0]); p.linha([(241, 191), (399, 191)], vermelho[2])
+    # o cartaz: FIRMA, THE GAME, com a turma inteira
+    for y, t in ((123, "#2a1840"), (137, "#4a2358"), (149, "#7d2f5e"), (160, "#b8475a"), (170, "#e0703f"), (179, "#f2a13c")): p.ret(241, y, 399, 189, cor(t))
+    for dx, dy, t in ((1, 2, cor("#1d1026")), (0, 1, cor("#e0582a")), (0, 0, cor("#fff0c0"))): p.texto(252 + dx, 133 + dy, "FIRMA,", 25, t, "lm"); p.texto(389 + dx, 134 + dy, "THE GAME", 17, t, "rm")
+    for fila, y in (((1, 3, 5, 7), 145), ((0, 2, 4, 6, 8), 162)):        # foto da turma: quatro atras e cinco na frente
+        for i, quem in enumerate(fila):
+            c = busto(quem, 190 - y); meio = 320 + round((i - (len(fila) - 1) / 2) * 22)
+            if meio > 322: c = c.transpose(Image.Transpose.FLIP_LEFT_RIGHT)        # quem esta na direita olha para o meio
+            sombra = Image.new("RGBA", c.size, cor("#1d1026")); sombra.putalpha(c.getchannel("A"))
+            for a, b_ in ((-1, 0), (1, 0), (0, -1)): p.im.alpha_composite(sombra, (meio - 14 + a, y + b_))
+            p.im.alpha_composite(c, (meio - 14, y))
+    p.ret(240, 190, 400, 195, vermelho[1], vermelho[0]); p.linha([(241, 191), (399, 191)], vermelho[2]); p.linha([(240, 122), (240, 190)], azul[0]); p.linha([(400, 122), (400, 190)], azul[0])
+    for x in (262, 320, 378): p.ret(x - 2, 195, x + 2, 203, vermelho[1], vermelho[0])
+    p.poli([(252, 200), (388, 200), (394, 205), (246, 205)], vermelho[2], vermelho[0]); p.ret(246, 205, 394, 210, vermelho[1], vermelho[0])
+    vidro = Image.new("RGBA", (L, A)); dv = ImageDraw.Draw(vidro)
+    dv.polygon([(222, 96), (418, 96), (408, 116), (232, 116)], fill=(38, 104, 206, 225)); dv.polygon([(222, 96), (418, 96), (415, 102), (225, 102)], fill=(92, 158, 240, 235))
+    p.im.alpha_composite(vidro)
+    for a, z in ((232, 222), (276, 271), (320, 320), (364, 369), (408, 418)): p.linha([(a, 116), ((a + z) / 2 - 1, 104), (z, 96)], azul[0], 2)
+    p.ret(220, 94, 420, 97, azul[1], azul[0]); p.linha([(222, 95), (418, 95)], azul[2]); p.ret(230, 115, 410, 118, azul[1], azul[0])
+
+    gente = [(252, 1, True), (388, 10, True), (34, 7, False), (604, 9, False)]
+
+    def espera(fase):
+        """Esperando o onibus: cada um no celular ou olhando se ele vem."""
+        c = Camada()
+        for i, (x, n, senta) in enumerate(gente):
+            g = fase + i * 1.7; mexe = i % 2 == 0
+            colega(c, x, 225, n, 2.05, sentado=senta, celular=mexe, dy=round(0.5 + 0.5 * math.sin(g)), olha=0 if mexe else 1 if math.sin(g) > -0.3 else 0)
+            if senta: c.linha([(x - 7, 213), (x + 7, 213)], cor("#231d30")); c.linha([(x, 213), (x, 222)], cor("#231d30"))        # joelhos
+        return c
+
+    def torce(fase):
+        c = Camada()
+        for i, (x, n, _) in enumerate(gente):
+            g = fase + i * 1.7
+            colega(c, x, 225, n, 2.05, sobe=round(max(0, math.sin(g)) * 8), bracos=(0.85 + 0.12 * math.sin(g), 0.85 - 0.12 * math.sin(g)), olha=1 if x < 320 else -1)
+        return c
+
+    f = Camada(116)
+    amarelo = tons("#a87a10", "#e2ae1c", "#f8d24a")
+    f.ret(0, 226, L, A, cor("#55555e"))
+    f.ret(0, 226, L, 229, amarelo[2], None); f.ret(0, 230, L, 236, amarelo[1]); f.linha([(0, 236), (L, 236)], amarelo[0]); f.linha([(0, 226), (L, 226)], cor("#fbe48a"))
+    for x in range(16, L, 54): f.linha([(x, 226), (x, 236)], amarelo[0])
+    for _ in range(150): x, y = f.rnd.randint(0, L), f.rnd.randint(228, 235); f.ret(x, y, x + f.rnd.randint(1, 5), y, f.rnd.choice((amarelo[0], cor("#c99a1c"), cor("#b9a878"))))
+    f.ret(0, 237, L, 239, cor("#3d3d46"))
+    for x in range(0, L, 3): h = f.rnd.randint(0, 3); f.ret(x, 238, x + 3, 238 + h, cor("#7d5644") if f.rnd.random() < 0.7 else cor("#94664e"))        # terra vermelha na sarjeta
+    for _ in range(1500): y = f.rnd.randint(241, A - 1); x = f.rnd.randint(0, L); f.ret(x, y, x + (y > 262), y, f.rnd.choice(tons("#5f5f69", "#666670", "#4a4a53", "#474750", "#70707a")))
+    for x in range(-40, L + 60, 96): f.poli([(x, 276), (x + 54, 276), (x + 56 + (x - 300) * 0.02, 281), (x - 2 + (x - 300) * 0.02, 281)], cor("#e8bc3a"), cor("#a98a35"))
+    for pts in ([(110, 250), (140, 253), (162, 251), (196, 257)], [(470, 266), (500, 262), (522, 266)]): f.linha(pts, cor("#3f3f48"))
+
+    def onibus(fase):
+        """O onibus novo da cidade: cinza e preto, com a faixa amarela no teto e as ondas. 432 x 140."""
+        o = Camada(); q = round(fase / (2 * math.pi) * 4) % 4; y = 1 if q % 2 else 0
+        cz, pt, am = tons("#5f626c", "#8f929b", "#a9acb4", "#c4c7ce"), tons("#101014", "#1e1e26", "#33343f"), tons("#b07c10", "#f0ae1c", "#ffd05a")
+        o.ret(24, 128, 420, 134, cor("#26262e"))                          # sombra embaixo
+        o.d.rounded_rectangle((196, 2 + y, 282, 16 + y), 4, fill=cz[1], outline=cz[0]); o.linha([(200, 4 + y), (278, 4 + y)], cz[3])          # ar-condicionado
+        o.d.rounded_rectangle((4, 10 + y, 428, 122 + y), 9, fill=cz[2], outline=pt[0])
+        o.poli([(5, 66 + y), (6, 20 + y), (14, 11 + y), (420, 11 + y), (427, 20 + y), (427, 70 + y), (300, 70 + y), (286, 64 + y), (150, 64 + y), (136, 74 + y), (5, 74 + y)], pt[1])
+        o.poli([(166, 9 + y), (418, 9 + y), (426, 17 + y), (160, 17 + y)], am[1]); o.linha([(168, 10 + y), (416, 10 + y)], am[2]); o.linha([(160, 18 + y), (426, 18 + y)], am[0])
+        letrinhas(o, 88, 12 + y, "AR CONDICIONADO", cz[3])
+        vidro_, luz = tons("#27323e", "#3a4a5a", "#6d8296"), cor("#8fa6ba")
+        def janela(x0, x1, y0=24, y1=54):
+            o.d.rounded_rectangle((x0, y0 + y, x1, y1 + y), 3, fill=vidro_[1], outline=pt[0]); o.ret(x0 + 1, y0 + 1 + y, x1 - 1, y0 + 8 + y, vidro_[0])
+        janela(8, 24, 22, 66); janela(30, 62, 22, 62)                     # para-brisa visto de lado e janela de quem dirige
+        for x in range(72, 412, 44): janela(x, x + 40)
+        # quem dirige e quem vai sentado
+        for x, n in ((48, 2), (88, 0), (134, 1), (178, 3), (266, 2), (310, 0), (352, 1)):
+            o.bola(x, 40 + y, 5, 5.5, PELES[n]); o.d.pieslice((x - 6, 33 + y, x + 6, 45 + y), 180, 360, fill=CABELOS[(n * 3) % 4]); o.d.rounded_rectangle((x - 8, 46 + y, x + 8, 54 + y), 3, fill=tons("#3f6fb8", "#c84a4a", "#eef2f8", "#2f9e53")[n])
+            o.linha([(x - 9, 54 + y), (x + 9, 54 + y)], pt[0])
+        o.d.arc((28, 44 + y, 44, 60 + y), 200, 340, fill=pt[0], width=2)
+        for x in [30] + list(range(72, 412, 44)): o.linha([(x + 6, 52 + y), (x + 15, 26 + y)], luz); o.linha([(x + 9, 52 + y), (x + 18, 26 + y)], vidro_[2])
+        for x in range(72, 412, 44): o.linha([(x + 20, 25 + y), (x + 20, 53 + y)], pt[0])
+        o.ret(74, 25 + y, 96, 33 + y, pt[0]); letrinhas(o, 77, 27 + y, "IFMS", cor("#ff9a3a"))                                                  # letreiro de led
+        x = letrinhas(o, 74, 60 + y, "TRÊS LAGOAS", cor("#ffffff")); o.ret(x + 1, 58 + y, x + 1, 66 + y, am[1]); letrinhas(o, x + 5, 60 + y, "3010", cor("#ffffff"))
+        for k in range(3): o.linha([(262 + a, 82 + k * 8 + y + 2.4 * math.sin(a * 0.24)) for a in range(0, 57, 2)], am[1], 3)                    # as ondas
+        o.linha([(6, 92 + y), (426, 92 + y)], cz[1]); o.linha([(6, 116 + y), (426, 116 + y)], cz[0]); o.linha([(12, 76 + y), (130, 76 + y)], cz[3])
+        for x in (30, 150, 196, 236, 372, 402): o.linha([(x, 93 + y), (x, 115 + y)], cz[1])
+        o.ret(166, 98 + y, 186, 110 + y, cz[1], cz[0]); o.ret(378, 96 + y, 398, 111 + y, cz[1], cz[0])
+        for a in range(98, 111, 3): o.linha([(380, a + y), (396, a + y)], cz[0])
+        o.poli([(4, 84 + y), (16, 82 + y), (20, 87 + y), (4, 90 + y)], am[1], am[0]); o.poli([(5, 93 + y), (22, 92 + y), (17, 101 + y), (5, 102 + y)], cor("#f2f6ff"), cz[0]); o.ret(4, 108 + y, 20, 121 + y, pt[1])      # farol e faixa da frente
+        o.ret(421, 80 + y, 427, 96 + y, cor("#d8232c"), cor("#7d1218")); o.ret(140, 98 + y, 144, 100 + y, cor("#ff8a2a")); o.ret(340, 98 + y, 344, 100 + y, cor("#ff8a2a"))
+        o.linha([(10, 22 + y), (2, 18 + y), (1, 30 + y)], pt[0], 2); o.d.rounded_rectangle((0, 28 + y, 5, 46 + y), 2, fill=pt[1], outline=pt[0])   # retrovisor
+        for cx in (92, 336):
+            o.d.pieslice((cx - 23, 91 + y, cx + 23, 137 + y), 180, 360, fill=pt[0]); o.bola(cx, 118, 18, 18, pt[0]); o.bola(cx, 118, 17, 17, cor("#2a2a32")); o.bola(cx, 118, 10, 10, cz[3]); o.bola(cx, 118, 8, 8, cz[1]); o.bola(cx, 118, 3, 3, cz[3])
+            for k in range(6): a = math.radians(k * 60 - q * 15); o.ret(cx + math.sin(a) * 6 - 0.5, 118 - math.cos(a) * 6 - 0.5, cx + math.sin(a) * 6 + 0.5, 118 - math.cos(a) * 6 + 0.5, pt[1])
+        return o
+
+    return dict(ceu=sky, nuvens=nuv, casas=b, mato=tira([mato]), abrigo=p, gente=tira([espera, torce], caixa=(0, 104, L, 230)), chao=f, onibus=tira([onibus], n=4, caixa=(0, 0, 432, 138)))
+
+
+CENAS = {"letreiro": letreiro, "fachada": fachada, "quadra": quadra, "sala": sala, "patio": patio, "biblioteca": biblioteca, "laboratorio": laboratorio, "refeitorio": refeitorio, "ponto": ponto}
 
 
 def gerar(nome):

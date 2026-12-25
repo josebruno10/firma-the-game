@@ -453,6 +453,9 @@ kbd {
 #lugares:has(> :nth-child(7)) { max-width: 92cqw; }   /* 7 ou mais: quatro por fileira, menores */
 #lugares:has(> :nth-child(7)) .lugar { width: 20.5cqw; }
 #lugares:has(> :nth-child(7)) .lugar strong { font-size: 2.3cqw; }
+#lugares:has(> :nth-child(9)) { gap: 1.2cqw; }         /* 9 ou mais: cinco por fileira */
+#lugares:has(> :nth-child(9)) .lugar { width: 17.2cqw; }
+#lugares:has(> :nth-child(9)) .lugar strong { font-size: 2cqw; }
 .tela--cenario { gap: 2cqw; }
 .lugar { width: 25cqw; padding: 0.7cqw 0.7cqw 0.9cqw; background: var(--ameixa); }
 .lugar canvas { width: 100%; }

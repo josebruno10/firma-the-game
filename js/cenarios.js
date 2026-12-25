@@ -10,6 +10,8 @@
 //   x, y    -> (opcional) posição, quando a imagem é só um pedaço do cenário
 //   festa   -> (opcional) ritmo da segunda fileira da imagem, que aparece quando
 //              alguém acerta um golpe
+//   passa   -> (opcional) atravessa a tela da direita para a esquerda, como o ônibus: de quantos em quantos
+//              segundos (cada) e quanto tempo leva. Precisa do x, que aqui não muda nada
 //   turma   -> (opcional) onde ficam os amigos que estão assistindo (torcida.js): 'atras' ou na 'frente'
 //              desta camada, e se são os de 'perto' ou de 'longe'. Cada lugar é o [x, y] dos pés, e eles
 //              enchem os lugares na ordem em que aparecem aqui
@@ -105,6 +107,52 @@ const CENARIOS = [
       { arquivo: 'telas', fundura: 0.9, x: 55, y: 144, quadros: 8, ritmo: 20 },
       { arquivo: 'telas', fundura: 0.9, x: 549, y: 144, quadros: 8, ritmo: 27 }
     ]
+  },
+  {
+    nome: 'Laboratório', pasta: 'laboratorio',
+    camadas: [
+      { arquivo: 'parede', fundura: 0.6 },
+      { arquivo: 'cortina', fundura: 0.6, x: 202, y: 54, quadros: 8, ritmo: 16 },
+      { arquivo: 'chao', fundura: 1 },
+      {
+        arquivo: 'mesas', fundura: 0.9,
+        turma: { tamanho: 'perto', atras: [[302, 215], [340, 216], [264, 216], [378, 215], [414, 215], [146, 214], [504, 214], [82, 214], [564, 214]] }
+      },
+      { arquivo: 'telas', fundura: 0.9, x: 28, y: 137, quadros: 8, ritmo: 16, festa: 9 },       // na festa, travam com a tela azul
+      { arquivo: 'cadeiras', fundura: 0.9 }
+    ]
+  },
+  {
+    nome: 'Refeitório', pasta: 'refeitorio',
+    camadas: [
+      { arquivo: 'ceu', fundura: 0 },
+      { arquivo: 'nuvens', fundura: 0.1, vento: 0.06 },
+      { arquivo: 'fundo', fundura: 0.35 },
+      { arquivo: 'fumaca', fundura: 0.7, x: 176, y: 0, quadros: 8, ritmo: 15 },
+      { arquivo: 'predio', fundura: 0.7 },
+      { arquivo: 'janelas', fundura: 0.7, x: 246, y: 132, quadros: 8, ritmo: 14, festa: 5 },
+      {
+        arquivo: 'arbustos', fundura: 0.7, x: 234, y: 172, quadros: 8, ritmo: 13,
+        turma: { tamanho: 'perto', frente: [[230, 224], [400, 224], [202, 222], [430, 222], [174, 224], [490, 224], [146, 222], [540, 222], [118, 224]] }
+      },
+      { arquivo: 'chao', fundura: 1 }
+    ]
+  },
+  {
+    nome: 'Ponto de ônibus', pasta: 'ponto',
+    camadas: [
+      { arquivo: 'ceu', fundura: 0 },
+      { arquivo: 'nuvens', fundura: 0.1, vento: 0.06 },
+      { arquivo: 'casas', fundura: 0.35 },
+      { arquivo: 'mato', fundura: 0.65, quadros: 8, ritmo: 12 },
+      { arquivo: 'abrigo', fundura: 0.85 },
+      {
+        arquivo: 'gente', fundura: 0.85, x: 0, y: 104, quadros: 8, ritmo: 14, festa: 4,
+        turma: { tamanho: 'perto', frente: [[214, 222], [428, 222], [186, 221], [456, 221], [130, 222], [512, 222], [102, 221], [540, 221], [320, 223]] }
+      },
+      { arquivo: 'chao', fundura: 1 },
+      { arquivo: 'onibus', fundura: 0.95, x: 0, y: 112, quadros: 4, ritmo: 3, passa: { cada: 26, leva: 4.5 } }
+    ]
   }
 ];
 
@@ -136,7 +184,7 @@ function sobraDo(cenario) {
 function desenharCenario(ctx, cenario, camera, agora, emFesta = false, torcida = []) {
   let vaga = 0;
   const emPixel = (v) => Math.round(v / ZOOM_CENARIO) * ZOOM_CENARIO;
-  for (const { imagem, fundura, vento, quadros = 1, ritmo = 10, festa, x, y = 0, turma } of cenario.camadas) {
+  for (const { imagem, fundura, vento, passa, quadros = 1, ritmo = 10, festa, x, y = 0, turma } of cenario.camadas) {
     const torcer = (/** @type {[number, number][]} */ lugares = []) => {
       for (const [px, py] of lugares) {
         const quem = torcida[vaga++] ?? -1;
@@ -158,6 +206,13 @@ function desenharCenario(ctx, cenario, camera, agora, emFesta = false, torcida =
       emPixel(px), y * ZOOM_CENARIO, largura, altura
     );
 
+    if (passa) {
+      // no fim de cada volta do relógio, sai de trás de uma borda da tela e some atrás da outra
+      const falta = (passa.cada - agora / 1000 % passa.cada) / passa.leva;
+      const fora = sobraDo(cenario);
+      if (falta < 1) desenhar(falta * (LARGURA + largura + fora * 2) - largura - fora - camera * fundura);
+      continue;
+    }
     const inicio = x === undefined ? (LARGURA - largura) / 2 : x * ZOOM_CENARIO - sobraDo(cenario);
     let px = inicio - camera * fundura;
     if (vento) {

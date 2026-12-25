@@ -108,6 +108,9 @@ Os recordes ficam guardados no navegador de cada um.
 
 ## Coisas da Firma
 
+- **Lugares**: nove cenários, desenhados a partir de fotos do campus e da cidade. No laboratório, os
+  computadores travam quando alguém apanha. O refeitório segue a projeção que o IFMS divulgou. No ponto,
+  o abrigo e o ônibus são os de Três Lagoas, e de tempos em tempos o ônibus passa atrás da luta.
 - **Torcida**: quem não está lutando assiste no fundo do cenário e comemora a cada golpe.
 - **Foto da vitória**: no fim da luta e na festa do campeão, o botão **Foto** monta a imagem com quem
   ganhou, quem perdeu e a frase do vencedor. No celular ela vai direto para o grupo; no computador, dá
@@ -311,6 +314,9 @@ Mudou uma cabeça ou um movimento em `gerar_alunos.py`? Rode também `python3 fe
 ou só com a pasta da pessoa, para o boné, os óculos, a corrente, a mochila e o Cabeção acompanharem. A pasta
 `livre` de cada um é a roupa que troca de cor: ela usa tons que não aparecem em mais nada.
 
+A foto da turma no cartaz do ponto de ônibus vem da torcida. Mudou alguém? Depois de `gerar_torcida.py`, rode
+`python3 ferramentas/gerar_cenarios.py ponto`.
+
 ## Falas para uma dupla
 
 Antes da luta, dois lutadores podem se provocar, com a câmera fechando em quem fala, e no fim
@@ -340,7 +346,8 @@ só libera o som depois de um clique ou de uma tecla: o botão do controle não 
 1. Crie `img/cenarios/<nome>/` com as camadas em PNG de 640 x 288. Os pés ficam em y = 260.
 2. Acrescente o cenário em `js/cenarios.js`, da camada mais distante para a mais próxima.
 3. Para animar uma camada, salve os quadros lado a lado na mesma imagem e informe
-   `quadros` e `ritmo`. As opções estão explicadas no começo de `js/cenarios.js`.
+   `quadros` e `ritmo`. Para algo que cruza a tela de vez em quando, como o ônibus, use `passa`.
+   As opções estão explicadas no começo de `js/cenarios.js`.
 
 ## Checagem de tipos
 

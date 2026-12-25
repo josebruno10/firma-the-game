@@ -371,6 +371,7 @@ interface Camada {
   arquivo: string;
   fundura: number;
   vento?: number;
+  passa?: { cada: number; leva: number };      // em segundos
   quadros?: number;
   ritmo?: number;
   festa?: number;
