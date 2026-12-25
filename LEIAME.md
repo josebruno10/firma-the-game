@@ -210,6 +210,7 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `ferramentas/listar_arquivos.py` | atualiza o `arquivos.json` |
 | `ferramentas/gerar_icone.py` | desenha o ícone do jogo instalado |
 | `ferramentas/gerar_botoes.py` | desenha os botões da tela do celular, em `img/toque/` |
+| `ferramentas/testes/` | os testes do jogo; veja em [Testar](#testar) |
 
 Criou um `.js`? Coloque o nome dele em `ARQUIVOS`, no começo do `index.html`. É essa lista que
 abre o jogo, em ordem. No site, um arquivo que falha é pedido de novo até cinco vezes, e se
@@ -235,10 +236,13 @@ e o `js/arcade.js` serve de exemplo.
    o jogo usa outra no lugar.
 3. Escreva os passos dele no tutorial, em `TREINOS`, no arquivo `js/tutorial.js`. Quem não está
    na lista usa os textos de `TREINO_COMUM`. Os combos dele vão em `MISSOES`, em `js/missoes.js`:
-   confira no treino livre se a sequência entra mesmo.
+   `node ferramentas/testes/combos.mjs <pasta>` mostra quais sequências entram mesmo.
 4. Opcional: a arte grande do especial. Salve um PNG de 1024 x 576, fundo transparente e
    olhando para a direita, em `img/<nome>/arte.png`, e coloque `arte: 'arte.png'` na ficha.
    `cor` é a cor da faixa. Sem arte, o jogo amplia o boneco em pixel.
+5. Para ele entrar no resto do jogo: o toque de entrada em `TOQUES` (`js/toques.js`), as figurinhas em
+   `ALBUM` e `NOMES` (`ferramentas/gerar_figurinhas.py`), as falas (`js/falas.js`) e mais um lugar em `turma`,
+   em cada cenário (`js/cenarios.js`). `node ferramentas/testes/rodar.mjs` avisa se algum deles faltar.
 
 Sprites em outro tamanho também funcionam: mude `quadro`, `escala`, `centroX` e `peY` na ficha.
 
@@ -358,6 +362,29 @@ só libera o som depois de um clique ou de uma tecla: o botão do controle não 
 3. Para animar uma camada, salve os quadros lado a lado na mesma imagem e informe
    `quadros` e `ritmo`. Para algo que cruza a tela de vez em quando, como o ônibus, use `passa`.
    As opções estão explicadas no começo de `js/cenarios.js`.
+
+## Testar
+
+Os testes abrem o jogo em um navegador sem janela, jogam sozinhos e conferem o resultado: golpes, lutadores,
+modos, menus, celular e todas as duplas. Precisam do [Node](https://nodejs.org) 22 ou mais novo e de um Chrome,
+Edge, Brave ou Chromium. Não é preciso instalar mais nada.
+
+| Para | Comando |
+|---|---|
+| Rodar todos (alguns minutos) | `node ferramentas/testes/rodar.mjs` |
+| Rodar só alguns, por uma parte do nome | `node ferramentas/testes/rodar.mjs celular torneio` |
+| Guardar também fotos das telas, em `ferramentas/testes/fotos/` | `node ferramentas/testes/rodar.mjs --fotos` |
+| Ver quanto cada lutador vence, computador contra computador | `node ferramentas/testes/equilibrio.mjs` |
+| Descobrir quais sequências emendam, para escolher as missões de alguém | `node ferramentas/testes/combos.mjs carol` |
+
+- No fim aparece **Tudo certo** ou o nome do que falhou, com a verificação que não passou.
+- Não mude os arquivos do jogo enquanto eles rodam.
+- `lutas-ao-acaso` e `computador-ate-o-fim` jogam lutas novas a cada vez, e por isso acham defeitos raros. Se um
+  deles falhar, ele escreve a semente da luta. Para repetir a mesma:
+  `SEMENTE=123 node ferramentas/testes/computador-ate-o-fim.teste.mjs`.
+- Cada arquivo terminado em `.teste.mjs` é um teste. Para criar outro, comece copiando um pequeno, como o
+  `cabecao.teste.mjs`. O que todos usam está em `base/jogo.mjs` e, para os do celular, em `base/celular.mjs`.
+- O navegador é achado sozinho. Para escolher outro, ponha `NAVEGADOR=/caminho/do/navegador` antes do comando.
 
 ## Checagem de tipos
 

@@ -5,6 +5,7 @@
 // tom, o número é a oitava (5 é mais agudo que 4), - é silêncio e :3 deixa a nota três vezes mais comprida.
 //   tempo -> segundos de cada nota             forma -> o som: 'square', 'triangle' ou 'sawtooth'
 //   baixo -> a segunda voz, mais grave, que toca junto
+// Cada toque dura cerca de 1 segundo (de 0,9 a 1,2), e o baixo tem o mesmo comprimento das notas.
 
 /** @type {Record<string, { tempo: number, forma: OscillatorType, notas: string, baixo: string }>} */
 const TOQUES = {
