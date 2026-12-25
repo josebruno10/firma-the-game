@@ -130,7 +130,7 @@ await testar('apagão: escurece, suspende, despenca, escorrega e levanta', () =>
       l.j2.noChao &&
       l.j2.livre &&
       l.escuro === 0 &&
-      v - l.j2.vida === 22) || [k, s, maisAlto, voo, deit, l.j2.x - x0, l.j2.acao, l.escuro, v - l.j2.vida]
+      v - l.j2.vida === 23) || [k, s, maisAlto, voo, deit, l.j2.x - x0, l.j2.acao, l.escuro, v - l.j2.vida]
   );
 });
 await testar('apagão fica todo preto', () => {
@@ -192,7 +192,7 @@ await testar('apagão não pega duas vezes', () =>
     const v = l.j2.vida;
     esp(l);
     passos(260);
-    return v - l.j2.vida === 22;
+    return v - l.j2.vida === 23;
   })
 );
 await testar('nocaute com apagão termina caído', () => {

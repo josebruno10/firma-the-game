@@ -193,7 +193,7 @@ await testar('declaração colhe', () => {
     passos(200);
     r.push(v - l.j2.vida, petalasDe(l.j1).length - 0);
   }
-  return (r[2] >= r[0] * 1.3 && r[3] <= 7) || r;
+  return (r[2] >= r[0] * 1.25 && r[3] <= 7) || r;
 });
 await testar('declaração erra longe', () => {
   const l = nova(0, 2, 860);

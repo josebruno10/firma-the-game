@@ -188,7 +188,7 @@ await testar('glissando paralisa e atravessa', () => {
   l.j1.comandos.especial = 5;
   const v = l.j2.vida;
   ate(() => l.j2.paralisado > 0);
-  return (l.j2.paralisado > 40 && v - l.j2.vida === 20) || [l.j2.paralisado, v - l.j2.vida];
+  return (l.j2.paralisado > 40 && v - l.j2.vida === 21) || [l.j2.paralisado, v - l.j2.vida];
 });
 await testar('glissando: abaixado escapa', () => {
   const l = nova(2, 0, 600);
@@ -206,7 +206,7 @@ await testar('gabz: 3 mordidas seguem iguais', () => {
   l.j1.comandos.especial = 5;
   const v = l.j2.vida;
   ate(() => l.j1.acertos === 3);
-  return (l.j1.acertos === 3 && v - l.j2.vida === 19 && l.j2.sangrando > 0) || [l.j1.acertos, v - l.j2.vida];
+  return (l.j1.acertos === 3 && v - l.j2.vida === 22 && l.j2.sangrando > 0) || [l.j1.acertos, v - l.j2.vida];
 });
 await testar('empurrão dos outros golpes não mudou', () => {
   const l = nova(0, 1, 130);

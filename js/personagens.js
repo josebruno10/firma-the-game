@@ -5,7 +5,8 @@
 //   quadro   -> largura e altura de cada quadro      escala -> ampliação na tela
 //   centroX  -> meio do corpo                        peY    -> linha dos pés
 //   espaco   -> quão perto do meio do corpo o outro pode chegar (opcional, 35 é o normal)
-//   forca    -> multiplica o dano de todos os golpes (opcional, 1 é o normal)
+//   forca    -> multiplica o dano de todos os golpes (opcional, 1 é o normal). É por ela que se equilibra a turma:
+//               rode node ferramentas/testes/equilibrio.mjs depois de mudar
 //   petalas  -> quantas caem no chão a cada golpe que acerta (opcional, regras em petalas.js)
 //   despedida -> janela que abre quando a pessoa é nocauteada, da lista JANELAS (opcional)
 //   numeros  -> o que sobe na tela a cada soco, um por vez, repetindo a lista (opcional)
@@ -104,7 +105,7 @@ const PERSONAGENS = [
     icone: 'rosa',
     talento: 'desfaz',
     ...CORPO,
-    forca: 0.86,                       // com a espada apagada bate mais fraco
+    forca: 0.83,                       // com a espada apagada bate mais fraco
     petalas: 7,
     despedida: 'erro',
     arte: 'arte.svg',
@@ -121,7 +122,7 @@ const PERSONAGENS = [
     acordado: {
       subpasta: 'chama',
       icone: 'fogo',
-      forca: 0.97,
+      forca: 0.94,
       arte: 'arte-acordado.svg',
       cor: '#e23a6e',
       golpes: {
@@ -147,7 +148,7 @@ const PERSONAGENS = [
     acoes: { ...acoesPadrao(), quadrado: { quadros: 6, ritmo: 5 }, centralizar: { quadros: 9, ritmo: 4 }, vitoria: { quadros: 8, ritmo: 7, sentado: true } }
   },
   {
-    nome: 'Carol', pasta: 'carol', icone: 'espada', talento: 'velocidade', ...CORPO,
+    nome: 'Carol', pasta: 'carol', icone: 'espada', talento: 'velocidade', ...CORPO, forca: 1.04,
     arte: 'arte.svg', cor: '#d9961c',
     golpes: {
       atacar: { ...RAPIDOS.estocadas, nome: 'Staccato' },
@@ -180,7 +181,7 @@ const PERSONAGENS = [
     }
   },
   {
-    nome: 'Lucas', pasta: 'lucas', icone: 'guitarra', talento: 'vida', ...CORPO,
+    nome: 'Lucas', pasta: 'lucas', icone: 'guitarra', talento: 'vida', ...CORPO, forca: 1.02,
     arte: 'arte.svg', cor: '#e8a21c',
     golpes: {
       atacar: { ...RAPIDOS.objeto, nome: SEM_NOME },
@@ -191,7 +192,7 @@ const PERSONAGENS = [
     acoes: acoesPadrao()
   },
   {
-    nome: 'Aninha', pasta: 'ana', icone: 'garrafa', talento: 'energia', ...CORPO,
+    nome: 'Aninha', pasta: 'ana', icone: 'garrafa', talento: 'energia', ...CORPO, forca: 1.07,
     arte: 'arte.svg', cor: '#2f86d8',
     golpes: {
       atacar: { ...RAPIDOS.objeto, nome: SEM_NOME },
@@ -202,7 +203,7 @@ const PERSONAGENS = [
     acoes: acoesPadrao()
   },
   {
-    nome: 'Gabz', pasta: 'gabz', icone: 'livro', talento: 'vampiro', ...CORPO,
+    nome: 'Gabz', pasta: 'gabz', icone: 'livro', talento: 'vampiro', ...CORPO, forca: 1.07,
     arte: 'arte.svg', cor: '#a3183f',
     golpes: {
       atacar: { ...RAPIDOS.objeto, nome: 'Bagagem de Leitura' },
@@ -213,7 +214,7 @@ const PERSONAGENS = [
     acoes: { ...acoesPadrao(), vitoria: { quadros: 6, ritmo: 6 } }
   },
   {
-    nome: 'Kevyn', pasta: 'kevyn', icone: 'seissete', talento: 'velocidade', ...CORPO,
+    nome: 'Kevyn', pasta: 'kevyn', icone: 'seissete', talento: 'velocidade', ...CORPO, forca: 1.04,
     arte: 'arte.svg', cor: '#0b0a11',
     numeros: ['6', '7'],               // no soco comum e no Soco 67
     golpes: {
@@ -225,7 +226,7 @@ const PERSONAGENS = [
     acoes: acoesPadrao()
   },
   {
-    nome: 'The Professor', nomeCompleto: 'Rafael “The Professor” Moreira', pasta: 'professor', icone: 'aura', talento: 'performance', ...CORPO,
+    nome: 'The Professor', nomeCompleto: 'Rafael “The Professor” Moreira', pasta: 'professor', icone: 'aura', talento: 'performance', ...CORPO, forca: 0.97,
     arte: 'arte.svg', cor: '#14803f',
     velocidade: 4.6, trava: 10,        // preso ao FlutterFlow: anda devagar e trava depois de cada golpe
     tom: 'verde', coracoes: true,
