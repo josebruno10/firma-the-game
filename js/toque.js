@@ -121,7 +121,7 @@ for (const saida of ['pointerup', 'pointercancel']) {
   });
 }
 // Sem isto, tocar rápido dá zoom e segurar abre o menu do navegador.
-$('toque').addEventListener('touchstart', (evento) => evento.preventDefault(), { passive: false });
+$('toque').addEventListener('touchstart', (evento) => { if (evento.cancelable) evento.preventDefault(); }, { passive: false });
 palco.addEventListener('contextmenu', (evento) => { if (noToque()) evento.preventDefault(); });
 
 /* ==================== nos menus ==================== */

@@ -60,7 +60,7 @@ await arrasta(2, [a0[0], a0[1] - 30]);
 await dormir(50);
 await levanta(1);
 await levanta(2);
-await dormir(40);
+await dormir(400); // logo depois de dois dedos, o navegador ainda não aceita um toque novo
 const s1 = await meio('#acoes [data-comando=chute]');
 const a1 = await meio('#acoes [data-comando=atacar]');
 conferir(
