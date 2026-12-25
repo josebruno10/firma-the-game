@@ -246,12 +246,12 @@ function completarFicha(ficha) {
 PERSONAGENS.forEach(completarFicha);
 
 function carregarImagem(caminho) {
-  return new Promise((pronto, falhou) => {
+  return insistir(caminho, (endereco) => new Promise((pronto, falhou) => {
     const imagem = new Image();
     imagem.onload = () => pronto(imagem);
-    imagem.onerror = () => falhou(new Error(caminho));
-    imagem.src = caminho;
-  });
+    imagem.onerror = falhou;
+    imagem.src = endereco;
+  }));
 }
 
 /** @param {Ficha} ficha */

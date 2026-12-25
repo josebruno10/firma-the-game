@@ -1405,17 +1405,16 @@ $('outro-nivel').addEventListener('click', () => {
   mostrarNivel();
 });
 
-Promise.all([carregarCenarios(), carregarPersonagens(), document.fonts.load('110px "Jersey 25"')])
-  .then(() => {
-    cenario = CENARIOS[0];
-    criarNiveis();
-    criarCartas();
-    criarLugares();
-    mostrarControles();
-    mostrarSom();
-    mostrarTela('inicio');
-    requestAnimationFrame((agora) => { anterior = agora; ciclo(agora); });
-  })
-  .catch((erro) => {
-    $('carregando').textContent = `Não consegui abrir a imagem ${erro.message}. Confira o nome e a pasta.`;
-  });
+// Quem chama é o index.html, depois que todos os arquivos abriram.
+async function abrirJogo() {
+  const letra = document.fonts.load('110px "Jersey 25"').catch(() => {});      // sem ela, usa outra
+  await Promise.all([carregarCenarios(), carregarPersonagens(), letra]);
+  cenario = CENARIOS[0];
+  criarNiveis();
+  criarCartas();
+  criarLugares();
+  mostrarControles();
+  mostrarSom();
+  mostrarTela('inicio');
+  requestAnimationFrame((agora) => { anterior = agora; ciclo(agora); });
+}

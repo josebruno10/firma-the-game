@@ -28,6 +28,7 @@ body {
 
 /* O palco sempre fica em 16:9. Dentro dele, 1cqw = 1% da largura. */
 .palco {
+  display: block;
   position: relative;
   width: min(100vw, 177.78vh);
   width: min(100vw, 177.78dvh);     /* no celular, desconta a barra do navegador */
@@ -50,7 +51,6 @@ canvas { display: block; image-rendering: pixelated; }
   gap: 3cqw;
   text-align: center;
 }
-[data-tela="carregando"] .tela--carregando,
 [data-tela="inicio"] .tela--inicio,
 [data-tela="dificuldade"] .tela--dificuldade,
 [data-tela="selecao"] .tela--selecao,
@@ -62,7 +62,6 @@ canvas { display: block; image-rendering: pixelated; }
 [data-tela="formado"] .tela--formado,
 [data-tela="fim"] .tela--fim { display: flex; }
 
-.tela--carregando { font-size: 3cqw; background: var(--noite); }
 .tela--dificuldade, .tela--selecao, .tela--cenario, .tela--pausa, .tela--formado, .tela--arcade { background: rgb(29 16 38 / 0.8); }
 .tela--ajuda { gap: 1.8cqw; background: var(--noite); }
 .tela--fim {

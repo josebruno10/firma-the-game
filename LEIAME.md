@@ -52,6 +52,7 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 
 | Arquivo | O que tem |
 |---|---|
+| `index.html` | telas do jogo e a lista dos arquivos que ele abre |
 | `js/personagens.js` | ficha de cada lutador: golpes escolhidos, talento, quadros e skins |
 | `js/habilidades.js` | cardápio de golpes e talentos, com os números de cada um |
 | `js/cenarios.js` | lista de lugares da luta |
@@ -72,6 +73,10 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `ferramentas/gerar_cenarios.py` | desenha os cenários em camadas |
 | `ferramentas/gerar_kit.py` | gera o kit de base para quem vai desenhar |
 | `ferramentas/preparar_vozes.py` | trata as gravações e coloca no jogo |
+
+Criou um `.js`? Coloque o nome dele em `ARQUIVOS`, no começo do `index.html`. É essa lista que
+abre o jogo, em ordem. No site, um arquivo que falha é pedido de novo até cinco vezes, e se
+ainda assim ele não vier aparece o botão **Tentar de novo**.
 
 ## Criar um lutador
 

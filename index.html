@@ -10,9 +10,89 @@
   <meta name="description" content="O jogo de luta da Firma, para um ou dois jogadores, no teclado, no controle ou no celular.">
   <link rel="icon" href="img/icone.png">
   <link rel="apple-touch-icon" href="img/icone.png">
-  <link rel="stylesheet" href="css/estilo.css">
+  <style>
+    /* Fica aqui, e não no estilo.css, para aparecer mesmo quando ele ainda não chegou.
+       O jogo continua escondido até o estilo.css mostrar o .palco. */
+    main { display: none; }
+    #carregando {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 1em;
+      padding: 1em;
+      font: max(20px, 3vw) "Jersey 25", sans-serif;
+      text-align: center;
+      color: #fff0bd;
+      background: #1d1026;
+    }
+    #carregando[hidden], #carregando [hidden] { display: none; }
+    #carregando button { padding: 0.4em 1em 0.5em; font: inherit; color: #1d1026; background: #fff0bd; border: 0; }
+  </style>
+  <script>
+    // Todos os arquivos do jogo, na ordem em que precisam abrir. Criou um .js? Coloque aqui.
+    const ARQUIVOS = [
+      'css/estilo.css', 'js/habilidades.js', 'js/personagens.js', 'js/cenarios.js', 'js/lutador.js',
+      'js/computador.js', 'js/vozes.js', 'js/falas.js', 'js/som.js', 'js/controle.js', 'js/petalas.js',
+      'js/janelas.js', 'js/caixas.js', 'js/tutorial.js', 'js/arcade.js', 'js/jogo.js', 'js/toque.js'
+    ];
+    const NO_COMPUTADOR = location.protocol === 'file:';      // aberto direto da pasta, sem internet no meio
+    const TENTATIVAS = NO_COMPUTADOR ? 1 : 5;
+
+    // A data da publicação vai no endereço de cada arquivo. Assim, quando o site muda, o navegador
+    // não mistura arquivos novos com antigos que ele tinha guardado.
+    const enderecoDe = (arquivo) => `${arquivo}?v=${document.lastModified.replace(/\D/g, '')}`;
+
+    // No celular a internet falha de vez em quando, e um arquivo só que falte já quebra o jogo.
+    // Por isso cada um é pedido de novo, esperando um pouco mais a cada vez.
+    async function insistir(arquivo, pedir) {
+      for (let vez = 1; vez <= TENTATIVAS; vez++) {
+        try { return await pedir(enderecoDe(arquivo) + (vez > 1 ? `-${vez}` : '')); }
+        catch { if (vez < TENTATIVAS) await new Promise((pronto) => setTimeout(pronto, 250 * 2 ** vez)); }
+      }
+      throw new Error(`Não consegui abrir ${arquivo}. Confira ${NO_COMPUTADOR ? 'o nome e a pasta' : 'a internet'} e tente de novo.`);
+    }
+
+    const abrirArquivo = (endereco) => new Promise((pronto, falhou) => {
+      const css = endereco.startsWith('css');
+      const peca = document.createElement(css ? 'link' : 'script');
+      if (css) peca.rel = 'stylesheet';
+      peca[css ? 'href' : 'src'] = endereco;
+      peca.onload = pronto;
+      peca.onerror = () => { peca.remove(); falhou(); };
+      document.head.append(peca);
+    });
+
+    function avisar(texto) {
+      document.getElementById('carregando-texto').textContent = texto;
+      document.getElementById('carregando-de-novo').hidden = false;
+    }
+
+    // Já vai baixando todos ao mesmo tempo; quem abre um por um, em ordem, é o laço lá embaixo.
+    document.head.insertAdjacentHTML('beforeend', ARQUIVOS.map((arquivo) =>
+      `<link rel="preload" as="${arquivo.startsWith('css') ? 'style' : 'script'}" href="${enderecoDe(arquivo)}">`).join(''));
+
+    addEventListener('DOMContentLoaded', async () => {
+      const demora = setTimeout(() => avisar('A internet está lenta. Continuo carregando…'), 20000);
+      try {
+        for (const arquivo of ARQUIVOS) await insistir(arquivo, abrirArquivo);
+        await abrirJogo();
+        document.getElementById('carregando').hidden = true;
+      } catch (erro) {
+        avisar(erro.message);
+      }
+      clearTimeout(demora);
+    });
+  </script>
 </head>
 <body>
+  <div id="carregando" role="status">
+    <p id="carregando-texto">Carregando…</p>
+    <button type="button" id="carregando-de-novo" onclick="location.reload()" hidden>Tentar de novo</button>
+  </div>
+
   <main class="palco" id="palco" data-tela="carregando">
     <canvas id="arena" width="1024" height="576" aria-label="Arena da luta"></canvas>
 
@@ -71,8 +151,6 @@
     <!-- Conversa antes da luta e frases do fim -->
     <p class="dica-pular"><span class="sem-toque"><kbd>Espaço</kbd> ou <kbd>A</kbd> no controle: pular</span><span class="so-toque">Toque na tela para pular</span></p>
     <p class="legenda" id="legenda" aria-live="polite" hidden><b id="legenda-nome"></b> <span id="legenda-texto"></span></p>
-
-    <p class="tela tela--carregando" id="carregando">Carregando…</p>
 
     <!-- Início -->
     <section class="tela tela--inicio">
@@ -217,22 +295,5 @@
     <p>Deite o celular para jogar</p>
     <div class="botoes"><button type="button" id="virar">Virar a tela</button></div>
   </div>
-
-  <script src="js/habilidades.js"></script>
-  <script src="js/personagens.js"></script>
-  <script src="js/cenarios.js"></script>
-  <script src="js/lutador.js"></script>
-  <script src="js/computador.js"></script>
-  <script src="js/vozes.js"></script>
-  <script src="js/falas.js"></script>
-  <script src="js/som.js"></script>
-  <script src="js/controle.js"></script>
-  <script src="js/petalas.js"></script>
-  <script src="js/janelas.js"></script>
-  <script src="js/caixas.js"></script>
-  <script src="js/tutorial.js"></script>
-  <script src="js/arcade.js"></script>
-  <script src="js/jogo.js"></script>
-  <script src="js/toque.js"></script>
 </body>
 </html>

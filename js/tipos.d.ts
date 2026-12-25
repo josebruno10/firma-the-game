@@ -2,6 +2,9 @@
 // ele serve para o VS Code completar nomes e sublinhar erros em vermelho.
 // "?" depois do nome quer dizer que o campo é opcional.
 
+// Fica no index.html, que é quem abre os outros arquivos.
+declare function insistir<T>(arquivo: string, pedir: (endereco: string) => Promise<T>): Promise<T>;
+
 interface Golpe {
   nome: string;
   dano: number;
