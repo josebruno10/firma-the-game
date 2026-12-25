@@ -3,7 +3,10 @@
 const VOLUME = { efeitos: 0.5, vozes: 1 };
 
 // Uma fala só interrompe outra de importância igual ou menor.
-const IMPORTANCIA = { golpe: 1, proprio: 1, forte: 1, apanhar: 2, escolha: 3, especial: 3, entrada: 3, derrota: 4, vitoria: 5 };
+const IMPORTANCIA = { golpe: 1, proprio: 1, forte: 1, provocar: 1, apanhar: 2, escolha: 3, especial: 3, entrada: 3, derrota: 4, vitoria: 5 };
+
+// Sem gravação própria, estas usam a de outra fala.
+const RESERVA = { proprio: 'golpe', forte: 'golpe', provocar: 'escolha' };
 
 const som = { ligado: true, /** @type {AudioContext | null} */ contexto: null };
 try { som.ligado = localStorage.getItem('firma-som') !== 'nao'; } catch { /* sem memória no navegador */ }
@@ -76,6 +79,9 @@ const EFEITOS = {
   soco: () => { chiado(2200, 700, 0.07, 0.8); tom(300, 120, 0.08, 0.3); },
   chute: () => { chiado(1300, 300, 0.12, 1); tom(200, 70, 0.13, 0.38); },
   rasteira: () => { chiado(800, 200, 0.14, 1.1); tom(150, 60, 0.12, 0.35); },
+  voadora: () => { chiado(1500, 300, 0.12, 1.1); tom(260, 70, 0.14, 0.4); },
+  agarrar: () => { chiado(700, 260, 0.1, 1.2); tom(130, 210, 0.09, 0.35, 'triangle'); },
+  provocar: () => { tom(620, 930, 0.12, 0.14, 'triangle'); tom(930, 700, 0.18, 0.14, 'triangle', 0.14); },
   atacar: () => { chiado(1600, 400, 0.1, 1); tom(240, 80, 0.12, 0.35); },
   forte: () => { chiado(900, 150, 0.22, 1.4); tom(170, 45, 0.25, 0.5); },
   defesa: () => { tom(900, 620, 0.09, 0.3, 'triangle'); chiado(3000, 2200, 0.06, 0.5); },
@@ -176,10 +182,10 @@ function falar(quem, ficha, fala, chance = 1, rival = undefined) {
   if (Math.random() > chance) return;
   const gravadas = (nome) => (VOZES[ficha.pasta] ?? []).filter((arquivo) => arquivo.replace(/\d+$/, '') === nome);
   const proprias = rival ? gravadas(`${fala}-${rival.pasta}`) : [];
-  // O golpe próprio e o forte usam a gravação deles ou, se não houver, a de golpe.
-  const gerais = gravadas(fala).length === 0 && (fala === 'proprio' || fala === 'forte') ? gravadas('golpe') : gravadas(fala);
+  const reserva = RESERVA[fala];
+  const gerais = gravadas(fala).length === 0 && reserva ? gravadas(reserva) : gravadas(fala);
   const opcoes = proprias.length > 0 ? proprias : gerais;
-  if (opcoes.length === 0) escreverFala(quem, ficha.falas?.[fala]);
+  if (opcoes.length === 0) escreverFala(quem, ficha.falas?.[fala] ?? (fala === 'provocar' ? ficha.falas?.escolha : undefined));
   tocarVoz(quem, ficha, fala, opcoes);
 }
 

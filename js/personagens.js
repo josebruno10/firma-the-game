@@ -1,5 +1,5 @@
 // Fichas dos lutadores. Para criar outro, copie uma ficha, troque os valores
-// e coloque as 14 imagens em img/<pasta>/. A tela de seleção se ajusta sozinha.
+// e coloque as 17 imagens em img/<pasta>/. A tela de seleção se ajusta sozinha.
 //
 // Medidas em pixels da imagem original:
 //   quadro   -> largura e altura de cada quadro      escala -> ampliação na tela
@@ -9,6 +9,7 @@
 //   petalas  -> quantas caem no chão a cada golpe que acerta (opcional, regras em petalas.js)
 //   despedida -> janela que abre quando a pessoa é nocauteada, da lista JANELAS (opcional)
 //   numeros  -> o que sobe na tela a cada soco, um por vez, repetindo a lista (opcional)
+//   icone    -> desenho do golpe próprio no botão do celular, da lista ICONES_DO_PROPRIO de toque.js (opcional)
 //   setas    -> na comemoração, setas de jogo de ritmo sobem atrás da pessoa (opcional)
 //   coracoes -> na comemoração, joga corações para todos os lados (opcional)
 //   falas    -> o que a pessoa diz ao ser escolhida, no golpe próprio e ao apanhar. Aparece escrito até existir a
@@ -23,7 +24,7 @@
 //   fundo transparente, olhando para a direita. É opcional. cor: a da faixa atrás dela.
 //
 // golpes: atacar = golpe próprio, forte = lento e quebra a defesa, especial = gasta a barra.
-//   Soco, chute e rasteira entram sozinhos, iguais para todos. O soco pode virar outro golpe, como o corte do Zé.
+//   Soco, chute, rasteira, voadora e agarrão entram sozinhos, iguais para todos. O soco pode virar outro golpe, como o corte do Zé.
 //   O tipo de cada golpe e o talento vêm do cardápio em habilidades.js. Para um ajuste
 //   só deste lutador, escreva o valor depois: { ...RAPIDOS.soco, nome: 'Soco', dano: 10 }.
 
@@ -41,6 +42,9 @@ function acoesPadrao(ritmos = {}) {
     soco: { quadros: 4, ritmo: 4 },
     chute: { quadros: 5, ritmo: 4 },
     rasteira: { quadros: 5, ritmo: 4 },
+    voadora: { quadros: 4, ritmo: 4 },
+    agarrar: { quadros: 6, ritmo: 5 },
+    provocar: { quadros: 6, ritmo: 9 },
     atacar: { quadros: 6, ritmo: 5 },
     forte: { quadros: 6, ritmo: 7 },
     especial: { quadros: 8, ritmo: 5 },
@@ -89,6 +93,7 @@ const PERSONAGENS = [
   {
     nome: 'Zé',
     pasta: 'ze',
+    icone: 'rosa',
     talento: 'desfaz',
     ...CORPO,
     forca: 0.86,                       // com a espada apagada bate mais fraco
@@ -107,6 +112,7 @@ const PERSONAGENS = [
     // A chama de rosas: acende no primeiro especial e apaga no segundo.
     acordado: {
       subpasta: 'chama',
+      icone: 'fogo',
       forca: 0.97,
       arte: 'arte-acordado.svg',
       cor: '#e23a6e',
@@ -120,7 +126,7 @@ const PERSONAGENS = [
     }
   },
   {
-    nome: 'Vitor', pasta: 'vitor', talento: 'velocidade', ...CORPO,
+    nome: 'Vitor', pasta: 'vitor', icone: 'chaves', talento: 'velocidade', ...CORPO,
     arte: 'arte.svg', cor: '#7a3fd6',
     setas: true,
     falas: { escolha: 'Vai sobrar nada', apanhar: 'aaiii' },
@@ -133,7 +139,7 @@ const PERSONAGENS = [
     acoes: { ...acoesPadrao(), quadrado: { quadros: 6, ritmo: 5 }, centralizar: { quadros: 9, ritmo: 4 }, vitoria: { quadros: 8, ritmo: 7 } }
   },
   {
-    nome: 'Carol', pasta: 'carol', talento: 'velocidade', ...CORPO,
+    nome: 'Carol', pasta: 'carol', icone: 'espada', talento: 'velocidade', ...CORPO,
     arte: 'arte.svg', cor: '#d9961c',
     golpes: {
       atacar: { ...RAPIDOS.estocadas, nome: 'Staccato' },
@@ -144,7 +150,7 @@ const PERSONAGENS = [
     acoes: acoesPadrao({ parado: 9 })      // respira mais devagar
   },
   {
-    nome: 'O Baiano', pasta: 'baiano', talento: 'defesa', ...CORPO, espaco: 56,      // a rede é mais larga
+    nome: 'O Baiano', pasta: 'baiano', icone: 'acaraje', talento: 'defesa', ...CORPO, espaco: 56,      // a rede é mais larga
     arte: 'arte.svg', cor: '#7a4fd0',
     velocidade: 4.5, forca: 0.9,       // dormindo é mais lento e bate mais fraco
     golpes: {
@@ -155,7 +161,7 @@ const PERSONAGENS = [
     skins: skinsCom('branca'),
     acoes: acoesPadrao(),
     acordado: {                        // jogou a rede: de pé, rápido e vermelho de raiva até o fim da luta
-      subpasta: 'acordado', velocidade: 6.3, forca: 1.12, espaco: 35,
+      subpasta: 'acordado', icone: 'fogo', velocidade: 6.3, forca: 1.12, espaco: 35,
       arte: 'arte-acordado.svg', cor: '#e0a51c',
       golpes: {
         atacar: { ...RAPIDOS.fogo, nome: 'Pimenta Baiana' },
@@ -166,7 +172,7 @@ const PERSONAGENS = [
     }
   },
   {
-    nome: 'Lucas', pasta: 'lucas', talento: 'vida', ...CORPO,
+    nome: 'Lucas', pasta: 'lucas', icone: 'guitarra', talento: 'vida', ...CORPO,
     arte: 'arte.svg', cor: '#e8a21c',
     golpes: {
       atacar: { ...RAPIDOS.objeto, nome: SEM_NOME },
@@ -177,7 +183,7 @@ const PERSONAGENS = [
     acoes: acoesPadrao()
   },
   {
-    nome: 'Aninha', pasta: 'ana', talento: 'energia', ...CORPO,
+    nome: 'Aninha', pasta: 'ana', icone: 'garrafa', talento: 'energia', ...CORPO,
     arte: 'arte.svg', cor: '#2f86d8',
     golpes: {
       atacar: { ...RAPIDOS.objeto, nome: SEM_NOME },
@@ -188,7 +194,7 @@ const PERSONAGENS = [
     acoes: acoesPadrao()
   },
   {
-    nome: 'Gabz', pasta: 'gabz', talento: 'vampiro', ...CORPO,
+    nome: 'Gabz', pasta: 'gabz', icone: 'livro', talento: 'vampiro', ...CORPO,
     arte: 'arte.svg', cor: '#a3183f',
     golpes: {
       atacar: { ...RAPIDOS.objeto, nome: 'Bagagem de Leitura' },
@@ -199,7 +205,7 @@ const PERSONAGENS = [
     acoes: { ...acoesPadrao(), vitoria: { quadros: 6, ritmo: 6 } }
   },
   {
-    nome: 'Kevyn', pasta: 'kevyn', talento: 'velocidade', ...CORPO,
+    nome: 'Kevyn', pasta: 'kevyn', icone: 'seissete', talento: 'velocidade', ...CORPO,
     arte: 'arte.svg', cor: '#0b0a11',
     numeros: ['6', '7'],               // no soco comum e no Soco 67
     golpes: {
@@ -211,7 +217,7 @@ const PERSONAGENS = [
     acoes: acoesPadrao()
   },
   {
-    nome: 'The Professor', pasta: 'professor', talento: 'performance', ...CORPO,
+    nome: 'The Professor', pasta: 'professor', icone: 'aura', talento: 'performance', ...CORPO,
     arte: 'arte.svg', cor: '#14803f',
     velocidade: 4.6, trava: 10,        // preso ao FlutterFlow: anda devagar e trava depois de cada golpe
     tom: 'verde', coracoes: true,
@@ -255,6 +261,10 @@ function completarFicha(ficha) {
     }
     golpes[nome] ??= { ...COMUNS[nome] };
   }
+  acoes.voadora ??= { quadros: 4, ritmo: 4, arquivo: 'chute' };
+  acoes.agarrar ??= { quadros: 6, ritmo: 5, arquivo: 'atacar' };
+  acoes.provocar ??= { ...acoes.parado, arquivo: 'parado' };
+  for (const nome of ['voadora', 'agarrar']) golpes[nome] ??= { ...COMUNS[nome] };
   acoes.defender ??= { quadros: 1, ritmo: 10, arquivo: 'parado' };
   acoes.esquivar ??= { ...acoes.correr, ritmo: 2, arquivo: 'correr' };
   acoes.forte ??= { ...acoes.atacar, ritmo: acoes.atacar.ritmo + 2, arquivo: 'atacar' };

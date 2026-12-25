@@ -54,13 +54,17 @@
 //   bugs = enquanto ele se prepara, a tela inteira aparece quebrada, como um app do FlutterFlow
 //   raio = o que voa é um raio que atravessa a tela
 //   lanca = joga o outro para longe pelo ar: longe e sobe são a velocidade para o lado e para cima
+//   aereo = só sai no ar, e pode acertar a qualquer momento até os pés tocarem o chão
+//   pega = agarra em vez de bater (regras em agarrao.js). erra = passos parado quando não pega ninguém
 
-// Golpes que todo mundo tem. A rasteira é o chute de quem está abaixado.
-// O soco passa por cima de quem abaixa; o chute pega.
+// Golpes que todo mundo tem. A rasteira é o chute de quem está abaixado, e a voadora é o soco ou o chute
+// de quem está no ar. O soco passa por cima de quem abaixa; o chute pega.
 const COMUNS = {
   soco: { nome: 'Soco', dano: 6, quadroAcerto: 1, alcance: 66, topo: 74, base: 96, descanso: 9, ritmo: 4 },
   chute: { nome: 'Chute', dano: 8, quadroAcerto: 2, alcance: 72, topo: 84, base: 128, descanso: 13, ritmo: 4 },
-  rasteira: { nome: 'Rasteira', dano: 7, quadroAcerto: 2, alcance: 68, topo: 118, base: 150, descanso: 14, ritmo: 4 }
+  rasteira: { nome: 'Rasteira', dano: 7, quadroAcerto: 2, alcance: 68, topo: 118, base: 150, descanso: 14, ritmo: 4 },
+  voadora: { nome: 'Voadora', dano: 7, quadroAcerto: 1, alcance: 66, topo: 92, base: 142, descanso: 8, ritmo: 4, aereo: true },
+  agarrar: { nome: 'Agarrão', dano: 12, quadroAcerto: 1, alcance: 43, topo: 60, base: 130, descanso: 14, ritmo: 5, pega: true, erra: 20, lanca: { longe: 9, sobe: 3 } }
 };
 
 // Para quem não larga a arma: entra no lugar do soco. Alcança mais longe, mas demora mais para sair.

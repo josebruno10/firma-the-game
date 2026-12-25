@@ -8,12 +8,14 @@ Abra o `index.html` no navegador ou use o Live Server.
 | Andar | A / D | ← / → | analógico ou direcional |
 | Pular / abaixar | W / S | ↑ / ↓ | para cima / para baixo |
 | Soco | F | K | X |
-| Chute (abaixado: rasteira) | G | L | A |
+| Chute (abaixado: rasteira; no ar: voadora) | G | L | A |
 | Golpe próprio | H | Ç | Y |
 | Golpe forte | R | I | B |
 | Especial | T | O | RT |
-| Defender (segurar) | Espaço | Enter | LB ou RB |
+| Defender (segurar) | Espaço | Enter | RB |
 | Esquivar | Y | P | LT |
+| Agarrar | V | J | LB |
+| Provocar | B | U | Back |
 | Pausar | Esc | Esc | Start |
 
 Nos menus: direções para escolher, Espaço, Enter ou A para confirmar, Esc ou B para voltar.
@@ -29,6 +31,12 @@ Na primeira vez vêm os comandos básicos. Depois, só os golpes e o segundo mod
   de quem continuar batendo.
 - A esquiva só desvia no começo, então precisa ser na hora do golpe. Quem acerta o tempo pode
   dar um counter, que bate 1,5 vez mais forte. Esquivar à toa deixa a pessoa aberta.
+- Voadora: soco ou chute no ar. Vale até os pés tocarem o chão, uma por pulo, e quem acerta caindo
+  pode emendar um combo.
+- Agarrão: passa pela defesa, mas só pega de bem perto e no chão. Pular, esquivar ou bater primeiro
+  ganha dele, e quem erra fica parado. Quem foi agarrado escapa se apertar agarrar logo em seguida.
+  Segurando para trás, quem agarrou joga o outro para as costas.
+- Provocar: a pose dura quase um segundo. Se ninguém interromper, a barra verde enche um pouco.
 - A barra verde enche ao bater, apanhar e defender. Cheia, libera o especial.
 - Combo: quando um golpe acerta, dá para emendar o próximo sem esperar. A ordem é até
   3 entre soco, chute e golpe próprio, depois o forte, depois o especial. Cada golpe
@@ -37,7 +45,8 @@ Na primeira vez vêm os comandos básicos. Depois, só os golpes e o segundo mod
   teclado inteiro fica com o outro jogador. Contra o computador, tudo controla o J1.
 - Celular: jogue deitado. O direcional e os botões aparecem na tela quando alguém toca nela
   e somem quando alguém usa um teclado ou controle. Soco, chute, próprio e forte ficam nos mesmos
-  lugares do controle, e vale o botão mais perto do dedo. O do especial enche junto com a barra.
+  lugares do controle, e vale o botão mais perto do dedo. O do especial enche junto com a barra, e
+  o do golpe próprio muda de desenho com o lutador.
   Na escolha, o primeiro toque marca o lutador e o segundo confirma. Para 2 jogadores no
   celular, ligue um controle.
 - Contra o computador, você escolhe o seu lutador e depois o adversário. O cursor já começa
@@ -86,6 +95,7 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `js/janelas.js` | janelas de terminal que abrem em cima de um lutador |
 | `js/caixas.js` | quadrados, formas, div centralizada e setas do Vitor |
 | `js/professor.js` | ondas, raio, tela com bugs, Forma Suprema e corações do Professor |
+| `js/agarrao.js` | agarrão: quem pega, como escapa e para onde joga |
 | `js/modos.js` | lista dos modos de jogo e o que cada um pode mudar |
 | `js/arcade.js` | modo arcade: ordem das lutas, chefão, recorde e tela final |
 | `js/tutorial.js` | tutorial: comandos básicos e os passos de cada lutador |
@@ -120,7 +130,8 @@ e o `js/arcade.js` serve de exemplo.
 ## Criar um lutador
 
 1. Crie `img/<nome>/` com `parado.png`, `correr.png`, `pular.png`, `cair.png`,
-   `abaixar.png`, `soco.png`, `chute.png`, `rasteira.png`, `atacar.png`, `forte.png`, `especial.png`, `defender.png`, `dano.png` e `derrota.png`. Os quadros têm 256 x 160 e ficam lado a lado.
+   `abaixar.png`, `soco.png`, `chute.png`, `rasteira.png`, `voadora.png`, `agarrar.png`, `provocar.png`,
+   `atacar.png`, `forte.png`, `especial.png`, `defender.png`, `dano.png` e `derrota.png`. Os quadros têm 256 x 160 e ficam lado a lado.
    O meio do corpo fica em x = 100 e o chão em y = 150.
 2. Copie uma ficha em `js/personagens.js` e ajuste a pasta, o talento e os três golpes.
    Os tipos estão em `js/habilidades.js`, por exemplo `{ ...FORTES.gancho, nome: 'Gancho' }`.
@@ -139,6 +150,8 @@ aparece uma carta "Vaga", que não pode ser escolhida.
 
 ## Opções de cada lutador
 
+- `icone`, na ficha, é o desenho do golpe próprio no botão do celular. A lista está em `js/toque.js`,
+  e os desenhos em `ferramentas/gerar_botoes.py`.
 - `vitoria.png` é opcional: com ele, e com `vitoria` em `acoes` na ficha, o lutador comemora.
 - Em `js/habilidades.js`, `vezes` faz o golpe acertar várias vezes seguidas, `sangra` deixa o
   outro perdendo vida por alguns segundos, `paralisa` deixa ele sem se mexer e `voa` faz o
@@ -221,7 +234,8 @@ de quando os dois escolhem o mesmo lutador.
    `especial`, `apanhar`, `vitoria` ou `derrota`. Serve o áudio do WhatsApp do jeito que vier.
    Para variar a mesma fala, numere: `golpe`, `golpe2`, `golpe3`. Para um adversário
    específico, junte a pasta dele: `vitoria-ze`, `derrota-ze`. O golpe próprio e o forte podem
-   ter voz só deles, com os nomes `proprio` e `forte`. Sem ela, usam a de `golpe`.
+   ter voz só deles, com os nomes `proprio` e `forte`. Sem ela, usam a de `golpe`. A pose de
+   provocar usa `provocar` ou, sem ela, a de `escolha`.
 2. Rode `python3 ferramentas/preparar_vozes.py`. Ele corta o silêncio, iguala o volume e
    mostra o que falta. Precisa do `ffmpeg`.
 

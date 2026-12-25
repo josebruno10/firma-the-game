@@ -14,9 +14,11 @@ const TECLAS = {
   KeyA: ['j1', 'esquerda'], KeyD: ['j1', 'direita'], KeyW: ['j1', 'pular'], KeyS: ['j1', 'abaixar'],
   KeyF: ['j1', 'soco'], KeyG: ['j1', 'chute'], KeyH: ['j1', 'atacar'],
   KeyR: ['j1', 'forte'], KeyT: ['j1', 'especial'], KeyY: ['j1', 'esquivar'], Space: ['j1', 'defender'],
+  KeyV: ['j1', 'agarrar'], KeyB: ['j1', 'provocar'],
   ArrowLeft: ['j2', 'esquerda'], ArrowRight: ['j2', 'direita'], ArrowUp: ['j2', 'pular'], ArrowDown: ['j2', 'abaixar'],
   KeyK: ['j2', 'soco'], KeyL: ['j2', 'chute'], Semicolon: ['j2', 'atacar'],      // Semicolon é o Ç
-  KeyI: ['j2', 'forte'], KeyO: ['j2', 'especial'], KeyP: ['j2', 'esquivar'], Enter: ['j2', 'defender'], NumpadEnter: ['j2', 'defender']
+  KeyI: ['j2', 'forte'], KeyO: ['j2', 'especial'], KeyP: ['j2', 'esquivar'], Enter: ['j2', 'defender'], NumpadEnter: ['j2', 'defender'],
+  KeyJ: ['j2', 'agarrar'], KeyU: ['j2', 'provocar']
 };
 
 let lugarEscolhido = 0;             // posição em CENARIOS; a última carta é "Surpresa"
@@ -413,6 +415,7 @@ function comecarLuta() {
     janelas: [],                    // de terminal (janelas.js)
     caixas: [],                     // quadrados quicando (caixas.js)
     centraliza: null,               // alguém indo para a div do meio da tela
+    agarrao: null,                  // quem agarrou quem, e há quantos passos (agarrao.js)
     ondas: [],                      // no chão ou código voando (professor.js)
     simbolos: [],                   // códigos que sobem em volta do Professor
     coracoes: [],                   // os que ele joga quando vence
@@ -505,6 +508,8 @@ function passo() {
     if (lutador.parou) return;                    // com vergonha, este passo não contou
     if (lutador.atacando && lutador.quadro === 0 && lutador.contador === 1) comecouAtaque(lutador);
     if (lutador.acao === 'esquivar' && antes[i] !== 'esquivar') tocar('esquiva');
+    if (lutador.acao === 'provocar' && antes[i] !== 'provocar') { tocar('provocar'); falar(quemE(lutador), lutador.ficha, 'provocar'); }
+    if (lutador.provocou) terminouDeProvocar(lutador);
     if (lutador.acao === 'especial' && antes[i] !== 'especial') anunciarEspecial(i);
     if (lutador.atacando && lutador.quadro === lutador.golpe.quadroAcerto && lutador.contador === 0) golpeSaiu(lutador);
     if (lutador.atacando && lutador.contador === 0 && lutador.quadro === ultimoAcerto(lutador.golpe)) golpeFinal(lutador);
@@ -521,6 +526,7 @@ function passo() {
   carregarNaMao(j1, j2);
   carregarNaMao(j2, j1);
   moverDiv();
+  moverAgarrao();
   moverCaixas();
   moverOndas();
   moverSimbolos();
@@ -538,6 +544,7 @@ function passo() {
     const doJ2 = j2.acerta(j1);
     if (doJ1) aplicarGolpe(j1, j2, doJ1);
     if (doJ2) aplicarGolpe(j2, j1, doJ2);
+    tentarAgarrar(j1, j2);
     sangrar(j1);
     sangrar(j2);
     faiscar(j1);
@@ -580,6 +587,16 @@ function moverCamera(a, b) {
 
 /** @param {Lutador} lutador */
 const quemE = (lutador) => (lutador === luta.j1 ? 'j1' : 'j2');
+
+// Fez a pose inteira sem apanhar: a barra do especial encheu um pouco.
+/** @param {Lutador} lutador */
+function terminouDeProvocar(lutador) {
+  lutador.provocou = false;
+  if (luta.treino) luta.treino.ultimo = { atacante: lutador, tipo: 'provocar' };
+  escrever(lutador, 'Provocou!');
+  tocar('absorver');
+  atualizarPlacar();
+}
 
 function comecouAtaque(lutador) {
   if (lutador.acao === 'especial') return;           // o especial tem o anúncio dele
@@ -639,6 +656,8 @@ const IMPACTO = {
   soco: { congelar: 4, tremor: 4, faiscas: 8, vibra: 0.3 },
   chute: { congelar: 5, tremor: 6, faiscas: 10, vibra: 0.4 },
   rasteira: { congelar: 5, tremor: 5, faiscas: 10, vibra: 0.4 },
+  voadora: { congelar: 5, tremor: 6, faiscas: 10, vibra: 0.4 },
+  agarrar: { congelar: 6, tremor: 6, faiscas: 10, vibra: 0.6 },
   atacar: { congelar: 5, tremor: 6, faiscas: 12, vibra: 0.4 },
   forte: { congelar: 9, tremor: 13, faiscas: 20, vibra: 0.8 },
   especial: { congelar: 14, tremor: 18, faiscas: 34, vibra: 1 }
@@ -866,6 +885,7 @@ const ENTRADA_ESPECIAL = 54;        // passos; 0,9 s, igual ao tempo das animaç
 /** @param {Lutador} lutador @param {Lutador} outro */
 function prepararEntrada(numero, lutador, outro) {
   const { ficha, skin } = lutador;
+  if (quemE(lutador) === donoDoToque()) mostrarIcone(ficha);
   const entrada = $(`corte${numero}`);
   entrada.style.setProperty('--cor', ficha.cor ?? 'var(--brasa)');
   const { nome, frase } = ficha.golpes.especial;
@@ -1317,6 +1337,7 @@ function voltar() {
 function irAoInicio() {
   luta = null;
   modo = 'livre';
+  mostrarIcone(null);
   calar();
   mostrarTela('inicio');
 }

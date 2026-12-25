@@ -10,12 +10,13 @@
 //   quebra   -> chance de usar o golpe forte em quem está defendendo
 //   previne  -> chance de se proteger, ou de bater antes, quando alguém chega perto
 //   aprende  -> quanto fica mais esperto com quem só aperta o mesmo botão
+//   escapa   -> chance de escapar quando é agarrado
 /** @type {Dificuldade[]} */
 const DIFICULDADES = [
-  { nome: 'Fácil', dica: 'Distraído, quase não defende', reacao: 15, hesita: 0.12, agressao: 0.5, reflexo: 0.28, combo: 0.2, especial: 0.3, quebra: 0.15, previne: 0, aprende: 0 },
-  { nome: 'Normal', dica: 'Ataca e defende na medida', reacao: 11, hesita: 0, agressao: 0.6, reflexo: 0.5, combo: 0.4, especial: 0.45, quebra: 0.4, previne: 0.1, aprende: 0.25 },
-  { nome: 'Difícil', dica: 'Defende bem e emenda combos', reacao: 9, hesita: 0, agressao: 0.66, reflexo: 0.6, combo: 0.55, especial: 0.55, quebra: 0.55, previne: 0.25, aprende: 0.3 },
-  { nome: 'Insano', dica: 'Reage a quase tudo', reacao: 7, hesita: 0, agressao: 0.74, reflexo: 0.7, combo: 0.75, especial: 0.7, quebra: 0.65, previne: 0.45, aprende: 0.35 }
+  { nome: 'Fácil', dica: 'Distraído, quase não defende', reacao: 15, hesita: 0.12, agressao: 0.5, reflexo: 0.28, combo: 0.2, especial: 0.3, quebra: 0.15, previne: 0, aprende: 0, escapa: 0.1 },
+  { nome: 'Normal', dica: 'Ataca e defende na medida', reacao: 11, hesita: 0, agressao: 0.6, reflexo: 0.5, combo: 0.4, especial: 0.45, quebra: 0.4, previne: 0.1, aprende: 0.25, escapa: 0.25 },
+  { nome: 'Difícil', dica: 'Defende bem e emenda combos', reacao: 9, hesita: 0, agressao: 0.66, reflexo: 0.6, combo: 0.55, especial: 0.55, quebra: 0.55, previne: 0.25, aprende: 0.3, escapa: 0.45 },
+  { nome: 'Insano', dica: 'Reage a quase tudo', reacao: 7, hesita: 0, agressao: 0.74, reflexo: 0.7, combo: 0.75, especial: 0.7, quebra: 0.65, previne: 0.45, aprende: 0.35, escapa: 0.65 }
 ];
 
 let dificuldade = 1;                // posição em DIFICULDADES
@@ -41,13 +42,16 @@ class Computador {
     this.fuga = 'esquivar';
     this.fugirEm = -1;                // passos até esquivar ou pular o golpe que está vindo; -1 = não vai
     this.esperteza = 0;
+    this.pensouNoAr = false;
   }
 
   /** @param {Lutador} adversario */
   pensar(adversario) {
+    if (luta.agarrao) { this.noAgarrao(); return; }
     this.emendar();
     this.esperteza = adversario.seguidos >= 4 ? this.nivel.aprende : 0;      // já sabe o que vem
     this.responder();
+    this.chutarDoAr(adversario);
     if (this.fugirEm >= 0) {
       if (this.fugirEm-- === 0) this.lutador.comandos[this.fuga] = 2;
       return;
@@ -69,6 +73,7 @@ class Computador {
       (this.esperteza > 0 || adversario.vx * (eu.x - adversario.x) > 0);
     const vemOnda = luta.ondas.find((o) => o.dono !== eu && !o.pegou && (eu.x - o.x) * o.lado > 0 && Math.abs(eu.x - o.x) < o.passo * 28 + MEIO_CORPO);
     const daParaJogar = (golpe) => (golpe.voa ? distancia < alcanceDe(eu, golpe) - 60 : golpe.onda && distancia < golpe.onda.longe * eu.ficha.escala);
+    const daParaAgarrar = adversario.livre && adversario.noChao && distancia < espacoEntre(eu, adversario) + AGARRA.folga - 8;
     const vemCaixa = luta.caixas.some((b) => b.dono !== eu && b.espera === 0 && Math.abs(b.x + b.vx * 14 - eu.x) < CAIXA.lado / 2 + 58 && b.y > CHAO - 238 - CAIXA.lado / 2);
 
     let direcao = 0;        // 1 = avançar, -1 = recuar
@@ -76,8 +81,8 @@ class Computador {
     if (chance(nivel.hesita)) {
       // distraído: fica parado desta vez
     } else if (vemGolpe && chance(nivel.reflexo + this.esperteza)) {
-      if (adversario.golpe.pegaEsquiva) {
-        this.marcarFuga('pular', adversario, distancia);      // do sono só se escapa pulando
+      if (adversario.golpe.pegaEsquiva || adversario.golpe.pega) {
+        this.marcarFuga('pular', adversario, distancia);      // do sono só se escapa pulando, e do agarrão também dá
       // O golpe forte quebra a defesa, então dele é melhor escapar.
       } else if (adversario.acao === 'forte' || adversario.golpe.certeiro || chance(0.3)) {
         direcao = -1;
@@ -108,9 +113,19 @@ class Computador {
       c.forte = MEMORIA_TECLA;
     } else if (distancia > alcanceDe(eu, deLonge ? golpes.chute : golpes.atacar) - 25) {
       direcao = chance(0.88) ? 1 : 0;
-      if (chance(0.04)) c.pular = MEMORIA_TECLA;
+      const salto = eu.velocidade * eu.pulo * 2 / GRAVIDADE;           // até onde um pulo leva
+      if (distancia > salto * 0.8 && distancia < salto * 1.25 && chance(0.03 + nivel.agressao * 0.06)) {      // chega pelo ar
+        direcao = 1;
+        c.pular = MEMORIA_TECLA;
+        this.espera = 40;
+      } else if (distancia > 430 && !eu.especialPronto && chance(0.04)) {
+        direcao = 0;
+        c.provocar = MEMORIA_TECLA;
+      } else if (chance(0.03)) c.pular = MEMORIA_TECLA;
       else if (distancia > 320 && chance(0.12)) c.esquivar = MEMORIA_TECLA;
       else if (distancia < golpes.forte.salto?.longe && chance(0.07)) c.forte = MEMORIA_TECLA;      // chega pulando
+    } else if (daParaAgarrar && chance(adversario.acao === 'defender' ? nivel.quebra * 0.5 : nivel.agressao * 0.1)) {
+      c.agarrar = MEMORIA_TECLA;
     } else if (adversario.acao === 'defender' && chance(nivel.quebra)) {
       c.forte = MEMORIA_TECLA;
     } else if (chance(nivel.agressao)) {
@@ -128,6 +143,27 @@ class Computador {
     const paraDireita = adversario.x > eu.x ? direcao : -direcao;
     c.direita = paraDireita > 0;
     c.esquerda = paraDireita < 0;
+  }
+
+  // Agarrado, decide uma vez se escapa. Agarrando, às vezes joga para trás.
+  noAgarrao() {
+    const eu = this.lutador;
+    const { alvo, passos } = luta.agarrao;
+    if (passos !== this.nivel.reacao) return;
+    const c = eu.comandos;
+    c.esquerda = c.direita = c.defender = c.abaixar = false;
+    if (alvo === eu) { if (Math.random() < this.nivel.escapa) c.agarrar = 2; }
+    else if (Math.random() < 0.3) c[eu.lado > 0 ? 'esquerda' : 'direita'] = true;
+  }
+
+  // Descendo em cima do outro: decide uma vez por pulo.
+  /** @param {Lutador} adversario */
+  chutarDoAr(adversario) {
+    const eu = this.lutador;
+    if (eu.noChao) { this.pensouNoAr = false; return; }
+    if (this.pensouNoAr || !eu.livre || eu.vy < 3 || Math.abs(adversario.x - eu.x) > 140) return;
+    this.pensouNoAr = true;
+    if (Math.random() < this.nivel.agressao) eu.comandos.chute = 2;
   }
 
   // Golpe próprio que liga o flex: centraliza assim que dá, liga de longe e não deixa faltar quadrado.

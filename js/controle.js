@@ -4,7 +4,7 @@
 // O número é a posição do botão no padrão dos navegadores (o do Xbox).
 const BOTOES = {
   0: 'chute', 1: 'forte', 2: 'soco', 3: 'atacar',
-  4: 'defender', 5: 'defender', 6: 'esquivar', 7: 'especial', 9: 'pausar',
+  4: 'agarrar', 5: 'defender', 6: 'esquivar', 7: 'especial', 8: 'provocar', 9: 'pausar',
   12: 'cima', 13: 'baixo', 14: 'esquerda', 15: 'direita'
 };
 const NOMES_DOS_BOTOES = {

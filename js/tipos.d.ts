@@ -72,6 +72,9 @@ interface Golpe {
   bugs?: boolean;
   raio?: boolean;
   lanca?: { longe: number; sobe: number };
+  aereo?: boolean;
+  pega?: boolean;
+  erra?: number;
   arte?: string;
   acao?: NomeAcao;
   frase?: string;               // texto que aparece com a arte, se for diferente do nome
@@ -114,8 +117,8 @@ interface Acao {
   imagem?: HTMLImageElement;    // preenchida quando a imagem carrega
 }
 
-type NomeAtaque = 'soco' | 'chute' | 'rasteira' | 'atacar' | 'forte' | 'especial';
-type NomeAcao = 'parado' | 'correr' | 'pular' | 'cair' | 'dano' | 'derrota' | 'defender' | 'abaixar' | 'esquivar' | 'vitoria' | 'quadrado' | 'centralizar' | NomeAtaque;
+type NomeAtaque = 'soco' | 'chute' | 'rasteira' | 'voadora' | 'agarrar' | 'atacar' | 'forte' | 'especial';
+type NomeAcao = 'parado' | 'correr' | 'pular' | 'cair' | 'dano' | 'derrota' | 'defender' | 'abaixar' | 'esquivar' | 'vitoria' | 'provocar' | 'quadrado' | 'centralizar' | NomeAtaque;
 
 // O que acontece quando um golpe encosta.
 interface Acerto {
@@ -129,7 +132,7 @@ interface Acerto {
   area: { esquerda: number; direita: number; topo: number; base: number };
 }
 
-type NomeComando = 'esquerda' | 'direita' | 'pular' | 'abaixar' | 'soco' | 'chute' | 'atacar' | 'forte' | 'especial' | 'defender' | 'esquivar';
+type NomeComando = 'esquerda' | 'direita' | 'pular' | 'abaixar' | 'soco' | 'chute' | 'atacar' | 'forte' | 'especial' | 'defender' | 'esquivar' | 'agarrar' | 'provocar';
 
 // O que um modo de jogo muda. Os campos estão explicados em modos.js.
 interface Modo {
@@ -190,7 +193,8 @@ interface Ficha {
   tom?: NomeTom;                // cor da energia
   trava?: number;               // espera a mais depois de cada golpe
   forma?: { nome: string; grito: string };      // no outro modo: o que aparece quando ele começa
-  falas?: Partial<Record<'escolha' | 'proprio' | 'apanhar', string>>;      // aparecem escritas até existir a gravação
+  falas?: Partial<Record<'escolha' | 'proprio' | 'apanhar' | 'provocar', string>>;      // aparecem escritas até existir a gravação
+  icone?: 'rosa' | 'chaves' | 'acaraje' | 'espada' | 'guitarra' | 'garrafa' | 'livro' | 'seissete' | 'aura' | 'fogo';      // desenho do golpe próprio no celular
   subpasta?: string;            // onde ficam as imagens do outro modo, dentro da pasta da skin
   acordado?: Partial<Ficha>;    // o que muda depois de um golpe com "acorda"
   petalas?: number;             // quantas caem no chão a cada golpe que acerta
@@ -223,6 +227,7 @@ interface Dificuldade {
   quebra: number;
   previne: number;
   aprende: number;
+  escapa: number;
 }
 
 interface Camada {

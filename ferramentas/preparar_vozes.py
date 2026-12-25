@@ -1,8 +1,8 @@
 """Prepara as gravacoes da turma para o jogo. Precisa do ffmpeg.
 
 1. Coloque os audios em gravacoes/<pasta da pessoa>/ com o nome da fala:
-   escolha, golpe, proprio, forte, especial, apanhar, vitoria ou derrota (qualquer formato).
-   proprio e forte sao opcionais: a voz so do golpe proprio e a so do golpe forte.
+   escolha, golpe, proprio, forte, provocar, especial, apanhar, vitoria ou derrota (qualquer formato).
+   proprio, forte e provocar sao opcionais: a voz so do golpe proprio, a so do golpe forte e a da pose.
    Para variar, numere: golpe.ogg, golpe2.ogg, golpe3.ogg.
    Para um adversário específico, junte a pasta dele: vitoria-ze, derrota-ze. As conversas de
    js/falas.js usam entrada-ze, entrada-ze2... na ordem em que a pessoa fala.
@@ -23,7 +23,7 @@ import listar_arquivos
 
 RAIZ = Path(__file__).resolve().parent.parent
 ENTRADA, SAIDA = RAIZ / "gravacoes", RAIZ / "som" / "voz"
-FALAS = {"escolha": 3.5, "golpe": 1.5, "proprio": 2.5, "forte": 2.5, "especial": 4.5, "apanhar": 1.5, "vitoria": 7, "derrota": 7, "entrada": 7}     # segundos no maximo
+FALAS = {"escolha": 3.5, "golpe": 1.5, "proprio": 2.5, "forte": 2.5, "provocar": 3.5, "especial": 4.5, "apanhar": 1.5, "vitoria": 7, "derrota": 7, "entrada": 7}     # segundos no maximo
 COM_RIVAL = ("entrada", "vitoria", "derrota")
 FORMATOS = {".ogg", ".opus", ".oga", ".m4a", ".mp3", ".wav", ".aac", ".mp4", ".webm", ".amr", ".3gp", ".flac"}
 TAXA = 44100
@@ -103,6 +103,6 @@ if __name__ == "__main__":
     listar_arquivos.listar()
     for pasta in sorted(p.name for p in ENTRADA.iterdir() if p.is_dir()):
         tem = {re.sub(r"\d+$", "", n) for n in vozes.get(pasta, [])}
-        falta = [f for f in FALAS if f not in tem and f not in ("entrada", "proprio", "forte")]
+        falta = [f for f in FALAS if f not in tem and f not in ("entrada", "proprio", "forte", "provocar")]
         print(f"{pasta:10} {len(vozes.get(pasta, []))} áudio(s)" + (f", falta: {', '.join(falta)}" if falta else ", completo"))
     for aviso in avisos: print("AVISO ", aviso)

@@ -21,17 +21,18 @@ const ESQUIVA = { passos: 16, janela: 10, velocidade: 13, descanso: 40 };
 const CONTRA = { defesa: 22, esquiva: 45 };
 const FORCA_DO_COUNTER = 1.5;
 const ATRITO = 0.82;          // atacando ou ferido, desliza até parar
-const EMPURRAO = { soco: 4, chute: 6, rasteira: 5, atacar: 5.5, forte: 13, especial: 16 };
+const EMPURRAO = { soco: 4, chute: 6, rasteira: 5, voadora: 3, atacar: 5.5, agarrar: 9, forte: 13, especial: 16 };
+const PROVOCACAO = 20;         // quanto a barra do especial enche se ninguém interromper
 
 // Combo: quem acerta pode emendar o próximo golpe sem esperar o anterior acabar.
 // A ordem é até 3 golpes leves (soco, chute ou golpe próprio, em qualquer ordem),
 // depois o forte, depois o especial.
-const LEVES = ['soco', 'chute', 'rasteira', 'atacar'];
+const LEVES = ['soco', 'chute', 'rasteira', 'voadora', 'atacar'];
 const MAX_LEVES = 3;
 const REDUCAO_COMBO = [1, 0.8, 0.65, 0.5, 0.4];   // cada golpe seguido tira menos vida
 
 /** @type {NomeAtaque[]} */
-const ATAQUES = ['especial', 'forte', 'atacar', 'chute', 'soco'];
+const ATAQUES = ['especial', 'agarrar', 'forte', 'atacar', 'chute', 'soco'];
 
 // Tamanho do mundo: muda com o cenário, porque a câmera anda para os lados.
 const mundo = { sobra: 0 };
@@ -126,6 +127,7 @@ class Lutador {
 
     // Golpes que tiram o outro do chão.
     this.segurando = false; // está com o outro na mão
+    this.agarrando = false; // no agarrão: quem muda os quadros é o agarrao.js
     /** @type {{ x: number, y: number, angulo: number } | null} */
     this.preso = null;      // está na mão do outro: onde ficam os pés e para que lado o corpo aponta
     this.suspenso = 0;      // quanto falta para despencar
@@ -166,6 +168,7 @@ class Lutador {
     this.acertos = 0;       // quantas vezes este golpe já pegou
     this.cura = 0;          // fração de vida roubada, guardada até somar 1
     this.venceu = false;
+    this.provocou = false;  // terminou a provocação neste passo
     this.podeEmendar = false;
     this.leves = 0;         // golpes leves já emendados neste combo
     this.apanhou = 0;       // golpes seguidos que levou sem conseguir reagir
@@ -174,7 +177,7 @@ class Lutador {
     // linha valem enquanto a tecla está segurada; os outros são apertos.
     this.comandos = {
       esquerda: false, direita: false, abaixar: false, defender: false,
-      pular: 0, soco: 0, chute: 0, atacar: 0, forte: 0, especial: 0, esquivar: 0
+      pular: 0, soco: 0, chute: 0, atacar: 0, forte: 0, especial: 0, esquivar: 0, agarrar: 0, provocar: 0
     };
 
     /** @type {NomeAcao} */
@@ -191,7 +194,7 @@ class Lutador {
   get atacando() { return this.golpe !== undefined; }
   get abaixado() { return this.acao === 'abaixar' || this.acao === 'rasteira'; }
   get livre() {
-    return this.vivo && !this.atacando && this.travado === 0 && this.acao !== 'dano' && this.acao !== 'esquivar';
+    return this.vivo && !this.atacando && this.travado === 0 && !['dano', 'esquivar', 'provocar'].includes(this.acao);
   }
   get congelado() { return this.paralisado > 0 && this.acao === 'dano'; }
   get especialPronto() { return this.energia >= ENERGIA_CHEIA; }
@@ -275,6 +278,10 @@ class Lutador {
         this.inicioDaEsquiva = this.x;
         this.vx = (direcao || -this.lado) * ESQUIVA.velocidade;   // sem direção, recua
         this.mudarAcao('esquivar');
+      } else if (c.provocar > 0 && this.noChao && this.descanso === 0) {
+        c.provocar = 0;
+        this.vx = 0;
+        this.mudarAcao('provocar');
       } else if (c.pular > 0 && this.noChao && !defendendo) {
         c.pular = 0;
         this.vy = -this.pulo;
@@ -297,7 +304,7 @@ class Lutador {
       if (this.golpe?.corta) this.cortar(adversario);
       if (this.espreitando && adversario.acao !== 'esquivar') this.seguirDePerto(adversario);
     }
-    for (const nome of ['pular', 'soco', 'chute', 'atacar', 'forte', 'especial', 'esquivar']) {
+    for (const nome of ['pular', 'soco', 'chute', 'atacar', 'forte', 'especial', 'esquivar', 'agarrar', 'provocar']) {
       if (c[nome] > 0) c[nome]--;
     }
 
@@ -465,7 +472,8 @@ class Lutador {
 
   /** @param {NomeAtaque} nome */
   consegueEmendar(nome) {
-    if (!this.podeEmendar || !this.atacando || !this.vivo) return false;
+    if (!this.podeEmendar || !this.atacando || !this.vivo || nome === 'agarrar') return false;
+    if (this.golpe.aereo && !this.noChao) return false;        // um por pulo: o combo continua no chão
     const emLeve = LEVES.includes(this.acao);
     if (LEVES.includes(nome)) return emLeve && this.leves < MAX_LEVES;
     if (nome === 'forte') return emLeve && this.noChao;
@@ -488,8 +496,9 @@ class Lutador {
     this.podeEmendar = false;
     if (LEVES.includes(nome)) this.leves++;
     if (nome === 'especial') this.energia = 0;
-    const rasteira = nome === 'chute' && this.comandos.abaixar && this.noChao;
-    const ataque = rasteira ? 'rasteira' : nome;
+    /** @type {NomeAtaque} */
+    const ataque = !this.noChao && (nome === 'soco' || nome === 'chute') ? 'voadora'
+      : nome === 'chute' && this.comandos.abaixar ? 'rasteira' : nome;
     this.seguidos = ataque === this.ultimoAtaque ? this.seguidos + 1 : 1;
     this.ultimoAtaque = ataque;
     this.mudarAcao(ataque, true);
@@ -511,6 +520,7 @@ class Lutador {
       this.y = CHAO;
       this.vy = 0;
       if (this.despenca) this.deitar(this.sentido, this.enfumacado ? 20 : 9);
+      else if (this.golpe?.aereo && this.quadro < 3) { this.quadro = 3; this.contador = 0; }      // tocou o chão
     } else {
       this.vy += this.golpe?.salto ? this.peso : GRAVIDADE;
     }
@@ -534,6 +544,8 @@ class Lutador {
     const { golpe } = this;
     if (this.emendado && golpe?.emenda && this.quadro < golpe.quadroAcerto) return golpe.emenda;
     const { ritmo, quadros, repete = 0 } = this.ficha.acoes[this.desenho];
+    if (golpe?.aereo && this.quadro === 3) return 7;           // amortece, e dá tempo de emendar
+    if (golpe?.pega && this.quadro === quadros - 1 && !this.jaAcertou) return golpe.erra;
     return repete && this.quadro >= quadros - repete ? ritmo * 4 : ritmo;      // os que se repetem passam devagar
   }
 
@@ -541,7 +553,8 @@ class Lutador {
     const { quadros, repete } = this.ficha.acoes[this.desenho];
     const ritmo = this.ritmoDeAgora;
     if (this.carregando > 0 && this.livre && this.carregando % 14 > 4) return;      // a animação trava enquanto carrega
-    if (this.preso || this.suspenso > 0 || this.despenca) return;
+    if (this.preso || this.agarrando || this.suspenso > 0 || this.despenca) return;
+    if (this.golpe?.aereo && this.quadro === 2 && !this.noChao) return;      // segura o chute até cair
     if (this.deitado > 0) { this.deitado--; return; }
     if (this.congelado && this.quadro === Math.min(2, quadros - 1)) { this.paralisado--; return; }
     if (++this.contador < ritmo) return;
@@ -553,6 +566,7 @@ class Lutador {
       if (golpe?.avanco && this.quadro === golpe.quadroAcerto - 1) this.vx = this.lado * golpe.avanco;
       // Não conseguiu agarrar ninguém: vai direto para o fim do golpe.
       if (golpe?.agarra && !this.segurando && this.quadro > golpe.quadroAcerto) this.quadro = Math.max(this.quadro, golpe.agarra);
+      if (golpe?.pega && this.quadro > golpe.quadroAcerto) this.quadro = quadros - 1;
     } else if (this.atacando) {
       const { descanso } = this.golpe;
       this.mudarAcao('parado');       // pode trocar de modo, e com ele a trava
@@ -561,6 +575,10 @@ class Lutador {
     } else if (this.acao === 'dano') {
       this.protecao = Math.max(this.protecao, 14);
       this.apanhou = 0;
+      this.mudarAcao('parado');
+    } else if (this.acao === 'provocar') {
+      this.provocou = true;
+      this.ganharEnergia(PROVOCACAO);
       this.mudarAcao('parado');
     } else if (this.acao !== 'derrota') {
       this.quadro = 0;      // as outras ações se repetem
@@ -596,8 +614,9 @@ class Lutador {
   /** @returns {Acerto | null} */
   acerta(adversario) {
     const { golpe } = this;
-    if (!golpe || this.jaAcertou || this.desviado || golpe.liga || golpe.quica) return null;
-    if (golpe.certeiro ? this.quadro < golpe.quadroAcerto : golpe.voa ? this.flecha === 0 : this.quadro !== golpe.quadroAcerto + this.acertos * (golpe.aCada ?? 1)) return null;
+    if (!golpe || this.jaAcertou || this.desviado || golpe.liga || golpe.quica || golpe.pega) return null;
+    if (golpe.aereo && this.noChao) return null;
+    if (golpe.certeiro || golpe.aereo ? this.quadro < golpe.quadroAcerto : golpe.voa ? this.flecha === 0 : this.quadro !== golpe.quadroAcerto + this.acertos * (golpe.aCada ?? 1)) return null;
     if (golpe.projetil && this.flecha >= golpe.alcance) return null;        // caiu no chão
     if (!adversario.vivo || adversario.intocavel) return null;
     const a = this.areaDoGolpe;

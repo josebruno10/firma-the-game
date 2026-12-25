@@ -545,7 +545,7 @@ kbd {
 .toque .tela--ajuda h2 { font-size: 5cqw; }
 .toque .comandos, .toque .comandos tbody { display: grid; font-size: 2.6cqw; }
 .toque .comandos tbody { grid-template-columns: repeat(2, 38cqw); gap: 0.8cqw; }
-.toque .comandos tr { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; min-height: 6.6cqw; background: var(--ameixa); }
+.toque .comandos tr { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; min-height: 5.4cqw; background: var(--ameixa); }
 .toque .comandos td { min-width: 11cqw; padding: 0; }
 .toque .comandos th[scope="row"] { padding: 0; line-height: 1; }
 .toque .comandos small { display: block; margin: 0.5cqw 0 0; font-size: 1.7cqw; }
@@ -577,16 +577,19 @@ html:not(.toque) .comandos :is(th, td):nth-child(5) { display: none; }
   pointer-events: none;
 }
 
-/* Cada botão é um pedaço de botoes.png. --n é a posição dele na fila. */
+/* Cada botão é um pedaço de botoes.png. --n é a posição dele na fila, que tem 21. O golpe próprio
+   troca de desenho com o lutador: quem escolhe a posição é o js/toque.js. */
 [data-comando="soco"] { --n: 0; }
 [data-comando="chute"] { --n: 1; }
-[data-comando="atacar"] { --n: 2; }
+[data-comando="atacar"] { --n: var(--proprio, 2); }
 [data-comando="forte"] { --n: 3; }
 [data-comando="especial"] { --n: 4; }
 [data-comando="defender"] { --n: 5; }
 [data-comando="esquivar"] { --n: 6; }
+[data-comando="agarrar"] { --n: 7; }
 .pausar { --n: 8; }
-.acoes i, .pausar i, .no-toque { background: var(--botoes) calc(var(--n) * 12.5%) 0 / 900% 100%; image-rendering: pixelated; }
+[data-comando="provocar"] { --n: 9; }
+.acoes i, .pausar i, .no-toque { background: var(--botoes) calc(var(--n) * 5%) 0 / 2100% 100%; image-rendering: pixelated; }
 
 /* A área que sente o dedo é maior que a cruz. */
 .area-direcional {
@@ -622,16 +625,18 @@ html:not(.toque) .comandos :is(th, td):nth-child(5) { display: none; }
   aspect-ratio: 1;
   pointer-events: auto;
 }
-.acoes::before { content: ''; position: absolute; inset: calc(var(--u) * -5); }
+.acoes::before { content: ''; position: absolute; inset: calc(var(--u) * -13) calc(var(--u) * -5) calc(var(--u) * -5); }
 .acoes i { position: absolute; width: calc(var(--u) * 13.2); aspect-ratio: 1; translate: -50% -50%; }
 .acoes [data-comando="soco"] { left: 22%; top: 50%; }
 .acoes [data-comando="chute"] { left: 50%; top: 78%; }
 .acoes [data-comando="atacar"] { left: 50%; top: 22%; }
 .acoes [data-comando="forte"] { left: 78%; top: 50%; }
-.acoes :is([data-comando="defender"], [data-comando="esquivar"], [data-comando="especial"]) { width: calc(var(--u) * 11); }
+.acoes :is([data-comando="defender"], [data-comando="esquivar"], [data-comando="especial"], [data-comando="agarrar"]) { width: calc(var(--u) * 11); }
 .acoes [data-comando="defender"] { left: 15%; top: 85%; }
 .acoes [data-comando="esquivar"] { left: 15%; top: 15%; }
 .acoes [data-comando="especial"] { left: 85%; top: 15%; }
+.acoes [data-comando="agarrar"] { left: 85%; top: 85%; }
+.acoes [data-comando="provocar"] { left: 15%; top: -17%; width: calc(var(--u) * 9); }
 .acoes .apertado { translate: -50% -44%; filter: brightness(1.25); }
 
 /* O do especial começa apagado e a cor sobe conforme a barra enche. */
@@ -641,7 +646,7 @@ html:not(.toque) .comandos :is(th, td):nth-child(5) { display: none; }
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--botoes) calc(var(--n) * 12.5%) 0 / 900% 100%;
+  background: var(--botoes) calc(var(--n) * 5%) 0 / 2100% 100%;
   image-rendering: pixelated;
 }
 .acoes [data-comando="especial"]::before { filter: grayscale(1) brightness(0.55); }

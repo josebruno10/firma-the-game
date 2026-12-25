@@ -37,10 +37,10 @@ const bonecoLonge = (distancia) => (boneco) => {
 };
 
 // O boneco chega perto, avisa e ataca, repetindo até a pessoa conseguir.
-function bonecoAtaca(tipo) {
+function bonecoAtaca(tipo, perto = 125) {
   return (boneco, t) => {
     const distancia = luta.j1.x - boneco.x;
-    const longe = Math.abs(distancia) > 125;
+    const longe = Math.abs(distancia) > perto;
     boneco.comandos.direita = longe && distancia > 0;
     boneco.comandos.esquerda = longe && distancia < 0;
     if (longe && !boneco.atacando && !t.relogio) return;
@@ -72,11 +72,15 @@ const BASICO = [
   { titulo: 'Soco', texto: 'É o golpe mais rápido. Chegue perto e acerte o boneco.', usa: ['soco'], feito: acertou('soco') },
   { titulo: 'Chute', texto: 'Alcança mais longe que o soco. Acerte o boneco.', usa: ['chute'], feito: acertou('chute') },
   { titulo: 'Rasteira', texto: 'Segure para baixo e chute.', usa: ['abaixar', 'chute'], juntos: true, feito: acertou('rasteira') },
+  { titulo: 'Voadora', texto: 'Pule para cima do boneco e, caindo, solte um soco ou um chute.', usa: ['pular', 'chute'], feito: acertou('voadora') },
   { titulo: 'Defender', texto: 'O boneco vai chutar. Segure: a defesa para tudo, menos o golpe forte.', usa: ['defender'], boneco: bonecoAtaca('chute'), feito: (t) => t.ultimo?.atacante === luta.j2 && t.ultimo.defendeu },
   { titulo: 'Contra-ataque', texto: 'Defenda o chute e solte um soco logo em seguida. O seu chega antes.', usa: ['defender', 'soco'], boneco: bonecoAtaca('chute'), feito: (t) => t.ultimo?.atacante === luta.j1 && t.ultimo.resposta === 'defesa' },
   { titulo: 'Esquivar', texto: 'Agora vem um golpe forte. Esquive bem na hora: antes ou depois não desvia.', usa: ['esquivar'], boneco: bonecoAtaca('forte'), feito: (t) => t.ultimo?.desviou && t.ultimo.atacante === luta.j2 },
   { titulo: 'Counter', texto: 'Desviou na hora? Bata em seguida: o golpe sai mais forte.', usa: ['esquivar', 'soco'], boneco: bonecoAtaca('forte'), feito: (t) => t.ultimo?.atacante === luta.j1 && t.ultimo.resposta === 'esquiva' },
+  { titulo: 'Agarrar', texto: 'O boneco só defende. Chegue bem perto e agarre: a defesa não segura. Com a direção para trás, você joga ele para trás.', usa: ['agarrar'], boneco: bonecoDefende, feito: acertou('agarrar') },
+  { titulo: 'Escapar do agarrão', texto: 'Agora é o boneco que agarra. Quando ele pegar você, aperte agarrar também.', usa: ['agarrar'], boneco: bonecoAtaca('agarrar', 108), feito: (t) => t.ultimo?.escapou },
   { titulo: 'Combo', texto: 'Quando um golpe acerta, emende outro na hora. Faça 3 seguidos, misturando à vontade.', usa: ['soco', 'chute', 'atacar'], feito: () => luta.j2.apanhou >= 3 },
+  { titulo: 'Provocar', texto: 'De longe, faça a pose. Se ninguém interromper, a barra do especial enche um pouco.', usa: ['provocar'], feito: acertou('provocar') },
   { titulo: 'Barra do especial', texto: 'É a verde, embaixo da vida. Enche quando você bate, apanha ou defende. Bata até encher.', usa: ['soco', 'chute'], enche: true, feito: () => luta.j1.especialPronto }
 ];
 

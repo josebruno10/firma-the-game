@@ -38,7 +38,7 @@
     const ARQUIVOS = [
       'css/estilo.css', 'js/habilidades.js', 'js/personagens.js', 'js/cenarios.js', 'js/lutador.js',
       'js/computador.js', 'js/vozes.js', 'js/falas.js', 'js/som.js', 'js/controle.js', 'js/petalas.js',
-      'js/janelas.js', 'js/caixas.js', 'js/professor.js', 'js/modos.js', 'js/tutorial.js', 'js/arcade.js', 'js/jogo.js', 'js/toque.js',
+      'js/janelas.js', 'js/caixas.js', 'js/professor.js', 'js/agarrao.js', 'js/modos.js', 'js/tutorial.js', 'js/arcade.js', 'js/jogo.js', 'js/toque.js',
       'js/instalar.js'
     ];
     const NO_COMPUTADOR = location.protocol === 'file:';      // aberto direto da pasta, sem internet no meio
@@ -150,9 +150,10 @@
       <svg class="desenho-controle" id="desenho-controle" viewBox="0 0 240 150" aria-hidden="true">
         <g data-usa="esquivar"><path d="M42 30q2-20 24-20h14v20z"/><text x="62" y="25" data-botao="6"></text></g>
         <g data-usa="especial"><path d="M198 30q-2-20-24-20h-14v20z"/><text x="178" y="25" data-botao="7"></text></g>
-        <g data-usa="defender"><rect x="34" y="33" width="54" height="12" rx="5"/><text x="61" y="43" data-botao="4"></text></g>
+        <g data-usa="agarrar"><rect x="34" y="33" width="54" height="12" rx="5"/><text x="61" y="43" data-botao="4"></text></g>
         <g data-usa="defender"><rect x="152" y="33" width="54" height="12" rx="5"/><text x="179" y="43" data-botao="5"></text></g>
         <path class="corpo" d="M62 48h116c26 0 38 22 46 56 6 28-2 40-14 40-16 0-24-26-40-28H70c-16 2-24 28-40 28-12 0-20-12-14-40 8-34 20-56 46-56z"/>
+        <g data-usa="provocar"><rect x="100" y="60" width="14" height="8" rx="4"/></g>
         <g data-usa="esquerda direita pular abaixar"><circle cx="64" cy="76" r="15"/><path class="seta" d="M64 64l4 6h-8zM64 88l4-6h-8zM52 76l6-4v8zM76 76l-6-4v8z"/></g>
         <g data-usa="esquerda direita pular abaixar"><path d="M91 86h8v7h7v8h-7v7h-8v-7h-7v-8h7z"/></g>
         <g data-usa="atacar"><circle cx="178" cy="62" r="9"/><text x="178" y="67" data-botao="3"></text></g>
@@ -185,7 +186,7 @@
           <button type="button" id="comandos">Comandos</button>
           <button type="button" class="botao-som">Som: sim</button>
         </div>
-        <button type="button" class="botao-fino" id="instalar" hidden>Instalar o jogo (22 MB)</button>
+        <button type="button" class="botao-fino" id="instalar" hidden>Instalar o jogo (28 MB)</button>
       </div>
       <p class="copia" id="copia" hidden></p>
       <p class="estado-controle" id="estado-controle">Tem controle? Ligue e aperte um botão.</p>
@@ -279,12 +280,14 @@
           <tr><th scope="row">Andar</th><td><kbd>A</kbd><kbd>D</kbd></td><td><kbd>←</kbd><kbd>→</kbd></td><td><kbd>◄</kbd><kbd>►</kbd></td><td><kbd>◄</kbd><kbd>►</kbd></td></tr>
           <tr><th scope="row">Pular e abaixar</th><td><kbd>W</kbd><kbd>S</kbd></td><td><kbd>↑</kbd><kbd>↓</kbd></td><td><kbd>▲</kbd><kbd>▼</kbd></td><td><kbd>▲</kbd><kbd>▼</kbd></td></tr>
           <tr><th scope="row">Soco <small>o mais rápido</small></th><td><kbd>F</kbd></td><td><kbd>K</kbd></td><td><kbd data-botao="2"></kbd></td><td><kbd class="no-toque" data-comando="soco">Soco</kbd></td></tr>
-          <tr><th scope="row">Chute <small>abaixado, vira rasteira</small></th><td><kbd>G</kbd></td><td><kbd>L</kbd></td><td><kbd data-botao="0"></kbd></td><td><kbd class="no-toque" data-comando="chute">Chute</kbd></td></tr>
+          <tr><th scope="row">Chute <small>abaixado, rasteira; no ar, voadora</small></th><td><kbd>G</kbd></td><td><kbd>L</kbd></td><td><kbd data-botao="0"></kbd></td><td><kbd class="no-toque" data-comando="chute">Chute</kbd></td></tr>
           <tr><th scope="row">Golpe próprio <small>um para cada lutador</small></th><td><kbd>H</kbd></td><td><kbd>Ç</kbd></td><td><kbd data-botao="3"></kbd></td><td><kbd class="no-toque" data-comando="atacar">Próprio</kbd></td></tr>
           <tr><th scope="row">Golpe forte <small>lento, quebra a defesa e deixa tonto</small></th><td><kbd>R</kbd></td><td><kbd>I</kbd></td><td><kbd data-botao="1"></kbd></td><td><kbd class="no-toque" data-comando="forte">Forte</kbd></td></tr>
           <tr><th scope="row">Especial <small>com a barra verde cheia</small></th><td><kbd>T</kbd></td><td><kbd>O</kbd></td><td><kbd data-botao="7"></kbd></td><td><kbd class="no-toque" data-comando="especial">Especial</kbd></td></tr>
           <tr><th scope="row">Defender <small>segure; depois bata: contra-ataque</small></th><td><kbd>Espaço</kbd></td><td><kbd>Enter</kbd></td><td><kbd data-botao="5"></kbd></td><td><kbd class="no-toque" data-comando="defender">Defender</kbd></td></tr>
           <tr><th scope="row">Esquivar <small>na hora certa, abre o counter</small></th><td><kbd>Y</kbd></td><td><kbd>P</kbd></td><td><kbd data-botao="6"></kbd></td><td><kbd class="no-toque" data-comando="esquivar">Esquivar</kbd></td></tr>
+          <tr><th scope="row">Agarrar <small>de perto; passa pela defesa</small></th><td><kbd>V</kbd></td><td><kbd>J</kbd></td><td><kbd data-botao="4"></kbd></td><td><kbd class="no-toque" data-comando="agarrar">Agarrar</kbd></td></tr>
+          <tr><th scope="row">Provocar <small>enche um pouco a barra verde</small></th><td><kbd>B</kbd></td><td><kbd>U</kbd></td><td><kbd data-botao="8"></kbd></td><td><kbd class="no-toque" data-comando="provocar">Provocar</kbd></td></tr>
         </tbody>
       </table>
       <p class="dica">Combo: até 3 entre soco, chute e golpe próprio, depois o forte, depois o especial. <span class="sem-toque">&nbsp; <kbd>M</kbd> som</span></p>
@@ -328,6 +331,7 @@
     <div class="acoes" id="acoes">
       <i data-comando="soco"></i><i data-comando="chute"></i><i data-comando="atacar"></i><i data-comando="forte"></i>
       <i data-comando="especial"></i><i data-comando="defender"></i><i data-comando="esquivar"></i>
+      <i data-comando="agarrar"></i><i data-comando="provocar"></i>
     </div>
   </div>
   <div class="deitar">
