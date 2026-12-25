@@ -323,6 +323,7 @@ interface Camada {
   festa?: number;
   x?: number;
   y?: number;
+  turma?: { tamanho: 'perto' | 'longe'; atras?: [number, number][]; frente?: [number, number][] };      // onde os amigos assistem
   imagem?: HTMLImageElement;    // preenchida quando a imagem carrega
 }
 

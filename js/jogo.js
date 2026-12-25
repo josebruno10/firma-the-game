@@ -244,7 +244,7 @@ function criarLugares() {
     const c = carta.querySelector('canvas').getContext('2d');
     if ('camadas' in cenario) {
       c.scale(0.25, 0.25);
-      desenharCenario(c, cenario, 0, 0);
+      desenharCenario(c, cenario, 0, 0, false, TODA_A_TURMA);
     } else {
       // Surpresa: uma fatia de cada lugar, lado a lado
       const fatia = 256 / CENARIOS.length;
@@ -255,7 +255,7 @@ function criarLugares() {
         c.clip();
         c.translate((k + 0.5) * fatia - 128, 0);
         c.scale(0.25, 0.25);
-        desenharCenario(c, lugar, 0, 0);
+        desenharCenario(c, lugar, 0, 0, false, TODA_A_TURMA);
         c.restore();
       });
       c.fillStyle = 'rgba(29, 16, 38, 0.6)';
@@ -399,6 +399,7 @@ function comecarLuta() {
     /** @type {Record<number, { ficha: Ficha, usado: boolean } | null>} quem cada time pode chamar (amigo.js) */
     amigos: { 1: null, 2: null },
     amigo: null,                    // o último que veio ajudar
+    torcida: [],                    // quem assiste, na ordem dos lugares do cenário (torcida.js)
     /** @type {Conta | null} o que a pessoa fez, para o perfil dela */
     conta: null,
     pc: null,                       // o chefão, contra duas pessoas
@@ -432,6 +433,7 @@ function comecarLuta() {
   noModo('comecou')();
   aplicarRegras();
   sortearAmigos();
+  formarTorcida();
   $('contagem').textContent = noModo('contagem')();
   $('combo1').textContent = $('combo2').textContent = '';
   $('golpe1').textContent = $('golpe2').textContent = '';
@@ -1115,7 +1117,7 @@ function desenharLuta(agora) {
     ctx.scale(lente.zoom, lente.zoom);
     ctx.translate(meia.x - Math.max(meia.x, Math.min(LARGURA - meia.x, lente.x)), meia.y - Math.max(meia.y, Math.min(ALTURA - meia.y, lente.y)));
   }
-  desenharCenario(ctx, cenario, camera, agora, luta.festa > 0 && telaAtual() !== 'pausa');
+  desenharCenario(ctx, cenario, camera, agora, luta.festa > 0 && telaAtual() !== 'pausa', quemTorce());
   if (todos.some((lutador) => lutador.acao === 'especial')) {      // o cenário escurece no especial
     ctx.fillStyle = 'rgba(29, 16, 38, 0.55)';
     ctx.fillRect(-20, -20, LARGURA + 40, ALTURA + 40);
@@ -1359,7 +1361,7 @@ function ciclo(agora) {
   else if (telaAtual() === 'campeao') desenharFinal(relogio);
   else if (telaAtual() !== 'inicio') {              // nos menus a câmera passeia devagar
     const passeio = menosMovimento.matches ? 0 : Math.sin(agora / 5000) * sobraDo(cenario);
-    desenharCenario(ctx, cenario, passeio, relogio);
+    desenharCenario(ctx, cenario, passeio, relogio, false, TODA_A_TURMA);
   }
   if (telaAtual() === 'selecao') desenharCartas(agora);
 }
@@ -1574,7 +1576,7 @@ $('outro-nivel').addEventListener('click', () => {
 // Quem chama é o index.html, depois que todos os arquivos abriram.
 async function abrirJogo() {
   const letra = document.fonts.load('110px "Jersey 25"').catch(() => {});      // sem ela, usa outra
-  await Promise.all([carregarCenarios(), carregarPersonagens(), carregarBotoes(), letra]);
+  await Promise.all([carregarCenarios(), carregarPersonagens(), carregarTorcida(), carregarBotoes(), letra]);
   cenario = CENARIOS[0];
   criarNiveis();
   criarCartas();

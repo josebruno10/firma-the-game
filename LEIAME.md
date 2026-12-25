@@ -142,6 +142,7 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `js/caixas.js` | quadrados, formas, div centralizada e setas do Vitor |
 | `js/professor.js` | ondas, raio, tela com bugs, Forma Suprema e corações do Professor |
 | `js/amigo.js` | o amigo que ajuda: quem vem, como chega e como sai, e o rosto no placar |
+| `js/torcida.js` | a turma que não está lutando, assistindo no fundo; o lugar de cada um fica em `turma`, em `js/cenarios.js`, e as imagens vêm de `ferramentas/gerar_torcida.py` |
 | `js/agarrao.js` | agarrão: quem pega, como escapa e para onde joga |
 | `js/modos.js` | lista dos modos de jogo e o que cada um pode mudar |
 | `js/menus.js` | telas que são uma lista de opções: Modos, Treino, Perfil e Opções |
