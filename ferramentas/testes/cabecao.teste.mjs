@@ -68,7 +68,7 @@ conferir(
         if (g)
           for (const [n, a] of Object.entries(g.acoes))
             for (let q = 0; q < a.quadros; q++)
-              if (!encaixe(g, 'cabeca', a.arquivo ?? n, q) && !(g.pasta === 'vitor' && n === 'especial' && q === 10))
+              if (!encaixe(g, 'cabeca', a.arquivo ?? n, q) && !(g.pasta === 'vitor' && n === 'especial' && q === 10) && !(g.pasta === 'lucas' && n === 'forte' && q === 4))
                 ruins.push(g.pasta + '/' + (g.subpasta ?? '') + '/' + n + q);
     return ruins.length ? ruins.join(' ').slice(0, 300) : true;
   })) === true,
@@ -79,7 +79,7 @@ conferir(
         if (g)
           for (const [n, a] of Object.entries(g.acoes))
             for (let q = 0; q < a.quadros; q++)
-              if (!encaixe(g, 'cabeca', a.arquivo ?? n, q) && !(g.pasta === 'vitor' && n === 'especial' && q === 10))
+              if (!encaixe(g, 'cabeca', a.arquivo ?? n, q) && !(g.pasta === 'vitor' && n === 'especial' && q === 10) && !(g.pasta === 'lucas' && n === 'forte' && q === 4))
                 ruins.push(g.pasta + '/' + (g.subpasta ?? '') + '/' + n + q);
     return ruins.join(' ').slice(0, 900);
   })

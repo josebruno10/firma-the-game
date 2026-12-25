@@ -588,7 +588,7 @@ await testar(
   () =>
     PERSONAGENS.filter((f) => f.acoes.vitoria)
       .map((f) => f.pasta)
-      .join() === 'ze,vitor,gabz,professor' ||
+      .join() === 'ze,vitor,lucas,gabz,professor' ||
     PERSONAGENS.filter((f) => f.acoes.vitoria)
       .map((f) => f.pasta)
       .join()
@@ -677,7 +677,7 @@ await testar('arcade: perder repete o mesmo, vencer passa', () => {
   lutarNoArcade();
   acabarCom('j1');
   const a = [telaAtual(), $('revanche').textContent, subida.etapa, subida.derrotas, $('trocar').hidden, $('outro-nivel').hidden];
-  const quem = luta.j2.ficha;
+  const quem = luta.j2.fichaDoComeco;      // quem ganhou pode ter mudado de modo
   continuarArcade();
   const b = luta.j2.ficha === quem && luta.fase !== 'conversa';
   acabarCom('j2');

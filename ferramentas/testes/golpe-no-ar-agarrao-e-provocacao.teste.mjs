@@ -58,7 +58,7 @@ await testar('voadora acerta, com todos e em todos', () => {
       const a = l.j1.acao;
       ate(() => l.j1.noChao, 60);
       const d = v - l.j2.vida;
-      const e = Math.max(1, Math.round(PERSONAGENS[i].golpes.voadora.dano));
+      const e = Math.max(1, Math.round(PERSONAGENS[i].golpes.voadora.dano * (PERSONAGENS[j].fraqueza ?? 1)));      // no Lucas, chute dói mais
       if (a !== 'voadora' || d !== e) r.push([PERSONAGENS[i].pasta, PERSONAGENS[j].pasta, a, d, e]);
     }
   return r.length === 0 || r.slice(0, 8);
@@ -156,7 +156,7 @@ await testar('agarra quem defende: todas as duplas, nos dois modos', () => {
         l.j1.comandos.agarrar = 5;
         const a = ate(() => l.agarrao !== null, 20);
         const b = ate(() => l.j2.vida < v, 80);
-        const e = Math.round(l.j1.ficha.golpes.agarrar.dano);
+        const e = Math.max(1, Math.round(l.j1.ficha.golpes.agarrar.dano * (l.j2.ficha.resiste ?? 1)));      // o gigachad absorve
         l.j2.comandos.defender = false;
         const x = l.j2.x;
         const c = ate(() => l.j1.livre && l.j2.livre && l.j2.noChao, 260);
