@@ -33,6 +33,7 @@ const MENUS = {
   perfil: {
     titulo: 'Perfil',
     opcoes: [
+      { nome: 'Personalizar', dica: 'Roupa, cores, boné, óculos, corrente e mochila', valor: () => quantosVisuais(), abrir: () => abrirPersonalizar() },
       { nome: 'Títulos', dica: 'Ganhe nas lutas e use embaixo do nome', valor: () => quantosTitulos(), abrir: () => abrirTitulos() },
       { nome: 'Seus números', dica: 'Quem você mais usa e quem mais ganha de você', abrir: () => abrirNumeros() }
     ]

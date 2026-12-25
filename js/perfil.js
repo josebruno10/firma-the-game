@@ -40,6 +40,7 @@ const CONQUISTAS = [
   { id: 'chefao', titulo: 'Caça-Chefe', como: 'Vença o Dois contra o chefão' },
   { id: 'parceria', titulo: 'Parceria', como: 'Vença em dupla sem ninguém cair', ganhou: ({ venceu, emDupla, caidos }) => venceu && emDupla && caidos === 0 },
   { id: 'missoes', titulo: ['Mestre dos Combos', 'Mestra dos Combos'], como: 'Complete as missões de um larper' },
+  { id: 'estilo', titulo: ['Estiloso', 'Estilosa'], como: 'Monte um visual no Personalizar' },
   { id: 'foto', titulo: 'Paparazzi', como: 'Guarde uma foto da vitória' },
   { id: 'segredo', titulo: 'Caça-Tesouro', como: 'Ache o segredo da tela inicial' },
   { id: 'colecao', titulo: ['Colecionador', 'Colecionadora'], como: `Junte ${COLECAO} títulos` }

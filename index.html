@@ -39,9 +39,10 @@
       'css/estilo.css', 'js/habilidades.js', 'js/personagens.js', 'js/cenarios.js', 'js/sorteio.js', 'js/lutador.js',
       'js/guardar.js', 'js/turma.js', 'js/computador.js', 'js/vozes.js', 'js/falas.js', 'js/som.js', 'js/toques.js', 'js/controle.js', 'js/teclas.js', 'js/petalas.js',
       'js/janelas.js', 'js/caixas.js', 'js/professor.js', 'js/agarrao.js', 'js/amigo.js', 'js/torcida.js', 'js/retratos.js', 'js/perfil.js', 'js/segredos.js',
+      'js/encaixes.js', 'js/visual.js', 'js/cabecao.js',
       'js/modos.js', 'js/regras.js', 'js/menus.js', 'js/tutorial.js', 'js/treino.js', 'js/missoes.js', 'js/arcade.js', 'js/sobrevivencia.js', 'js/desafio.js',
       'js/torneio.js', 'js/dupla.js', 'js/chefao.js',
-      'js/jogo.js', 'js/foto.js', 'js/ajuste.js', 'js/toque.js',
+      'js/jogo.js', 'js/foto.js', 'js/personalizar.js', 'js/ajuste.js', 'js/toque.js',
       'js/instalar.js'
     ];
     const NO_COMPUTADOR = location.protocol === 'file:';      // aberto direto da pasta, sem internet no meio
@@ -276,6 +277,26 @@
         <p class="detalhe" id="titulos-dica"></p>
         <button type="button" id="titulos-jeito"></button>
         <button type="button" class="voltar">Voltar</button>
+      </div>
+    </section>
+
+    <!-- Perfil: o visual de cada larper -->
+    <section class="tela tela--vestir">
+      <h2>Personalizar</h2>
+      <div class="vestir">
+        <div class="vestir__quem">
+          <button type="button" id="vestir-pose" aria-label="Ver outro movimento"><canvas id="vestir-previa" width="152" height="134"></canvas></button>
+          <p><button type="button" id="vestir-antes" aria-label="Larper anterior">◄</button><strong id="vestir-nome"></strong><button type="button" id="vestir-depois" aria-label="Próximo larper">►</button></p>
+        </div>
+        <div class="vestir__escolhas">
+          <div class="abas" id="vestir-abas"></div>
+          <div class="amostras" id="vestir-opcoes"></div>
+          <p class="detalhe" id="vestir-dica"></p>
+        </div>
+      </div>
+      <div class="botoes">
+        <button type="button" id="vestir-limpar">Tirar tudo</button>
+        <button type="button" class="voltar">Pronto</button>
       </div>
     </section>
 

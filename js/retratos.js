@@ -32,8 +32,21 @@ function folhaDoRetrato(ficha, skin) {
   if ((!pasta && !pintar) || ficha.imagensDaSkin[skin]) return Promise.resolve(pronta);
   const caminho = caminhoDaImagem(ficha, pasta, ficha.acoes.parado.arquivo ?? 'parado');
   const chave = `${nome}/${caminho}`;
-  if (!folhas.has(chave)) folhas.set(chave, carregarImagem(caminho).then((imagem) => (pintar ? pintar(imagem) : imagem), () => pronta));
+  if (!folhas.has(chave)) {
+    folhas.set(chave, carregarImagem(caminho).then((imagem) => (pintar ? pintar(imagem, ficha, 'parado') : imagem), () => pronta)
+      .then((imagem) => { retratosProntos.set(`${ficha.pasta}/${nome}`, imagem); return imagem; }));
+  }
   return folhas.get(chave);
+}
+
+/** Os que já carregaram, por lutador e nome da roupa. @type {Map<string, Desenho>} */
+const retratosProntos = new Map();
+
+// Quando a pessoa muda uma roupa, os retratos com ela são feitos de novo.
+/** @param {Ficha} ficha @param {string} nome da roupa */
+function esquecerRetrato({ pasta }, nome) {
+  retratosProntos.delete(`${pasta}/${nome}`);
+  for (const chave of folhas.keys()) if (chave.startsWith(`${nome}/img/${pasta}/`)) folhas.delete(chave);
 }
 
 // Retrato com o nome embaixo e, se houver, uma plaquinha em cima.

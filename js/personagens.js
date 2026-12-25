@@ -84,6 +84,10 @@ const skinsCom = (padrao) => SKINS.map((skin) => (skin.pasta === padrao ? { nome
 /** @param {Ficha} ficha */
 const skinPadrao = (ficha) => Math.max(0, ficha.skins.findIndex((skin) => !skin.pasta));
 
+// Uma roupa qualquer para o computador. A que a pessoa montou (visual.js) é sempre a última, e fica de fora.
+/** @param {Ficha} ficha */
+const sortearRoupa = ({ skins }) => Math.floor(Math.random() * skins.filter((skin) => !skin.visual).length);
+
 // Quem ainda não preencheu o formulário aparece com ??? no especial e no talento.
 // Quando a ficha chegar, troque SEM_NOME pelo nome do golpe, entre aspas: nome: 'Beixus'.
 const SEM_NOME = '???';
@@ -317,19 +321,35 @@ function carregarPersonagens() {
 // para o lutador não aparecer com uma roupa em cada movimento.
 /** @param {Ficha} ficha */
 async function carregarSkin(ficha, skin) {
-  const { pasta, pintar } = ficha.skins[skin];
-  if ((!pasta && !pintar) || ficha.imagensDaSkin[skin]) return;
+  const esta = ficha.skins[skin];
+  const { pasta, pintar } = esta;
+  ficha.carregando ??= new Set();
+  if ((!pasta && !pintar) || ficha.imagensDaSkin[skin] || ficha.carregando.has(esta)) return;
+  ficha.carregando.add(esta);
   if (ficha.acordado) carregarSkin(/** @type {Ficha} */ (ficha.acordado), skin);
   /** @type {Record<string, Desenho>} */
   const imagens = {};
   const arquivos = new Set(Object.entries(ficha.acoes).map(([nome, acao]) => acao.arquivo ?? nome));
   await Promise.all([...arquivos].map((arquivo) =>
     carregarImagem(caminhoDaImagem(ficha, pasta, arquivo))
-      .then((img) => { imagens[arquivo] = pintar ? pintar(img) : img; })
+      .then(async (img) => { imagens[arquivo] = pintar ? await virarImagem(await pintar(img, ficha, arquivo)) : img; })
       .catch(() => {})                // esta imagem fica com a roupa padrão
   ));
-  ficha.imagensDaSkin[skin] = imagens;
+  ficha.carregando.delete(esta);
+  if (ficha.skins[skin] === esta) ficha.imagensDaSkin[skin] = imagens;      // a pessoa pode ter mudado o visual enquanto isso
 }
+
+// Uma folha pintada na hora ocupa muita memória. Como imagem comum, o navegador guarda ela compactada.
+/** @param {Desenho} folha @returns {Promise<Desenho>} */
+const virarImagem = (folha) => new Promise((pronto) => {
+  if (NO_COMPUTADOR || !(folha instanceof HTMLCanvasElement)) { pronto(folha); return; }      // direto da pasta, o navegador não deixa
+  folha.toBlob((dados) => {
+    const imagem = new Image();
+    imagem.onload = () => { URL.revokeObjectURL(imagem.src); pronto(imagem); };
+    imagem.onerror = () => pronto(folha);
+    imagem.src = URL.createObjectURL(dados);
+  });
+});
 
 /** @param {Ficha} ficha */
 function imagemDa(ficha, nomeDaAcao, skin = skinPadrao(ficha)) {

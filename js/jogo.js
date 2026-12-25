@@ -21,7 +21,7 @@ const escolhas = {
 };
 
 // Roupa que cada jogador deixou em cada lutador (posição na lista de skins da ficha).
-const roupas = { j1: PERSONAGENS.map(skinPadrao), j2: PERSONAGENS.map(skinPadrao) };
+const roupas = { j1: PERSONAGENS.map(atualizarVisual), j2: PERSONAGENS.map(atualizarVisual) };      // quem tem um visual próprio já começa com ele
 
 let telaDesde = 0;                  // quando a tela atual apareceu
 
@@ -140,7 +140,7 @@ function sortearAdversario() {
   const outros = PERSONAGENS.map((_, i) => i).filter((i) => i !== escolhas.j1.indice);
   const indice = outros[Math.floor(Math.random() * outros.length)];
   escolhas.j2.indice = indice;
-  roupas.j2[indice] = Math.floor(Math.random() * PERSONAGENS[indice].skins.length);
+  roupas.j2[indice] = sortearRoupa(PERSONAGENS[indice]);
   carregarSkin(PERSONAGENS[indice], roupas.j2[indice]);
 }
 
@@ -941,7 +941,7 @@ function prepararEntrada(numero, lutador, outro) {
   const { arte = ficha.arte } = ficha.golpes.especial;
   const dono = ficha.golpes.especial.arte ? outro : lutador;
   entrada.classList.toggle('sem-arte', !arte);
-  const { pasta } = dono.ficha.skins[dono.skin];
+  const { pasta, arte: pintarArte } = dono.ficha.skins[dono.skin];
   // Para quem olha para a esquerda a arte é espelhada: a segunda cópia, com #virada, deixa os códigos legíveis.
   entrada.querySelectorAll('img').forEach((imagem, i) => {
     const arquivo = arte + (i === 1 ? '#virada' : '');
@@ -950,7 +950,11 @@ function prepararEntrada(numero, lutador, outro) {
       if (imagem.src.endsWith(encodeURI(padrao))) entrada.classList.add('sem-arte');
       else imagem.src = padrao;
     };
-    if (arte) imagem.src = pasta ? `img/${dono.ficha.pasta}/${pasta}/${arquivo}` : padrao;
+    if (!arte) return;
+    const caminho = pasta ? `img/${dono.ficha.pasta}/${pasta}/${arquivo}` : padrao;
+    if (!pintarArte) { imagem.src = caminho; return; }
+    const pedida = imagem.dataset.pedida = caminho;       // as cores são trocadas antes de aparecer (visual.js)
+    pintarArte(caminho).then((endereco) => { if (imagem.dataset.pedida === pedida) imagem.src = endereco; }, () => { imagem.src = padrao; });
   });
 
   const c = entrada.querySelector('canvas').getContext('2d');
@@ -1222,7 +1226,7 @@ function marcar(lutador) {
   const { cor } = lutador;
   if (!lutador.vivo || lutador.preso || lutador.sumiu || lutador.comemorando > 0) return;
   const x = Math.round(lutador.x);
-  const y = Math.round(lutador.y) - (lutador.golpe?.agarra ? 284 : 206);      // o gigante é mais alto
+  const y = Math.round(lutador.y) - (lutador.golpe?.agarra ? 284 : 206) - (valeRegra('cabecao') ? 104 : 0);      // o gigante é mais alto
   ctx.fillStyle = '#1d1026';
   ctx.fillRect(x - 15, y - 3, 30, 12);
   ctx.fillRect(x - 9, y + 6, 18, 9);
@@ -1327,16 +1331,19 @@ function desenharCartas(agora) {
   $('cartas').querySelectorAll('.carta').forEach((carta, i) => {
     const ficha = PERSONAGENS[i];
     const escolhida = escolhas.j1.indice === i || (apareceJ2() && escolhas.j2.indice === i);
-    const nome = escolhida ? 'correr' : 'parado';
-    const acao = ficha.acoes[nome];
-    const quadro = Math.floor(agora / (acao.ritmo * PASSO)) % acao.quadros;
     const c = carta.querySelector('canvas').getContext('2d');
     const [largura, altura] = ficha.quadro;
     const desenhar = (x, lado, skin) => {
+      // Uma roupa pintada na hora demora um pouco mais: até ela chegar, vale o retrato, parado.
+      const { pintar, nome: roupa } = ficha.skins[skin];
+      const retrato = pintar && !ficha.imagensDaSkin[skin] && retratosProntos.get(`${ficha.pasta}/${roupa}`);
+      const nome = escolhida && !retrato ? 'correr' : 'parado';
+      const acao = ficha.acoes[nome];
+      const quadro = Math.floor(agora / (acao.ritmo * PASSO)) % acao.quadros;
       c.save();
       c.translate(x, 95);
       c.scale(lado * ficha.olhaPara * ficha.escala / 2, ficha.escala / 2);
-      c.drawImage(imagemDa(ficha, nome, skin), quadro * largura, 0, largura, altura, -ficha.centroX, -ficha.peY, largura, altura);
+      c.drawImage(retrato || imagemDa(ficha, nome, skin), quadro * largura, 0, largura, altura, -ficha.centroX, -ficha.peY, largura, altura);
       c.restore();
     };
     c.imageSmoothingEnabled = false;
@@ -1377,6 +1384,7 @@ function ciclo(agora) {
     desenharCenario(ctx, cenario, passeio, relogio, false, TODA_A_TURMA);
   }
   if (telaAtual() === 'selecao') desenharCartas(agora);
+  if (telaAtual() === 'vestir') desenharPrevia(agora);
 }
 
 /* ==================== teclado e botões ==================== */
@@ -1394,7 +1402,7 @@ function voltar() {
   else if (tela === 'dificuldade') sairDaDificuldade();
   else if (tela === 'menu' && MENUS[menuAberto].volta) abrirMenu(MENUS[menuAberto].volta);
   else if (['desafio', 'inscricao', 'chave'].includes(tela)) abrirMenu('modos');
-  else if (['titulos', 'numeros'].includes(tela)) abrirMenu('perfil');
+  else if (['titulos', 'numeros', 'vestir'].includes(tela)) abrirMenu('perfil');
   else if (tela === 'ajuste') abrirMenu('opcoes');
   else if (tela === 'foto') fecharFoto();
   else if (['menu', 'formado', 'arcade', 'campeao', 'instalar'].includes(tela)) irAoInicio();
@@ -1466,7 +1474,7 @@ addEventListener('keydown', (evento) => {
     return;
   }
   // Escrevendo um nome, as letras são só letras: quem anda são as setas, e o Enter vai para o próximo nome.
-  if (evento.target instanceof HTMLInputElement && evento.code !== 'Escape') {
+  if (evento.target instanceof HTMLInputElement && evento.target.type === 'text' && evento.code !== 'Escape') {
     const direcao = { ArrowUp: 'cima', ArrowDown: 'baixo' }[evento.code];
     const proximo = evento.target.nextElementSibling;
     if (direcao || evento.code === 'Enter') evento.preventDefault();

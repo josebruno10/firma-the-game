@@ -26,7 +26,7 @@ function dourar(imagem) {
 }
 
 function liberarOuro() {
-  for (const { skins } of PERSONAGENS) if (!skins.includes(DOURADA)) skins.push(DOURADA);
+  for (const { skins } of PERSONAGENS) if (!skins.includes(DOURADA)) skins.splice(skins.filter((skin) => !skin.visual).length, 0, DOURADA);
 }
 
 function acharSegredo() {

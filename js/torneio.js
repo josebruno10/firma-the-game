@@ -122,7 +122,7 @@ function montarChave() {
   const usados = new Set(inscritos.map(({ indice }) => indice));
   const livres = [...embaralhar(PERSONAGENS.map((_, i) => i).filter((i) => !usados.has(i))), ...embaralhar([...usados])];
   const maquinas = livres.slice(0, vagas).map((indice) => ({
-    nome: PERSONAGENS[indice].nome, indice, skin: Math.floor(Math.random() * PERSONAGENS[indice].skins.length), pc: true
+    nome: PERSONAGENS[indice].nome, indice, skin: sortearRoupa(PERSONAGENS[indice]), pc: true
   }));
   const gente = [...embaralhar(inscritos), ...maquinas];
   const lugares = embaralhar(CENARIOS.map((_, i) => i));

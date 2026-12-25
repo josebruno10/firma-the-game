@@ -50,7 +50,7 @@ function escolherDupla() {
   if (duplas.j1.length === 1) { abrirSelecao(); return; }
   if (contraComputador) {
     const outros = PERSONAGENS.map((_, i) => i).filter((i) => !duplas.j1.some(({ indice }) => indice === i));
-    duplas.j2 = embaralhar(outros).slice(0, 2).map((indice) => ({ indice, skin: Math.floor(Math.random() * PERSONAGENS[indice].skins.length) }));
+    duplas.j2 = embaralhar(outros).slice(0, 2).map((indice) => ({ indice, skin: sortearRoupa(PERSONAGENS[indice]) }));
   }
   for (const quem of /** @type {const} */ (['j1', 'j2'])) {
     const [{ indice, skin }] = duplas[quem];

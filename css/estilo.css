@@ -62,6 +62,7 @@ canvas { display: block; image-rendering: pixelated; }
 [data-tela="titulos"] .tela--titulos,
 [data-tela="ajuste"] .tela--ajuste,
 [data-tela="numeros"] .tela--numeros,
+[data-tela="vestir"] .tela--vestir,
 [data-tela="inscricao"] .tela--inscricao,
 [data-tela="chave"] .tela--chave,
 [data-tela="arcade"] .tela--arcade,
@@ -71,7 +72,7 @@ canvas { display: block; image-rendering: pixelated; }
 [data-tela="formado"] .tela--formado,
 [data-tela="fim"] .tela--fim { display: flex; }
 
-.tela--dificuldade, .tela--instalar, .tela--selecao, .tela--cenario, .tela--pausa, .tela--formado, .tela--arcade, .tela--menu, .tela--desafio, .tela--inscricao, .tela--chave, .tela--titulos, .tela--numeros, .tela--ajuste, .tela--foto { background: rgb(29 16 38 / 0.8); }
+.tela--dificuldade, .tela--instalar, .tela--selecao, .tela--cenario, .tela--pausa, .tela--formado, .tela--arcade, .tela--menu, .tela--desafio, .tela--inscricao, .tela--chave, .tela--titulos, .tela--numeros, .tela--vestir, .tela--ajuste, .tela--foto { background: rgb(29 16 38 / 0.8); }
 .tela--ajuda { gap: 1.5cqw; background: var(--noite); }
 .tela--fim {
   justify-content: flex-start;
@@ -187,14 +188,56 @@ kbd {
 .tela--numeros h2 { font-size: 5cqw; }
 .tela--titulos .botoes { align-items: center; }
 .tela--titulos .botoes button { padding-block: 0.7cqw 0.9cqw; }
-.titulos { display: grid; grid-template-columns: repeat(3, 30.6cqw); gap: 0.45cqw 0.9cqw; }
-.titulo { display: grid; padding: 0.2cqw 1.1cqw 0.4cqw; text-align: left; line-height: 1; color: var(--sol); background: var(--ameixa); }
+.titulos { display: grid; grid-template-columns: repeat(4, 23cqw); gap: 0.6cqw 0.7cqw; }
+.titulo { display: grid; padding: 0.6cqw 0.9cqw 0.8cqw; text-align: left; line-height: 1; color: var(--sol); background: var(--ameixa); }
 .titulo b { font-size: 2cqw; font-weight: 400; }
 .titulo small { font-size: 1.6cqw; opacity: 0.75; }
 .titulo:not(.titulo--ganho) b { opacity: 0.45; }
 .titulo--ganho { color: var(--noite); background: var(--sol); }
 .titulo--ganho[aria-pressed="true"] { background: var(--especial); }
 .titulo:focus { outline: 0.35cqw solid var(--j2); }
+
+/* Personalizar: o larper de um lado e as opções do outro. */
+.tela--vestir { gap: 1.6cqw; }
+.tela--vestir h2 { font-size: 4.6cqw; }
+.vestir { display: flex; gap: 2.4cqw; align-items: stretch; }
+.vestir button { color: var(--sol); background: var(--ameixa); }
+.vestir button:hover { background: #4a2f70; }
+.vestir :is(button, input):focus { outline: 0.35cqw solid var(--j2); }
+.vestir__quem canvas { display: block; width: 33cqw; }
+.vestir__quem p { display: flex; gap: 0.6cqw; margin-top: 0.6cqw; }
+.vestir__quem strong { flex: 1; font-size: 3cqw; font-weight: 400; line-height: 4.4cqw; background: var(--noite); }
+.vestir__quem p button { width: 6cqw; font-size: 2.6cqw; }
+.vestir__escolhas { width: 56cqw; min-height: 34.6cqw; }      /* a mesma altura em todas as abas */
+.abas { display: flex; gap: 0.6cqw; }
+.abas .amostra { flex: 1; justify-content: center; font-size: 2.3cqw; }
+.amostras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8cqw; margin-top: 1.4cqw; }
+.amostra { position: relative; display: flex; gap: 1cqw; align-items: center; padding: 0.7cqw 1cqw 0.9cqw; font-size: 2.1cqw; line-height: 1.1; text-align: left; }
+.vestir .amostra:is([aria-pressed="true"], .amostra--usada) { color: var(--noite); background: var(--especial); }
+.amostra i { flex: none; width: 4cqw; height: 4cqw; background: var(--cor); box-shadow: inset 0 0 0 0.3cqw var(--noite); }
+.amostras:is([data-aba="camisa"], [data-aba="calca"]) { grid-template-columns: repeat(5, 1fr); }
+.amostras:is([data-aba="camisa"], [data-aba="calca"]) .amostra { flex-direction: column; gap: 0.4cqw; font-size: 1.8cqw; text-align: center; }
+.amostra--outra { background: var(--ameixa); cursor: pointer; }
+.amostra--outra input { width: 4cqw; height: 4cqw; padding: 0; cursor: pointer; background: none; border: 0.3cqw solid var(--noite); }
+.amostra--outra input::-webkit-color-swatch-wrapper { padding: 0; }
+.amostra--outra input::-webkit-color-swatch { border: 0; background: conic-gradient(#f55, #fd5, #5d5, #5de, #55f, #f5d, #f55); }
+.amostra--outra input::-moz-color-swatch { border: 0; background: conic-gradient(#f55, #fd5, #5d5, #5de, #55f, #f5d, #f55); }
+.amostras[data-aba="acessorios"] { grid-template-columns: repeat(2, 1fr); }
+.amostras[data-aba="acessorios"] .amostra { flex-direction: column; gap: 0.4cqw; height: 13.8cqw; justify-content: center; font-size: 2.4cqw; }
+/* os quatro desenhos vêm em uma imagem só, na ordem dos botões */
+.amostras[data-aba="acessorios"] .amostra::before {
+  width: 11.7cqw;
+  height: 9.1cqw;
+  content: '';
+  background: url("../img/acessorios.png") calc(var(--lugar) * -11.7cqw) 0 / auto 100%;
+  image-rendering: pixelated;
+}
+.amostra:nth-child(1) { --lugar: 0; }
+.amostra:nth-child(2) { --lugar: 1; }
+.amostra:nth-child(3) { --lugar: 2; }
+.amostra:nth-child(4) { --lugar: 3; }
+.vestir .detalhe { margin-top: 1.4cqw; font-size: 2.1cqw; text-align: left; }
+#vestir-limpar:disabled { opacity: 0.4; cursor: default; }
 
 /* A foto de um lado e os botões do outro. */
 .tela--foto { flex-direction: row; gap: 3cqw; }
@@ -753,6 +796,12 @@ kbd {
 .toque .tela--cenario { gap: 1.4cqw; }
 /* Comandos no celular: o desenho de cada botão com o nome do lado, em duas colunas. */
 .toque .comandos :is(thead, th:nth-child(1n+2), td:nth-child(1n+2):not(:last-child)) { display: none; }
+.toque .abas .amostra { padding-block: 1.3cqw 1.5cqw; }
+.toque .vestir__quem canvas { width: 31cqw; }
+.toque .vestir__quem p button { width: 9cqw; }
+.toque .vestir__quem strong { line-height: 5.8cqw; }
+.toque .tela--vestir { gap: 1.2cqw; }
+.toque .tela--vestir .botoes button { padding-block: 1cqw 1.2cqw; }
 .toque .tela--ajuda { gap: 1.4cqw; }
 .toque .tela--ajuda h2 { font-size: 5cqw; }
 .toque .comandos, .toque .comandos tbody { display: grid; font-size: 2.6cqw; }

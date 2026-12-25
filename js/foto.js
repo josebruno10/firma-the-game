@@ -40,12 +40,13 @@ function fecharFoto() {
 
 /** @param {CanvasRenderingContext2D} c @param {{ ficha: Ficha, skin: number }} quem @param {number} lado para onde olha */
 function posar(c, { ficha, skin }, acao, quadro, x, y, lado) {
-  const [largura, altura] = ficha.quadro;
+  const pronto = quadroPronto(ficha, acao, quadro, skin);
+  const { largura, altura } = pronto;
   const k = FOTO.pixel * ficha.escala / 2;
   c.save();
   c.translate(x, y);
   c.scale(lado * ficha.olhaPara * k, k);
-  c.drawImage(imagemDa(ficha, acao, skin), quadro * largura, 0, largura, altura, -ficha.centroX, -ficha.peY, largura, altura);
+  c.drawImage(pronto.imagem, pronto.quadro * largura, 0, largura, altura, -pronto.centroX, -pronto.peY, largura, altura);
   c.restore();
 }
 

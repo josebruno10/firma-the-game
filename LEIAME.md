@@ -80,7 +80,7 @@ Ficam no botão **Modos**, na tela inicial.
   o comando do amigo. Quem descansa recupera um pouco. Quando um cai, o outro entra.
 - **Dois contra o chefão**: duas pessoas, ou uma com o computador de parceiro, contra o Professor na Forma
   Suprema, com três barras. Se ele for escolhido, o chefão é o Zé de espada acesa.
-- **Modos malucos**: gravidade de lua, dobro de velocidade, só especial, um golpe e acabou. Dá para
+- **Modos malucos**: gravidade de lua, dobro de velocidade, só especial, um golpe e acabou, cabeção. Dá para
   ligar vários juntos.
 
 Os recordes ficam guardados no navegador de cada um.
@@ -97,6 +97,10 @@ Os recordes ficam guardados no navegador de cada um.
 
 ## Perfil
 
+- **Personalizar**: monta o visual de cada larper, com uma das roupas prontas ou com qualquer cor de camisa e
+  de calça, mais boné, óculos escuros, corrente e mochila. Ele vira a skin **Sua**, que já vem escolhida e fica
+  guardada no aparelho. As cores livres só existem no site, não na pasta aberta direto no navegador. A arte
+  grande do especial acompanha as cores, mas não os acessórios.
 - **Títulos**: ganhos por conquistas, como vencer sem apanhar ou derrubar alguém com a rasteira. O título
   escolhido aparece embaixo do nome, na luta. Só contam as lutas contra o computador, porque com duas
   pessoas não dá para saber de quem é cada uma.
@@ -171,6 +175,10 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `js/retratos.js` | rosto de um lutador em um quadradinho |
 | `js/guardar.js` | recordes guardados no navegador e o "Mandar no grupo" |
 | `js/perfil.js` | títulos, conquistas e os números de cada pessoa |
+| `js/personalizar.js` | a tela Personalizar |
+| `js/visual.js` | a skin "Sua": as cores prontas, a troca de cores e os acessórios por cima do desenho |
+| `js/encaixes.js` | onde cada acessório e cada cabeça ficam em cada quadro; feito por `ferramentas/gerar_acessorios.py`, não mexa à mão |
+| `js/cabecao.js` | o modo Cabeção |
 | `js/tutorial.js` | tutorial: comandos básicos e os passos de cada lutador |
 | `js/treino.js` | treino livre: o que o boneco faz, dano e combo na tela |
 | `js/missoes.js` | missões de combo: as sequências de cada lutador |
@@ -185,6 +193,7 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `js/tipos.d.ts` e `jsconfig.json` | checagem de tipos no VS Code |
 | `ferramentas/gerar_alunos.py` | desenha os personagens |
 | `ferramentas/gerar_artes.py` | desenha as artes provisórias do especial |
+| `ferramentas/gerar_acessorios.py` | desenha os acessórios e recorta as cabeças, quadro por quadro |
 | `ferramentas/gerar_cenarios.py` | desenha os cenários em camadas |
 | `ferramentas/gerar_kit.py` | gera o kit de base para quem vai desenhar |
 | `ferramentas/preparar_vozes.py` | trata as gravações e coloca no jogo |
@@ -297,6 +306,10 @@ As cabeças da Aninha (pasta `ana`) e do Kevyn são os desenhos que eles mandara
 direita. Trocou a imagem, rode o gerador de novo.
 
 Para não esperar todos, diga o que desenhar: `python3 ferramentas/gerar_alunos.py ana vinho`.
+
+Mudou uma cabeça ou um movimento em `gerar_alunos.py`? Rode também `python3 ferramentas/gerar_acessorios.py`,
+ou só com a pasta da pessoa, para o boné, os óculos, a corrente, a mochila e o Cabeção acompanharem. A pasta
+`livre` de cada um é a roupa que troca de cor: ela usa tons que não aparecem em mais nada.
 
 ## Falas para uma dupla
 

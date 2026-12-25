@@ -52,7 +52,7 @@ function comecarSubida() {
   const lugares = embaralhar(CENARIOS.map((_, i) => i).filter((i) => i !== casa));
   const degraus = outros.map((indice, i) => ({
     indice, chefe: false, lugar: lugares[i % lugares.length],
-    skin: Math.floor(Math.random() * PERSONAGENS[indice].skins.length),
+    skin: sortearRoupa(PERSONAGENS[indice]),
     nivel: Math.floor(i * DIFICULDADES.length / (outros.length + 1))
   }));
   degraus.push({ indice: chefao, chefe: true, lugar: casa, skin: skinPadrao(PERSONAGENS[chefao]), nivel: DIFICULDADES.length - 1 });

@@ -57,7 +57,9 @@ function silhueta(imagem, quadro, largura, alto, cor) {
 }
 
 // Quem está com os controles trocados aparece com defeito: cores separadas e faixas fora do lugar.
-function desenharComDefeito(ctx, imagem, quadro, { quadro: [largura, alto], centroX, peY }, passos) {
+/** @param {QuadroPronto} pronto */
+function desenharComDefeito(ctx, pronto, passos) {
+  const { imagem, quadro, largura, altura: alto, centroX, peY } = pronto;
   const parado = menosMovimento.matches;
   const treme = parado ? 2 : 2 + (passos >> 2) % 3;
   ctx.globalAlpha = 0.6;
@@ -755,10 +757,9 @@ class Lutador {
     const { ficha } = this;
     const [acao, quadroDeAgora] = this.aparencia;
     const { quadros } = ficha.acoes[acao];
-    const imagem = imagemDa(ficha, acao, this.skin);
-    let quadro = Math.min(quadroDeAgora, quadros - 1);
+    let quadroDaFolha = Math.min(quadroDeAgora, quadros - 1);
     // Recuando de frente para o adversário: a corrida toca ao contrário.
-    if ((this.acao === 'correr' || this.acao === 'esquivar') && this.vx * this.lado < 0) quadro = quadros - 1 - quadro;
+    if ((this.acao === 'correr' || this.acao === 'esquivar') && this.vx * this.lado < 0) quadroDaFolha = quadros - 1 - quadroDaFolha;
 
     if (!this.sumiu) {
       const altura = Math.min(1, (CHAO - this.y) / 220);
@@ -770,12 +771,13 @@ class Lutador {
     }
 
     if (this.voltando) this.desenharFantasmas(ctx);
+    const pronto = quadroPronto(ficha, acao, quadroDaFolha, this.skin);
+    const { imagem, quadro, largura, altura: alto, centroX, peY } = pronto;
     // Na esquiva, duas cópias transparentes ficam para trás como rastro. Na Forma Suprema elas são digitais
     // e aparecem em qualquer movimento rápido.
     /** @type {[atraso: number, opacidade: number, cor?: string][]} */
     const copias = ficha.forma && Math.abs(this.vx) > 3 && !this.derrubado ? [[7, 0.35, TONS.verde[2]], [3.5, 0.55, TONS.go[2]], [0, 1]]
       : this.acao === 'esquivar' ? [[4, 0.2], [2, 0.4], [0, 1]] : [[0, 1]];
-    const [largura, alto] = ficha.quadro;
     const treme = this.congelado && !this.dormindo && !menosMovimento.matches ? (this.paralisado >> 2) % 2 * 4 - 2 : 0;
     for (const [atraso, opacidade, cor] of copias) {
       ctx.save();
@@ -789,17 +791,17 @@ class Lutador {
       ctx.scale(this.lado * ficha.olhaPara * ficha.escala, ficha.escala * (ficha.acoes[acao].achatar ?? 1));
       if (this.naSombra) {
         // engolido pela sombra: só o contorno claro e o miolo preto
-        for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ctx.drawImage(silhueta(imagem, quadro, largura, alto, '#8b8a9c'), dx - ficha.centroX, dy - ficha.peY);
-        ctx.drawImage(silhueta(imagem, quadro, largura, alto, '#0b0a11'), -ficha.centroX, -ficha.peY);
+        for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ctx.drawImage(silhueta(imagem, quadro, largura, alto, '#8b8a9c'), dx - centroX, dy - peY);
+        ctx.drawImage(silhueta(imagem, quadro, largura, alto, '#0b0a11'), -centroX, -peY);
       } else if (cor) {
-        ctx.drawImage(silhueta(imagem, quadro, largura, alto, cor), -ficha.centroX, -ficha.peY);
+        ctx.drawImage(silhueta(imagem, quadro, largura, alto, cor), -centroX, -peY);
       } else if (this.trocado > 0) {
-        desenharComDefeito(ctx, imagem, quadro, ficha, this.trocado);
+        desenharComDefeito(ctx, pronto, this.trocado);
       } else {
         ctx.drawImage(
           imagem,
           quadro * largura, 0, largura, alto,
-          -ficha.centroX, -ficha.peY, largura, alto
+          -centroX, -peY, largura, alto
         );
       }
       ctx.restore();
@@ -808,16 +810,17 @@ class Lutador {
 
   // Por onde ele ainda vai passar enquanto volta no tempo.
   desenharFantasmas(ctx) {
-    const { quadro: [largura, alto], escala, centroX, peY, olhaPara, acoes } = this.ficha;
+    const { escala, olhaPara, acoes } = this.ficha;
     for (let i = 4; i > 0; i--) {
       const antes = this.passado[this.passado.length - 1 - i * 10];
       if (!antes) continue;
       const [acao, quadro] = antes.aparencia;
+      const pronto = quadroPronto(this.ficha, acao, Math.min(quadro, acoes[acao].quadros - 1), this.skin);
       ctx.save();
       ctx.globalAlpha = 0.8 - i * 0.14;
       ctx.translate(Math.round(antes.x), Math.round(antes.y));
       ctx.scale(antes.lado * olhaPara * escala, escala);
-      ctx.drawImage(silhueta(imagemDa(this.ficha, acao, this.skin), Math.min(quadro, acoes[acao].quadros - 1), largura, alto, '#5cc8ff'), -centroX, -peY);
+      ctx.drawImage(silhueta(pronto.imagem, pronto.quadro, pronto.largura, pronto.altura, '#5cc8ff'), -pronto.centroX, -pronto.peY);
       ctx.restore();
     }
   }

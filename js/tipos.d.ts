@@ -136,7 +136,7 @@ interface Acerto {
 
 type NomeComando = 'esquerda' | 'direita' | 'pular' | 'abaixar' | 'soco' | 'chute' | 'atacar' | 'forte' | 'especial' | 'defender' | 'esquivar' | 'agarrar' | 'provocar' | 'chamar';
 
-type NomeRegra = 'lua' | 'dobro' | 'especial' | 'umgolpe';
+type NomeRegra = 'lua' | 'dobro' | 'especial' | 'umgolpe' | 'cabecao';
 
 // Um botão das telas de lista. Os campos estão explicados em menus.js.
 interface Opcao {
@@ -269,7 +269,43 @@ interface Skin {
   nome: string;
   pasta?: string;               // sem pasta = imagens padrão do lutador
   cor?: string;                 // cor do quadradinho na tela de seleção
-  pintar?: (imagem: HTMLImageElement) => HTMLCanvasElement;      // muda as cores depois de carregar (segredos.js)
+  // Muda a imagem depois de carregar (segredos.js e visual.js). Sem arquivo, é a folha de recortes do Cabeção.
+  pintar?: (imagem: HTMLImageElement, ficha: Ficha, arquivo: string) => Desenho | Promise<Desenho>;
+  arte?: (caminho: string) => Promise<string>;      // a arte do especial, com as cores trocadas
+  visual?: Visual;              // só na que a pessoa montou
+}
+
+type NomeAcessorio = 'mochila' | 'corrente' | 'oculos' | 'bone';
+
+// O que a pessoa montou no Personalizar.
+interface Visual {
+  roupa: string;                // o nome de uma skin, ou "livre" para usar as cores daqui
+  camisa: string;
+  calca: string;
+  acessorios: NomeAcessorio[];
+}
+
+type EncaixesPorFolha = Record<string, number[]>;
+// Feito por ferramentas/gerar_acessorios.py. Está explicado no começo do encaixes.js.
+interface Encaixes {
+  recortes: number[];
+  cabeca: EncaixesPorFolha;
+  mochila: EncaixesPorFolha;
+  corrente: EncaixesPorFolha;
+  oculos: EncaixesPorFolha;
+  bone: EncaixesPorFolha;
+  oculosSolto?: EncaixesPorFolha;       // para o Cabeção, só das folhas em que algo passa na frente da cabeça
+  boneSolto?: EncaixesPorFolha;
+}
+
+// Um quadro na hora de desenhar. No Cabeção ele vem pronto, em uma folha maior (cabecao.js).
+interface QuadroPronto {
+  imagem: Desenho;
+  quadro: number;
+  largura: number;
+  altura: number;
+  centroX: number;
+  peY: number;
 }
 
 interface Ficha {
@@ -280,6 +316,7 @@ interface Ficha {
   cor?: string;                 // cor da faixa atrás da arte
   skins?: Skin[];
   imagensDaSkin?: Record<string, Desenho>[];    // preenchido quando a skin carrega
+  carregando?: Set<Skin>;
   quadro: [largura: number, altura: number];
   escala: number;
   centroX: number;

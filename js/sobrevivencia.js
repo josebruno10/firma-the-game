@@ -59,7 +59,7 @@ function comecarFila() {
 function chamarProximo() {
   if (fila.ordem.length < 2) {
     const outros = PERSONAGENS.map((_, i) => i).filter((i) => i !== fila.quem && i !== fila.ordem[0]?.indice);
-    fila.ordem.push(...embaralhar(outros).map((indice) => ({ indice, skin: Math.floor(Math.random() * PERSONAGENS[indice].skins.length) })));
+    fila.ordem.push(...embaralhar(outros).map((indice) => ({ indice, skin: sortearRoupa(PERSONAGENS[indice]) })));
   }
   const { indice, skin } = fila.ordem.shift();
   carregarSkin(PERSONAGENS[fila.ordem[0].indice], fila.ordem[0].skin);      // a roupa do seguinte já fica pronta

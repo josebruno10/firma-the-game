@@ -404,6 +404,13 @@ def cabeca(v, humor):
     return t.im
 
 
+def cabeca_de(v, humor):
+    """A cabeca da pessoa, desenhada por codigo ou por ela mesma, ja com o acessorio (gerar_acessorios.py)."""
+    folha = v["cabeca"](humor) if v.get("cabeca") else cabeca(v, humor)
+    if v.get("na_cabeca"): v["na_cabeca"](folha, (folha.width - 48) // 2, v)
+    return folha
+
+
 def cabeca_pronta(arquivo):
     """Cabeca que ja veio desenhada, em uma imagem de 48 x 48 olhando para a direita."""
     t = Tela(48, 48, 48)
@@ -467,6 +474,19 @@ POSE = dict(quadril=(0, -37), tronco=6, cabeca=3, pe_perto=(-13, -3), pe_longe=(
             cotovelo=(1, 1), olha_tras=False, troca=None)
 
 
+def por_cabeca(t, v, p, centro):
+    """So gira em quedas; em angulos pequenos fica inteira, mais nitida."""
+    folha = cabeca_de(v, p["humor"])
+    borda, vira = (folha.width - 48) // 2, p.get("olha_tras", False)
+    if vira: folha = folha.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    if abs(p["cabeca"]) > 14: folha = folha.rotate(-p["cabeca"], Image.NEAREST, center=(23 + borda + vira, 24 + borda))
+    ox, oy = round(centro[0] - 23) - borda - vira, round(centro[1] - 24) - borda
+    fp = folha.load()
+    for y in range(folha.height):
+        for x in range(folha.width):
+            if fp[x, y][3]: t.ponto(ox + x, oy + y, fp[x, y])
+
+
 def desenhar(v, **mudancas):
     p = {**POSE, **mudancas}
     if p["troca"]: v = {**v, **p["troca"]}                      # visual so deste quadro: sem luvas, cabelo maior, so a sombra...
@@ -475,6 +495,9 @@ def desenhar(v, **mudancas):
     quadril = P(p["quadril"])
     ombro = polar(quadril, p["tronco"], 25)
     centro = polar(ombro, p["cabeca"], 11)
+    if v.get("so_cabeca"):                                      # para o modo Cabecao (gerar_acessorios.py)
+        por_cabeca(t, v, p, centro)
+        return t.im
     escuro = lambda s: [tuple(int(c * 0.72) for c in k[:3]) + (255,) for k in s]
     camisa, punho, calca, pele = v["camisa"], v["punho"], v["calca"], v["pele"]
     # braco e perna de tras: pele muito clara com a sombra normal parece de outra cor
@@ -631,18 +654,9 @@ def desenhar(v, **mudancas):
         t.ponto(x, y, punho[1]); t.ponto(x, y + 1, punho[0])
     if v.get("mochila"):
         for u in range(8, 25): t.ponto(*local(u, -3.6 + (u - 16) * 0.05), v["mochila"][1]); t.ponto(*local(u, -4.6), v["mochila"][0])
+    if v.get("no_peito"): v["no_peito"](t, local)
 
-    # cabeca: so gira em quedas; em angulos pequenos fica inteira, mais nitida
-    folha = v["cabeca"](p["humor"]) if v.get("cabeca") else cabeca(v, p["humor"])
-    borda = (folha.width - 48) // 2
-    if p["olha_tras"]: folha = folha.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-    if abs(p["cabeca"]) > 14:
-        folha = folha.rotate(-p["cabeca"], Image.NEAREST, center=(23 + borda + p["olha_tras"], 24 + borda))
-    ox, oy = round(centro[0] - 23) - borda - p["olha_tras"], round(centro[1] - 24) - borda
-    fp = folha.load()
-    for y in range(folha.height):
-        for x in range(folha.width):
-            if fp[x, y][3]: t.ponto(ox + x, oy + y, fp[x, y])
+    por_cabeca(t, v, p, centro)
     if v.get("fumaca"): bufar(t, centro, p["cabeca"], p["balanco"])
 
     if p["efeito"]: p["efeito"](t, P, atras=True)
@@ -1364,6 +1378,15 @@ def escudo_de_juba(t, x, y, r, cab):
             for g in range(-120, 100, 14): t.ponto(*polar((cx, cy), g, r * 0.075), cab[2] if g < 20 else cab[0])
 
 
+def cabeca_deitada(t, v, p, em):
+    folha = cabeca_de(v, p["humor"]).transpose(Image.Transpose.FLIP_LEFT_RIGHT).rotate(-58, Image.NEAREST, center=(24, 24))
+    c = em(0.85, 12)
+    ox, oy, fp = round(c[0] - 24), round(c[1] - 24), folha.load()
+    for y in range(48):
+        for x in range(48):
+            if fp[x, y][3]: t.ponto(ox + x, oy + y, fp[x, y])
+
+
 def deitado(t, v, p, em):
     """O corpo dentro da rede, com a cabeca para a frente. em(s, alto) = ponto ao longo do pano."""
     pele, calca, camisa, manga, punho = v["pele"], v["calca"], v["camisa"], v.get("manga", v["camisa"]), v["punho"]
@@ -1383,12 +1406,8 @@ def deitado(t, v, p, em):
     t.colar(tronco)
 
     if p["juba"] and p["juba"] < 14: t.colar(tufos([(em(0.88)[0] + 4, em(0.88)[1] - 13, p["juba"])], v["cor_cabelo"], 2))
-    folha = cabeca(v, p["humor"]).transpose(Image.Transpose.FLIP_LEFT_RIGHT).rotate(-58, Image.NEAREST, center=(24, 24))
-    c = em(0.85, 12)
-    ox, oy, fp = round(c[0] - 24), round(c[1] - 24), folha.load()
-    for y in range(48):
-        for x in range(48):
-            if fp[x, y][3]: t.ponto(ox + x, oy + y, fp[x, y])
+    if v.get("no_peito"): v["no_peito"](t, lambda u, w: em(0.54 + u * 0.0092, 8 + w))
+    cabeca_deitada(t, v, p, em)
     ombro, cot, mao = em(0.72, 9), em(0.61, 5), em(0.55, 12)     # mao na barriga
     t.colar(capsula(cot, mao, 3, 2.7, pele))
     t.colar(capsula(mao, mao, 3.1, 3.1, pele))
@@ -1412,8 +1431,17 @@ def desenhar_rede(v, **mudancas):
     INI, FIM = 0.13, 0.87
     grosso = lambda u: 5 + 17 * math.sin(math.pi * u) ** 0.5 if 0 < u < 1 else 5
     em = lambda s, alto=0: (linha(s)[0], linha(s)[1] - alto)
+    if v.get("so_cabeca"):
+        t = Tela()
+        if not p["vazia"]: cabeca_deitada(t, v, p, em)
+        return t.im
 
     poste(t, t1, f1)
+    if v.get("mochila") and not p["vazia"]:                      # pendurada no poste de tras
+        lado = (t1[0] - 9, t1[1] + 9)
+        t.colar(capsula((t1[0], t1[1] + 5), lado, 1, 1, [v["mochila"][0]] * 3))
+        t.colar(capsula(lado, (lado[0] - 1, lado[1] + 13), 6, 6.6, v["mochila"]))
+        t.colar(capsula((lado[0] - 3, lado[1] + 12), (lado[0] - 1, lado[1] + 14), 3, 3, [v["mochila"][0], v["mochila"][0], v["mochila"][1]]), None)
     if not p["poste_na_frente"]: poste(t, t2, f2)
     for topo, s in ((t1, INI), (t2, FIM)):                       # cordas
         fim = linha(s)
@@ -1596,6 +1624,10 @@ def gigante(v, **mudancas):
     pele, camisa, calca, a, q = v["pele"], v["camisa"], v["calca"], math.radians(p["tronco"]), P(p["quadril"])
     escuro = lambda s: [tuple(int(c * 0.74) for c in k[:3]) + (255,) for k in s]
     local = lambda u, w: (q[0] + math.sin(a) * u * g + math.cos(a) * w * g, q[1] - math.cos(a) * u * g + math.sin(a) * w * g)
+    centro = polar(local(37, 3), p["cabeca"], 13)
+    if v.get("so_cabeca"):
+        por_cabeca(t, v, p, centro)
+        return t.im
     dente = lambda k: abs(k % 6 - 3)                                          # beirada rasgada
 
     def rasgada(ini, fim, r0, r1, tom, ate):
@@ -1648,13 +1680,8 @@ def gigante(v, **mudancas):
     for i, linha in enumerate(LOGO):
         for j, k in enumerate(linha):
             if k != ".": t.ponto(*local(30 - i, 8 + j), v["cor_logo"] if v.get("cor_logo") else VERMELHO[1] if k == "r" else VERDE[1])
-    centro = polar(local(37, 3), p["cabeca"], 13)
-    folha, ox, oy = cabeca(v, p["humor"]), round(centro[0] - 23), round(centro[1] - 24)
-    if abs(p["cabeca"]) > 14: folha = folha.rotate(-p["cabeca"], Image.NEAREST, center=(23, 24))
-    fp = folha.load()
-    for y in range(48):
-        for x in range(48):
-            if fp[x, y][3]: t.ponto(ox + x, oy + y, fp[x, y])
+    if v.get("no_peito"): v["no_peito"](t, lambda u, w: local(u * 1.45, w * 1.5))
+    por_cabeca(t, v, p, centro)
     braco(p["mao_perto"], -13, False)
     if p["efeito"]: p["efeito"](t, P, atras=False)
     return t.im
@@ -2137,7 +2164,7 @@ def rosa_gigante(t, cx, cy, giro):
 GUARDA = dict(quadril=(0, -35), tronco=9, cabeca=1, pe_perto=(-14, -3), pe_longe=(14, -3), mao_perto=(15, -56), mao_longe=(28, -64))
 SOMBRA = tons("#0d0818", "#180f2c", "#2b1c4d")
 SO_A_SOMBRA = dict(pele=SOMBRA, cor_cabelo=SOMBRA, camisa=SOMBRA, manga=SOMBRA, punho=SOMBRA, barra=None, estampa=None, calca=SOMBRA, tenis=SOMBRA, cadarco=SOMBRA, sola=SOMBRA, luvas=SOMBRA, faixa=SOMBRA,
-                   logo=False, rosto=False, lente=cor("#f3e9ff"))
+                   logo=False, rosto=False, lente=cor("#f3e9ff"), na_cabeca=None, no_peito=None, mochila=None)
 
 
 def opacidade(im, quanto):
