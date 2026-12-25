@@ -132,7 +132,7 @@ function desenharRaio(lutador) {
       const abre = Math.min(1, 0.36 + d / 180);
       const ponta = Math.sqrt(Math.max(0, 1 - Math.max(0, (d - comprimento + 90) / 90) ** 2));
       const treme = 1 + Math.sin(d / 26 - tempo * 1.3) * 0.07 + Math.sin(d / 11 + tempo * 0.9) * 0.04;
-      const meia = emPar(64 * forca * abre * ponta * treme * parte);
+      const meia = emPar(88 * forca * abre * ponta * treme * parte);
       if (meia > 0) ctx.fillRect(emPar(inicio + lado * d) - (lado < 0 ? 12 : 0), y - meia, 12, meia * 2);
     }
   }

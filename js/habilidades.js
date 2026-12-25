@@ -122,7 +122,7 @@ const ESPECIAIS = {
   declaracao: { dano: 24, quadroAcerto: 6, alcance: 240, topo: 30, base: 150, descanso: 12, ritmo: 5, emenda: 3, quadros: 15, corta: true, colhe: 0.35, silencio: 42, apaga: true, som: 'corte' },
   mrcss: { dano: 0, quadroAcerto: 14, alcance: 0, topo: 0, base: 150, descanso: 10, ritmo: 5, quadros: 20, certeiro: true, surge: 10, formas: true, constrange: 300, arte: 'arte-medo.svg' },
   gigante: { dano: 6.5, quadroAcerto: 4, alcance: 66, topo: 40, base: 150, descanso: 16, ritmo: 5, quadros: 16, avanco: 22, vezes: 5, aCada: 2, agarra: 13, som: 'rugido' },
-  desbugador: { dano: 18, quadroAcerto: 10, alcance: 520, topo: 54, base: 122, descanso: 14, ritmo: 5, quadros: 18, emenda: 2, voa: 45, atravessa: true, bugs: true, raio: true, lanca: { longe: 17, sobe: 11 }, som: 'raio' }
+  desbugador: { dano: 18, quadroAcerto: 10, alcance: 520, topo: 44, base: 132, descanso: 14, ritmo: 5, quadros: 18, emenda: 2, voa: 45, atravessa: true, bugs: true, raio: true, lanca: { longe: 17, sobe: 11 }, som: 'raio' }
 };
 
 // Desenhos do que sai voando: quadros lado a lado, trocando enquanto voam. rastro = cópias menores que vêm atrás.
