@@ -331,6 +331,7 @@ const CHEGADA = Math.round((ALTURA + 40 - ALVO_DAS_SETAS) / SOBE);      // passo
 // Faz as setas subirem. A musiquinha toca duas vezes e para, mas as setas continuam.
 /** @param {Lutador} lutador */
 function comemorar(lutador) {
+  jogarCoracoes(lutador);
   if (lutador.acao !== 'vitoria' || !lutador.ficha.setas) return;
   const passos = ++lutador.comemorando - CHEGADA;
   if (passos >= 0 && passos % BATIDA === 0 && passos < BATIDA * MUSICA.length * 2) tocar('seta', MUSICA[passos / BATIDA % MUSICA.length]);

@@ -36,7 +36,7 @@
     const ARQUIVOS = [
       'css/estilo.css', 'js/habilidades.js', 'js/personagens.js', 'js/cenarios.js', 'js/lutador.js',
       'js/computador.js', 'js/vozes.js', 'js/falas.js', 'js/som.js', 'js/controle.js', 'js/petalas.js',
-      'js/janelas.js', 'js/caixas.js', 'js/tutorial.js', 'js/arcade.js', 'js/jogo.js', 'js/toque.js'
+      'js/janelas.js', 'js/caixas.js', 'js/professor.js', 'js/tutorial.js', 'js/arcade.js', 'js/jogo.js', 'js/toque.js'
     ];
     const NO_COMPUTADOR = location.protocol === 'file:';      // aberto direto da pasta, sem internet no meio
     const TENTATIVAS = NO_COMPUTADOR ? 1 : 5;
@@ -119,8 +119,8 @@
       </div>
     </div>
     <!-- Entrada do especial: a arte de quem usou cruza a tela -->
-    <div class="corte" id="corte1"><i class="corte__faixa"></i><img alt=""><canvas width="128" height="72"></canvas><strong></strong></div>
-    <div class="corte" id="corte2"><i class="corte__faixa"></i><img alt=""><canvas width="128" height="72"></canvas><strong></strong></div>
+    <div class="corte" id="corte1"><i class="corte__faixa"></i><img alt=""><img class="virada" alt=""><canvas width="128" height="72"></canvas><strong></strong></div>
+    <div class="corte" id="corte2"><i class="corte__faixa"></i><img alt=""><img class="virada" alt=""><canvas width="128" height="72"></canvas><strong></strong></div>
 
     <!-- Tutorial: o que fazer agora -->
     <div class="painel" id="painel" data-aparelho="j1">
@@ -227,6 +227,7 @@
       <div class="botoes">
         <button type="button" id="continuar">Continuar</button>
         <button type="button" id="pular-passo" hidden>Pular passo</button>
+        <button type="button" id="pular-basico" hidden>Pular o básico</button>
         <button type="button" id="comandos-pausa">Comandos</button>
         <button type="button" class="botao-som">Som: sim</button>
         <button type="button" id="sair">Trocar larper</button>
@@ -256,11 +257,14 @@
 
     <!-- Fim do tutorial -->
     <section class="tela tela--formado">
-      <h2>Tutorial completo!</h2>
-      <p class="dica">Agora teste contra o computador.</p>
+      <h2 id="formado-titulo"></h2>
+      <p class="formado__texto" id="formado-talento"></p>
+      <p class="formado__texto" id="formado-dica"></p>
       <div class="botoes">
         <button type="button" id="formado-lutar">Lutar</button>
+        <button type="button" id="formado-outro">Treinar com outro</button>
         <button type="button" id="formado-repetir">Repetir</button>
+        <button type="button" id="formado-basico">Rever o básico</button>
         <button type="button" id="formado-inicio">Início</button>
       </div>
     </section>

@@ -46,7 +46,14 @@
 //   formas = quadrados e círculos com classes de CSS piscam no cenário
 //   arte = a arte que cruza a tela é a do outro lutador, neste arquivo
 //   acao = o golpe usa os desenhos desta outra ação da ficha
-//   ajuda = explicação que aparece no tutorial, no lugar da comum
+//   arremate = o último acerto da sequência bate este tanto de vezes mais forte, e só depois dele dá para emendar outro golpe
+//   letreiro = palavras que aparecem gigantes no último acerto (professor.js)
+//   tonteia = passos em que o outro fica tonto, mesmo sem estar defendendo. Diminui dentro de um combo
+//   onda = o que sai andando sozinho quando o golpe bate e só pega em quem o golpe não acertou: longe é até onde vai,
+//     passo é quanto anda por passo e codigo é o que está escrito nela. Sem codigo, é uma onda no chão, e se escapa pulando
+//   bugs = enquanto ele se prepara, a tela inteira aparece quebrada, como um app do FlutterFlow
+//   raio = o que voa é um raio que atravessa a tela
+//   lanca = joga o outro para longe pelo ar: longe e sobe são a velocidade para o lado e para cima
 
 // Golpes que todo mundo tem. A rasteira é o chute de quem está abaixado.
 // O soco passa por cima de quem abaixa; o chute pega.
@@ -74,14 +81,14 @@ const RAPIDOS = {
   chama: { dano: 12, quadroAcerto: 3, alcance: 94, topo: 34, base: 122, descanso: 20, ritmo: 4, quadros: 7, som: 'fogo' },
   flex: {
     dano: 0, quadroAcerto: 2, alcance: 0, topo: 66, base: 116, descanso: 8, ritmo: 4, quadros: 7,
-    ajuda: 'O primeiro aperto liga o display: flex. Aperte de novo e um quadrado sai quicando até acertar o boneco.',
     alterna: [
       { liga: 600, som: 'flex' },
       { quica: true, acao: 'quadrado', dano: 11, joga: 9 },
       { centraliza: true, certeiro: true, acao: 'centralizar', quadroAcerto: 5, nome: 'div centralizada', dano: 28 }
     ]
   },
-  fogo: { dano: 3.5, quadroAcerto: 2, alcance: 88, topo: 66, base: 96, descanso: 15, ritmo: 4, quadros: 7, vezes: 3, joga: 9, som: 'fogo' }     // passa por cima de quem abaixa
+  fogo: { dano: 3.5, quadroAcerto: 2, alcance: 88, topo: 66, base: 96, descanso: 15, ritmo: 4, quadros: 7, vezes: 3, joga: 9, som: 'fogo' },     // passa por cima de quem abaixa
+  sixseven: { dano: 2.6, quadroAcerto: 2, alcance: 76, topo: 56, base: 124, descanso: 14, ritmo: 4, quadros: 9, avanco: 8, vezes: 5, arremate: 5, joga: 14, letreiro: ['SIX', 'SEVEN'], som: 'aura' }
 };
 
 /** @satisfies {Record<string, Omit<Golpe, 'nome'>>} */
@@ -93,6 +100,7 @@ const FORTES = {
   quiabo: { dano: 17, quadroAcerto: 3, alcance: 86, topo: 56, base: 150, descanso: 22, avanco: 14 },
   giratorio: { dano: 18, quadroAcerto: 3, alcance: 68, topo: 74, base: 124, descanso: 20, ritmo: 6, quadros: 7, avanco: 10, joga: 19 },
   quadrilada: { dano: 19, quadroAcerto: 3, alcance: 58, topo: 62, base: 122, descanso: 20, avanco: 8 },
+  machado: { dano: 12, quadroAcerto: 3, alcance: 66, topo: 26, base: 150, descanso: 20, ritmo: 6, quadros: 7, avanco: 9, tonteia: 18, onda: { dano: 4, longe: 210, passo: 5 }, som: 'machado' },
   salto: { dano: 9, quadroAcerto: 5, alcance: 72, topo: 40, base: 160, descanso: 26, ritmo: 5, emenda: 4, quadros: 8, vezes: 2, dosLados: true, salto: { altura: 125, passos: 23, longe: 285 } },
   push: { dano: 15, quadroAcerto: 3, alcance: 175, topo: 50, base: 126, descanso: 20, ritmo: 6, quadros: 7, voa: 11, projetil: 'push', joga: 30 },
   bug: { dano: 10, quadroAcerto: 3, alcance: 235, topo: 118, base: 150, descanso: 18, ritmo: 7, emenda: 5, quadros: 7, voa: 9, projetil: 'bug', troca: 120 },
@@ -113,7 +121,8 @@ const ESPECIAIS = {
   resuma: { dano: 19, quadroAcerto: 10, alcance: 430, topo: 48, base: 120, descanso: 12, ritmo: 5, quadros: 20, voa: 18, projetil: 'rosa', acorda: true, textao: true, floresce: true, janela: 'claude', resposta: 'resumo' },
   declaracao: { dano: 24, quadroAcerto: 6, alcance: 240, topo: 30, base: 150, descanso: 12, ritmo: 5, emenda: 3, quadros: 15, corta: true, colhe: 0.35, silencio: 42, apaga: true, som: 'corte' },
   mrcss: { dano: 0, quadroAcerto: 14, alcance: 0, topo: 0, base: 150, descanso: 10, ritmo: 5, quadros: 20, certeiro: true, surge: 10, formas: true, constrange: 300, arte: 'arte-medo.svg' },
-  gigante: { dano: 6.5, quadroAcerto: 4, alcance: 66, topo: 40, base: 150, descanso: 16, ritmo: 5, quadros: 16, avanco: 22, vezes: 5, aCada: 2, agarra: 13, som: 'rugido' }
+  gigante: { dano: 6.5, quadroAcerto: 4, alcance: 66, topo: 40, base: 150, descanso: 16, ritmo: 5, quadros: 16, avanco: 22, vezes: 5, aCada: 2, agarra: 13, som: 'rugido' },
+  desbugador: { dano: 18, quadroAcerto: 10, alcance: 520, topo: 54, base: 122, descanso: 14, ritmo: 5, quadros: 18, emenda: 2, voa: 45, atravessa: true, bugs: true, raio: true, lanca: { longe: 17, sobe: 11 }, som: 'raio' }
 };
 
 // Desenhos do que sai voando: quadros lado a lado, trocando enquanto voam. rastro = cópias menores que vêm atrás.
@@ -141,13 +150,14 @@ const JANELAS = {
   erro: { arquivo: 'img/ze/janela-erro.png', quadros: 2 }
 };
 
-// Cada número multiplica o valor normal.
+// Cada número multiplica o valor normal. A dica aparece no fim do tutorial.
 /** @type {Record<NomeTalento, Talento>} */
 const TALENTOS = {
-  vida: { nome: 'Mais vida', vida: 1.05 },
-  velocidade: { nome: 'Mais velocidade', velocidade: 1.28, pulo: 1.05 },
-  defesa: { nome: 'Defesa firme', defesa: 0.25 },         // dano que passa enquanto defende
-  energia: { nome: 'Especial rápido', energia: 1.4 },     // a barra enche mais depressa
-  vampiro: { nome: 'Rouba vida', roubo: 0.09 },           // parte do dano que volta como vida
-  desfaz: { nome: 'Ctrl + Z', desfaz: 0.04 }              // uma vez por luta, em vez de perder a primeira barra volta 2 s no tempo com esta parte da vida
+  vida: { nome: 'Mais vida', vida: 1.05, dica: 'tem mais vida que os outros.' },
+  velocidade: { nome: 'Mais velocidade', velocidade: 1.28, pulo: 1.05, dica: 'corre mais e pula um pouco mais alto.' },
+  defesa: { nome: 'Defesa firme', defesa: 0.25, dica: 'defendendo, perde bem menos vida.' },         // dano que passa enquanto defende
+  energia: { nome: 'Especial rápido', energia: 1.4, dica: 'a barra do especial enche mais rápido.' },
+  performance: { nome: 'Performance Go', energia: 1.4, dica: 'a barra do especial enche mais rápido.' },      // a mesma coisa, com o nome que o Professor deu
+  vampiro: { nome: 'Rouba vida', roubo: 0.09, dica: 'parte do dano que você dá volta como vida.' },           // parte do dano que volta
+  desfaz: { nome: 'Ctrl + Z', desfaz: 0.04, dica: 'uma vez por luta, em vez de perder a primeira barra, volta 2 segundos no tempo.' }      // volta com esta parte da vida
 };

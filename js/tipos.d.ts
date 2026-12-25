@@ -30,7 +30,7 @@ interface Golpe {
   suspende?: number;
   escurece?: boolean;
   atravessa?: boolean;
-  som?: 'fogo' | 'rugido' | 'corte' | 'lamina' | 'flex';
+  som?: 'fogo' | 'rugido' | 'corte' | 'lamina' | 'flex' | 'aura' | 'machado' | 'raio';
   pegaEsquiva?: boolean;
   dorme?: boolean;
   acorda?: boolean;
@@ -53,9 +53,15 @@ interface Golpe {
   constrange?: number;
   surge?: number;
   formas?: boolean;
+  arremate?: number;
+  letreiro?: string[];
+  tonteia?: number;
+  onda?: { dano: number; longe: number; passo: number; codigo?: string };
+  bugs?: boolean;
+  raio?: boolean;
+  lanca?: { longe: number; sobe: number };
   arte?: string;
   acao?: NomeAcao;
-  ajuda?: string;
   frase?: string;               // texto que aparece com a arte, se for diferente do nome
 }
 
@@ -71,10 +77,13 @@ interface Projetil {
   imagem?: HTMLImageElement;    // preenchida quando a imagem carrega
 }
 
-type NomeTalento = 'vida' | 'velocidade' | 'defesa' | 'energia' | 'vampiro' | 'desfaz';
+type NomeTalento = 'vida' | 'velocidade' | 'defesa' | 'energia' | 'performance' | 'vampiro' | 'desfaz';
+
+type NomeTom = 'verde' | 'go';
 
 interface Talento {
   nome: string;
+  dica: string;
   vida?: number;
   velocidade?: number;
   pulo?: number;
@@ -89,6 +98,7 @@ interface Acao {
   ritmo: number;
   arquivo?: string;             // nome da imagem, se for diferente do nome da ação
   achatar?: number;             // altura do desenho, de 0 a 1
+  repete?: number;              // na derrota, quantos dos últimos quadros continuam se repetindo
   imagem?: HTMLImageElement;    // preenchida quando a imagem carrega
 }
 
@@ -110,13 +120,21 @@ interface Acerto {
 type NomeComando = 'esquerda' | 'direita' | 'pular' | 'abaixar' | 'soco' | 'chute' | 'atacar' | 'forte' | 'especial' | 'defender' | 'esquivar';
 
 interface PassoDoTutorial {
-  titulo: string;
+  golpe?: 'atacar' | 'forte' | 'especial';      // com ele, só o texto é obrigatório
+  titulo?: string;
   texto: string;
-  usa: NomeComando[];
+  usa?: NomeComando[];
   juntos?: boolean;             // as teclas são apertadas ao mesmo tempo
+  acordado?: boolean;           // o passo é no segundo modo do lutador
   energia?: boolean;            // deixa a barra do especial cheia
+  enche?: boolean;              // a barra enche como na luta, só que mais depressa
   boneco?: (boneco: any, treino: any) => void;
-  feito: (treino: any) => boolean;
+  feito?: (treino: any) => boolean;
+}
+
+interface Treino {
+  passos: PassoDoTutorial[];
+  dica?: string;                // aparece no fim
 }
 
 interface Skin {
@@ -141,7 +159,11 @@ interface Ficha {
   forca?: number;               // multiplica o dano de todos os golpes
   numeros?: string[];           // sobem na tela, um a cada soco, repetindo a lista
   setas?: boolean;              // na comemoração, setas sobem atrás da pessoa
-  falas?: Partial<Record<'escolha' | 'apanhar', string>>;      // aparecem escritas até existir a gravação
+  coracoes?: boolean;           // na comemoração, joga corações para os dois lados
+  tom?: NomeTom;                // cor da energia
+  trava?: number;               // espera a mais depois de cada golpe
+  forma?: { nome: string; grito: string };      // no outro modo: o que aparece quando ele começa
+  falas?: Partial<Record<'escolha' | 'proprio' | 'apanhar', string>>;      // aparecem escritas até existir a gravação
   subpasta?: string;            // onde ficam as imagens do outro modo, dentro da pasta da skin
   acordado?: Partial<Ficha>;    // o que muda depois de um golpe com "acorda"
   petalas?: number;             // quantas caem no chão a cada golpe que acerta

@@ -102,6 +102,18 @@ const CONFRONTOS = [
     vitoria: { ze: '???', kevyn: '???' },
     derrota: { ze: '???', kevyn: '???' }
   },
+  // ---------- Zé x Professor
+  {
+    entre: ['ze', 'professor'],
+    entradas: [
+      [
+        ['ze', '???'],
+        ['professor', 'SIX SEVEN? SIX SEVEN?! Você não está preparado para a verdadeira farmação de aura!']
+      ]
+    ],
+    vitoria: { ze: '???', professor: 'SIIIIIX SEEEEEEVEN! A AURA FOI FARMADA!' },
+    derrota: { ze: '???', professor: 'Six… seven… não… perdi minha aura…' }
+  },
   // ---------- Vitor x Carol
   {
     entre: ['vitor', 'carol'],
@@ -174,6 +186,18 @@ const CONFRONTOS = [
     vitoria: { vitor: 'Moggado', kevyn: '???' },
     derrota: { vitor: 'Uhhhhh, eu sou o Kevyn', kevyn: '???' }
   },
+  // ---------- Vitor x Professor
+  {
+    entre: ['vitor', 'professor'],
+    entradas: [
+      [
+        ['vitor', '???'],
+        ['professor', '???']
+      ]
+    ],
+    vitoria: { vitor: 'Moggado', professor: 'Pessoal, eu sou o coração mais mole do Instituto Federal…' },
+    derrota: { vitor: 'Uhhhhh, eu sou o Professor', professor: 'FlutterFlow mais atrapalha do que ajuda.' }
+  },
   // ---------- Carol x Baiano
   {
     entre: ['carol', 'baiano'],
@@ -234,6 +258,18 @@ const CONFRONTOS = [
     vitoria: { carol: '???', kevyn: '???' },
     derrota: { carol: '???', kevyn: '???' }
   },
+  // ---------- Carol x Professor
+  {
+    entre: ['carol', 'professor'],
+    entradas: [
+      [
+        ['carol', '???'],
+        ['professor', '???']
+      ]
+    ],
+    vitoria: { carol: '???', professor: 'Pessoal, eu sou o coração mais mole do Instituto Federal…' },
+    derrota: { carol: '???', professor: 'FlutterFlow mais atrapalha do que ajuda.' }
+  },
   // ---------- Baiano x Lucas
   {
     entre: ['baiano', 'lucas'],
@@ -282,6 +318,18 @@ const CONFRONTOS = [
     vitoria: { baiano: '???', kevyn: '???' },
     derrota: { baiano: '???', kevyn: '???' }
   },
+  // ---------- Baiano x Professor
+  {
+    entre: ['baiano', 'professor'],
+    entradas: [
+      [
+        ['baiano', '???'],
+        ['professor', '???']
+      ]
+    ],
+    vitoria: { baiano: '???', professor: 'Pessoal, eu sou o coração mais mole do Instituto Federal…' },
+    derrota: { baiano: '???', professor: 'FlutterFlow mais atrapalha do que ajuda.' }
+  },
   // ---------- Lucas x Ana
   {
     entre: ['lucas', 'ana'],
@@ -318,6 +366,18 @@ const CONFRONTOS = [
     vitoria: { lucas: '???', kevyn: '???' },
     derrota: { lucas: '???', kevyn: '???' }
   },
+  // ---------- Lucas x Professor
+  {
+    entre: ['lucas', 'professor'],
+    entradas: [
+      [
+        ['lucas', '???'],
+        ['professor', '???']
+      ]
+    ],
+    vitoria: { lucas: '???', professor: 'Pessoal, eu sou o coração mais mole do Instituto Federal…' },
+    derrota: { lucas: '???', professor: 'FlutterFlow mais atrapalha do que ajuda.' }
+  },
   // ---------- Ana x Gabz
   {
     entre: ['ana', 'gabz'],
@@ -342,6 +402,18 @@ const CONFRONTOS = [
     vitoria: { ana: '???', kevyn: '???' },
     derrota: { ana: '???', kevyn: '???' }
   },
+  // ---------- Ana x Professor
+  {
+    entre: ['ana', 'professor'],
+    entradas: [
+      [
+        ['ana', '???'],
+        ['professor', '???']
+      ]
+    ],
+    vitoria: { ana: '???', professor: 'Pessoal, eu sou o coração mais mole do Instituto Federal…' },
+    derrota: { ana: '???', professor: 'FlutterFlow mais atrapalha do que ajuda.' }
+  },
   // ---------- Gabz x Kevyn
   {
     entre: ['gabz', 'kevyn'],
@@ -353,6 +425,30 @@ const CONFRONTOS = [
     ],
     vitoria: { gabz: 'Yes! Um bolo bem chocolatudo, ao leite, depois dessa batalha.', kevyn: '???' },
     derrota: { gabz: 'Ai, meu estômago! Então é assim que você se sente?', kevyn: '???' }
+  },
+  // ---------- Gabz x Professor
+  {
+    entre: ['gabz', 'professor'],
+    entradas: [
+      [
+        ['gabz', '???'],
+        ['professor', '???']
+      ]
+    ],
+    vitoria: { gabz: '???', professor: 'Pessoal, eu sou o coração mais mole do Instituto Federal…' },
+    derrota: { gabz: '???', professor: 'FlutterFlow mais atrapalha do que ajuda.' }
+  },
+  // ---------- Kevyn x Professor
+  {
+    entre: ['kevyn', 'professor'],
+    entradas: [
+      [
+        ['kevyn', '???'],
+        ['professor', '???']
+      ]
+    ],
+    vitoria: { kevyn: '???', professor: 'Pessoal, eu sou o coração mais mole do Instituto Federal…' },
+    derrota: { kevyn: '???', professor: 'FlutterFlow mais atrapalha do que ajuda.' }
   },
 
   // ==================== os dois com o mesmo lutador: um fala, depois o outro
@@ -451,6 +547,18 @@ const CONFRONTOS = [
     ],
     vitoria: { kevyn: '???' },
     derrota: { kevyn: '???' }
+  },
+  // ---------- Professor x Professor
+  {
+    entre: ['professor', 'professor'],
+    entradas: [
+      [
+        ['professor', '???'],
+        ['professor', '???']
+      ]
+    ],
+    vitoria: { professor: 'Pessoal, eu sou o coração mais mole do Instituto Federal…' },
+    derrota: { professor: 'FlutterFlow mais atrapalha do que ajuda.' }
   }
 ];
 

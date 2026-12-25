@@ -37,7 +37,9 @@ class Computador {
     this.espera = 30;
     this.pensouNoCombo = false;
     this.pensouNaResposta = false;
-    this.esquivarEm = -1;             // passos até esquivar do golpe que está vindo; -1 = não vai
+    /** @type {'esquivar' | 'pular'} */
+    this.fuga = 'esquivar';
+    this.fugirEm = -1;                // passos até esquivar ou pular o golpe que está vindo; -1 = não vai
     this.esperteza = 0;
   }
 
@@ -46,8 +48,8 @@ class Computador {
     this.emendar();
     this.esperteza = adversario.seguidos >= 4 ? this.nivel.aprende : 0;      // já sabe o que vem
     this.responder();
-    if (this.esquivarEm >= 0) {
-      if (this.esquivarEm-- === 0) this.lutador.comandos.esquivar = 2;
+    if (this.fugirEm >= 0) {
+      if (this.fugirEm-- === 0) this.lutador.comandos[this.fuga] = 2;
       return;
     }
     if (this.espera-- > 0) return;
@@ -65,6 +67,8 @@ class Computador {
     const vemGolpe = adversario.atacando && distancia < (adversario.golpe.salto?.longe ?? alcanceDe(adversario, adversario.golpe) + 20);
     const vemGente = adversario.livre && distancia < alcanceDe(adversario, adversario.ficha.golpes.chute) + 40 &&
       (this.esperteza > 0 || adversario.vx * (eu.x - adversario.x) > 0);
+    const vemOnda = luta.ondas.find((o) => o.dono !== eu && !o.pegou && (eu.x - o.x) * o.lado > 0 && Math.abs(eu.x - o.x) < o.passo * 28 + MEIO_CORPO);
+    const daParaJogar = (golpe) => (golpe.voa ? distancia < alcanceDe(eu, golpe) - 60 : golpe.onda && distancia < golpe.onda.longe * eu.ficha.escala);
     const vemCaixa = luta.caixas.some((b) => b.dono !== eu && b.espera === 0 && Math.abs(b.x + b.vx * 14 - eu.x) < CAIXA.lado / 2 + 58 && b.y > CHAO - 238 - CAIXA.lado / 2);
 
     let direcao = 0;        // 1 = avançar, -1 = recuar
@@ -72,20 +76,22 @@ class Computador {
     if (chance(nivel.hesita)) {
       // distraído: fica parado desta vez
     } else if (vemGolpe && chance(nivel.reflexo + this.esperteza)) {
-      const falta = distancia - adversario.flecha * adversario.ficha.escala;        // até o que vem voando chegar
       if (adversario.golpe.pegaEsquiva) {
-        if (falta < 420) c.pular = MEMORIA_TECLA;       // do sono só se escapa pulando
-        else this.espera = 3;
+        this.marcarFuga('pular', adversario, distancia);      // do sono só se escapa pulando
       // O golpe forte quebra a defesa, então dele é melhor escapar.
       } else if (adversario.acao === 'forte' || adversario.golpe.certeiro || chance(0.3)) {
         direcao = -1;
-        if (adversario.golpe.certeiro || chance(0.7)) this.marcarEsquiva(adversario, distancia);
+        if (adversario.golpe.certeiro || chance(0.7)) this.marcarFuga('esquivar', adversario, distancia);
         else c.pular = MEMORIA_TECLA;
       } else if (adversario.golpe.base <= 96 && chance(0.4)) {
         c.abaixar = true;             // o soco, a flecha e o fogo passam por cima
       } else {
         c.defender = true;
       }
+    } else if (vemOnda && chance(nivel.reflexo)) {
+      if (chance(0.4)) c.defender = true;
+      else if (vemOnda.codigo) c.abaixar = true;        // o código passa por cima
+      else c.pular = MEMORIA_TECLA;
     } else if (vemCaixa && chance(nivel.reflexo)) {
       if (chance(0.7)) c.defender = true;
       else c.esquivar = MEMORIA_TECLA;
@@ -96,9 +102,9 @@ class Computador {
       c.atacar = MEMORIA_TECLA;
     } else if (eu.especialPronto && distancia < alcanceDe(eu, golpes.especial) - 25 && chance(nivel.especial)) {
       c.especial = MEMORIA_TECLA;
-    } else if (golpes.atacar.voa && distancia > 230 && distancia < alcanceDe(eu, golpes.atacar) - 60 && chance(0.3)) {
+    } else if ((golpes.atacar.voa || golpes.atacar.onda) && distancia > 230 && daParaJogar(golpes.atacar) && chance(0.3)) {
       c[chance(0.35) ? 'forte' : 'atacar'] = MEMORIA_TECLA;     // joga de longe
-    } else if (golpes.forte.voa && !golpes.atacar.voa && distancia > 210 && distancia < alcanceDe(eu, golpes.forte) - 50 && chance(0.12)) {
+    } else if ((golpes.forte.voa || golpes.forte.onda) && !golpes.atacar.voa && distancia > 210 && daParaJogar(golpes.forte) && chance(0.12)) {
       c.forte = MEMORIA_TECLA;
     } else if (distancia > alcanceDe(eu, deLonge ? golpes.chute : golpes.atacar) - 25) {
       direcao = chance(0.88) ? 1 : 0;
@@ -133,15 +139,17 @@ class Computador {
     return distancia > 120 && !luta.caixas.some((b) => b.dono === eu) && chance(0.35);
   }
 
-  // A esquiva só desvia no começo, então ele calcula quando o golpe chega. Quanto pior o nível, mais erra.
-  /** @param {Lutador} adversario */
-  marcarEsquiva(adversario, distancia) {
+  // A esquiva só desvia no começo, e quem pula cedo cai em cima do golpe. Por isso ele calcula quando
+  // o golpe chega. Quanto pior o nível, mais erra.
+  /** @param {'esquivar' | 'pular'} fuga @param {Lutador} adversario */
+  marcarFuga(fuga, adversario, distancia) {
     const { golpe, ficha } = adversario;
     const ritmo = ficha.acoes[adversario.desenho].ritmo * (adversario.constrangido > 0 ? 1.5 : 1);
     const voando = golpe.voa ? Math.max(0, distancia - MEIO_CORPO - adversario.flecha * ficha.escala) / (golpe.voa * ficha.escala) : 0;
     const falta = Math.max(0, (golpe.quadroAcerto - adversario.quadro) * ritmo - adversario.contador) + voando;
     const erro = (Math.random() - 0.5) * this.nivel.reacao * 1.6;
-    this.esquivarEm = Math.max(0, Math.round(falta - 4 + erro));
+    this.fuga = fuga;
+    this.fugirEm = Math.max(0, Math.round(falta - (fuga === 'pular' ? 17 : 4) + erro));
     this.lutador.comandos.direita = this.lutador.comandos.esquerda = false;
   }
 

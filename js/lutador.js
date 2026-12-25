@@ -129,6 +129,8 @@ class Lutador {
     this.preso = null;      // está na mão do outro: onde ficam os pés e para que lado o corpo aponta
     this.suspenso = 0;      // quanto falta para despencar
     this.despenca = false;
+    this.lancado = false;   // voando para longe: se chegar na beirada da tela, bate e volta
+    this.bateu = false;     // bateu na beirada neste passo
     this.deitado = 0;       // quanto falta para se levantar
     this.caiu = false;      // bateu no chão neste passo
     this.sentido = 1;       // para que lado escorrega
@@ -153,6 +155,11 @@ class Lutador {
     this.constrangido = 0;  // quanto falta para passar a vergonha
     this.parou = false;     // com vergonha: neste passo o golpe não andou
     this.comemorando = 0;   // passos desde que as setas começaram a subir
+
+    // O Professor (professor.js).
+    this.carregando = 0;    // quanto falta para destravar depois do golpe
+    this.jaFalou = false;   // já disse a fala do golpe próprio nesta luta
+    this.perdeu = false;
 
     this.jaAcertou = false;
     this.acertos = 0;       // quantas vezes este golpe já pegou
@@ -234,7 +241,7 @@ class Lutador {
     if (this.voltando) { this.rebobinar(); return; }
     if (this.desfaz > 0) this.lembrar();
     const c = this.comandos;
-    for (const nome of ['descanso', 'descansoEsquiva', 'travado', 'protecao', 'contra', 'trocado', 'flex', 'maximo', 'constrangido']) {
+    for (const nome of ['descanso', 'descansoEsquiva', 'travado', 'protecao', 'contra', 'trocado', 'flex', 'maximo', 'constrangido', 'carregando']) {
       if (this[nome] > 0) this[nome]--;
     }
     this.parou = this.atacando && this.constrangido % 3 === 1;      // de vergonha, o golpe perde um passo a cada três
@@ -293,6 +300,7 @@ class Lutador {
       else if (c.defender) this.mudarAcao('defender');
       else if (c.abaixar) this.mudarAcao('abaixar');
       else if (this.venceu && this.ficha.acoes.vitoria) this.mudarAcao('vitoria');
+      else if (this.perdeu && this.ficha.acoes.derrota.repete) this.lamentar();
       else this.mudarAcao(this.vx !== 0 ? 'correr' : 'parado');
     }
     this.animar();
@@ -366,6 +374,23 @@ class Lutador {
     this.vx = this.vy = 0;
   }
 
+  // Perdeu no tempo, ainda de pé: vai direto para o fim da derrota.
+  lamentar() {
+    if (this.acao === 'derrota') return;
+    this.mudarAcao('derrota');
+    const { quadros, repete } = this.ficha.acoes.derrota;
+    this.quadro = quadros - repete - 2;
+  }
+
+  // Chegou voando na beirada da tela: bate e volta um pouco.
+  baterNaBeirada() {
+    if (!this.lancado) return;
+    this.lancado = false;
+    this.bateu = true;
+    this.vx *= -0.3;
+    this.sentido *= -1;
+  }
+
   // Leva um susto: para o que estava fazendo, sem perder vida.
   levarSusto(direcao) {
     this.contra = this.travado = 0;
@@ -376,7 +401,7 @@ class Lutador {
 
   // Tira tudo o que segura o lutador: sono, tontura, queda...
   limpar() {
-    this.perdeuBarra = this.semDefesa = this.tonto = this.dormindo = this.enfumacado = this.despenca = false;
+    this.perdeuBarra = this.semDefesa = this.tonto = this.dormindo = this.enfumacado = this.despenca = this.lancado = false;
     this.paralisado = this.sangrando = this.suspenso = this.deitado = this.trocado = 0;
     this.preso = null;
     this.vx = this.vy = 0;
@@ -470,7 +495,9 @@ class Lutador {
       this.vy = 18;
       return;
     }
-    this.x = limitarX(this.x + this.vx);
+    const destino = this.x + this.vx;
+    this.x = limitarX(destino);
+    if (this.x !== destino) this.baterNaBeirada();
     this.y += this.vy;
     if (this.y >= CHAO) {
       this.y = CHAO;
@@ -483,14 +510,14 @@ class Lutador {
 
   // Bate no chão, escorrega e fica caído um instante.
   deitar(direcao, impulso) {
-    this.despenca = false;
+    this.despenca = this.lancado = false;
     this.deitado = 28;
     this.caiu = true;
     this.y = CHAO;
     this.vy = 0;
     this.vx = direcao * impulso;
     this.mudarAcao(this.vivo ? 'dano' : 'derrota', true);
-    this.quadro = this.ficha.acoes[this.acao].quadros - 1;      // depois de se levantar, já volta a lutar
+    this.quadro = Math.min(5, this.ficha.acoes[this.acao].quadros - 1);      // depois de se levantar, já volta a lutar
   }
 
   // Emendado, o golpe lento se prepara mais depressa. Sem isso ele chegava quando o outro já
@@ -498,12 +525,14 @@ class Lutador {
   get ritmoDeAgora() {
     const { golpe } = this;
     if (this.emendado && golpe?.emenda && this.quadro < golpe.quadroAcerto) return golpe.emenda;
-    return this.ficha.acoes[this.desenho].ritmo;
+    const { ritmo, quadros, repete = 0 } = this.ficha.acoes[this.desenho];
+    return repete && this.quadro >= quadros - repete ? ritmo * 4 : ritmo;      // os que se repetem passam devagar
   }
 
   animar() {
-    const { quadros } = this.ficha.acoes[this.desenho];
+    const { quadros, repete } = this.ficha.acoes[this.desenho];
     const ritmo = this.ritmoDeAgora;
+    if (this.carregando > 0 && this.livre && this.carregando % 14 > 4) return;      // a animação trava enquanto carrega
     if (this.preso || this.suspenso > 0 || this.despenca) return;
     if (this.deitado > 0) { this.deitado--; return; }
     if (this.congelado && this.quadro === Math.min(2, quadros - 1)) { this.paralisado--; return; }
@@ -517,14 +546,18 @@ class Lutador {
       // Não conseguiu agarrar ninguém: vai direto para o fim do golpe.
       if (golpe?.agarra && !this.segurando && this.quadro > golpe.quadroAcerto) this.quadro = Math.max(this.quadro, golpe.agarra);
     } else if (this.atacando) {
-      this.descanso = this.golpe.descanso;
-      this.mudarAcao('parado');
+      const { descanso } = this.golpe;
+      this.mudarAcao('parado');       // pode trocar de modo, e com ele a trava
+      this.descanso = descanso + (this.ficha.trava ?? 0);
+      this.carregando = this.ficha.trava && !this.venceu ? this.descanso : 0;
     } else if (this.acao === 'dano') {
       this.protecao = Math.max(this.protecao, 14);
       this.apanhou = 0;
       this.mudarAcao('parado');
     } else if (this.acao !== 'derrota') {
       this.quadro = 0;      // as outras ações se repetem
+    } else if (repete) {
+      this.quadro = quadros - repete;
     }
   }
 
@@ -571,7 +604,7 @@ class Lutador {
     if (!encostou) return null;
     return {
       tipo: /** @type {NomeAtaque} */ (this.acao), golpe, area: a, ultimo, desviou: desvia,
-      forca: (this.resposta === 'esquiva' ? FORCA_DO_COUNTER : 1) * (1 + (golpe.colhe ?? 0) * this.colheita)
+      forca: (this.resposta === 'esquiva' ? FORCA_DO_COUNTER : 1) * (1 + (golpe.colhe ?? 0) * this.colheita) * (ultimo ? golpe.arremate ?? 1 : 1)
     };
   }
 
@@ -604,8 +637,9 @@ class Lutador {
     this.dormindo = golpe.dorme === true && this.apanhou === 0;
     this.paralisado = golpe.dorme && !this.dormindo ? 0 : Math.round((golpe.paralisa ?? 0) * reducao);
     this.semDefesa ||= defendendo;
-    this.tonto = this.semDefesa && ultimo && !golpe.dorme;
-    if (this.tonto) this.paralisado = Math.max(this.paralisado, TONTO);
+    const quebrou = this.semDefesa && ultimo && !golpe.dorme;
+    this.tonto = quebrou || (golpe.tonteia > 0 && ultimo);
+    if (this.tonto) this.paralisado = Math.max(this.paralisado, quebrou ? TONTO : Math.round(golpe.tonteia * reducao));
     if (ultimo) this.semDefesa = false;
     this.apanhou++;
     this.podeEmendar = false;
@@ -619,9 +653,14 @@ class Lutador {
     this.sentido = direcao;
     this.suspenso = golpe.suspende ?? 0;
     this.enfumacado = this.suspenso > 0;
+    if (golpe.lanca) {                  // sai voando e só se levanta depois de cair
+      this.despenca = this.lancado = true;
+      this.vx = direcao * golpe.lanca.longe;
+      this.vy = -golpe.lanca.sobe;
+    }
     this.ganharEnergia(dano);
     this.mudarAcao(this.vivo ? 'dano' : 'derrota', true);
-    return { defendeu: false, dano };
+    return { defendeu: false, dano, quebrou };
   }
 
   // Golpe de vários acertos: se o primeiro passou pela defesa, os outros saem nos quadros seguintes.
@@ -655,7 +694,7 @@ class Lutador {
     if (this.voltando && this.passado.length) return this.passado[this.passado.length - 1].aparencia;
     if (this.preso) return ['dano', 2];
     if (this.suspenso > 0) return ['derrota', 1];
-    if (this.despenca) return ['derrota', 2];
+    if (this.despenca) return ['derrota', this.vy < -3 ? 1 : 2];
     if (this.deitado > 0) return ['derrota', this.deitado > 9 || !this.vivo ? 5 : 2];
     return [this.desenho, this.quadro];
   }
@@ -679,11 +718,14 @@ class Lutador {
     }
 
     if (this.voltando) this.desenharFantasmas(ctx);
-    // Na esquiva, duas cópias transparentes ficam para trás como rastro.
-    const copias = this.acao === 'esquivar' ? [[4, 0.2], [2, 0.4], [0, 1]] : [[0, 1]];
+    // Na esquiva, duas cópias transparentes ficam para trás como rastro. Na Forma Suprema elas são digitais
+    // e aparecem em qualquer movimento rápido.
+    /** @type {[atraso: number, opacidade: number, cor?: string][]} */
+    const copias = ficha.forma && Math.abs(this.vx) > 3 && !this.derrubado ? [[7, 0.35, TONS.verde[2]], [3.5, 0.55, TONS.go[2]], [0, 1]]
+      : this.acao === 'esquivar' ? [[4, 0.2], [2, 0.4], [0, 1]] : [[0, 1]];
     const [largura, alto] = ficha.quadro;
     const treme = this.congelado && !this.dormindo && !menosMovimento.matches ? (this.paralisado >> 2) % 2 * 4 - 2 : 0;
-    for (const [atraso, opacidade] of copias) {
+    for (const [atraso, opacidade, cor] of copias) {
       ctx.save();
       ctx.globalAlpha = opacidade;
       if (this.preso) {
@@ -697,6 +739,8 @@ class Lutador {
         // engolido pela sombra: só o contorno claro e o miolo preto
         for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ctx.drawImage(silhueta(imagem, quadro, largura, alto, '#8b8a9c'), dx - ficha.centroX, dy - ficha.peY);
         ctx.drawImage(silhueta(imagem, quadro, largura, alto, '#0b0a11'), -ficha.centroX, -ficha.peY);
+      } else if (cor) {
+        ctx.drawImage(silhueta(imagem, quadro, largura, alto, cor), -ficha.centroX, -ficha.peY);
       } else if (this.trocado > 0) {
         desenharComDefeito(ctx, imagem, quadro, ficha, this.trocado);
       } else {

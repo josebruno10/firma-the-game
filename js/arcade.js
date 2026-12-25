@@ -65,7 +65,7 @@ function criarDegrau({ indice, skin }, i) {
   const estado = i < subida.etapa ? 'vencido' : i === subida.etapa ? 'agora' : 'depois';
   const carta = document.createElement('div');
   carta.className = `degrau degrau--${estado}`;
-  carta.innerHTML = `<canvas width="96" height="96"></canvas><strong>${estado === 'depois' ? '?' : ficha.nome}</strong>`;
+  carta.innerHTML = `<canvas width="96" height="96"></canvas><strong style="--letras:${ficha.nome.length}">${estado === 'depois' ? '?' : ficha.nome}</strong>`;
   const retratar = () => {
     const c = carta.querySelector('canvas').getContext('2d');
     const [largura, altura] = ficha.quadro;

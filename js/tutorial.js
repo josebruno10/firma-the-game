@@ -1,5 +1,8 @@
-// Tutorial: uma luta sem tempo e sem nocaute contra um boneco de treino.
+// Tutorial: uma luta sem tempo e sem nocaute contra um boneco de treino. A pessoa escolhe com quem treinar.
+// Na primeira vez vêm os comandos básicos e depois os golpes de quem ela escolheu. Nas outras, só os golpes.
 // Cada passo diz o que apertar e termina quando a pessoa consegue fazer.
+
+let emTreino = false;               // as telas de agora são do tutorial?
 
 /** Onde a pessoa está jogando: teclas do J1, teclas do J2, controle ou tela. @type {'j1' | 'j2' | 'controle' | 'toque'} */
 let aparelho = 'j1';
@@ -9,35 +12,29 @@ const NOMES_DAS_TECLAS = {
 };
 const SETAS_DO_CONTROLE = { esquerda: '◄', direita: '►', pular: '▲', abaixar: '▼' };
 
-const acertou = (tipo) => (t) => t.ultimo?.atacante === luta.j1 && t.ultimo.tipo === tipo;
+/* ==================== o que conta como feito ==================== */
 
-/** @type {PassoDoTutorial[]} */
-const PASSOS_DO_TUTORIAL = [
-  {
-    titulo: 'Andar', texto: 'Vá para a frente e para trás.', usa: ['esquerda', 'direita'],
-    feito: (t) => {
-      if (luta.j1.vx < 0) t.esquerda = (t.esquerda ?? 0) + 1;
-      if (luta.j1.vx > 0) t.direita = (t.direita ?? 0) + 1;
-      return t.esquerda > 12 && t.direita > 12;
-    }
-  },
-  { titulo: 'Pular', texto: 'Com uma direção junto, você pula para o lado.', usa: ['pular'], feito: () => !luta.j1.noChao },
-  {
-    titulo: 'Abaixar', texto: 'Segure. Abaixado, o soco passa por cima de você.', usa: ['abaixar'],
-    feito: (t) => { if (luta.j1.acao === 'abaixar') t.conta = (t.conta ?? 0) + 1; return t.conta > 30; }
-  },
-  { titulo: 'Soco', texto: 'É o golpe mais rápido. Chegue perto e acerte o boneco.', usa: ['soco'], feito: acertou('soco') },
-  { titulo: 'Chute', texto: 'Alcança mais longe que o soco. Acerte o boneco.', usa: ['chute'], feito: acertou('chute') },
-  { titulo: 'Rasteira', texto: 'Segure para baixo e chute.', usa: ['abaixar', 'chute'], juntos: true, feito: acertou('rasteira') },
-  { titulo: 'Golpe próprio', texto: 'Cada lutador tem o seu. Acerte o boneco.', usa: ['atacar'], feito: acertou('atacar') },
-  { titulo: 'Golpe forte', texto: 'O boneco está defendendo. O forte é lento, mas quebra a defesa e deixa tonto.', usa: ['forte'], boneco: (b) => { b.comandos.defender = true; }, feito: acertou('forte') },
-  { titulo: 'Defender', texto: 'O boneco vai chutar. Segure: a defesa para tudo, menos o golpe forte.', usa: ['defender'], boneco: bonecoAtaca('chute'), feito: (t) => t.ultimo?.atacante === luta.j2 && t.ultimo.defendeu },
-  { titulo: 'Contra-ataque', texto: 'Defenda o chute e solte um soco logo em seguida. O seu chega antes.', usa: ['defender', 'soco'], boneco: bonecoAtaca('chute'), feito: (t) => t.ultimo?.atacante === luta.j1 && t.ultimo.resposta === 'defesa' },
-  { titulo: 'Esquivar', texto: 'Agora vem um golpe forte. Esquive bem na hora: antes ou depois não desvia.', usa: ['esquivar'], boneco: bonecoAtaca('forte'), feito: (t) => t.ultimo?.desviou && t.ultimo.atacante === luta.j2 },
-  { titulo: 'Counter', texto: 'Desviou na hora? Bata em seguida: o golpe sai mais forte.', usa: ['esquivar', 'soco'], boneco: bonecoAtaca('forte'), feito: (t) => t.ultimo?.atacante === luta.j1 && t.ultimo.resposta === 'esquiva' },
-  { titulo: 'Combo', texto: 'Quando um golpe acerta, emende outro na hora. Faça 3 seguidos, misturando à vontade.', usa: ['soco', 'chute', 'atacar'], feito: () => luta.j2.apanhou >= 3 },
-  { titulo: 'Especial', texto: 'Na luta, a barra verde enche batendo, apanhando e defendendo. Aqui ela já está cheia: acerte o boneco.', usa: ['especial'], energia: true, feito: acertou('especial') }
-];
+const acertou = (tipo, vezes = 1) => (t) => {
+  if (t.ultimo?.atacante === luta.j1 && t.ultimo.tipo === tipo) t.conta = (t.conta ?? 0) + 1;
+  return t.conta >= vezes;
+};
+// Todos os acertos de um golpe que bate várias vezes.
+const acertouTudo = (t) => t.ultimo?.atacante === luta.j1 && !t.ultimo.solto && luta.j1.acertos >= (t.ultimo.golpe.vezes ?? 1);
+// Só com o que o golpe soltou, sem encostar.
+const acertouDeLonge = (t) => t.ultimo?.atacante === luta.j1 && t.ultimo.solto && !t.ultimo.defendeu;
+
+/* ==================== o que o boneco faz ==================== */
+
+const bonecoDefende = (boneco) => { boneco.comandos.defender = true; };
+
+// Foge até esta distância, para a pessoa treinar de longe. Na beirada, fica parado: quem se afasta é a pessoa.
+const bonecoLonge = (distancia) => (boneco) => {
+  const espaco = boneco.x - luta.j1.x;
+  const lado = Math.sign(espaco);
+  const foge = Math.abs(espaco) < distancia && limitarX(boneco.x + lado) !== boneco.x;
+  boneco.comandos.direita = foge && lado > 0;
+  boneco.comandos.esquerda = foge && lado < 0;
+};
 
 // O boneco chega perto, avisa e ataca, repetindo até a pessoa conseguir.
 function bonecoAtaca(tipo) {
@@ -55,19 +52,176 @@ function bonecoAtaca(tipo) {
   };
 }
 
-function comecarTutorial() {
-  contraComputador = true;            // todas as teclas e qualquer controle movem o J1
-  // O boneco não pode ser alguém com golpe forte que pega quem esquiva: um dos passos é esquivar dele.
+/* ==================== comandos básicos, iguais para todos ==================== */
+
+/** @type {PassoDoTutorial[]} */
+const BASICO = [
+  {
+    titulo: 'Andar', texto: 'Vá para a frente e para trás.', usa: ['esquerda', 'direita'],
+    feito: (t) => {
+      if (luta.j1.vx < 0) t.esquerda = (t.esquerda ?? 0) + 1;
+      if (luta.j1.vx > 0) t.direita = (t.direita ?? 0) + 1;
+      return t.esquerda > 12 && t.direita > 12;
+    }
+  },
+  { titulo: 'Pular', texto: 'Com uma direção junto, você pula para o lado.', usa: ['pular'], feito: () => !luta.j1.noChao },
+  {
+    titulo: 'Abaixar', texto: 'Segure. Abaixado, o soco passa por cima de você.', usa: ['abaixar'],
+    feito: (t) => { if (luta.j1.acao === 'abaixar') t.conta = (t.conta ?? 0) + 1; return t.conta > 30; }
+  },
+  { titulo: 'Soco', texto: 'É o golpe mais rápido. Chegue perto e acerte o boneco.', usa: ['soco'], feito: acertou('soco') },
+  { titulo: 'Chute', texto: 'Alcança mais longe que o soco. Acerte o boneco.', usa: ['chute'], feito: acertou('chute') },
+  { titulo: 'Rasteira', texto: 'Segure para baixo e chute.', usa: ['abaixar', 'chute'], juntos: true, feito: acertou('rasteira') },
+  { titulo: 'Defender', texto: 'O boneco vai chutar. Segure: a defesa para tudo, menos o golpe forte.', usa: ['defender'], boneco: bonecoAtaca('chute'), feito: (t) => t.ultimo?.atacante === luta.j2 && t.ultimo.defendeu },
+  { titulo: 'Contra-ataque', texto: 'Defenda o chute e solte um soco logo em seguida. O seu chega antes.', usa: ['defender', 'soco'], boneco: bonecoAtaca('chute'), feito: (t) => t.ultimo?.atacante === luta.j1 && t.ultimo.resposta === 'defesa' },
+  { titulo: 'Esquivar', texto: 'Agora vem um golpe forte. Esquive bem na hora: antes ou depois não desvia.', usa: ['esquivar'], boneco: bonecoAtaca('forte'), feito: (t) => t.ultimo?.desviou && t.ultimo.atacante === luta.j2 },
+  { titulo: 'Counter', texto: 'Desviou na hora? Bata em seguida: o golpe sai mais forte.', usa: ['esquivar', 'soco'], boneco: bonecoAtaca('forte'), feito: (t) => t.ultimo?.atacante === luta.j1 && t.ultimo.resposta === 'esquiva' },
+  { titulo: 'Combo', texto: 'Quando um golpe acerta, emende outro na hora. Faça 3 seguidos, misturando à vontade.', usa: ['soco', 'chute', 'atacar'], feito: () => luta.j2.apanhou >= 3 },
+  { titulo: 'Barra do especial', texto: 'É a verde, embaixo da vida. Enche quando você bate, apanha ou defende. Bata até encher.', usa: ['soco', 'chute'], enche: true, feito: () => luta.j1.especialPronto }
+];
+
+/* ==================== golpes de cada lutador ====================
+   Os nomes vêm da ficha. Em um passo de golpe basta o texto: o botão é o dele, e termina quando acerta.
+   acordado = o passo é no segundo modo do lutador.   dica = aparece no fim, junto com o talento. */
+
+const NOMES_DOS_GOLPES = { atacar: 'Golpe próprio', forte: 'Golpe forte', especial: 'Especial' };
+
+/** @type {Treino} */
+const TREINO_COMUM = {              // para quem ainda não está na lista de baixo
+  passos: [
+    { golpe: 'atacar', texto: 'Cada lutador tem o seu. Acerte o boneco.' },
+    { golpe: 'forte', texto: 'É lento, mas quebra a defesa e deixa tonto. O boneco está defendendo: acerte.', boneco: bonecoDefende },
+    { golpe: 'especial', texto: 'Na luta, só sai com a barra cheia. Aqui ela já está cheia: acerte o boneco.' }
+  ]
+};
+
+/** @type {Record<string, Treino>} */
+const TREINOS = {
+  ze: {
+    passos: [
+      { golpe: 'atacar', texto: 'O primeiro é o bem me quer, que devolve vida. O segundo é o mal me quer, que bate mais forte. Acerte os dois.', feito: acertou('atacar', 2) },
+      { golpe: 'forte', texto: 'A janela do terminal voa, quebra a defesa e empurra o outro para longe.', boneco: bonecoDefende },
+      { titulo: 'Pétalas', texto: 'Cada golpe que acerta solta pétalas. Encha o chão: o outro anda devagar e a sua barra enche mais rápido.', usa: ['soco', 'chute', 'atacar'], feito: () => luta.j1.florido },
+      { golpe: 'especial', texto: 'O textão se resume em uma rosa que atravessa a tela. Depois dela a espada pega fogo e os golpes mudam.' },
+      { golpe: 'atacar', acordado: true, texto: 'Com a espada acesa, bate mais forte e alcança mais longe.' },
+      { golpe: 'forte', acordado: true, texto: 'O inseto corre pelo chão e troca a esquerda e a direita do outro por 2 segundos.' },
+      { golpe: 'especial', acordado: true, texto: 'Corta a tela e colhe as pétalas do chão. Quanto mais pétalas, mais forte. Depois a chama apaga.' }
+    ]
+  },
+  vitor: {
+    passos: [
+      { golpe: 'atacar', texto: 'O primeiro aperto liga o display: flex. Aperte de novo e um quadrado sai quicando até acertar o boneco.' },
+      { golpe: 'forte', texto: 'Um chute giratório que quebra a defesa e joga o outro longe.', boneco: bonecoDefende },
+      { golpe: 'especial', texto: 'Não tira vida, mas o susto pelas costas deixa o outro lento por 5 segundos. Só escapa quem esquiva na hora.' },
+      {
+        titulo: 'Força máxima do CSS', texto: 'Enquanto o outro está com vergonha, o golpe próprio joga ele na div do meio da tela.', usa: ['atacar'],
+        boneco: (boneco) => { if (luta.j1.maximo === 0 && !luta.centraliza) luta.j1.maximo = boneco.constrangido = luta.j1.ficha.golpes.especial.constrange; },
+        feito: (t) => t.ultimo?.golpe?.centraliza === true
+      }
+    ],
+    dica: 'O Mr. Css não machuca sozinho: use a div centralizada logo depois dele.'
+  },
+  carol: {
+    passos: [
+      { golpe: 'atacar', texto: 'Cinco estocadas rápidas. Chegue perto e acerte todas.', feito: acertouTudo },
+      { golpe: 'forte', texto: 'Recua, pula por cima do outro e bate pelas costas. Pega até de longe.' },
+      { golpe: 'especial', texto: 'A flecha atravessa a tela e trava o outro. Aproveite para bater. Quem abaixa escapa dela.' }
+    ]
+  },
+  baiano: {
+    passos: [
+      { golpe: 'atacar', texto: 'Joga um acarajé de longe. Quem abaixa escapa dele.', boneco: bonecoLonge(180) },
+      { golpe: 'forte', texto: 'O sono vai pelo chão e faz o outro dormir. Nem esquivar adianta, só escapa quem pula.' },
+      { golpe: 'especial', texto: 'Joga a rede no outro e acorda. De pé, fica mais rápido e mais forte até o fim da luta.' },
+      { golpe: 'atacar', acordado: true, texto: 'Cospe fogo, que acerta três vezes seguidas. Quem abaixa escapa.', feito: acertouTudo },
+      { golpe: 'forte', acordado: true, texto: 'Uma pancada com o quiabo gigante. Alcança longe, quebra a defesa e deixa tonto.', boneco: bonecoDefende },
+      { golpe: 'especial', acordado: true, texto: 'Vira o gigante amarelo, segura o outro pelos pés e bate no chão. Só pega de perto.' }
+    ],
+    dica: 'Dormindo na rede tudo sai mais lento e mais fraco: encha a barra e acorde cedo.'
+  },
+  lucas: {
+    passos: [
+      { golpe: 'atacar', texto: 'Bate com a guitarra. Alcança mais longe que o soco.' },
+      { golpe: 'forte', texto: 'A guitarra vem de cima. É lento, mas quebra a defesa e deixa tonto.', boneco: bonecoDefende },
+      { golpe: 'especial', texto: 'Um som tão alto que vira uma onda na frente da guitarra. Chegue perto.' }
+    ]
+  },
+  ana: {
+    passos: [
+      { golpe: 'atacar', texto: 'Bate com a garrafa de água. Alcança mais longe que o soco.' },
+      { golpe: 'forte', texto: 'Uma garrafa enorme vem de cima. É lento, mas quebra a defesa e deixa tonto.', boneco: bonecoDefende },
+      { golpe: 'especial', texto: 'Abre a garrafa e solta um jato de água. Chegue perto.' }
+    ]
+  },
+  gabz: {
+    passos: [
+      { golpe: 'atacar', texto: 'Bate com o livro. Alcança mais longe que o soco.' },
+      { golpe: 'forte', texto: 'Vira de costas e acerta com o quadril. Quebra a defesa e deixa tonto.', boneco: bonecoDefende },
+      { golpe: 'especial', texto: 'Três mordidas seguidas. Depois delas, o outro ainda perde vida por 3 segundos.' }
+    ]
+  },
+  kevyn: {
+    passos: [
+      { golpe: 'atacar', texto: 'Um direto que avança. O primeiro soco é o 6 e o segundo é o 7. Acerte os dois.', feito: acertou('atacar', 2) },
+      { golpe: 'forte', texto: 'Um punho de sombra desaba de cima. Alcança longe, quebra a defesa e deixa tonto.', boneco: bonecoDefende },
+      { golpe: 'especial', texto: 'A tela apaga e a sombra segura o outro no ar antes de derrubar.' }
+    ]
+  },
+  professor: {
+    passos: [
+      { golpe: 'atacar', texto: 'Quatro socos rápidos e uma pancada no fim, que é a mais forte. Chegue perto e acerte os cinco.', feito: acertouTudo },
+      { golpe: 'forte', texto: 'Um machado de cima para baixo. Quebra a defesa e deixa tonto até quem não está defendendo.' },
+      { titulo: 'Onda do Chute Machado', texto: 'O chute também solta uma onda no chão, que pega de longe. Afaste-se e acerte o boneco só com ela.', usa: ['forte'], boneco: bonecoLonge(230), feito: acertouDeLonge },
+      { golpe: 'especial', texto: 'A tela inteira quebra e o raio joga o outro longe. Depois dele começa a Forma Suprema.' },
+      { titulo: 'Forma Suprema', acordado: true, texto: 'Em Go você corre mais e não trava. Afaste-se: o golpe próprio joga um 67 que pega de longe.', usa: ['atacar'], boneco: bonecoLonge(270), feito: acertouDeLonge }
+    ],
+    dica: 'No começo o FlutterFlow trava depois de cada golpe: encha a barra e solte o raio cedo.'
+  }
+};
+
+// Completa os passos de golpe com o que é igual em quase todos: título, botão e quando termina.
+/** @param {Ficha} ficha @returns {PassoDoTutorial[]} */
+const passosDe = (ficha) => (TREINOS[ficha.pasta] ?? TREINO_COMUM).passos.map((passo) => {
+  const { golpe, texto } = passo;
+  if (!golpe) return passo;
+  const { nome } = (passo.acordado ? ficha.acordado : ficha).golpes[golpe];
+  const tipo = NOMES_DOS_GOLPES[golpe];
+  const nomeado = nome === SEM_NOME ? { titulo: tipo } : { titulo: nome, texto: `${tipo}: ${texto[0].toLowerCase()}${texto.slice(1)}` };
+  return { usa: [golpe], energia: golpe === 'especial', feito: acertou(golpe), ...passo, ...nomeado };
+});
+
+/* ==================== o treino ==================== */
+
+// O que a pessoa já fez fica guardado no navegador: 'basico' e a pasta de cada lutador.
+/** @returns {string[]} */
+function treinados() {
+  try { return JSON.parse(localStorage.getItem('firma-treino') ?? '[]'); } catch { return []; }
+}
+function guardarTreino(nome) {
+  try { localStorage.setItem('firma-treino', JSON.stringify([...new Set([...treinados(), nome])])); } catch { /* sem memória no navegador */ }
+}
+
+function escolherTreino() {
+  emTreino = contraComputador = true;          // todas as teclas e qualquer controle movem o J1
+  emArcade = false;
+  abrirSelecao();
+}
+
+// O boneco é o próximo da lista com um golpe forte simples: um dos passos é esquivar dele.
+/** @param {Ficha} ficha */
+const serveDeBoneco = ({ golpes: { forte } }) => !forte.voa && !forte.salto && !forte.onda && !forte.pegaEsquiva;
+
+function comecarTutorial(basico = !treinados().includes('basico')) {
   escolhas.j2.indice = escolhas.j1.indice;
   do escolhas.j2.indice = (escolhas.j2.indice + 1) % PERSONAGENS.length;
-  while (PERSONAGENS[escolhas.j2.indice].golpes.forte.pegaEsquiva);
+  while (!serveDeBoneco(PERSONAGENS[escolhas.j2.indice]));
   cenario = CENARIOS[0];
   comecarLuta();
   acabarConversa();
   luta.computador = null;
   luta.fase = 'lutando';
   luta.passos = 200;                  // sem a contagem do começo
-  luta.treino = { indice: 0, ultimo: null, pronto: 0 };
+  luta.treino = { passos: [...(basico ? BASICO : []), ...passosDe(luta.j1.ficha)], indice: 0, ultimo: null, pronto: 0 };
   $('aviso').textContent = '';
   $('rotulo2').textContent = 'Boneco';
   palco.classList.add('treino');
@@ -78,18 +232,24 @@ function comecarTutorial() {
 // Chamada a cada passo da luta, no lugar do computador e do relógio.
 function guiarTreino() {
   const { treino, j1, j2 } = luta;
-  const passo = PASSOS_DO_TUTORIAL[treino.indice];
+  const passo = treino.passos[treino.indice];
   const antes = j1.vida + j2.vida + j1.energia + j2.energia;
   for (const lutador of [j1, j2]) {   // ninguém perde aqui
     lutador.vida = Math.min(lutador.vidaCheia, Math.max(lutador.vidaCheia * 0.6, lutador.vida + (lutador.apanhou === 0 ? 2 : 0)));
   }
   j2.energia = 0;
-  if (!j1.atacando) j1.energia = passo.energia ? ENERGIA_CHEIA : 0;
+  if (passo.enche) {
+    if (treino.ultimo?.atacante === j1) j1.ganharEnergia(12);      // mais depressa que na luta
+  } else if (!j1.atacando) j1.energia = passo.energia ? ENERGIA_CHEIA : 0;
   if (j1.vida + j2.vida + j1.energia + j2.energia !== antes) atualizarPlacar();
 
   if (treino.pronto > 0) {
     if (--treino.pronto === 0) irParaPasso(treino.indice + 1);
   } else {
+    if (j1.livre && Boolean(passo.acordado) !== (j1.ficha !== j1.fichaDoComeco)) {       // cada passo no modo certo
+      j1.trocarDeModo();
+      prepararEntrada(1, j1, j2);
+    }
     j2.comandos.defender = false;
     passo.boneco?.(j2, treino);
     if (passo.feito(treino)) {
@@ -110,15 +270,31 @@ function soltarBoneco() {
 
 function irParaPasso(indice) {
   soltarBoneco();
-  if (indice >= PASSOS_DO_TUTORIAL.length) {
-    luta.treino.pronto = -1;
-    tocar('lutem');
-    mostrarTela('formado');
-    $('formado-lutar').focus();
-    return;
-  }
-  luta.treino = { indice, ultimo: null, pronto: 0 };
+  const { passos } = luta.treino;
+  if (passos[indice - 1] === BASICO[BASICO.length - 1]) guardarTreino('basico');
+  if (indice >= passos.length) { formar(); return; }
+  luta.treino = { passos, indice, ultimo: null, pronto: 0 };
   mostrarPasso();
+}
+
+// Acabou: o talento, que não tem botão, e uma dica de como usar o lutador.
+function formar() {
+  const { nome, pasta, talento, golpes } = luta.j1.fichaDoComeco;
+  guardarTreino(pasta);
+  luta.treino.pronto = -1;
+  $('formado-titulo').textContent = `${nome}: tutorial completo!`;
+  $('formado-talento').textContent = golpes.especial.nome === SEM_NOME ? '' : `Talento ${TALENTOS[talento].nome}: ${TALENTOS[talento].dica}`;
+  $('formado-dica').textContent = TREINOS[pasta]?.dica ?? '';
+  tocar('lutem');
+  mostrarTela('formado');
+  $('formado-lutar').focus();
+}
+
+const noBasico = () => BASICO.includes(luta.treino.passos[luta.treino.indice]);
+
+function pularBasico() {
+  guardarTreino('basico');
+  irParaPasso(BASICO.length);
 }
 
 /* ==================== painel ==================== */
@@ -133,13 +309,12 @@ function nomeDoComando(comando) {
 }
 
 function mostrarPasso() {
-  const { indice, pronto } = luta.treino;
-  const passo = PASSOS_DO_TUTORIAL[indice];
-  const { nome } = luta.j1.ficha.golpes.atacar;
-  const proprio = passo.usa[0] === 'atacar' && nome !== SEM_NOME ? ` (${nome})` : '';
-  $('passo-numero').textContent = `${indice + 1} de ${PASSOS_DO_TUTORIAL.length}`;
-  $('passo-titulo').textContent = pronto ? 'Muito bem!' : passo.titulo + proprio;
-  $('passo-texto').textContent = (passo.usa[0] === 'atacar' && luta.j1.ficha.golpes.atacar.ajuda) || passo.texto;
+  const { passos, indice, pronto } = luta.treino;
+  const passo = passos[indice];
+  const antes = !noBasico() && passos[0] === BASICO[0] ? BASICO.length : 0;       // cada parte tem a sua contagem
+  $('passo-numero').textContent = `${noBasico() ? 'Básico' : luta.j1.ficha.nome}: ${indice - antes + 1} de ${noBasico() ? BASICO.length : passos.length - antes}`;
+  $('passo-titulo').textContent = pronto ? 'Muito bem!' : passo.titulo;
+  $('passo-texto').textContent = passo.texto;
   $('passo-teclas').innerHTML = passo.usa
     .map((comando) => `<kbd data-comando="${comando}">${nomeDoComando(comando)}</kbd>`)
     .join(passo.juntos ? ' + ' : ' ');

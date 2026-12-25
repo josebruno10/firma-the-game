@@ -133,7 +133,10 @@ kbd {
 #niveis { flex-direction: column; width: 46cqw; gap: 1.7cqw; }
 #niveis button { display: flex; align-items: baseline; justify-content: space-between; }
 #niveis small { font-size: 1.9cqw; }
-.tela--fim .botoes { flex-wrap: wrap; justify-content: center; max-width: 94cqw; row-gap: 1.8cqw; }
+:is(.tela--fim, .tela--pausa, .tela--formado) .botoes { flex-wrap: wrap; justify-content: center; max-width: 94cqw; row-gap: 1.8cqw; }
+.formado__texto { max-width: 74cqw; font-size: 2.6cqw; line-height: 1.15; text-align: center; text-wrap: balance; }
+.formado__texto:empty { display: none; }
+.tela--formado { gap: 2.4cqw; }
 
 
 /* ---------- seleção ---------- */
@@ -187,6 +190,12 @@ kbd {
 .cartas--muitas:has(> :nth-child(7)):not(:has(> :nth-child(9))) { max-width: 90cqw; }
 .cartas--muitas:has(> :nth-child(7)):not(:has(> :nth-child(9))) :is(.carta, .carta-vaga) { width: 21cqw; }
 .cartas--muitas:has(> :nth-child(7)):not(:has(> :nth-child(9))) canvas { width: 15.4cqw; margin: 0 2cqw; }
+/* Com 9 ou 10: cinco em cima e o resto embaixo. A etiqueta da skin sobe para o nome ter a linha toda. */
+.cartas--muitas:has(> :nth-child(9)):not(:has(> :nth-child(11))) :is(.carta, .carta-vaga) { width: 17.4cqw; }
+.cartas--muitas:has(> :nth-child(9)):not(:has(> :nth-child(11))) canvas { width: 13.8cqw; margin: 0 1cqw; }
+.cartas--muitas:has(> :nth-child(9)):not(:has(> :nth-child(11))) .carta strong { font-size: min(2.6cqw, 34cqw / var(--letras)); }
+.cartas--muitas:has(> :nth-child(9)):not(:has(> :nth-child(11))) .carta__skin { float: none; justify-content: center; margin-bottom: 0.4cqw; }
+.cartas--muitas:has(> :nth-child(9)) { row-gap: 1.7cqw; }
 .tela--selecao:has(.cartas--muitas) { gap: 2.4cqw; }
 
 /* O que a pessoa diz ao ser escolhida, enquanto não existe a gravação */
@@ -195,13 +204,17 @@ kbd {
   inset: 8.6cqw auto auto 50%;
   translate: -50%;
   z-index: 1;
+  width: max-content;
+  max-width: 18.4cqw;               /* frase comprida quebra a linha, para não cobrir as cartas do lado */
   padding: 0.3cqw 1cqw 0.5cqw;
   font-size: 2.2cqw;
   line-height: 1;
-  white-space: nowrap;
+  text-align: center;
+  text-wrap: balance;
   color: var(--noite);
   background: var(--sol);
 }
+.cartas--muitas:has(> :nth-child(9)) .carta__fala { top: 7cqw; }
 .carta__fala[hidden] { display: none; }
 
 /* Lugar guardado para quem ainda não entrou */
@@ -229,6 +242,16 @@ kbd {
 .etiqueta--j1 { left: 0.9cqw; background: var(--j1); }
 .etiqueta--j2 { right: 0.9cqw; background: var(--j2); }
 .com-j1 .etiqueta--j1, .com-j2 .etiqueta--j2 { display: block; }
+/* No tutorial: com quem a pessoa já treinou */
+.treinada::after {
+  position: absolute;
+  inset: 0.8cqw 0.8cqw auto auto;
+  padding: 0 0.7cqw 0.2cqw;
+  content: 'feito';
+  font-size: 1.7cqw;
+  color: var(--noite);
+  background: var(--especial);
+}
 .dica { font-size: 2cqw; }
 
 /* ---------- cenários ---------- */
@@ -247,7 +270,9 @@ kbd {
 .escada { display: flex; gap: 1.1cqw; align-items: flex-end; }
 .degrau { position: relative; width: 11.4cqw; padding-bottom: 0.6cqw; background: var(--ameixa); }
 .degrau canvas { width: 100%; }
-.degrau strong { display: block; overflow: hidden; font-size: 2.1cqw; font-weight: 400; line-height: 1.1; white-space: nowrap; }
+.degrau strong { display: block; overflow: hidden; font-size: min(2.1cqw, 21cqw / var(--letras)); font-weight: 400; line-height: 2.3cqw; white-space: nowrap; }
+.escada:has(> :nth-child(8)) { gap: 0.8cqw; }
+.escada:has(> :nth-child(8)) .degrau { width: 10.2cqw; }      /* 8 lutas ou mais: menores, para caber na tela */
 .degrau--agora { scale: 1.14; margin-inline: 0.8cqw; background: var(--j1); color: var(--noite); }
 .degrau--vencido canvas { opacity: 0.35; }
 .degrau--vencido::before {
@@ -314,6 +339,11 @@ kbd {
 .lado__nome b { font-weight: 400; color: var(--j1); }
 .lado--j2 b { color: var(--j2); }
 .tempo { width: 7cqw; font-size: 5cqw; line-height: 0.75; text-align: center; }
+/* Raio Desbugador: enquanto a tela está cheia de bugs, até o placar sai do lugar. */
+.bugado .lado--j1 { translate: 2.6cqw 3.4cqw; rotate: 3.4deg; }
+.bugado .lado--j2 { translate: -4cqw 0.6cqw; rotate: -2.2deg; }
+.bugado .energia { translate: 0 1.1cqw; rotate: -4deg; }
+.bugado .tempo { translate: 1.4cqw 1.6cqw; rotate: 168deg; }
 
 .aviso {
   position: absolute;
@@ -367,7 +397,7 @@ kbd {
   animation: corte-faixa 0.9s linear both;
 }
 .corte img, .corte canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; animation: corte-entra 0.9s both; }
-.corte.sem-arte img, .corte:not(.sem-arte) canvas { display: none; }
+.corte.sem-arte img, .corte:not(.sem-arte) canvas, .corte.virado img:not(.virada), .corte:not(.virado) .virada { display: none; }
 .corte strong {
   position: absolute;
   right: 4%;
@@ -382,6 +412,7 @@ kbd {
 /* Quem olha para a esquerda entra pelo outro lado, com o texto desvirado. */
 .corte.virado, .corte.virado strong { scale: -1 1; }
 .corte.virado strong { text-align: left; }
+.corte strong.frase { font-size: 5.6cqw; }       /* mais de 30 letras */
 /* Os dois ao mesmo tempo: metade da tela para cada um. */
 #corte1.ativo:has(+ #corte2.ativo) { bottom: 50%; }
 #corte1.ativo + #corte2.ativo { top: 50%; }
@@ -455,7 +486,7 @@ kbd {
 .toque .so-toque { display: revert; }
 .toque .botoes.so-toque { display: flex; }
 .toque .sem-toque, .toque .dica, .toque .estado-controle:not(.pronto), .toque .aparelhos { display: none; }
-.toque .tela--ajuda .dica, .toque .tela--formado .dica { display: block; }
+.toque .tela--ajuda .dica { display: block; }
 .toque .palco:not(.com-controle) #dois-jogadores { display: none; }       /* na tela só cabe um jogador */
 .toque .palco:not(.com-controle) .par:has(#dois-jogadores) { grid-template-columns: 1fr; }
 .toque .tela--inicio .par--tres button { font-size: 2.4cqw; }
@@ -479,6 +510,7 @@ kbd {
 .toque .tela--selecao { gap: 1.4cqw; }
 .toque .tela--selecao h2, .toque .tela--cenario h2 { font-size: 4.4cqw; }
 .toque .tela--selecao .botoes button, .toque .tela--cenario .botoes button { padding-block: 0.9cqw 1.1cqw; }
+.toque .carta__skin { pointer-events: none; }      /* o toque vale para a carta toda: a skin troca no botão */
 .toque .tela--cenario { gap: 1.4cqw; }
 .toque .comandos :is(th, td):is(:nth-child(2), :nth-child(3), :nth-child(4)) { display: none; }
 .toque .comandos thead { display: none; }

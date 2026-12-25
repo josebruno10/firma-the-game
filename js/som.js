@@ -98,6 +98,14 @@ const EFEITOS = {
   corte: () => { chiado(5200, 1200, 0.16, 1.4); tom(2400, 900, 0.3, 0.14, 'triangle', 0.03); },
   digitar: () => { for (let i = 0; i < 7; i++) chiado(2600 + (i % 3) * 500, 1800, 0.03, 0.6, i * 0.055); },
   resumir: () => { chiado(400, 4200, 0.36, 0.9); tom(220, 1320, 0.36, 0.16, 'triangle'); },
+  aura: () => { tom(196, 784, 0.3, 0.16, 'triangle'); chiado(500, 2600, 0.3, 0.6); },
+  sixseven: () => { tom(330, 330, 0.14, 0.24, 'square'); tom(494, 494, 0.3, 0.24, 'square', 0.15); chiado(900, 3000, 0.3, 0.8, 0.1); },
+  machado: () => { chiado(420, 50, 0.5, 2); tom(110, 28, 0.45, 0.7); tom(1400, 300, 0.12, 0.14, 'sawtooth'); },
+  codigo: () => { for (let i = 0; i < 4; i++) tom(620 + i * 180, 900 + i * 180, 0.05, 0.12, 'square', i * 0.035); },
+  glitch: () => { for (let i = 0; i < 9; i++) tom([90, 1400, 220, 880, 60][i % 5], [70, 300, 900, 120, 60][i % 5], 0.05, 0.14, 'square', i * 0.085); },
+  raio: () => { chiado(200, 5000, 0.7, 1.6); tom(70, 420, 0.6, 0.5, 'sawtooth'); tom(880, 1760, 0.5, 0.12, 'square', 0.05); },
+  forma: () => { [262, 392, 523, 784, 1047].forEach((nota, i) => tom(nota, nota * 1.01, 0.3, 0.15, 'square', i * 0.07)); chiado(600, 5000, 0.5, 0.8); },
+  coracao: () => { tom(784, 988, 0.1, 0.12, 'triangle'); tom(988, 1319, 0.12, 0.1, 'triangle', 0.08); },
   flex: () => { tom(196, 392, 0.14, 0.24, 'square'); tom(294, 588, 0.18, 0.2, 'square', 0.1); },
   quica: () => { tom(170, 340, 0.1, 0.22, 'triangle'); chiado(420, 180, 0.07, 0.5); },
   formas: () => FORMAS.forEach(({ quando }, i) => tom(330 + (i * 5 % 9) * 70, 330 + (i * 5 % 9) * 70, 0.08, 0.13, 'square', quando / 60)),
@@ -179,7 +187,8 @@ function falar(quem, ficha, fala, chance = 1, rival = undefined) {
 function escreverFala(quem, texto) {
   if (!texto || telaAtual() !== 'luta') return;
   const { x, y } = luta[quem];
-  luta.numeros.push({ texto, cor: '#ffffff', x, y: y - 190, vida: 46, tamanho: 48 });
+  const comprida = texto.length > 14;      // fica mais tempo e quase não sobe, para dar para ler
+  luta.numeros.push({ texto, cor: '#ffffff', x, y: y - 190, vida: comprida ? 40 + texto.length * 1.3 : 46, sobe: comprida ? 0.12 : 1, tamanho: 48 });
 }
 
 /** @param {keyof typeof IMPORTANCIA} fala */

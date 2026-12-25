@@ -11,7 +11,7 @@ from pathlib import Path
 
 IMG = Path(__file__).resolve().parent.parent / "img"
 TINTA = "#1d1026"
-PELE = {"palida": ("#f6e2d3", "#deb9a7"), "branca": ("#fbdcc4", "#e5b394"), "clara": ("#f6cba6", "#dfa27c"), "parda": ("#dca67c", "#b97f58"), "dourada": ("#dc9c68", "#b87446"), "morena": ("#c08457", "#955f3c"), "negra": ("#8a5636", "#653a24"), "bronze": ("#be7b50", "#935739"), "raiva": ("#e0492f", "#a32a20"), "amarela": ("#f2c42e", "#c48f1c")}
+PELE = {"palida": ("#f6e2d3", "#deb9a7"), "branca": ("#fbdcc4", "#e5b394"), "clara": ("#f6cba6", "#dfa27c"), "parda": ("#dca67c", "#b97f58"), "trigo": ("#e9b48c", "#c68c64"), "dourada": ("#dc9c68", "#b87446"), "morena": ("#c08457", "#955f3c"), "negra": ("#8a5636", "#653a24"), "bronze": ("#be7b50", "#935739"), "raiva": ("#e0492f", "#a32a20"), "amarela": ("#f2c42e", "#c48f1c")}
 CAFE = ("#35211a", "#6b4833")
 PRETO, CASTANHO = ("#2c2438", "#4a3f5e"), ("#6a3f26", "#93603a")
 VERDE_ESCURO = ("#1f5a2b", "#3d8a49")
@@ -51,14 +51,16 @@ def grupo(conteudo, x=0, y=0, giro=0, tam=1):
 
 
 ROSTO = "M246,160 C244,215 250,262 285,300 C315,328 345,344 374,341 C404,332 430,294 441,250 C447,215 447,180 440,150 C430,90 380,60 335,62 C280,64 246,105 246,160 Z"
+ROSTO_CHEIO = "M246,160 C242,218 244,276 282,314 C312,342 346,353 380,349 C416,340 442,306 448,256 C452,218 449,182 441,150 C430,90 380,60 335,62 C280,64 246,105 246,160 Z"
 
 
 def cabeca(v):
     luz, sombra = PELE[v["pele"]]
     s = forma("M282,270 L276,392 C310,436 372,430 398,386 L392,320 Z", luz) + f'<path d="M282,296 C310,344 350,360 392,345 L394,372 C350,384 300,362 280,330 Z" fill="{sombra}"/>'
     s += forma("M262,186 C236,168 218,190 228,222 C236,248 256,254 268,242 Z", luz, 8) + risco("M242,204 Q252,208 252,226", sombra, 6)
-    s += forma(ROSTO, luz)
-    s += f'<clipPath id="r"><path d="{ROSTO}"/></clipPath><g clip-path="url(#r)"><path d="M230,40 L460,40 L460,158 C390,132 320,140 288,196 C276,250 300,300 350,350 L230,350 Z" fill="{sombra}" opacity="0.55"/></g>'
+    rosto = v.get("rosto", ROSTO)
+    s += forma(rosto, luz)
+    s += f'<clipPath id="r"><path d="{rosto}"/></clipPath><g clip-path="url(#r)"><path d="M230,40 L460,40 L460,158 C390,132 320,140 288,196 C276,250 300,300 350,350 L230,350 Z" fill="{sombra}" opacity="0.55"/></g>'
     if v.get("medo"): return s + susto(v)
     if v.get("dorme"):                                       # palpebras fechadas, sobrancelha solta e boca aberta
         s += risco("M298,214 Q330,240 362,214 M390,214 Q414,236 440,210", traco=11) + risco("M306,226 L298,236 M330,234 L328,246 M354,226 L362,236", traco=6)
@@ -68,9 +70,15 @@ def cabeca(v):
     if v.get("pisca"):                                       # o olho da frente fechado, piscando
         s += risco("M388,216 Q414,236 440,212", traco=10) + risco("M432,222 L446,230", traco=7)
     for d, iris in (("M302,206 Q330,184 360,209 Q352,236 328,235 Q308,232 302,206 Z", (337, 214)), ("M392,209 Q412,186 436,202 Q434,230 416,233 Q396,232 392,209 Z", (418, 213)))[:1 if v.get("pisca") else 2]:
-        s += f'<path d="{d}" fill="#fff"/><ellipse cx="{iris[0]}" cy="{iris[1]}" rx="12" ry="16" fill="#3a2118"/><circle cx="{iris[0] + 4}" cy="{iris[1] - 6}" r="5" fill="#fff"/>'
+        s += f'<path d="{d}" fill="#fff"/><ellipse cx="{iris[0]}" cy="{iris[1]}" rx="12" ry="16" fill="{v.get("iris", "#3a2118")}"/><circle cx="{iris[0] + 4}" cy="{iris[1] - 6}" r="5" fill="#fff"/>'
     if v.get("barba_rala"): s += risco("M303,205 Q331,186 359,209 M393,208 Q414,189 435,202", traco=6)
     else: s += risco("M298,207 Q330,181 363,211", traco=10) + ("" if v.get("pisca") else risco("M389,211 Q412,183 440,201", traco=10))
+    if v.get("sobrancelha"):                                 # rosto do Professor: sobrancelha grossa e reta, nariz largo e a boca firme de quem ja sabe a resposta
+        c = v["cabelo"][0]
+        s += forma("M286,176 C302,150 338,146 368,166 L365,183 C340,170 314,172 293,188 Z M386,178 C404,158 430,152 448,162 L445,177 C426,172 406,176 391,189 Z", c, 3)
+        s += risco("M384,222 Q408,246 394,258 Q381,265 366,256", sombra, 8) + risco("M378,262 Q388,266 398,259", TINTA, 5)
+        s += risco("M330,291 Q352,300 374,297 Q396,296 414,280", traco=9) + risco("M410,272 Q421,275 420,285", traco=6) + risco("M350,315 Q372,322 392,313", sombra, 7)
+        return s
     leve = v["boca"] == "beijo"                              # sobrancelhas relaxadas
     if v.get("barba_rala"):                                  # rosto do Ze: sobrancelha grossa, sorriso fechado, bigode e barba rala
         c = v["cabelo"][0]
@@ -161,6 +169,31 @@ def cachinhos(c, pele="#c88655"):
     return atras, lado + risco(soltos, TINTA, 6) + forma(massa, c[0]) + risco(fios, c[1], 6)
 
 
+def topete(c, pele=PELE["trigo"][1]):
+    """O cabelo do Professor: ondulado e alto em cima, degrade social do lado e uma mecha caindo na testa."""
+    fade = f'<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" y1="140" x2="0" y2="222"><stop offset="0" stop-color="{c[0]}"/><stop offset="0.3" stop-color="{c[0]}" stop-opacity="0.8"/><stop offset="1" stop-color="{c[0]}" stop-opacity="0"/></linearGradient>'
+    nuca = "M262,96 C228,118 214,168 222,214 C226,242 238,258 256,270 L284,270 L284,96 Z"
+    atras = fade + forma(nuca, pele) + f'<path d="{nuca}" fill="url(#fade)"/>'
+    lado = f'<clipPath id="lado"><path d="{ROSTO_CHEIO}"/></clipPath><path clip-path="url(#lado)" d="M236,90 L312,90 C310,130 302,150 296,168 C292,186 286,204 280,222 L236,222 Z" fill="url(#fade)"/>'
+    emenda = "M239,120 L253,120 L252,176 L240,176 Z"          # tira o contorno do rosto do meio do degrade
+    lado += f'<g shape-rendering="crispEdges"><path d="{emenda}" fill="{pele}"/><path d="{emenda}" fill="url(#fade)"/></g>'
+    massa = ("M238,152 C220,150 210,126 222,104 C214,78 234,50 266,46 C276,22 308,8 338,18 C362,-2 408,2 426,24 C456,28 478,56 470,86 C482,108 472,134 450,140 "
+             "C446,152 440,160 432,170 C424,182 408,184 400,176 C414,170 418,156 408,144 C396,150 378,146 366,136 C348,150 322,150 306,138 C292,152 262,162 238,152 Z")
+    ondas = ("M240,122 C254,96 282,92 304,106 C326,120 350,116 366,98 M246,88 C264,62 296,58 322,72 C348,86 376,80 392,60 M284,46 C306,30 334,32 356,44 C378,56 404,52 420,36 "
+             "M384,116 C404,102 430,104 452,92 M404,82 C424,72 444,72 460,60 M424,150 C428,140 424,130 414,124")
+    return atras, lado + forma(massa, c[0]) + risco(ondas, c[1], 7)
+
+
+def camisa_social(k):
+    """Camisa de botao com colarinho aberto. As mangas vao ate o pulso."""
+    s = forma("M48,610 C62,480 122,420 228,392 L280,372 C312,428 372,426 398,372 L474,394 C556,420 574,498 580,610 Z", k["cor"])
+    s += f'<path d="M54,606 C70,496 114,444 168,424 C130,480 118,540 120,606 Z M246,610 C228,540 234,470 260,424 C288,470 298,540 298,610 Z" fill="{k["sombra"]}" opacity="0.75"/>'
+    s += risco("M194,610 C192,536 202,462 228,398 M490,610 C488,526 470,448 436,390", traco=8) + risco("M352,430 C358,490 358,550 354,610", k["sombra"], 7)
+    s += "".join(bola(372, y, 7, "#fbfaf5", 4) for y in (470, 526, 582))
+    s += forma("M276,370 L300,452 L352,418 C322,408 296,390 284,366 Z M400,366 L396,448 L356,418 C376,408 392,390 396,364 Z", k["gola"], 8)
+    return s + risco("M292,392 L306,430 M398,388 L392,424", "#ffffff", 4, 'opacity="0.35"')
+
+
 def cacheado(c):
     return cachos([(236, 150, 34), (232, 196, 26)], c, 2), cachos([(248, 116, 38), (282, 74, 42), (330, 48, 44), (384, 52, 42), (430, 88, 38), (450, 130, 26), (292, 122, 36), (340, 104, 36), (388, 110, 34), (424, 132, 24), (256, 160, 24)], c, 5)
 
@@ -226,6 +259,7 @@ def moletom(k):
 
 def corpo(v):
     if v.get("moletom") and v.get("skin"): return moletom(v["skin"])
+    if v.get("skin") and v["skin"].get("social"): return camisa_social(v["skin"])
     if v.get("skin"): return corpo_de_skin(v["skin"])
     s = forma("M60,610 C74,484 130,424 232,396 L280,372 C312,428 372,426 398,372 L470,398 C548,424 566,500 572,610 Z", BRANCO[0])
     s += '<path d="M250,610 C230,540 236,470 262,424 C290,470 300,540 300,610 Z" fill="#cfd3e2"/>'
@@ -246,7 +280,7 @@ def braco(v, mao, item_atras="", item_frente="", dedos=True):
     ux, uy = (x - 490) / dist, (y - 474) / dist                       # direcao do braco
     P = lambda ao_longo, ao_lado: (round(490 + ux * ao_longo - uy * ao_lado), round(474 + uy * ao_longo + ux * ao_lado))
     linha = lambda a, b: "M%d,%d L%d,%d" % (*a, *b)
-    fim = dist * 0.4
+    fim = dist - 96 if k and k.get("social") else dist * 0.4       # a camisa social cobre o braco ate o pulso
     s = item_atras + tubo([P(fim, 0), (x, y)], luz, 58) + risco(linha(P(fim, 20), P(dist, 20)), sombra, 14)
     pontas = P(-20, -48), P(fim + 26, -48), P(fim + 26, 48), P(-20, 48)
     d = "M%d,%d L%d,%d L%d,%d L%d,%d" % tuple(k for q in pontas for k in q)
@@ -372,7 +406,11 @@ def arte_medo(v):
     def mao(x, y, lado, pe):
         dedos = risco("M-10,-44 L-6,-6 M10,-46 L10,-6 M-28,-34 L-20,-2", sombra, 6)
         palma = forma("M-40,-20 C-44,-46 -30,-58 -20,-48 C-14,-66 2,-66 6,-50 C14,-64 30,-58 28,-40 C42,-40 44,-20 38,0 C34,34 18,50 -6,48 C-30,46 -38,16 -40,-20 Z", luz)
-        return tubo([(pe, 640), (x + lado * 4, y + 34)], luz, 56) + risco(f"M{pe + lado * 16},640 L{x + lado * 20},{y + 48}", sombra, 12) + f'<g transform="translate({x} {y}) scale({lado} 1) rotate(-14)">{palma}{dedos}</g>'
+        k, no = v.get("skin"), lambda q: (round(pe + (x + lado * 4 - pe) * q), round(640 + (y + 34 - 640) * q))
+        (a, b), (e, f) = no(0.72), no(1)
+        lado_x, lado_y = (f - b) / math.hypot(e - a, f - b) * 34, -(e - a) / math.hypot(e - a, f - b) * 34
+        manga = forma(f"M{pe - 40},640 L{a + lado_x:.0f},{b + lado_y:.0f} L{a - lado_x:.0f},{b - lado_y:.0f} L{pe + 40},640 Z", k["cor"]) + risco(f"M{a + lado_x * 0.86:.0f},{b + lado_y * 0.86 + 10:.0f} L{a - lado_x * 0.86:.0f},{b - lado_y * 0.86 + 10:.0f}", k["gola"], 14) if k and k.get("social") else ""
+        return tubo([(pe, 640), (x + lado * 4, y + 34)], luz, 56) + risco(f"M{pe + lado * 16},640 L{x + lado * 20},{y + 48}", sombra, 12) + manga + f'<g transform="translate({x} {y}) scale({lado} 1) rotate(-14)">{palma}{dedos}</g>'
     pessoa = tras + corpo(v) + cabeca({**v, "medo": True}) + lente + frente + mao(262, 330, 1, 214) + mao(446, 322, -1, 510)
     return grupo(vulto(), -44, 0) + grupo(pessoa, 262, 58)
 
@@ -512,6 +550,81 @@ def cena_gigante(v, cabeca_pronta):
     return s + raios(1000, 160, 50, "#ffe07a", 8)
 
 
+# Letras de 5 x 7 pixels, uma coluna por numero. Desenhadas como quadradinhos, porque imagem nao carrega a fonte do jogo.
+LETRAS = {c: [int(x, 16) for x in h.split()] for c, h in {
+    "!": "0 0 5f 0 0", "&": "36 49 56 20 50", "(": "0 1c 22 41 0", ")": "0 41 22 1c 0", "-": "8 8 8 8 8", ".": "0 0 60 60 0", "/": "20 10 8 4 2", "0": "3e 51 49 45 3e", "1": "0 42 7f 40 0", "6": "3c 4a 49 49 31",
+    "7": "41 21 11 9 7", ":": "0 0 14 0 0", ";": "0 40 34 0 0", "<": "0 8 14 22 41", "=": "14 14 14 14 14", ">": "0 41 22 14 8", "[": "0 7f 41 41 41", "]": "0 41 41 41 7f", "{": "0 8 36 41 0", "}": "0 41 36 8 0",
+    "a": "20 54 54 78 40", "b": "7f 28 44 44 38", "c": "38 44 44 44 28", "d": "38 44 44 28 7f", "e": "38 54 54 54 18", "f": "0 8 7e 9 2", "g": "18 a4 a4 9c 78", "h": "7f 8 4 4 78", "i": "0 44 7d 40 0", "k": "7f 10 28 44 0",
+    "l": "0 41 7f 40 0", "m": "7c 4 78 4 78", "n": "7c 8 4 4 78", "o": "38 44 44 44 38", "p": "fc 18 24 24 18", "r": "7c 8 4 4 8", "s": "48 54 54 54 24", "t": "4 4 3f 44 24", "u": "3c 40 40 20 7c", "x": "44 28 10 28 44", "y": "4c 90 90 90 7c"}.items()}
+
+
+def codigo(texto, x, y, tam, cor, giro=0, contorno=True):
+    """Um pedaco de codigo em letras de pixel, com o meio em (x, y)."""
+    d = "".join(f"M{n * 6 + i},{j}h1v1h-1z" for n, c in enumerate(texto) if c != " " for i, coluna in enumerate(LETRAS[c]) for j in range(8) if coluna >> j & 1)
+    borda = f' stroke="{TINTA}" stroke-width="{16 / tam:.1f}" stroke-linejoin="round" paint-order="stroke"' if contorno else ""
+    return f'<g transform="translate({x} {y}) rotate({giro})"><g class="codigo"><path d="{d}" fill="{cor}"{borda} transform="scale({tam}) translate({-len(texto) * 3 + 0.5} -4)"/></g></g>'
+
+
+def labaredas(cx, cy, rx, ry, alto, cor, semente, n=30):
+    """Fogo de energia em volta de quem esta em (cx, cy): as pontas de cima sao as maiores."""
+    rnd, volta = random.Random(semente), 2 * math.pi / n
+    lugar = lambda g, k: (round(cx + math.cos(g) * rx * k), round(cy + math.sin(g) * ry * k))
+    d = "M%d,%d" % lugar(0, 1)
+    for i in range(n):
+        g = i * volta
+        h = alto * rnd.uniform(0.55, 1) * (1.25 - 0.75 * math.sin(g)) / ry
+        a, ponta, b, fim = lugar(g + volta * 0.2, 1 + h * 0.45), lugar(g + volta * 0.42, 1 + h), lugar(g + volta * 0.6, 1 + h * 0.3), lugar(g + volta, 1)
+        d += " Q%d,%d %d,%d Q%d,%d %d,%d" % (*a, ponta[0], ponta[1] - round(h * 50), *b, *fim)
+    return f'<path d="{d} Z" fill="{cor}"/>'
+
+
+MATRIZ = ("#0b3d22", "#17894a", "#4fdc6e", "#c9ffb0", "#f8fff0")          # o verde do raio
+GOLANG = ("#0a2f63", "#1479cf", "#35d6f2", "#b9fbff", "#f4ffff")          # o azul da Forma Suprema
+CODIGOS = ((("fix()", 98, 92, 6, -12), ("{ }", 66, 232, 7, 8), ("0110", 84, 366, 6, -7), ("debug", 582, 34, 7, 8), ("</>", 556, 196, 8, -10), ("67", 176, 10, 9, -6), ("if(bug)", 816, 16, 5.4, -5), ("null", 58, 478, 5, 9), ("01", 600, 116, 7, 6)),
+           (("func()", 92, 92, 5, -12), (":=", 62, 232, 9, 8), ("chan", 80, 366, 6, -7), ("defer", 584, 34, 7, 8), ("<-ch", 566, 196, 7, -10), ("67", 176, 10, 9, -6), ("package main", 886, 16, 4.6, -4), ("nil", 52, 478, 6, 9), ("[]", 610, 112, 8, 6)))
+
+
+def energia_professor(v):
+    """Atras dele: a aura em camadas e os codigos subindo por todos os lados."""
+    c, go = GOLANG if v.get("go") else MATRIZ, bool(v.get("go"))
+    s = f'<radialGradient id="noite"><stop offset="0" stop-color="{c[1]}" stop-opacity="0.95"/><stop offset="1" stop-color="{c[0]}" stop-opacity="0"/></radialGradient><ellipse cx="338" cy="300" rx="560" ry="480" fill="url(#noite)"/>'
+    pares = ((c[1], 312, 352, 150), (MATRIZ[2] if go else c[2], 288, 322, 118), (c[2] if go else c[3], 262, 292, 92), (c[4], 236, 266, 66))
+    s += "".join(labaredas(338, 330, rx, ry, alto, cor, 5 + k, 28 + k * 4) for k, (cor, rx, ry, alto) in enumerate(pares))
+    return s + "".join(codigo(t, x, y, tam, (c[3], c[4], c[2])[n % 3], g) for n, (t, x, y, tam, g) in enumerate(CODIGOS[go]))
+
+
+def joaninha(x, y, tam, giro):
+    """O bug que leva o raio: de pernas para o ar e com xis nos olhos."""
+    pernas = "".join(risco(f"M{lado * 34},{y0} Q{lado * 56},{y0 - 12} {lado * 68},{y0 + abre}", TINTA, 9) for lado in (-1, 1) for y0, abre in ((-14, -26), (12, 0), (36, 22)))
+    s = pernas + risco("M-12,-56 C-20,-84 -34,-88 -42,-82 M12,-56 C20,-84 34,-88 42,-82", TINTA, 7) + bola(0, -44, 25, "#3a3748", 8)
+    s += forma("M0,-34 C40,-34 48,4 40,34 C30,60 -30,60 -40,34 C-48,4 -40,-34 0,-34 Z", "#d8404a", 9) + risco("M0,-32 L0,52", TINTA, 7) + "".join(f'<circle cx="{a}" cy="{b}" r="8" fill="{TINTA}"/>' for a, b in ((-20, -8), (20, -8), (-22, 24), (22, 24)))
+    return grupo(s + risco("M-16,-52 L-6,-42 M-6,-52 L-16,-42 M6,-52 L16,-42 M16,-52 L6,-42", "#ffffff", 5), x, y, giro, tam)
+
+
+def estouro(x, y, larg, giro):
+    """A faixa amarela e preta que aparece quando um componente nao cabe na tela."""
+    listras = "".join(f'<path d="M{k},-20 L{k + 17},-20 L{k - 23},20 L{k - 40},20 Z" fill="{TINTA}"/>' for k in range(-larg // 2 + 4, larg // 2 + 60, 34))
+    ident = f"faixa{abs(x)}"
+    return grupo(f'<clipPath id="{ident}"><rect x="{-larg // 2}" y="-20" width="{larg}" height="40"/></clipPath>' + forma(f"M{-larg // 2},-20 L{larg // 2},-20 L{larg // 2},20 L{-larg // 2},20 Z", "#ffd21f", 9) + f'<g clip-path="url(#{ident})">{listras}</g>', x, y, giro)
+
+
+def arte_raio(v):
+    """Raio Desbugador: as duas maos empurram um raio enorme, cheio de codigo, que leva os bugs embora."""
+    c, go = GOLANG if v.get("go") else MATRIZ, bool(v.get("go"))
+    luz, sombra = PELE[v["pele"]]
+    k = v.get("skin")
+    raio = lambda a, b, cor, extra="": f'<path d="M640,{388 - a} C760,{372 - a * 1.2:.0f} 900,{330 - b} 1130,{300 - b} L1130,{372 + b} C900,{388 + b * 0.92:.0f} 760,{404 + a * 1.2:.0f} 640,{392 + a} Z" fill="{cor}" {extra}/>'
+    s = raio(66, 176, c[1], 'opacity="0.8"') + raio(50, 142, MATRIZ[2] if go else c[2]) + raio(36, 104, c[3]) + raio(20, 60, c[4])
+    s += "".join(codigo(t, x, y, tam, c[1], -4, False) for t, x, y, tam in ((("go func()", 946, 300, 5), ("chan<-", 972, 392, 7)) if go else (("fix()", 936, 300, 7), ("0110", 984, 398, 7))))
+    s += joaninha(960, 150, 0.95, 156) + estouro(812, 140, 170, -18) + ("" if go else estouro(1010, 40, 120, 14))
+    outra = (k["cor"], k["sombra"]) if k else LIMAO if v["uniforme"] != "branco" else BRANCO
+    longa = k and k.get("social")
+    s += tubo([(520, 420), (654, 352)], luz, 54) + (tubo([(430, 452), (600, 376)] if longa else [(430, 452), (536, 408)], outra[1], 80)) + grupo(forma("M-40,-30 C-20,-50 34,-46 44,-16 C50,16 30,44 -4,44 C-36,42 -50,0 -40,-30 Z", sombra), 664, 346)
+    s += braco(v, (676, 434))
+    bolha = f'<radialGradient id="bolha"><stop offset="0" stop-color="{c[4]}"/><stop offset="0.45" stop-color="{c[3]}" stop-opacity="0.95"/><stop offset="1" stop-color="{c[2]}" stop-opacity="0"/></radialGradient><circle cx="738" cy="388" r="112" fill="url(#bolha)"/>'
+    return s + bolha + estrela(738, 386, 74, c[4]) + estrela(840, 214, 22, c[4]) + estrela(620, 250, 18, c[4])
+
+
 TURMA = {
     "ze": dict(pele="dourada", cabelo=CAFE, estilo=cachinhos, oculos="fino", barba_rala=True, boca="canto", uniforme="lima", arte=arte_ze),
     "vitor": dict(pele="parda", cabelo=PRETO, estilo=black, oculos="redondo", boca="riso", uniforme="cheio", arte=arte_vitor),
@@ -521,6 +634,8 @@ TURMA = {
     "ana": dict(pele="palida", cabelo=VERDE_ESCURO, estilo=chanel, oculos=None, boca="canto", uniforme="branco", arte=arte_garrafa, roupa=dict(cor="#302f37", sombra="#1c1b21", gola="#1c1b21"), moletom=True),
     "gabz": dict(pele="branca", cabelo=PRETO, estilo=cacheado, nuca=("#bd2a3c", "#ea5a62"), oculos=None, boca="beijo", pisca=True, uniforme="branco", arte=arte_gabz, roupa=dict(cor="#3a3748", sombra="#211f2c", gola="#211f2c")),
     "kevyn": dict(pele="bronze", cabelo=PRETO, estilo=lambda c: cachinhos(c, PELE["bronze"][1]), oculos=None, boca="canto", uniforme="cheio", cena=cena_kevyn),
+    "professor": dict(pele="trigo", cabelo=PRETO, estilo=topete, rosto=ROSTO_CHEIO, sobrancelha=True, oculos=None, boca="canto", uniforme="branco", fundo=energia_professor, arte=arte_raio,
+                      roupa=dict(cor="#1f8a4f", sombra="#125233", gola="#43b56c", social=True), padrao="social"),
 }
 
 # As mesmas roupas de gerar_alunos.py.
@@ -537,20 +652,23 @@ SKINS = {
 
 
 def salvar(desenho, arquivo):
-    arquivo.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="576" viewBox="0 0 1024 576"><g transform="translate(14 42) scale(0.93)">{desenho}</g></svg>\n', encoding="utf-8")
+    # Quem olha para a esquerda aparece espelhado. Aberto com #virada no fim do endereco, o desenho desvira os codigos.
+    vira = ' id="virada"><style>#virada:target .codigo{transform:scaleX(-1)}</style>' if 'class="codigo"' in desenho else ">"
+    arquivo.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="576" viewBox="0 0 1024 576"{vira}<g transform="translate(14 42) scale(0.93)">{desenho}</g></svg>\n', encoding="utf-8")
 
 
 if __name__ == "__main__":
     for pasta, skin in [(pasta, skin) for pasta in TURMA for skin in ("", *UNIFORMES, *SKINS)]:
         roupa = TURMA[pasta].get("roupa")                        # quem tem roupa propria usa ela no lugar do uniforme
-        if skin == "preta" if roupa else UNIFORMES.get(skin) == TURMA[pasta]["uniforme"]: continue      # e a roupa padrao
+        if skin == TURMA[pasta].get("padrao", "preta") if roupa else UNIFORMES.get(skin) == TURMA[pasta]["uniforme"]: continue      # e a roupa padrao
         v = {**TURMA[pasta], "skin": SKINS.get(skin) if skin else roupa}
         if skin: v["moletom"] = False                            # o moletom e so da roupa dela
         if skin in UNIFORMES: v["uniforme"] = UNIFORMES[skin]
         tras, frente = v["estilo"](v["cabelo"])
         if v.get("nuca"): tras = cachos([(238, 226, 28), (252, 262, 26), (228, 264, 20)], v["nuca"], 4) + tras        # parte de baixo colorida
         rosto = cabeca(v) + (oculos_fino() if v["oculos"] == "fino" else oculos(v["oculos"] == "redondo") if v["oculos"] else "") + frente
-        desenho = v["cena"](v, tras + rosto) if v.get("cena") else tras + corpo(v) + rosto + v["arte"](v)      # cena = desenho inteiro proprio
+        fundo = v.get("fundo", lambda v: "")                     # o que fica atras da pessoa
+        desenho = v["cena"](v, tras + rosto) if v.get("cena") else fundo(v) + tras + corpo(v) + rosto + v["arte"](v)      # cena = desenho inteiro proprio
         (IMG / pasta / skin).mkdir(parents=True, exist_ok=True)
         salvar(desenho, IMG / pasta / skin / "arte.svg")
         salvar(arte_medo({**v, "pele": v.get("calmo", v["pele"])}), IMG / pasta / skin / "arte-medo.svg")      # quando o Vitor aparece atras
@@ -559,4 +677,7 @@ if __name__ == "__main__":
         if pasta == "baiano":                                    # acordado, o especial dele e outro
             g = {**v, "pele": "amarela"}
             salvar(cena_gigante(g, tras + cabeca(g) + frente + risco("M284,150 L364,186 M390,186 L448,152", v["cabelo"][0], 20)), IMG / pasta / skin / "arte-acordado.svg")
+        if pasta == "professor":                                 # na Forma Suprema a energia fica azul e o codigo vira Go
+            g = {**v, "go": True, "iris": "#12b9f2"}
+            salvar(fundo(g) + tras + corpo(g) + cabeca(g) + frente + v["arte"](g), IMG / pasta / skin / "arte-acordado.svg")
     print("Artes geradas em", IMG)

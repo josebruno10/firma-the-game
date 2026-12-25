@@ -38,6 +38,7 @@ let telaDesde = 0;                  // quando a tela atual apareceu
 function mostrarTela(nome) {
   palco.dataset.tela = nome;
   palco.classList.toggle('conversa', nome === 'luta' && luta?.fase === 'conversa');
+  if (nome !== 'luta' && nome !== 'pausa') palco.classList.remove('bugado');
   telaDesde = performance.now();
   if (nome === 'inicio') {          // na tela inicial, os lugares de J1 e J2 ficam livres
     controles.j1 = controles.j2 = null;
@@ -135,12 +136,14 @@ function criarCartas() {
   }
 }
 
+// No arcade e no tutorial só se escolhe um lutador.
+const escolheUm = () => emArcade || emTreino;
 // Contra o computador, a mesma pessoa escolhe os dois: primeiro o seu, depois o adversário.
-const vezDe = (quem) => (contraComputador && !emArcade && escolhas.j1.pronto ? 'j2' : quem);
+const vezDe = (quem) => (contraComputador && !escolheUm() && escolhas.j1.pronto ? 'j2' : quem);
 // De quem é o clique ou o toque: do J1 até ele confirmar, depois do J2. Com um controle
 // ligado em 2 jogadores, a tela do celular é sempre do outro.
-const quemToca = () => (!contraComputador && noToque() && temControle() ? donoDoToque() : escolhas.j1.pronto && !emArcade ? 'j2' : 'j1');
-const apareceJ2 = () => !emArcade && (!contraComputador || escolhas.j1.pronto);
+const quemToca = () => (!contraComputador && noToque() && temControle() ? donoDoToque() : escolhas.j1.pronto && !escolheUm() ? 'j2' : 'j1');
+const apareceJ2 = () => !escolheUm() && (!contraComputador || escolhas.j1.pronto);
 
 // O cursor do adversário já começa em alguém sorteado: é só confirmar ou trocar.
 function sortearAdversario() {
@@ -162,7 +165,9 @@ function abrirSelecao() {
 }
 
 function atualizarCartas() {
+  const feitos = emTreino ? treinados() : [];
   $('cartas').querySelectorAll('.carta').forEach((carta, i) => {
+    carta.classList.toggle('treinada', feitos.includes(PERSONAGENS[i].pasta));
     carta.classList.toggle('com-j1', escolhas.j1.indice === i);
     carta.classList.toggle('com-j2', apareceJ2() && escolhas.j2.indice === i);
     carta.querySelector('.etiqueta--j1').textContent = escolhas.j1.pronto ? 'J1 pronto' : 'J1';
@@ -174,9 +179,9 @@ function atualizarCartas() {
     carta.querySelector('.carta__skin b').textContent = skin.nome;
     /** @type {HTMLElement} */ (carta.querySelector('.carta__skin i')).style.background = skin.cor ?? '';
   });
-  $('titulo-selecao').textContent = vezDe('j1') === 'j2' ? 'Escolha o adversário' : 'Escolha seu larper';
+  $('titulo-selecao').textContent = emTreino ? 'Com quem quer treinar?' : vezDe('j1') === 'j2' ? 'Escolha o adversário' : 'Escolha seu larper';
   $('dica').innerHTML = contraComputador
-    ? `${comoEscolher('j1')} &nbsp; ${comoVoltar()}${emArcade ? '' : ` &nbsp; PC no ${DIFICULDADES[dificuldade].nome}`}`
+    ? `${comoEscolher('j1')} &nbsp; ${comoVoltar()}${escolheUm() ? '' : ` &nbsp; PC no ${DIFICULDADES[dificuldade].nome}`}`
     : `J1 ${comoEscolher('j1')} &nbsp; J2 ${comoEscolher('j2')} &nbsp; ${comoVoltar()}`;
 }
 
@@ -208,12 +213,13 @@ function confirmar(quem) {
   escolhas[quem].pronto = !escolhas[quem].pronto;     // confirmar de novo desfaz
   tocar(escolhas[quem].pronto ? 'confirmar' : 'mover');
   if (escolhas[quem].pronto) falar(quem, PERSONAGENS[escolhas[quem].indice], 'escolha');
-  if (contraComputador && !emArcade && quem === 'j1') sortearAdversario();
+  if (contraComputador && !escolheUm() && quem === 'j1') sortearAdversario();
   atualizarCartas();
-  if (escolhas.j1.pronto && (emArcade || escolhas.j2.pronto)) {
+  if (escolhas.j1.pronto && (escolheUm() || escolhas.j2.pronto)) {
     setTimeout(() => {
       if (telaAtual() !== 'selecao' || !escolhas.j1.pronto) return;
-      if (emArcade) comecarSubida();
+      if (emTreino) comecarTutorial();
+      else if (emArcade) comecarSubida();
       else if (escolhas.j2.pronto) abrirCenarios();
     }, 500);
   }
@@ -409,6 +415,10 @@ function comecarLuta() {
     janelas: [],                    // de terminal (janelas.js)
     caixas: [],                     // quadrados quicando (caixas.js)
     centraliza: null,               // alguém indo para a div do meio da tela
+    ondas: [],                      // no chão ou código voando (professor.js)
+    simbolos: [],                   // códigos que sobem em volta do Professor
+    coracoes: [],                   // os que ele joga quando vence
+    letreiro: null,                 // SIX SEVEN
     corte: null,                    // corte que ainda vai abrir, no silêncio depois do acerto
     escuro: 0,                      // de 0 a 1: quanto a tela já apagou
     combos: [{ golpes: 0, passos: 0 }, { golpes: 0, passos: 0 }],
@@ -492,16 +502,23 @@ function passo() {
     if (lutador.acao === 'esquivar' && antes[i] !== 'esquivar') tocar('esquiva');
     if (lutador.acao === 'especial' && antes[i] !== 'especial') anunciarEspecial(i);
     if (lutador.atacando && lutador.quadro === lutador.golpe.quadroAcerto && lutador.contador === 0) golpeSaiu(lutador);
+    if (lutador.atacando && lutador.contador === 0 && lutador.quadro === ultimoAcerto(lutador.golpe)) golpeFinal(lutador);
     if (lutador.atacando && lutador.quadro === 2 && lutador.contador === 0) prepararGolpe(lutador);
     if (lutador.golpe?.surge === lutador.quadro && lutador.contador === 0) surgir(lutador, i === 0 ? j2 : j1);
     if (lutador.golpe?.textao && lutador.quadro === 7 && lutador.contador === 0) tocar('resumir');
     soltarNoCaminho(lutador);
-    if (lutador.ficha !== fichas[i]) prepararEntrada(i + 1, lutador, i === 0 ? j2 : j1);      // acordou: a arte do especial é outra
+    if (lutador.ficha !== fichas[i]) {              // acordou: a arte do especial é outra
+      prepararEntrada(i + 1, lutador, i === 0 ? j2 : j1);
+      if (lutador.ficha.forma) anunciarForma(lutador);
+    }
+    soltarSimbolos(lutador);
   });
   carregarNaMao(j1, j2);
   carregarNaMao(j2, j1);
   moverDiv();
   moverCaixas();
+  moverOndas();
+  moverSimbolos();
   soltarFumaca(j1);
   soltarFumaca(j2);
   florirChao();
@@ -546,6 +563,8 @@ function manterNaTela(a, b) {
   const parte = esquerdo.vx < 0 && direito.vx > 0 ? 0.5 : esquerdo.vx < 0 ? 1 : 0;
   esquerdo.x += excesso * parte;
   direito.x -= excesso * (1 - parte);
+  esquerdo.baterNaBeirada();
+  direito.baterNaBeirada();
 }
 
 // A câmera segue o ponto médio entre os dois, com um pouco de atraso.
@@ -562,8 +581,10 @@ function comecouAtaque(lutador) {
   tocar('vento');
   const quem = quemE(lutador);
   if (lutador.acao === 'forte') falar(quem, lutador.ficha, 'forte', 0.8);
-  else if (lutador.acao === 'atacar') falar(quem, lutador.ficha, 'proprio', 0.4);
-  else falar(quem, lutador.ficha, 'golpe', 0.25);
+  else if (lutador.acao === 'atacar') {
+    falar(quem, lutador.ficha, 'proprio', lutador.jaFalou ? 0.4 : 1);      // a primeira vez da luta sempre tem a fala
+    lutador.jaFalou = true;
+  } else falar(quem, lutador.ficha, 'golpe', 0.25);
 }
 
 // O golpe chegou no quadro em que acerta, pegando em alguém ou não.
@@ -584,6 +605,7 @@ function golpeSaiu(lutador) {
 /** @param {Lutador} lutador */
 function prepararGolpe(lutador) {
   const { golpe } = lutador;
+  if (golpe.bugs) tocar('glitch');
   if (golpe.janela) { abrirJanela(golpe.janela, lutador, 70); tocar('digitar'); }
   if (golpe.colhe) { lutador.colheita = colherPetalas(lutador); tocar('florir'); }
 }
@@ -661,11 +683,11 @@ function carregarNaMao(atacante, alvo) {
 }
 
 // Alguém bateu com tudo no chão.
-function baque(x) {
+function baque(x, y = CHAO - 8) {
   tocar('baque');
   if (!menosMovimento.matches) luta.tremor = Math.max(luta.tremor, 14);
   for (let i = 0; i < 14; i++) {
-    luta.faiscas.push({ x: x - 50 + Math.random() * 100, y: CHAO - 8, cores: POEIRA, vx: -5 + Math.random() * 10, vy: -5 + Math.random() * 3, vida: 14 + Math.random() * 12, tamanho: Math.random() < 0.5 ? 10 : 6 });
+    luta.faiscas.push({ x: x - 50 + Math.random() * 100, y, cores: POEIRA, vx: -5 + Math.random() * 10, vy: -5 + Math.random() * 3, vida: 14 + Math.random() * 12, tamanho: Math.random() < 0.5 ? 10 : 6 });
   }
 }
 
@@ -673,6 +695,7 @@ function baque(x) {
 /** @param {Lutador} lutador */
 function soltarFumaca(lutador) {
   if (lutador.caiu) { lutador.caiu = false; baque(lutador.x); }
+  if (lutador.bateu) { lutador.bateu = false; baque(lutador.x, lutador.y - 90); }      // na beirada da tela
   if (!lutador.enfumacado) return;
   if (!lutador.derrubado) { lutador.enfumacado = false; return; }
   const alto = lutador.deitado > 0 ? 34 : 150;
@@ -718,6 +741,7 @@ function faiscar(lutador) {
 /** @param {Lutador} atacante @param {Lutador} alvo */
 function desviarDoGolpe(atacante, alvo) {
   atacante.desviado = true;
+  gastarOnda(atacante);
   if (atacante.golpe.centraliza) atacante.maximo = 0;
   alvo.ganharChance('esquiva');
   alvo.ganharEnergia(8);
@@ -746,19 +770,20 @@ function aplicarGolpe(atacante, alvo, acerto) {
   if (acerto.golpe.constrange) { constranger(atacante, alvo, acerto); return; }
   if (acerto.golpe.centraliza && !acerto.solto) { centralizar(atacante, alvo, acerto); return; }
   const { solto } = acerto;             // a caixa bateu sozinha: não mexe no golpe que a pessoa está dando
-  const peso = IMPACTO[acerto.tipo];
+  const peso = IMPACTO[acerto.golpe.arremate && acerto.ultimo ? 'forte' : acerto.tipo];
   const direcao = acerto.direcao ?? (atacante.x <= alvo.x ? 1 : -1);
-  const { defendeu, dano } = alvo.sofrer(acerto, direcao);
+  const { defendeu, dano, quebrou } = alvo.sofrer(acerto, direcao);
   if (!solto) {
+    gastarOnda(atacante);
     atacante.contarAcerto(acerto.golpe, defendeu);
-    atacante.podeEmendar = true;
+    atacante.podeEmendar = !acerto.golpe.arremate || atacante.jaAcertou;       // a pancada do fim não se perde no combo
   }
   if (!defendeu && alvo.vivo && !alvo.voltando) {
     if (!atacante.jaAcertou && acerto.tipo === 'especial' && !acerto.golpe.agarra) segurar(atacante, alvo, direcao);
     else if (acerto.golpe.sangra) alvo.sangrando = acerto.golpe.sangra;
   }
   if (!defendeu && acerto.golpe.agarra) atacante.segurando = !alvo.voltando;      // com Ctrl + Z o outro escapa da mão
-  if (luta.treino) luta.treino.ultimo = { atacante, tipo: acerto.tipo, defendeu, resposta: solto ? '' : atacante.resposta };
+  if (luta.treino) luta.treino.ultimo = { atacante, tipo: acerto.tipo, golpe: acerto.golpe, defendeu, solto, resposta: solto ? '' : atacante.resposta };
   if (acerto.tipo !== 'especial') atacante.ganharEnergia(defendeu ? 5 : dano * 1.4);
   const absorveu = !defendeu && atacante.absorver(dano);
   if (!defendeu && atacante.ficha.petalas) soltarPetalas(atacante, alvo.x, alvo.y - 80, atacante.ficha.petalas);
@@ -782,7 +807,7 @@ function aplicarGolpe(atacante, alvo, acerto) {
     luta.festa = 75;
     if (alvo.voltando) escrever(alvo, 'Ctrl + Z!');
     else if (alvo.perdeuBarra) escrever(atacante, 'Tirou uma barra!');
-    else if (alvo.tonto) escrever(atacante, 'Quebrou a defesa!');
+    else if (quebrou) escrever(atacante, 'Quebrou a defesa!');
     else if (solto) { /* o texto dela já aparece na arena */ }
     else if (atacante.acertos === 1 && atacante.resposta) escrever(atacante, counter ? 'Counter!' : 'Contra-ataque!');
     else if (atacante.acertos === 1) mostrarNome(atacante, acerto.golpe);
@@ -807,7 +832,7 @@ function aplicarGolpe(atacante, alvo, acerto) {
     }
     tocar('absorver');
   }
-  if (!silencio) tocar(defendeu ? 'defesa' : !alvo.vivo || alvo.perdeuBarra ? 'nocaute' : counter ? 'counter' : alvo.tonto ? 'quebra' : acerto.tipo);
+  if (!silencio) tocar(defendeu ? 'defesa' : !alvo.vivo || alvo.perdeuBarra ? 'nocaute' : counter ? 'counter' : quebrou ? 'quebra' : acerto.tipo);
   if (!alvo.vivo && alvo.ficha.despedida) abrirJanela(alvo.ficha.despedida, alvo, Infinity);
   if (!alvo.vivo) falar(quemE(alvo), alvo.ficha, 'derrota', 1, atacante.ficha);
   else if (!defendeu) falar(quemE(alvo), alvo.ficha, 'apanhar', LEVES.includes(acerto.tipo) ? 0.25 : 1);
@@ -837,21 +862,26 @@ const ENTRADA_ESPECIAL = 54;        // passos; 0,9 s, igual ao tempo das animaç
 function prepararEntrada(numero, lutador, outro) {
   const { ficha, skin } = lutador;
   const entrada = $(`corte${numero}`);
-  const imagem = entrada.querySelector('img');
   entrada.style.setProperty('--cor', ficha.cor ?? 'var(--brasa)');
   const { nome, frase } = ficha.golpes.especial;
-  entrada.querySelector('strong').textContent = frase ?? (nome === SEM_NOME ? nome : `${nome}!`);
+  const escrito = entrada.querySelector('strong');
+  escrito.textContent = frase ?? (nome === SEM_NOME ? nome : `${nome}!`);
+  escrito.classList.toggle('frase', escrito.textContent.length > 30);
   // No Mr. Css quem aparece na arte é o outro, assustado.
   const { arte = ficha.arte } = ficha.golpes.especial;
   const dono = ficha.golpes.especial.arte ? outro : lutador;
   entrada.classList.toggle('sem-arte', !arte);
-  const padrao = `img/${dono.ficha.pasta}/${arte}`;
   const { pasta } = dono.ficha.skins[dono.skin];
-  imagem.onerror = () => {            // skin sem arte própria usa a padrão
-    if (imagem.src.endsWith(encodeURI(padrao))) entrada.classList.add('sem-arte');
-    else imagem.src = padrao;
-  };
-  if (arte) imagem.src = pasta ? `img/${dono.ficha.pasta}/${pasta}/${arte}` : padrao;
+  // Para quem olha para a esquerda a arte é espelhada: a segunda cópia, com #virada, deixa os códigos legíveis.
+  entrada.querySelectorAll('img').forEach((imagem, i) => {
+    const arquivo = arte + (i === 1 ? '#virada' : '');
+    const padrao = `img/${dono.ficha.pasta}/${arquivo}`;
+    imagem.onerror = () => {          // skin sem arte própria usa a padrão
+      if (imagem.src.endsWith(encodeURI(padrao))) entrada.classList.add('sem-arte');
+      else imagem.src = padrao;
+    };
+    if (arte) imagem.src = pasta ? `img/${dono.ficha.pasta}/${pasta}/${arquivo}` : padrao;
+  });
 
   const c = entrada.querySelector('canvas').getContext('2d');
   const k = 2 / ficha.escala;
@@ -932,7 +962,7 @@ function moverFaiscas() {
   luta.faiscas = luta.faiscas.filter((f) => f.vida > 0);
   for (const n of luta.numeros) {
     n.vida--;
-    if (!menosMovimento.matches) n.y -= 1 + n.vida / 24;         // sobe depressa e vai parando
+    if (!menosMovimento.matches) n.y -= (1 + n.vida / 24) * (n.sobe ?? 1);      // sobe depressa e vai parando
   }
   luta.numeros = luta.numeros.filter((n) => n.vida > 0);
 }
@@ -942,10 +972,11 @@ function acabarLuta() {
   luta.fim = luta.passos;
   luta.festa = 300;                 // continua durante a tela de resultado
   if (luta.j1.parteDaVida !== luta.j2.parteDaVida) (luta.j1.parteDaVida > luta.j2.parteDaVida ? luta.j1 : luta.j2).venceu = true;
-  for (const lutador of [luta.j1, luta.j2]) lutador.flex = lutador.maximo = lutador.constrangido = 0;
+  for (const lutador of [luta.j1, luta.j2]) lutador.flex = lutador.maximo = lutador.constrangido = lutador.carregando = 0;
   soltarComandos();
   const perdedor = luta.j1.venceu ? luta.j2 : luta.j2.venceu ? luta.j1 : null;
   if (perdedor) {
+    perdedor.perdeu = true;
     const vencedor = perdedor === luta.j1 ? luta.j2 : luta.j1;
     if (perdedor.vivo) falar(quemE(perdedor), perdedor.ficha, 'derrota', 1, vencedor.ficha);      // no nocaute, já falou
     legendar(quemE(perdedor), confrontoDe(vencedor.ficha, perdedor.ficha)?.derrota?.[perdedor.ficha.pasta]);
@@ -996,7 +1027,8 @@ function pausar() {
   if (telaAtual() !== 'luta' || luta.fase === 'acabou') return;
   soltarComandos();
   $('pular-passo').hidden = !luta.treino;
-  $('sair').textContent = luta.treino ? 'Sair do tutorial' : emArcade ? 'Sair da luta' : 'Trocar larper';
+  $('pular-basico').hidden = !luta.treino || !noBasico();
+  $('sair').textContent = emArcade ? 'Sair da luta' : 'Trocar larper';
   mostrarTela('pausa');
   $('continuar').focus();
 }
@@ -1028,15 +1060,19 @@ function desenharLuta(agora) {
   desenharTextao(j1);
   desenharTextao(j2);
   for (const lutador of [j1, j2]) { desenharFormas(lutador); desenharDiv(lutador); desenharSetas(lutador); }
+  desenharPecas();
+  luta.simbolos.forEach(desenharSimbolo);
   desenharPetalas(false);
   // Quem está atacando fica na frente, menos quem está escondido atrás do outro.
   const ordem = j2.golpe?.surge || (j1.atacando && !j1.golpe.surge) ? [j2, j1] : [j1, j2];
   ordem.forEach((lutador) => lutador.desenhar(ctx));
-  ordem.forEach((lutador) => (lutador.golpe?.projetil ? desenharProjetil : desenharFlecha)(lutador));
+  luta.ondas.forEach(desenharOnda);
+  ordem.forEach((lutador) => (lutador.golpe?.raio ? desenharRaio : lutador.golpe?.projetil ? desenharProjetil : desenharFlecha)(lutador));
   luta.caixas.forEach(desenharCaixa);
   ordem.forEach(desenharSono);
   ordem.forEach(desenharTontura);
   ordem.forEach(desenharVergonha);
+  ordem.forEach(desenharCarregando);
   ordem.forEach(desenharEtiqueta);
   if (luta.fase !== 'conversa') {
     marcar(j1, '#ffc13b');
@@ -1050,9 +1086,12 @@ function desenharLuta(agora) {
   desenharPetalas(true);
   if (luta.corte) desenharCorte(luta.corte);
   desenharImpacto();
+  desenharLetreiro();
   luta.janelas.forEach(desenharJanela);
+  luta.coracoes.forEach(desenharCoracao);
   luta.numeros.forEach(desenharNumero);
   ctx.restore();
+  quebrarTela();
 }
 
 // A linha do corte cruza a tela enquanto tudo está parado, e vai afinando.
@@ -1071,7 +1110,7 @@ function desenharCorte({ de, ate, y, passos }) {
   }
 }
 
-// O número que sobe do punho a cada soco. No fim, some aos poucos.
+// O número que sobe do punho a cada soco, ou a fala que sobe da cabeça. No fim, some aos poucos.
 function desenharNumero({ texto, cor, x, y, vida, tamanho = 76 }) {
   ctx.save();
   ctx.globalAlpha = Math.min(1, vida / 14);
@@ -1080,9 +1119,15 @@ function desenharNumero({ texto, cor, x, y, vida, tamanho = 76 }) {
   ctx.lineJoin = 'round';
   ctx.lineWidth = tamanho / 5.5;
   ctx.strokeStyle = '#1d1026';
-  ctx.strokeText(texto, Math.round(x), Math.round(y));
   ctx.fillStyle = cor;
-  ctx.fillText(texto, Math.round(x), Math.round(y));
+  const linhas = texto.split('\n');
+  const meia = Math.max(...linhas.map((linha) => ctx.measureText(linha).width)) / 2 + 12;
+  const meio = Math.round(Math.max(camera + meia, Math.min(camera + LARGURA - meia, x)));      // sem sair da tela
+  linhas.forEach((linha, i) => {
+    const altura = Math.round(y - (linhas.length - 1 - i) * tamanho * 0.86);
+    ctx.strokeText(linha, meio, altura);
+    ctx.fillText(linha, meio, altura);
+  });
   ctx.restore();
 }
 
@@ -1233,7 +1278,7 @@ function ciclo(agora) {
     sobra -= PASSO;
     if (telaAtual() === 'luta') passo();
     else if (telaAtual() === 'fim') {               // segue comemorando
-      for (const lutador of [luta.j1, luta.j2]) if (lutador.acao === 'vitoria') { lutador.animar(); comemorar(lutador); }
+      for (const lutador of [luta.j1, luta.j2]) if (['vitoria', 'derrota'].includes(lutador.acao)) { lutador.animar(); comemorar(lutador); }
     }
   }
   // Com "reduzir movimento" ligado no sistema, o cenário fica parado.
@@ -1258,7 +1303,7 @@ function voltar() {
     escolhas.j1.pronto = escolhas.j2.pronto = false;
     tocar('mover');
     atualizarCartas();
-  } else if (tela === 'selecao' && contraComputador && !emArcade) abrirDificuldade();
+  } else if (tela === 'selecao' && contraComputador && !escolheUm()) abrirDificuldade();
   else if (['selecao', 'dificuldade', 'formado', 'arcade', 'campeao'].includes(tela)) irAoInicio();
   else if (tela === 'cenario') abrirSelecao();
   else if (tela === 'ajuda') mostrarTela(telaDaAjuda);
@@ -1266,7 +1311,7 @@ function voltar() {
 
 function irAoInicio() {
   luta = null;
-  emArcade = false;
+  emArcade = emTreino = false;
   calar();
   mostrarTela('inicio');
 }
@@ -1376,15 +1421,22 @@ $('continuar').addEventListener('click', () => { mostrarTela('luta'); tirarFoco(
 $('comandos').addEventListener('click', abrirAjuda);
 $('comandos-pausa').addEventListener('click', abrirAjuda);
 $('fechar-ajuda').addEventListener('click', voltar);
-$('sair').addEventListener('click', () => (luta?.treino ? irAoInicio() : emArcade ? abrirEscada() : abrirSelecao()));
+$('sair').addEventListener('click', () => (emArcade ? abrirEscada() : abrirSelecao()));
 $('pular-passo').addEventListener('click', () => {
   mostrarTela('luta');
   tirarFoco();
   irParaPasso(luta.treino.indice + 1);
 });
-$('tutorial').addEventListener('click', comecarTutorial);
-$('formado-repetir').addEventListener('click', comecarTutorial);
-$('formado-lutar').addEventListener('click', abrirDificuldade);
+$('pular-basico').addEventListener('click', () => {
+  mostrarTela('luta');
+  tirarFoco();
+  pularBasico();
+});
+$('tutorial').addEventListener('click', escolherTreino);
+$('formado-outro').addEventListener('click', escolherTreino);
+$('formado-repetir').addEventListener('click', () => comecarTutorial(false));
+$('formado-basico').addEventListener('click', () => comecarTutorial(true));
+$('formado-lutar').addEventListener('click', () => { emTreino = false; abrirDificuldade(); });
 $('formado-inicio').addEventListener('click', irAoInicio);
 $('trocar').addEventListener('click', abrirSelecao);
 $('trocar-lugar').addEventListener('click', abrirCenarios);

@@ -18,7 +18,8 @@ Abra o `index.html` no navegador ou use o Live Server.
 
 Nos menus: direções para escolher, Espaço, Enter ou A para confirmar, Esc ou B para voltar.
 Na escolha do lutador, F (J1), K (J2) ou X no controle troca a skin.
-O **Tutorial**, na tela inicial, ensina tudo isso contra um boneco de treino.
+O **Tutorial**, na tela inicial, pede para escolher um lutador e ensina contra um boneco de treino.
+Na primeira vez vêm os comandos básicos. Depois, só os golpes e o segundo modo de quem foi escolhido.
 
 - O soco passa por cima de quem está abaixado. O pulo escapa da rasteira.
 - Cada lutador tem duas barras de vida no mesmo round. O golpe que acaba com a primeira para
@@ -42,7 +43,7 @@ O **Tutorial**, na tela inicial, ensina tudo isso contra um boneco de treino.
 - Contra o computador há quatro dificuldades: Fácil, Normal, Difícil e Insano. A vida e o
   dano são iguais em todas, muda só o jeito de lutar. No fim da luta dá para trocar.
   Do Normal para cima, o computador percebe quem só repete o mesmo golpe.
-- Arcade: sete lutas, uma contra cada um dos outros, em ordem e lugares sorteados. Começa no
+- Arcade: oito lutas, uma contra cada um dos outros, em ordem e lugares sorteados. Começa no
   Fácil e termina no Insano. Quem perde tenta a mesma luta de novo. No fim aparecem o tempo
   de luta e as derrotas, e o melhor tempo com cada lutador fica guardado no navegador.
 
@@ -63,8 +64,9 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `js/petalas.js` | pétalas que caem no chão e o que elas fazem quando ele enche |
 | `js/janelas.js` | janelas de terminal que abrem em cima de um lutador |
 | `js/caixas.js` | quadrados, formas, div centralizada e setas do Vitor |
+| `js/professor.js` | ondas, raio, tela com bugs, Forma Suprema e corações do Professor |
 | `js/arcade.js` | modo arcade: ordem das lutas, recorde e tela final |
-| `js/tutorial.js` | passos do tutorial: textos, teclas e o que precisa fazer |
+| `js/tutorial.js` | tutorial: comandos básicos e os passos de cada lutador |
 | `js/som.js` | efeitos sonoros e vozes |
 | `js/jogo.js` | telas, teclado, placar e regras da luta |
 | `js/tipos.d.ts` e `jsconfig.json` | checagem de tipos no VS Code |
@@ -87,7 +89,9 @@ ainda assim ele não vier aparece o botão **Tentar de novo**.
    Os tipos estão em `js/habilidades.js`, por exemplo `{ ...FORTES.gancho, nome: 'Gancho' }`.
    Se alguma imagem de golpe ou de defesa ainda não existir, tire a ação de `acoes`:
    o jogo usa outra no lugar.
-3. Opcional: a arte grande do especial. Salve um PNG de 1024 x 576, fundo transparente e
+3. Escreva os passos dele no tutorial, em `TREINOS`, no arquivo `js/tutorial.js`. Quem não está
+   na lista usa os textos de `TREINO_COMUM`.
+4. Opcional: a arte grande do especial. Salve um PNG de 1024 x 576, fundo transparente e
    olhando para a direita, em `img/<nome>/arte.png`, e coloque `arte: 'arte.png'` na ficha.
    `cor` é a cor da faixa. Sem arte, o jogo amplia o boneco em pixel.
 
@@ -134,9 +138,18 @@ aparece uma carta "Vaga", que não pode ser escolhida.
   `constrange` deixa o outro lento, `surge` faz o lutador reaparecer nas costas dele e `formas`
   enche a tela com as classes de CSS. Os nomes delas estão em `js/caixas.js`: é só trocar.
 - `arte`, no golpe, mostra na tela a arte do adversário. Todos têm `arte-medo.svg`, usada no Mr. Css.
-- `ajuda`, no golpe, troca o texto do tutorial quando ele funciona de um jeito diferente.
-- `falas`, na ficha, é o que a pessoa diz ao ser escolhida e ao apanhar. Aparece escrito até
-  existir a gravação. `setas` faz subir setas de jogo de ritmo na comemoração.
+- `arremate` deixa mais forte o último acerto de um golpe que bate várias vezes, e só depois dele
+  dá para emendar outro. `letreiro` escreve palavras gigantes nessa hora, como o SIX SEVEN.
+- `onda` solta algo que segue andando depois do golpe e pega quem está longe: uma onda no chão ou,
+  com `codigo`, um texto voando. `tonteia` deixa tonto até quem não está defendendo.
+- `bugs` quebra a tela inteira enquanto o golpe se prepara, `raio` troca o feixe por um raio
+  gigante e `lanca` joga o outro para longe pelo ar.
+- `trava`, na ficha, é uma espera a mais depois de cada golpe. `forma`, no segundo modo, dá o nome
+  que aparece quando ele começa, os códigos em volta do corpo e o rastro digital.
+- `falas`, na ficha, é o que a pessoa diz ao ser escolhida, ao apanhar e no golpe próprio. Aparece
+  escrito até existir a gravação. Na comemoração, `setas` faz subir setas de jogo de ritmo e
+  `coracoes` joga corações para todos. Na derrota, `repete` diz quantos quadros do fim ficam se
+  repetindo.
 - O nome do golpe próprio e do forte aparece na tela quando eles acertam. Com `SEM_NOME`, não
   aparece nada, e a carta do lutador mostra `???`.
 - `skins: skinsCom('branca')` diz com qual skin a pessoa começa. A ordem é igual para todos.

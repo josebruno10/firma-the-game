@@ -10,7 +10,13 @@
 //   despedida -> janela que abre quando a pessoa é nocauteada, da lista JANELAS (opcional)
 //   numeros  -> o que sobe na tela a cada soco, um por vez, repetindo a lista (opcional)
 //   setas    -> na comemoração, setas de jogo de ritmo sobem atrás da pessoa (opcional)
-//   falas    -> o que a pessoa diz ao ser escolhida e ao apanhar. Aparece escrito até existir a gravação (opcional)
+//   coracoes -> na comemoração, joga corações para todos os lados (opcional)
+//   falas    -> o que a pessoa diz ao ser escolhida, no golpe próprio e ao apanhar. Aparece escrito até existir a
+//               gravação. \n quebra a linha (opcional)
+//   tom      -> cor da energia dela: 'verde' ou 'go', a lista TONS de professor.js (opcional)
+//   trava    -> espera a mais depois de cada golpe, com uma rodinha de carregando na cabeça (opcional)
+//   forma    -> só no outro modo: o nome que aparece quando ele começa e, em grito, o que a pessoa diz. Com ela
+//               vêm os códigos em volta do corpo e o rastro digital (opcional)
 //   olhaPara -> 1 se o desenho olha para a direita, -1 para a esquerda
 //
 // arte: ilustração que cruza a tela no especial, em img/<pasta>/. PNG ou SVG de 1024 x 576,
@@ -203,6 +209,31 @@ const PERSONAGENS = [
     },
     skins: skinsCom('barraverde'),
     acoes: acoesPadrao()
+  },
+  {
+    nome: 'The Professor', pasta: 'professor', talento: 'performance', ...CORPO,
+    arte: 'arte.svg', cor: '#14803f',
+    velocidade: 4.6, trava: 10,        // preso ao FlutterFlow: anda devagar e trava depois de cada golpe
+    tom: 'verde', coracoes: true,
+    falas: { escolha: 'Pessoal, bora programar em Go!!', proprio: 'Hora de farmar!!!\nSiiiiiiix seeeeeeeven!', apanhar: 'Sacanagem, hein?' },
+    golpes: {
+      atacar: { ...RAPIDOS.sixseven, nome: 'Farma Aura Six Seven' },
+      forte: { ...FORTES.machado, nome: 'Chute Machado' },
+      especial: { ...ESPECIAIS.desbugador, nome: 'Raio Desbugador', frase: 'Agora vou mostrar a verdadeira face da performance…', acorda: true }
+    },
+    skins: [{ nome: 'Social', cor: '#1c7c47' }, ...SKINS],       // a camisa verde é só dele
+    acoes: { ...acoesPadrao(), derrota: { quadros: 11, ritmo: 7, repete: 2 }, vitoria: { quadros: 8, ritmo: 8 } },
+    acordado: {                        // o raio tira os bugs dele também: em Go até o fim da luta
+      subpasta: 'go', velocidade: 6.2, trava: 0, tom: 'go',
+      forma: { nome: 'Forma Suprema!', grito: 'Menos bugs, mais performance.\nBora programar em Go!' },
+      arte: 'arte-acordado.svg', cor: '#1262b8',
+      golpes: {
+        atacar: { ...RAPIDOS.sixseven, nome: 'Farma Aura Six Seven', ritmo: 3, onda: { dano: 4, longe: 330, passo: 11, codigo: '67' } },
+        forte: { ...FORTES.machado, nome: 'Chute Machado', ritmo: 5, onda: { dano: 4, longe: 280, passo: 8 } },
+        especial: { ...ESPECIAIS.desbugador, nome: 'Raio Desbugador', frase: 'Agora vou mostrar a verdadeira face da performance…', ritmo: 4 }
+      },
+      acoes: { ...acoesPadrao(), derrota: { quadros: 11, ritmo: 7, repete: 2 }, vitoria: { quadros: 8, ritmo: 8 } }
+    }
   }
 ];
 
