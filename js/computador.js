@@ -58,12 +58,11 @@ class Computador {
     }
     if (this.espera-- > 0) return;
     const { nivel } = this;
-    this.espera = nivel.reacao + Math.floor(Math.random() * Math.min(8, nivel.reacao + 1));
+    this.espera = nivel.reacao + Math.floor(acaso() * Math.min(8, nivel.reacao + 1));
 
     const eu = this.lutador;
     const c = eu.comandos;
-    const chance = (valor) => Math.random() < valor;
-    const sorteia = (lista) => lista[Math.floor(Math.random() * lista.length)];
+    const chance = (valor) => acaso() < valor;
     const alcanceDe = (lutador, golpe) => (golpe.certeiro ? Infinity : golpe.alcance * lutador.ficha.escala + MEIO_CORPO);
     const { golpes } = eu.ficha;
     const deLonge = golpes.atacar.voa || golpes.atacar.alcance === 0;      // o golpe próprio não serve de medida para chegar perto
@@ -131,7 +130,7 @@ class Computador {
     } else if (chance(nivel.agressao)) {
       const leves = golpes.atacar.alcance === 0 ? ['chute'] : ['chute', 'atacar'];
       if (!adversario.abaixado && distancia < alcanceDe(eu, golpes.soco) - 10) leves.push('soco');
-      const leve = sorteia(leves);
+      const leve = sortear(leves);
       if (leve === 'chute') c.abaixar = chance(0.35);
       c[chance(0.22) ? 'forte' : leve] = MEMORIA_TECLA;
     } else if (chance(0.3)) {
@@ -152,8 +151,8 @@ class Computador {
     if (passos !== this.nivel.reacao) return;
     const c = eu.comandos;
     c.esquerda = c.direita = c.defender = c.abaixar = false;
-    if (alvo === eu) { if (Math.random() < this.nivel.escapa) c.agarrar = 2; }
-    else if (Math.random() < 0.3) c[eu.lado > 0 ? 'esquerda' : 'direita'] = true;
+    if (alvo === eu) { if (acaso() < this.nivel.escapa) c.agarrar = 2; }
+    else if (acaso() < 0.3) c[eu.lado > 0 ? 'esquerda' : 'direita'] = true;
   }
 
   // Descendo em cima do outro: decide uma vez por pulo.
@@ -163,13 +162,13 @@ class Computador {
     if (eu.noChao) { this.pensouNoAr = false; return; }
     if (this.pensouNoAr || !eu.livre || eu.vy < 3 || Math.abs(adversario.x - eu.x) > 140) return;
     this.pensouNoAr = true;
-    if (Math.random() < this.nivel.agressao) eu.comandos.chute = 2;
+    if (acaso() < this.nivel.agressao) eu.comandos.chute = 2;
   }
 
   // Golpe próprio que liga o flex: centraliza assim que dá, liga de longe e não deixa faltar quadrado.
   usarCss(distancia) {
     const eu = this.lutador;
-    const chance = (valor) => Math.random() < valor * (0.6 + this.nivel.agressao);
+    const chance = (valor) => acaso() < valor * (0.6 + this.nivel.agressao);
     if (eu.maximo > 0) return chance(0.5);
     if (eu.flex === 0) return distancia > 210 && chance(0.4);
     return distancia > 120 && !luta.caixas.some((b) => b.dono === eu) && chance(0.35);
@@ -183,7 +182,7 @@ class Computador {
     const ritmo = ficha.acoes[adversario.desenho].ritmo * (adversario.constrangido > 0 ? 1.5 : 1);
     const voando = golpe.voa ? Math.max(0, distancia - MEIO_CORPO - adversario.flecha * ficha.escala) / (golpe.voa * ficha.escala) : 0;
     const falta = Math.max(0, (golpe.quadroAcerto - adversario.quadro) * ritmo - adversario.contador) + voando;
-    const erro = (Math.random() - 0.5) * this.nivel.reacao * 1.6;
+    const erro = (acaso() - 0.5) * this.nivel.reacao * 1.6;
     this.fuga = fuga;
     this.fugirEm = Math.max(0, Math.round(falta - (fuga === 'pular' ? 17 : 4) + erro));
     this.lutador.comandos.direita = this.lutador.comandos.esquerda = false;
@@ -195,8 +194,8 @@ class Computador {
     if (eu.contra === 0) { this.pensouNaResposta = false; return; }
     if (this.pensouNaResposta || eu.contra > CONTRA[eu.chance] - this.nivel.reacao) return;
     this.pensouNaResposta = true;
-    if (Math.random() > this.nivel.combo + this.esperteza) return;
-    const golpe = eu.chance === 'esquiva' && Math.random() < 0.4 ? 'forte' : Math.random() < 0.5 ? 'soco' : 'chute';
+    if (acaso() > this.nivel.combo + this.esperteza) return;
+    const golpe = eu.chance === 'esquiva' && acaso() < 0.4 ? 'forte' : acaso() < 0.5 ? 'soco' : 'chute';
     eu.comandos[golpe] = MEMORIA_TECLA;
   }
 
@@ -206,10 +205,10 @@ class Computador {
     if (!eu.podeEmendar) { this.pensouNoCombo = false; return; }
     if (this.pensouNoCombo) return;
     this.pensouNoCombo = true;
-    if (Math.random() > this.nivel.combo) return;
+    if (acaso() > this.nivel.combo) return;
     if (eu.especialPronto) eu.comandos.especial = MEMORIA_TECLA;
     else if (eu.leves >= 2) eu.comandos.forte = MEMORIA_TECLA;
-    else if (Math.random() < 0.5) eu.comandos.chute = MEMORIA_TECLA;
+    else if (acaso() < 0.5) eu.comandos.chute = MEMORIA_TECLA;
     else eu.comandos[eu.ficha.golpes.atacar.alcance === 0 && eu.maximo === 0 ? 'soco' : 'atacar'] = MEMORIA_TECLA;
   }
 }

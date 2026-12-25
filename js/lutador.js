@@ -87,6 +87,14 @@ class Lutador {
     this.vy = 0;
     this.lado = lado;       // 1 = virado para a direita, -1 = para a esquerda
 
+    // De que time é, quem controla e onde aparece. Os modos com mais gente mudam isto (turma.js).
+    this.time = lado > 0 ? 1 : 2;
+    /** @type {'j1' | 'j2' | 'pc'} */
+    this.quem = lado > 0 ? 'j1' : 'j2';
+    this.lugar = this.time;                      // número das barras dele no placar
+    this.cor = lado > 0 ? '#ffc13b' : '#5fdcd3'; // da setinha em cima da cabeça
+    this.visita = false;                         // só passou para ajudar: ninguém acerta
+
     /** @type {Partial<Talento>} */
     const talento = TALENTOS[ficha.talento] ?? {};
     this.vidaCheia = Math.round(VIDA_CHEIA / BARRAS * (talento.vida ?? 1)) * BARRAS;
@@ -126,7 +134,8 @@ class Lutador {
     this.pouso = x;         // e já se sabe onde ele termina
 
     // Golpes que tiram o outro do chão.
-    this.segurando = false; // está com o outro na mão
+    /** @type {Lutador | null} */
+    this.segurando = null;  // quem está na mão dele
     this.agarrando = false; // no agarrão: quem muda os quadros é o agarrao.js
     /** @type {{ x: number, y: number, angulo: number } | null} */
     this.preso = null;      // está na mão do outro: onde ficam os pés e para que lado o corpo aponta
@@ -489,7 +498,7 @@ class Lutador {
     this.flecha = 0;
     const { versoes } = this.ficha.golpes[nome];
     if (versoes) this.vez = !versoes[0].liga ? this.vez + 1 : this.maximo > 0 ? 2 : this.flex > 0 ? 1 : 0;
-    this.segurando = false;
+    this.segurando = null;
     this.resposta = '';
     this.emendado = false;
     this.desviado = false;

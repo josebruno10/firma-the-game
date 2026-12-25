@@ -7,6 +7,7 @@
 //   nivel()      -> a dificuldade do computador nesta luta
 //   abertura()   -> o que aparece na tela antes do "Lutem!"
 //   comecou()    -> muda a luta que acabou de ser criada
+//   resultado()  -> a frase grande da tela final; recebe quem venceu e quem perdeu
 //   acabou()     -> anota o resultado e devolve o que fica escrito no primeiro botão da tela final
 //   seguir()     -> o que esse botão faz
 //   botoes       -> os outros botões da tela final, além do Início
@@ -21,6 +22,7 @@ const MODOS = {
     nivel: () => DIFICULDADES[dificuldade],
     abertura: () => 'Preparar',
     comecou() {},
+    resultado: (vencedor) => `${vencedor.ficha.nome} (${controladoPeloPC(vencedor) ? 'computador' : quemE(vencedor).toUpperCase()}) venceu`,
     acabou: () => 'Revanche',
     seguir() { comecarLuta(); acabarConversa(); },      // já se falaram
     botoes: ['trocar', 'trocar-lugar', 'outro-nivel'],

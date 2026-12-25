@@ -19,9 +19,10 @@ const podeSerAgarrado = (alvo) => alvo.vivo && alvo.noChao && !alvo.intocavel &&
   alvo.travado === 0 && alvo.acao !== 'dano' && alvo.acao !== 'esquivar';
 
 // Chamada a cada passo da luta, depois dos golpes: quem acabou de apanhar não agarra mais.
-function tentarAgarrar(j1, j2) {
+function tentarAgarrar() {
   if (luta.agarrao) return;
-  for (const [quem, alvo] of [[j1, j2], [j2, j1]]) {
+  for (const quem of luta.todos) {
+    const alvo = rivalDe(quem);
     const falta = (alvo.x - quem.x) * quem.lado;
     if (!estaAgarrando(quem) || quem.quadro !== quem.golpe.quadroAcerto || !podeSerAgarrado(alvo)) continue;
     if (falta <= 0 || falta > espacoEntre(quem, alvo) + AGARRA.folga) continue;

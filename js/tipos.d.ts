@@ -128,6 +128,7 @@ interface Acerto {
   desviou?: boolean;            // o outro esquivou na hora certa
   ultimo: boolean;              // falso enquanto ainda vem outro acerto do mesmo golpe
   solto?: boolean;              // quem bateu foi uma caixa, e não o corpo de quem ataca
+  junto?: boolean;              // o mesmo golpe já pegou outra pessoa neste passo
   direcao?: 1 | -1;             // para que lado empurra, quando não é o contrário de quem ataca
   area: { esquerda: number; direita: number; topo: number; base: number };
 }
@@ -142,6 +143,7 @@ interface Modo {
   nivel?: () => Dificuldade;
   abertura?: () => string;
   comecou?: () => void;
+  resultado?: (vencedor: any, perdedor: any) => string;
   acabou?: () => string;
   seguir?: () => void;
   botoes?: string[];

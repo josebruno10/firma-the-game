@@ -36,8 +36,8 @@
     // Todos os arquivos do jogo, na ordem em que precisam abrir. Criou um .js? Coloque aqui.
     // O js/instalar.js também lê esta lista, para saber o que guardar no aparelho.
     const ARQUIVOS = [
-      'css/estilo.css', 'js/habilidades.js', 'js/personagens.js', 'js/cenarios.js', 'js/lutador.js',
-      'js/computador.js', 'js/vozes.js', 'js/falas.js', 'js/som.js', 'js/controle.js', 'js/petalas.js',
+      'css/estilo.css', 'js/habilidades.js', 'js/personagens.js', 'js/cenarios.js', 'js/sorteio.js', 'js/lutador.js',
+      'js/turma.js', 'js/computador.js', 'js/vozes.js', 'js/falas.js', 'js/som.js', 'js/controle.js', 'js/petalas.js',
       'js/janelas.js', 'js/caixas.js', 'js/professor.js', 'js/agarrao.js', 'js/modos.js', 'js/tutorial.js', 'js/arcade.js', 'js/jogo.js', 'js/toque.js',
       'js/instalar.js'
     ];
@@ -119,7 +119,7 @@
       <div class="lado lado--j1">
         <div class="vida"><i class="vida__perda" id="perda1"></i><i class="vida__atual" id="vida1"></i></div>
         <div class="lado__linha">
-          <p class="lado__nome"><b>J1</b> <span id="nome1"></span></p>
+          <p class="lado__nome"><b id="rotulo1">J1</b> <span id="nome1"></span></p>
           <div class="energia"><i id="energia1"></i><span>Especial</span></div>
         </div>
         <p class="combo" id="combo1"></p>

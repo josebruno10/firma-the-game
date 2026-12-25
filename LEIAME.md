@@ -88,6 +88,8 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `js/habilidades.js` | cardápio de golpes e talentos, com os números de cada um |
 | `js/cenarios.js` | lista de lugares da luta |
 | `js/lutador.js` | movimento, golpes, defesa, esquiva, combo e animação |
+| `js/turma.js` | quem está na luta, de que time é e quem é o rival de quem |
+| `js/sorteio.js` | o acaso da luta, que pode se repetir igual (desafio do dia) |
 | `js/computador.js` | decisões do computador e os números de cada dificuldade |
 | `js/controle.js` | controles de videogame: botões, menus e vibração |
 | `js/toque.js` | celular: direcional, botões na tela, tela cheia e aviso para deitar |

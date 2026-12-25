@@ -136,7 +136,7 @@ function tocar(nome, nota) {
 /* ==================== vozes ==================== */
 
 /** @type {Record<string, { fala: string, audio: HTMLAudioElement } | null>} */
-const falando = { j1: null, j2: null };
+const falando = { j1: null, j2: null, pc: null };
 /** @type {Map<string, HTMLAudioElement>} */
 const gravacoes = new Map();
 
@@ -154,8 +154,7 @@ function pegarGravacao(quem, pasta, arquivo) {
 }
 
 function calar() {
-  falando.j1?.audio.pause();
-  falando.j2?.audio.pause();
+  for (const voz of Object.values(falando)) voz?.audio.pause();
 }
 
 // Espera a pessoa terminar de falar. Se ela estiver quieta, segue na hora.

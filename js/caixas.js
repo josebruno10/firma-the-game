@@ -66,8 +66,8 @@ function ligarFlex(lutador, passos) {
 function soltarCaixa(dono) {
   luta.caixas = luta.caixas.filter((c) => c.dono !== dono);
   luta.caixas.push({
-    ...CLASSES[Math.floor(Math.random() * CLASSES.length)], dono, golpe: dono.golpe,
-    x: dono.x + dono.lado * 70, y: dono.y - 250, vx: dono.lado * (5 + Math.random() * 4), vy: -5,
+    ...sortear(CLASSES), dono, golpe: dono.golpe,
+    x: dono.x + dono.lado * 70, y: dono.y - 250, vx: dono.lado * (5 + acaso() * 4), vy: -5,
     vida: CAIXA.vida, espera: 0, amassa: 0
   });
 }
@@ -85,8 +85,8 @@ function moverCaixas() {
     caixa.y += caixa.vy;
     if (caixa.y > CHAO - meia) {
       caixa.y = CHAO - meia;
-      caixa.vy = -8 - Math.random() * 8;
-      caixa.vx = Math.sign(caixa.vx) * (Math.random() < 0.3 ? -1 : 1) * (3 + Math.random() * 6.5);
+      caixa.vy = -8 - acaso() * 8;
+      caixa.vx = Math.sign(caixa.vx) * (acaso() < 0.3 ? -1 : 1) * (3 + acaso() * 6.5);
       caixa.amassa = 1;
       tocar('quica');
     }
@@ -102,7 +102,7 @@ function moverCaixas() {
 // Acerta só o adversário. A defesa segura, e a esquiva e o pulo passam.
 function baterComACaixa(caixa) {
   const { dono } = caixa;
-  const alvo = dono === luta.j1 ? luta.j2 : luta.j1;
+  const alvo = rivalDe(dono);
   const meia = CAIXA.lado / 2 - 6;                        // a pontinha não conta
   const { esquerda, direita, topo, base } = alvo.corpo;
   const encostou = caixa.x - meia < direita && caixa.x + meia > esquerda && caixa.y - meia < base && caixa.y + meia > topo;
@@ -113,8 +113,8 @@ function baterComACaixa(caixa) {
     tipo: 'atacar', golpe: caixa.golpe, ultimo: true, solto: true, direcao: direcao < 0 ? -1 : 1,
     area: { esquerda: caixa.x - meia, direita: caixa.x + meia, topo: caixa.y - meia, base: caixa.y + meia }
   });
-  caixa.vx = -direcao * (3 + Math.random() * 3);
-  caixa.vy = -9 - Math.random() * 4;
+  caixa.vx = -direcao * (3 + acaso() * 3);
+  caixa.vy = -9 - acaso() * 4;
   caixa.amassa = 1;
 }
 
@@ -278,7 +278,7 @@ function desenharDiv(lutador) {
   const treme = c?.bateu && luta.congelar > 0 && !menosMovimento.matches ? (luta.congelar % 4 < 2 ? 5 : -5) : 0;
   desenharForma({ classe: '<div>', cor: c?.bateu ? '#ffc13b' : '#7a3fd6' }, meioDaTela() + treme, DIV.y, DIV.lado, DIV.lado, c?.bateu ? 0 : 44);
   if (mirando) {
-    const alvo = lutador === luta.j1 ? luta.j2 : luta.j1;
+    const alvo = rivalDe(lutador);
     const fecha = menosMovimento.matches ? 0 : Math.max(0, 14 - passos) * 4;      // a marca fecha em volta do outro
     ctx.strokeStyle = '#ffc13b';
     ctx.lineWidth = 5;

@@ -25,7 +25,7 @@ const ultimoAcerto = ({ quadroAcerto, vezes = 1, aCada = 1 }) => quadroAcerto + 
 function golpeFinal(lutador) {
   const { golpe, ficha } = lutador;
   if (golpe.letreiro) {
-    luta.letreiro = { palavras: golpe.letreiro, tom: ficha.tom, meio: LARGURA / 2 + (lutador === luta.j1 ? 118 : -118), passos: 0 };      // longe do nome do golpe
+    luta.letreiro = { palavras: golpe.letreiro, tom: ficha.tom, meio: LARGURA / 2 + (lutador.time === 1 ? 118 : -118), passos: 0 };      // longe do nome do golpe
     tocar('sixseven');
   }
   if (golpe.onda) soltarOnda(lutador);
@@ -69,7 +69,7 @@ function moverOndas() {
 // A defesa segura. Da onda se escapa pulando; do código, abaixando; e a esquiva passa pelos dois.
 function baterComAOnda(onda) {
   const { dono, codigo, golpe, lado } = onda;
-  const alvo = dono === luta.j1 ? luta.j2 : luta.j1;
+  const alvo = rivalDe(dono);
   if (!alvo.vivo || alvo.intocavel || alvo.acao === 'esquivar') return;
   const area = { esquerda: onda.x - 32, direita: onda.x + 32, topo: onda.y - (codigo ? 22 : 46), base: onda.y + (codigo ? 16 : 0) };
   const { esquerda, direita, topo, base } = alvo.corpo;
@@ -153,7 +153,7 @@ const ROXO_DO_APP = '#4b39ef';
 
 // Quanto da tela já quebrou, de 0 a 1, e o que o raio já consertou.
 function verBugs() {
-  const lutador = [luta.j1, luta.j2].find((l) => l.golpe?.bugs);
+  const lutador = luta.todos.find((l) => l.golpe?.bugs);
   if (!lutador) return null;
   const parte = Math.min(1, (lutador.quadro + lutador.contador / lutador.ritmoDeAgora) / lutador.golpe.quadroAcerto);
   const ponta = lutador.x - camera + lutador.lado * lutador.flecha * lutador.ficha.escala;

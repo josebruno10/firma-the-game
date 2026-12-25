@@ -326,11 +326,12 @@ const quemFala = ({ pasta }) => {
 };
 
 // Legenda embaixo da tela. Sem texto, some.
-function legendar(quem, texto) {
+/** @param {Lutador} [lutador] @param {string} [texto] */
+function legendar(lutador, texto) {
   $('legenda').hidden = !texto;
   if (!texto) return;
-  $('legenda').className = `legenda legenda--${quem}`;
-  $('legenda-nome').textContent = luta[quem].ficha.nome;
+  $('legenda').className = `legenda legenda--${lutador.time === 1 ? 'j1' : 'j2'}`;
+  $('legenda-nome').textContent = lutador.ficha.nome;
   $('legenda-texto').textContent = texto;
 }
 
@@ -347,7 +348,7 @@ function proximaFala() {
   if (!fala) { acabarConversa(); return; }
   const quem = quemFala(fala);
   conversa.passos = 0;
-  legendar(quem, fala.texto);
+  legendar(luta[quem], fala.texto);
   tocarVoz(quem, luta[quem].ficha, 'entrada', (VOZES[fala.pasta] ?? []).filter((arquivo) => arquivo === fala.arquivo));
 }
 
@@ -370,7 +371,7 @@ function acabarConversa() {
   if (luta.fase !== 'conversa') return;
   luta.fase = 'preparar';
   luta.passos = 0;
-  legendar('j1', '');
+  legendar();
   palco.classList.remove('conversa');
   $('aviso').textContent = luta.abertura;
 }
@@ -399,9 +400,12 @@ function comecarLuta() {
   carregarSkin(fichaJ2, skinJ2);
   const j1 = new Lutador(fichaJ1, 300, 1, skinJ1);
   const j2 = new Lutador(fichaJ2, LARGURA - 300, -1, skinJ2);
+  semear();
   luta = {
     j1, j2,
-    computador: contraComputador ? new Computador(j2, noModo('nivel')()) : null,
+    todos: [j1, j2],                // quem está em cena (turma.js)
+    reservas: [],                   // quem espera a vez, na luta em dupla
+    computadores: contraComputador ? [new Computador(j2, noModo('nivel')())] : [],
     abertura: noModo('abertura')(),
     fase: 'preparar',               // (conversa ->) preparar -> lutando -> acabou
     passos: 0,
@@ -423,47 +427,54 @@ function comecarLuta() {
     corte: null,                    // corte que ainda vai abrir, no silêncio depois do acerto
     escuro: 0,                      // de 0 a 1: quanto a tela já apagou
     combos: [{ golpes: 0, passos: 0 }, { golpes: 0, passos: 0 }],
-    nomes: [0, 0]                   // passos que o nome do golpe ainda fica na tela
+    nomes: [0, 0],                  // passos que o nome do golpe ainda fica na tela
+    venceu: 0                       // o time que ganhou; 0 = empate, ou ainda não acabou
   };
   noModo('comecou')();
   $('combo1').textContent = $('combo2').textContent = '';
   $('golpe1').textContent = $('golpe2').textContent = '';
   esconderEntradas();
-  prepararEntrada(1, j1, j2);
-  prepararEntrada(2, j2, j1);
-  prepararVozes('j1', j1.ficha);
-  prepararVozes('j2', j2.ficha);
-  $('nome1').textContent = j1.ficha.nome;
-  $('nome2').textContent = j2.ficha.nome;
-  $('rotulo2').textContent = contraComputador ? 'PC' : 'J2';
+  luta.todos.forEach(apresentar);
   $('aviso').textContent = luta.abertura;
   Object.assign(lente, { zoom: 1, x: LARGURA / 2, y: ALTURA / 2 });
-  legendar('j1', '');
+  legendar();
   comecarConversa(sortearConversa(j1.ficha, j2.ficha));
   atualizarPlacar();
   tirarFoco();
   mostrarTela('luta');
 }
 
+// Coloca alguém no placar e deixa prontas a arte do especial e a voz.
+/** @param {Lutador} lutador */
+function apresentar(lutador) {
+  const { lugar, ficha } = lutador;
+  if (lutador.visita) return;
+  prepararEntrada(lugar, lutador, rivalDe(lutador));
+  prepararVozes(quemE(lutador), ficha);
+  $(`nome${lugar}`).textContent = ficha.nome;
+  $(`rotulo${lugar}`).textContent = controladoPeloPC(lutador) ? 'PC' : quemE(lutador).toUpperCase();
+}
+
 function atualizarPlacar() {
-  [luta.j1, luta.j2].forEach((lutador, i) => {
-    const { vida, barras, vidaPorBarra } = lutador;
+  for (const lutador of luta.todos) {
+    if (lutador.visita) continue;
+    const { vida, barras, vidaPorBarra, lugar } = lutador;
     const escala = `scaleX(${barras === 0 ? 0 : (vida - (barras - 1) * vidaPorBarra) / vidaPorBarra})`;
-    $(`vida${i + 1}`).parentElement.dataset.barras = String(barras);
-    $(`vida${i + 1}`).style.transform = escala;
-    $(`perda${i + 1}`).style.transform = escala;
-    $(`energia${i + 1}`).style.transform = `scaleX(${lutador.energia / ENERGIA_CHEIA})`;
-    $(`energia${i + 1}`).parentElement.classList.toggle('cheia', lutador.especialPronto);
+    $(`vida${lugar}`).parentElement.dataset.barras = String(barras);
+    $(`vida${lugar}`).style.transform = escala;
+    $(`perda${lugar}`).style.transform = escala;
+    $(`energia${lugar}`).style.transform = `scaleX(${lutador.energia / ENERGIA_CHEIA})`;
+    $(`energia${lugar}`).parentElement.classList.toggle('cheia', lutador.especialPronto);
     if (quemE(lutador) === donoDoToque()) {
       $('toque').classList.toggle('cheia', lutador.especialPronto);
       $('toque').style.setProperty('--energia', `${lutador.energia / ENERGIA_CHEIA * 100}%`);
     }
-  });
+  }
   $('tempo').textContent = String(Math.ceil(luta.tempo / 60));
 }
 
 function passo() {
-  const { j1, j2 } = luta;
+  const { todos } = luta;
   if (luta.tremor > 0) luta.tremor--;
   moverFaiscas();
   moverPetalas();
@@ -488,75 +499,70 @@ function passo() {
   } else if (luta.fase === 'lutando') {
     if (luta.passos === 105) {
       $('aviso').textContent = '';
-      for (const lutador of [j1, j2]) if (lutador.ficha.forma) anunciarForma(lutador);      // o chefão já começa assim
+      for (const lutador of todos) if (lutador.ficha.forma) anunciarForma(lutador);      // o chefão já começa assim
     }
     if (luta.treino) guiarTreino();
     else {
-      if (luta.computador) luta.computador.pensar(j1);
+      for (const computador of luta.computadores) computador.pensar(rivalDe(computador.lutador));
       if (--luta.tempo % 60 === 0) atualizarPlacar();
     }
     if (luta.treino?.pronto === -1) return;       // o tutorial acabou agora
   }
   if (luta.fase !== 'lutando') soltarComandos();
 
-  const antes = [j1.acao, j2.acao];
-  const fichas = [j1.ficha, j2.ficha];
-  j1.atualizar(j2);
-  j2.atualizar(j1);
-  [j1, j2].forEach((lutador, i) => {
+  const antes = todos.map((lutador) => lutador.acao);
+  const fichas = todos.map((lutador) => lutador.ficha);
+  for (const lutador of todos) lutador.atualizar(rivalDe(lutador));
+  todos.forEach((lutador, i) => {
     comemorar(lutador);
     if (lutador.parou) return;                    // com vergonha, este passo não contou
     if (lutador.atacando && lutador.quadro === 0 && lutador.contador === 1) comecouAtaque(lutador);
     if (lutador.acao === 'esquivar' && antes[i] !== 'esquivar') tocar('esquiva');
     if (lutador.acao === 'provocar' && antes[i] !== 'provocar') { tocar('provocar'); falar(quemE(lutador), lutador.ficha, 'provocar'); }
     if (lutador.provocou) terminouDeProvocar(lutador);
-    if (lutador.acao === 'especial' && antes[i] !== 'especial') anunciarEspecial(i);
+    if (lutador.acao === 'especial' && antes[i] !== 'especial') anunciarEspecial(lutador);
     if (lutador.atacando && lutador.quadro === lutador.golpe.quadroAcerto && lutador.contador === 0) golpeSaiu(lutador);
     if (lutador.atacando && lutador.contador === 0 && lutador.quadro === ultimoAcerto(lutador.golpe)) golpeFinal(lutador);
     if (lutador.atacando && lutador.quadro === 2 && lutador.contador === 0) prepararGolpe(lutador);
-    if (lutador.golpe?.surge === lutador.quadro && lutador.contador === 0) surgir(lutador, i === 0 ? j2 : j1);
+    if (lutador.golpe?.surge === lutador.quadro && lutador.contador === 0) surgir(lutador, rivalDe(lutador));
     if (lutador.golpe?.textao && lutador.quadro === 7 && lutador.contador === 0) tocar('resumir');
     soltarNoCaminho(lutador);
     if (lutador.ficha !== fichas[i]) {              // acordou: a arte do especial é outra
-      prepararEntrada(i + 1, lutador, i === 0 ? j2 : j1);
+      prepararEntrada(lutador.lugar, lutador, rivalDe(lutador));
       if (lutador.ficha.forma) anunciarForma(lutador);
     }
     soltarSimbolos(lutador);
   });
-  carregarNaMao(j1, j2);
-  carregarNaMao(j2, j1);
+  todos.forEach(carregarNaMao);
   moverDiv();
   moverAgarrao();
   moverCaixas();
   moverOndas();
   moverSimbolos();
-  soltarFumaca(j1);
-  soltarFumaca(j2);
+  todos.forEach(soltarFumaca);
   florirChao();
   apagarTela();
-  separar(j1, j2);
-  manterNaTela(j1, j2);
-  moverCamera(j1, j2);
+  todos.forEach((um, i) => { for (const outro of todos.slice(i + 1)) separar(um, outro); });
+  manterNaTela();
+  moverCamera();
 
   if (luta.fase === 'lutando') {
-    // Confere os dois antes de aplicar: golpes no mesmo instante valem para ambos.
-    const doJ1 = j1.acerta(j2);
-    const doJ2 = j2.acerta(j1);
-    if (doJ1) aplicarGolpe(j1, j2, doJ1);
-    if (doJ2) aplicarGolpe(j2, j1, doJ2);
-    tentarAgarrar(j1, j2);
-    sangrar(j1);
-    sangrar(j2);
-    faiscar(j1);
-    faiscar(j2);
+    // Confere todos antes de aplicar: golpes no mesmo instante valem para ambos.
+    const acertos = todos.map((lutador) => rivaisDe(lutador).map((alvo) => ({ alvo, acerto: lutador.acerta(alvo) })).filter(({ acerto }) => acerto));
+    todos.forEach((lutador, i) => acertos[i].forEach(({ alvo, acerto }, k) => aplicarGolpe(lutador, alvo, k > 0 ? { ...acerto, junto: true } : acerto)));
+    tentarAgarrar();
+    todos.forEach(sangrar);
+    todos.forEach(faiscar);
     contarCombos();
-    if (!luta.treino && !luta.corte && (!j1.vivo || !j2.vivo || luta.tempo <= 0)) acabarLuta();
+    if (!luta.treino && !luta.corte && (timeCaiu(1) || timeCaiu(2) || luta.tempo <= 0)) acabarLuta();
   } else if (luta.fase === 'acabou' && luta.passos === luta.fim + 100) {
     mostrarResultado();
   }
 }
 
+/** @param {Lutador} a @param {Lutador} b */
 function separar(a, b) {
+  if (a.time === b.time || a.visita || b.visita) return;
   const espaco = (a.ficha.espaco ?? 35) + (b.ficha.espaco ?? 35);
   const distancia = Math.abs(a.x - b.x);
   if ([a, b].some((l) => l.preso || l.voltando || l.sumiu || l.espreitando || l.golpe?.corta || l.acao === 'esquivar' || (l.golpe?.salto && !l.noChao))) return;      // a esquiva e o salto atravessam
@@ -568,8 +574,8 @@ function separar(a, b) {
 }
 
 // Quem foge demais para na beirada da tela.
-function manterNaTela(a, b) {
-  const [esquerdo, direito] = a.x < b.x ? [a, b] : [b, a];
+function manterNaTela() {
+  const [esquerdo, direito] = pontas();
   const excesso = direito.x - esquerdo.x - DISTANCIA_MAXIMA;
   if (excesso <= 0) return;
   const parte = esquerdo.vx < 0 && direito.vx > 0 ? 0.5 : esquerdo.vx < 0 ? 1 : 0;
@@ -579,14 +585,24 @@ function manterNaTela(a, b) {
   direito.baterNaBeirada();
 }
 
+// Quem está mais à esquerda e quem está mais à direita.
+/** @returns {[Lutador, Lutador]} */
+function pontas() {
+  const emFila = luta.todos.filter((lutador) => !lutador.visita).sort((a, b) => a.x - b.x);
+  return [emFila[0], emFila[emFila.length - 1]];
+}
+
 // A câmera segue o ponto médio entre os dois, com um pouco de atraso.
-function moverCamera(a, b) {
+function moverCamera() {
+  const [a, b] = pontas();
   const alvo = Math.max(-mundo.sobra, Math.min(mundo.sobra, (a.x + b.x) / 2 - LARGURA / 2));
   camera += (alvo - camera) * 0.12;
 }
 
 /** @param {Lutador} lutador */
-const quemE = (lutador) => (lutador === luta.j1 ? 'j1' : 'j2');
+const quemE = (lutador) => lutador.quem;
+/** @param {Lutador} lutador */
+const controladoPeloPC = (lutador) => luta.computadores.some((computador) => computador.lutador === lutador);
 
 // Fez a pose inteira sem apanhar: a barra do especial encheu um pouco.
 /** @param {Lutador} lutador */
@@ -678,12 +694,13 @@ const POEIRA = ['#f4ead0', '#c4b18d', '#9c8a6c'];
 
 // Golpe que agarra: até largar, o outro vai pelos pés na mão do atacante e bate no chão dos dois lados.
 // As posições da mão são as mesmas do desenho (especial_gigante, em ferramentas/gerar_alunos.py).
-/** @param {Lutador} atacante @param {Lutador} alvo */
-function carregarNaMao(atacante, alvo) {
-  if (!atacante.segurando) return;
+/** @param {Lutador} atacante */
+function carregarNaMao(atacante) {
+  const alvo = atacante.segurando;
+  if (!alvo) return;
   const { golpe, lado, quadro, contador } = atacante;
   if (!golpe?.agarra || quadro >= golpe.agarra) {
-    atacante.segurando = false;
+    atacante.segurando = null;
     alvo.preso = null;
     alvo.x = limitarX(atacante.x + lado * 150);
     alvo.deitar(lado, 6);
@@ -733,7 +750,7 @@ function soltarFumaca(lutador) {
 
 // O golpe que escurece deixa só os dois na tela. A luz volta aos poucos.
 function apagarTela() {
-  const apaga = [luta.j1, luta.j2].some((l) => l.naSombra ||
+  const apaga = luta.todos.some((l) => l.naSombra ||
     (l.golpe?.escurece && l.quadro > 0 && l.quadro < l.ficha.acoes[l.acao].quadros - 2));
   luta.escuro = Math.max(0, Math.min(1, luta.escuro + (apaga ? 0.1 : -0.07)));
 }
@@ -793,7 +810,7 @@ function aplicarGolpe(atacante, alvo, acerto) {
   if (acerto.desviou) { desviarDoGolpe(atacante, alvo); return; }
   if (acerto.golpe.constrange) { constranger(atacante, alvo, acerto); return; }
   if (acerto.golpe.centraliza && !acerto.solto) { centralizar(atacante, alvo, acerto); return; }
-  const { solto } = acerto;             // a caixa bateu sozinha: não mexe no golpe que a pessoa está dando
+  const solto = acerto.solto || acerto.junto;      // bateu sozinho, ou é o segundo que o mesmo golpe pega: não conta de novo
   const peso = IMPACTO[acerto.golpe.arremate && acerto.ultimo ? 'forte' : acerto.tipo];
   const direcao = acerto.direcao ?? (atacante.x <= alvo.x ? 1 : -1);
   const { defendeu, dano, quebrou } = alvo.sofrer(acerto, direcao);
@@ -806,7 +823,7 @@ function aplicarGolpe(atacante, alvo, acerto) {
     if (!atacante.jaAcertou && acerto.tipo === 'especial' && !acerto.golpe.agarra) segurar(atacante, alvo, direcao);
     else if (acerto.golpe.sangra) alvo.sangrando = acerto.golpe.sangra;
   }
-  if (!defendeu && acerto.golpe.agarra) atacante.segurando = !alvo.voltando;      // com Ctrl + Z o outro escapa da mão
+  if (!defendeu && acerto.golpe.agarra && !atacante.segurando) atacante.segurando = alvo.voltando ? null : alvo;      // com Ctrl + Z o outro escapa da mão
   if (luta.treino) luta.treino.ultimo = { atacante, tipo: acerto.tipo, golpe: acerto.golpe, defendeu, solto, resposta: solto ? '' : atacante.resposta };
   if (acerto.tipo !== 'especial') atacante.ganharEnergia(defendeu ? 5 : dano * 1.4);
   const absorveu = !defendeu && atacante.absorver(dano);
@@ -921,13 +938,13 @@ function esconderEntradas() {
   $('corte2').classList.remove('ativo');
 }
 
-function anunciarEspecial(i) {
-  const lutador = i === 0 ? luta.j1 : luta.j2;
+/** @param {Lutador} lutador */
+function anunciarEspecial(lutador) {
   if (!lutador.golpe.surge) cruzarArte(lutador);
   tocar('carregar');
   if (lutador.golpe.formas) tocar('formas');
   falar(quemE(lutador), lutador.ficha, 'especial');
-  vibrar(i === 0 ? 'j1' : 'j2', 0.5, 300);
+  vibrar(quemE(lutador), 0.5, 300);
   atualizarPlacar();
 }
 
@@ -935,7 +952,7 @@ function anunciarEspecial(i) {
 /** @param {Lutador} lutador */
 function cruzarArte(lutador) {
   luta.congelar = menosMovimento.matches ? 40 : ENTRADA_ESPECIAL;
-  const entrada = $(`corte${lutador === luta.j1 ? 1 : 2}`);
+  const entrada = $(`corte${lutador.lugar}`);
   entrada.classList.toggle('virado', lutador.lado < 0);
   entrada.classList.add('ativo');
 }
@@ -948,7 +965,7 @@ function mostrarNome(lutador, golpe) {
 // Aviso curto embaixo da vida de quem fez.
 /** @param {Lutador} lutador */
 function escrever(lutador, frase) {
-  const i = lutador === luta.j1 ? 0 : 1;
+  const i = lutador.time - 1;
   const texto = $(`golpe${i + 1}`);
   texto.textContent = frase;
   luta.nomes[i] = 75;
@@ -963,8 +980,8 @@ function apagarNomes() {
 
 // "3 golpes!" embaixo da vida de quem está emendando.
 function contarCombos() {
-  [luta.j2, luta.j1].forEach((alvo, i) => {
-    const combo = luta.combos[i];
+  luta.combos.forEach((combo, i) => {
+    const alvo = doTime(2 - i).reduce((a, b) => (b.apanhou > a.apanhou ? b : a));      // quem mais apanhou no outro time
     if (alvo.apanhou >= 2 && alvo.apanhou !== combo.golpes) {
       combo.golpes = alvo.apanhou;
       combo.passos = 75;
@@ -996,37 +1013,42 @@ function acabarLuta() {
   luta.fase = 'acabou';
   luta.fim = luta.passos;
   luta.festa = 300;                 // continua durante a tela de resultado
-  if (luta.j1.parteDaVida !== luta.j2.parteDaVida) (luta.j1.parteDaVida > luta.j2.parteDaVida ? luta.j1 : luta.j2).venceu = true;
-  for (const lutador of [luta.j1, luta.j2]) lutador.flex = lutador.maximo = lutador.constrangido = lutador.carregando = 0;
-  soltarComandos();
-  const perdedor = luta.j1.venceu ? luta.j2 : luta.j2.venceu ? luta.j1 : null;
-  if (perdedor) {
-    perdedor.perdeu = true;
-    const vencedor = perdedor === luta.j1 ? luta.j2 : luta.j1;
-    if (perdedor.vivo) falar(quemE(perdedor), perdedor.ficha, 'derrota', 1, vencedor.ficha);      // no nocaute, já falou
-    legendar(quemE(perdedor), confrontoDe(vencedor.ficha, perdedor.ficha)?.derrota?.[perdedor.ficha.pasta]);
+  const [um, dois] = [vidaDoTime(1), vidaDoTime(2)];
+  luta.venceu = um === dois ? 0 : um > dois ? 1 : 2;
+  for (const lutador of luta.todos) {
+    lutador.flex = lutador.maximo = lutador.constrangido = lutador.carregando = 0;
+    if (luta.venceu) lutador[lutador.time === luta.venceu ? 'venceu' : 'perdeu'] = true;
   }
-  $('aviso').textContent = luta.j1.vivo && luta.j2.vivo ? 'Tempo!' : 'Nocaute!';
+  soltarComandos();
+  if (luta.venceu) {
+    const [vencedor, perdedor] = quemRepresenta();
+    if (perdedor.vivo) falar(quemE(perdedor), perdedor.ficha, 'derrota', 1, vencedor.ficha);      // no nocaute, já falou
+    legendar(perdedor, confrontoDe(vencedor.ficha, perdedor.ficha)?.derrota?.[perdedor.ficha.pasta]);
+  }
+  $('aviso').textContent = timeCaiu(1) || timeCaiu(2) ? 'Nocaute!' : 'Tempo!';
   atualizarPlacar();
 }
 
+// Quem fala pelo time que ganhou e quem fala pelo que perdeu.
+/** @returns {[Lutador, Lutador]} */
+function quemRepresenta() {
+  const dono = (time) => luta.todos.filter((lutador) => lutador.time === time && !lutador.visita).sort((a, b) => Number(b.vivo) - Number(a.vivo))[0];
+  return [dono(luta.venceu), dono(3 - luta.venceu)];
+}
+
 function mostrarResultado() {
-  const { j1, j2 } = luta;
   $('aviso').textContent = '';
   mostrarTela('fim');
-  if (j1.parteDaVida === j2.parteDaVida) {
+  if (!luta.venceu) {
     $('resultado').textContent = 'Empate';
   } else {
-    const [vencedor, quem] = j1.parteDaVida > j2.parteDaVida
-      ? [j1, 'J1']
-      : [j2, contraComputador ? 'computador' : 'J2'];
-    $('resultado').textContent = `${vencedor.ficha.nome} (${quem}) venceu`;
-    const perdedor = vencedor === j1 ? j2 : j1;
+    const [vencedor, perdedor] = quemRepresenta();
+    $('resultado').textContent = noModo('resultado')(vencedor, perdedor);
     const estaLuta = luta;
     depoisDaFala(quemE(perdedor), () => {       // quem perdeu termina a frase primeiro
       if (luta !== estaLuta || telaAtual() !== 'fim') return;
       falar(quemE(vencedor), vencedor.ficha, 'vitoria', 1, perdedor.ficha);
-      legendar(quemE(vencedor), confrontoDe(vencedor.ficha, perdedor.ficha)?.vitoria?.[vencedor.ficha.pasta]);
+      legendar(vencedor, confrontoDe(vencedor.ficha, perdedor.ficha)?.vitoria?.[vencedor.ficha.pasta]);
     });
   }
   for (const id of MODOS.livre.botoes) $(id).hidden = !noModo('botoes').includes(id);
@@ -1043,7 +1065,7 @@ function mostrarNivel() {
 
 function soltarComandos() {
   if (!luta) return;
-  for (const { comandos } of [luta.j1, luta.j2]) {
+  for (const { comandos } of luta.todos) {
     for (const nome in comandos) comandos[nome] = SEGURADOS.includes(nome) ? false : 0;
   }
 }
@@ -1061,7 +1083,7 @@ function pausar() {
 /* ==================== desenho ==================== */
 
 function desenharLuta(agora) {
-  const { j1, j2, faiscas } = luta;
+  const { todos, faiscas } = luta;
   ctx.save();
   if (luta.tremor > 0) {
     ctx.translate((Math.random() - 0.5) * luta.tremor, (Math.random() - 0.5) * luta.tremor);
@@ -1072,7 +1094,7 @@ function desenharLuta(agora) {
     ctx.translate(meia.x - Math.max(meia.x, Math.min(LARGURA - meia.x, lente.x)), meia.y - Math.max(meia.y, Math.min(ALTURA - meia.y, lente.y)));
   }
   desenharCenario(ctx, cenario, camera, agora, luta.festa > 0 && telaAtual() !== 'pausa');
-  if (j1.acao === 'especial' || j2.acao === 'especial') {      // o cenário escurece no especial
+  if (todos.some((lutador) => lutador.acao === 'especial')) {      // o cenário escurece no especial
     ctx.fillStyle = 'rgba(29, 16, 38, 0.55)';
     ctx.fillRect(-20, -20, LARGURA + 40, ALTURA + 40);
   }
@@ -1082,14 +1104,15 @@ function desenharLuta(agora) {
   }
   ctx.translate(-Math.round(camera / 2) * 2, 0);
 
-  desenharTextao(j1);
-  desenharTextao(j2);
-  for (const lutador of [j1, j2]) { desenharFormas(lutador); desenharDiv(lutador); desenharSetas(lutador); }
+  todos.forEach(desenharTextao);
+  for (const lutador of todos) { desenharFormas(lutador); desenharDiv(lutador); desenharSetas(lutador); }
   desenharPecas();
   luta.simbolos.forEach(desenharSimbolo);
   desenharPetalas(false);
   // Quem está atacando fica na frente, menos quem está escondido atrás do outro.
-  const ordem = j2.golpe?.surge || (j1.atacando && !j1.golpe.surge) ? [j2, j1] : [j1, j2];
+  /** @param {Lutador} l */
+  const camadaDe = (l) => (l.golpe?.surge ? -10 : l.atacando ? 10 - l.lugar : l.lugar);
+  const ordem = [...todos].sort((a, b) => camadaDe(a) - camadaDe(b));
   ordem.forEach((lutador) => lutador.desenhar(ctx));
   luta.ondas.forEach(desenharOnda);
   ordem.forEach((lutador) => (lutador.golpe?.raio ? desenharRaio : lutador.golpe?.projetil ? desenharProjetil : desenharFlecha)(lutador));
@@ -1100,8 +1123,7 @@ function desenharLuta(agora) {
   ordem.forEach(desenharCarregando);
   ordem.forEach(desenharEtiqueta);
   if (luta.fase !== 'conversa') {
-    marcar(j1, '#ffc13b');
-    marcar(j2, '#5fdcd3');
+    todos.forEach(marcar);
   }
 
   for (const f of faiscas) {
@@ -1157,7 +1179,9 @@ function desenharNumero({ texto, cor, x, y, vida, tamanho = 76 }) {
 }
 
 // Setinha colorida sobre cada lutador, útil quando os dois escolhem o mesmo.
-function marcar(lutador, cor) {
+/** @param {Lutador} lutador */
+function marcar(lutador) {
+  const { cor } = lutador;
   if (!lutador.vivo || lutador.preso || lutador.sumiu || lutador.comemorando > 0) return;
   const x = Math.round(lutador.x);
   const y = Math.round(lutador.y) - (lutador.golpe?.agarra ? 284 : 206);      // o gigante é mais alto
@@ -1303,7 +1327,7 @@ function ciclo(agora) {
     sobra -= PASSO;
     if (telaAtual() === 'luta') passo();
     else if (telaAtual() === 'fim') {               // segue comemorando
-      for (const lutador of [luta.j1, luta.j2]) if (['vitoria', 'derrota'].includes(lutador.acao)) { lutador.animar(); comemorar(lutador); }
+      for (const lutador of luta.todos) if (['vitoria', 'derrota'].includes(lutador.acao)) { lutador.animar(); comemorar(lutador); }
     }
   }
   // Com "reduzir movimento" ligado no sistema, o cenário fica parado.
