@@ -2,7 +2,7 @@
 // Na primeira vez vêm os comandos básicos e depois os golpes de quem ela escolheu. Nas outras, só os golpes.
 // Cada passo diz o que apertar e termina quando a pessoa consegue fazer.
 
-let emTreino = false;               // as telas de agora são do tutorial?
+MODOS.tutorial = { escolheUm: true, titulo: () => 'Com quem quer treinar?', escolheu: () => comecarTutorial() };
 
 /** Onde a pessoa está jogando: teclas do J1, teclas do J2, controle ou tela. @type {'j1' | 'j2' | 'controle' | 'toque'} */
 let aparelho = 'j1';
@@ -202,8 +202,7 @@ function guardarTreino(nome) {
 }
 
 function escolherTreino() {
-  emTreino = contraComputador = true;          // todas as teclas e qualquer controle movem o J1
-  emArcade = false;
+  entrarNoModo('tutorial');         // contra o computador, todas as teclas e qualquer controle movem o J1
   abrirSelecao();
 }
 

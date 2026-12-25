@@ -89,6 +89,7 @@ class Lutador {
     /** @type {Partial<Talento>} */
     const talento = TALENTOS[ficha.talento] ?? {};
     this.vidaCheia = Math.round(VIDA_CHEIA / BARRAS * (talento.vida ?? 1)) * BARRAS;
+    this.totalDeBarras = BARRAS;
     this.velocidade = ficha.velocidade * (talento.velocidade ?? 1);
     this.pulo = ficha.pulo * (talento.pulo ?? 1);
     this.defesa = talento.defesa ?? 1;           // quanto do dano passa enquanto defende
@@ -184,7 +185,7 @@ class Lutador {
 
   get noChao() { return this.y >= CHAO; }
   get vivo() { return this.vida > 0; }
-  get vidaPorBarra() { return this.vidaCheia / BARRAS; }
+  get vidaPorBarra() { return this.vidaCheia / this.totalDeBarras; }
   get barras() { return Math.ceil(this.vida / this.vidaPorBarra); }      // quantas ainda tem, contando a de agora
   get parteDaVida() { return this.vida / this.vidaCheia; }     // de 0 a 1
   get atacando() { return this.golpe !== undefined; }
@@ -220,6 +221,13 @@ class Lutador {
     return this.protecao > 0 || this.derrubado || this.voltando ||
       (this.resposta !== '' && LEVES.includes(this.acao) && this.quadro <= this.golpe.quadroAcerto) ||
       (this.acao === 'especial' && this.quadro <= this.golpe.quadroAcerto + ((this.golpe.vezes ?? 1) - 1) * (this.golpe.aCada ?? 1));
+  }
+
+  // Muda quantas barras de vida ele tem. O tamanho de cada uma continua o mesmo.
+  darBarras(quantas) {
+    this.vidaCheia = this.vidaPorBarra * quantas;
+    this.totalDeBarras = quantas;
+    this.vida = this.vidaCheia;
   }
 
   // Troca para o outro modo da ficha, ou volta para o primeiro.

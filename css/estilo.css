@@ -295,6 +295,17 @@ kbd {
   line-height: 1;
   color: var(--especial);
 }
+.degrau--chefe { box-shadow: 0 0 0 0.4cqw var(--brasa); }
+.degrau--chefe::after {                /* a plaquinha em cima do último */
+  position: absolute;
+  inset: -2.6cqw 0 auto;
+  content: 'Chefão';
+  font-size: 1.9cqw;
+  line-height: 2.2cqw;
+  color: var(--sol);
+  background: var(--brasa);
+}
+.degrau--chefe.degrau--vencido { box-shadow: none; }
 .escada__agora { font-size: 2.7cqw; }
 .tela--campeao { justify-content: flex-start; gap: 2cqw; padding-top: 5cqw; background: linear-gradient(rgb(29 16 38 / 0.7) 44%, transparent 62%); }
 
@@ -323,6 +334,10 @@ kbd {
 .vida[data-barras="2"] { background: #ef7d35; }
 .lado--j2 .vida[data-barras="2"] { background: #3d86dd; }
 .vida[data-barras="2"]::after { content: 'x2'; }
+.vida[data-barras="3"] { background: var(--j1); }
+.lado--j2 .vida[data-barras="3"] { background: var(--j2); }
+.vida[data-barras="3"] .vida__atual, .lado--j2 .vida[data-barras="3"] .vida__atual { background: linear-gradient(#e2d4ff 25%, #8f6be0 25%); }
+.vida[data-barras="3"]::after { content: 'x3'; }
 .vida[data-barras="1"] .vida__atual { background: linear-gradient(#ffd0a0 25%, #ef7d35 25%); }
 .lado--j2 .vida[data-barras="1"] .vida__atual { background: linear-gradient(#b5d8ff 25%, #3d86dd 25%); }
 

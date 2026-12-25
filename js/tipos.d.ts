@@ -131,6 +131,21 @@ interface Acerto {
 
 type NomeComando = 'esquerda' | 'direita' | 'pular' | 'abaixar' | 'soco' | 'chute' | 'atacar' | 'forte' | 'especial' | 'defender' | 'esquivar';
 
+// O que um modo de jogo muda. Os campos estão explicados em modos.js.
+interface Modo {
+  escolheUm?: boolean;
+  titulo?: () => string;
+  escolheu?: () => void;
+  nivel?: () => Dificuldade;
+  abertura?: () => string;
+  comecou?: () => void;
+  acabou?: () => string;
+  seguir?: () => void;
+  botoes?: string[];
+  sair?: string;
+  aoSair?: () => void;
+}
+
 interface PassoDoTutorial {
   golpe?: 'atacar' | 'forte' | 'especial';      // com ele, só o texto é obrigatório
   titulo?: string;

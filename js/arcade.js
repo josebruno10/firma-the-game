@@ -1,9 +1,24 @@
 // Modo arcade: a pessoa escolhe um larper e enfrenta todos os outros, um por vez, cada vez mais
 // difíceis. Quem perde tenta de novo contra o mesmo adversário, quantas vezes quiser.
+// A última luta é sempre contra o chefão, no segundo modo dele do começo ao fim.
 
-/** @typedef {{ indice: number, skin: number, lugar: number, nivel: number }} Degrau */
+MODOS.arcade = {
+  escolheUm: true,
+  escolheu: comecarSubida,
+  nivel: () => DIFICULDADES[degrauDeAgora().nivel],
+  abertura: () => (degrauDeAgora().chefe ? 'Chefão!' : 'Preparar'),
+  comecou() { if (degrauDeAgora().chefe) luta.j2.trocarDeModo(); },
+  acabou: contarNoArcade,
+  seguir: continuarArcade,
+  botoes: [],
+  sair: 'Sair da luta',
+  aoSair: abrirEscada
+};
 
-let emArcade = false;               // as telas de agora são do arcade?
+// Vale o primeiro que não for a própria pessoa: quem joga com o Professor enfrenta o Zé de espada acesa.
+const CHEFOES = [{ pasta: 'professor', lugar: 'sala' }, { pasta: 'ze', lugar: 'letreiro' }];
+
+/** @typedef {{ indice: number, skin: number, lugar: number, nivel: number, chefe: boolean }} Degrau */
 
 /** A subida de agora. Fica guardada se a pessoa voltar ao início. @type {{ quem: number, etapa: number, derrotas: number, passos: number, degraus: Degrau[] } | null} */
 let subida = null;
@@ -14,27 +29,30 @@ let campeao = null;
 /** @template T @param {T[]} lista @returns {T[]} */
 const embaralhar = (lista) => lista.map((item) => ({ item, ordem: Math.random() })).sort((a, b) => a.ordem - b.ordem).map(({ item }) => item);
 
-const nivelDoArcade = () => DIFICULDADES[subida.degraus[subida.etapa].nivel];
+const degrauDeAgora = () => subida.degraus[subida.etapa];
 
 function abrirArcade() {
-  emArcade = contraComputador = true;
+  entrarNoModo('arcade');
   if (!subida) abrirSelecao();
   else if (subida.etapa === subida.degraus.length) abrirFinal();
   else abrirEscada();
 }
 
-// Os outros em ordem sorteada, cada um em um lugar. A dificuldade vai da primeira à última.
+// Os outros em ordem sorteada, cada um em um lugar, e o chefão no fim. A dificuldade vai da primeira à última.
 function comecarSubida() {
-  const outros = embaralhar(PERSONAGENS.map((_, i) => i).filter((i) => i !== escolhas.j1.indice));
-  const lugares = embaralhar(CENARIOS.map((_, i) => i));
-  subida = {
-    quem: escolhas.j1.indice, etapa: 0, derrotas: 0, passos: 0,
-    degraus: outros.map((indice, i) => ({
-      indice, lugar: lugares[i % lugares.length],
-      skin: Math.floor(Math.random() * PERSONAGENS[indice].skins.length),
-      nivel: Math.floor(i * DIFICULDADES.length / outros.length)
-    }))
-  };
+  const quem = escolhas.j1.indice;
+  const { pasta, lugar } = CHEFOES.find((c) => c.pasta !== PERSONAGENS[quem].pasta);
+  const chefao = PERSONAGENS.findIndex((ficha) => ficha.pasta === pasta);
+  const casa = CENARIOS.findIndex((c) => c.pasta === lugar);
+  const outros = embaralhar(PERSONAGENS.map((_, i) => i).filter((i) => i !== quem && i !== chefao));
+  const lugares = embaralhar(CENARIOS.map((_, i) => i).filter((i) => i !== casa));
+  const degraus = outros.map((indice, i) => ({
+    indice, chefe: false, lugar: lugares[i % lugares.length],
+    skin: Math.floor(Math.random() * PERSONAGENS[indice].skins.length),
+    nivel: Math.floor(i * DIFICULDADES.length / (outros.length + 1))
+  }));
+  degraus.push({ indice: chefao, chefe: true, lugar: casa, skin: skinPadrao(PERSONAGENS[chefao]), nivel: DIFICULDADES.length - 1 });
+  subida = { quem, etapa: 0, derrotas: 0, passos: 0, degraus };
   abrirEscada();
 }
 
@@ -51,20 +69,21 @@ function abrirEscada() {
   calar();
   const { degraus, etapa, derrotas } = subida;
   $('escada').replaceChildren(...degraus.map(criarDegrau));
-  const { indice, lugar, nivel } = degraus[etapa];
+  const { indice, lugar, nivel, chefe } = degraus[etapa];
   cenario = CENARIOS[lugar];        // o lugar já aparece atrás
-  $('arcade-titulo').textContent = `Luta ${etapa + 1} de ${degraus.length}`;
+  $('arcade-titulo').textContent = chefe ? 'Última luta: o chefão' : `Luta ${etapa + 1} de ${degraus.length}`;
   $('arcade-texto').textContent = `${PERSONAGENS[indice].nome} · ${CENARIOS[lugar].nome} · ${DIFICULDADES[nivel].nome}${derrotas ? ` · Derrotas: ${derrotas}` : ''}`;
   mostrarTela('arcade');
   $('arcade-lutar').focus();
 }
 
 /** @param {Degrau} degrau */
-function criarDegrau({ indice, skin }, i) {
-  const ficha = PERSONAGENS[indice];
+function criarDegrau({ indice, skin, chefe }, i) {
+  const comum = PERSONAGENS[indice];
+  const ficha = /** @type {Ficha} */ (chefe ? comum.acordado : comum);
   const estado = i < subida.etapa ? 'vencido' : i === subida.etapa ? 'agora' : 'depois';
   const carta = document.createElement('div');
-  carta.className = `degrau degrau--${estado}`;
+  carta.className = `degrau degrau--${estado}${chefe ? ' degrau--chefe' : ''}`;
   carta.innerHTML = `<canvas width="96" height="96"></canvas><strong style="--letras:${ficha.nome.length}">${estado === 'depois' ? '?' : ficha.nome}</strong>`;
   const retratar = () => {
     const c = carta.querySelector('canvas').getContext('2d');
@@ -80,12 +99,12 @@ function criarDegrau({ indice, skin }, i) {
     c.restore();
   };
   retratar();
-  carregarSkin(ficha, skin).then(retratar);
+  carregarSkin(comum, skin).then(retratar);
   return carta;
 }
 
 function lutarNoArcade() {
-  const { indice, skin, lugar } = subida.degraus[subida.etapa];
+  const { indice, skin, lugar } = degrauDeAgora();
   escolhas.j1.indice = subida.quem;
   escolhas.j2.indice = indice;
   roupas.j2[indice] = skin;

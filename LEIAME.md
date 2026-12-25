@@ -45,7 +45,9 @@ Na primeira vez vêm os comandos básicos. Depois, só os golpes e o segundo mod
 - Contra o computador há quatro dificuldades: Fácil, Normal, Difícil e Insano. A vida e o
   dano são iguais em todas, muda só o jeito de lutar. No fim da luta dá para trocar.
   Do Normal para cima, o computador percebe quem só repete o mesmo golpe.
-- Arcade: oito lutas, uma contra cada um dos outros, em ordem e lugares sorteados. Começa no
+- Arcade: oito lutas, uma contra cada um dos outros, em ordem e lugares sorteados. A última é
+  contra o chefão: o Professor, na sala de aula e já na Forma Suprema. Quem joga com ele
+  enfrenta o Zé de espada acesa. Começa no
   Fácil e termina no Insano. Quem perde tenta a mesma luta de novo. No fim aparecem o tempo
   de luta e as derrotas, e o melhor tempo com cada lutador fica guardado no navegador.
 
@@ -84,7 +86,8 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `js/janelas.js` | janelas de terminal que abrem em cima de um lutador |
 | `js/caixas.js` | quadrados, formas, div centralizada e setas do Vitor |
 | `js/professor.js` | ondas, raio, tela com bugs, Forma Suprema e corações do Professor |
-| `js/arcade.js` | modo arcade: ordem das lutas, recorde e tela final |
+| `js/modos.js` | lista dos modos de jogo e o que cada um pode mudar |
+| `js/arcade.js` | modo arcade: ordem das lutas, chefão, recorde e tela final |
 | `js/tutorial.js` | tutorial: comandos básicos e os passos de cada lutador |
 | `js/som.js` | efeitos sonoros e vozes |
 | `js/jogo.js` | telas, teclado, placar e regras da luta |
@@ -106,6 +109,13 @@ Criou um `.js`? Coloque o nome dele em `ARQUIVOS`, no começo do `index.html`. �
 abre o jogo, em ordem. No site, um arquivo que falha é pedido de novo até cinco vezes, e se
 ainda assim ele não vier aparece o botão **Tentar de novo**. Criou, trocou ou apagou uma imagem ou
 um som à mão? Rode `python3 ferramentas/listar_arquivos.py`.
+
+## Criar um modo de jogo
+
+Cada modo tem o arquivo dele e se apresenta com `MODOS.nome = { ... }`. Lá só entra o que ele faz
+de diferente da luta comum: quem escolhe o lutador, o que aparece antes do "Lutem!", o que muda
+na luta que começou e o que vem depois dela. A lista do que dá para mudar está em `js/modos.js`,
+e o `js/arcade.js` serve de exemplo.
 
 ## Criar um lutador
 

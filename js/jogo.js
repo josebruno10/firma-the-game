@@ -69,7 +69,7 @@ function criarNiveis() {
 }
 
 function abrirDificuldade() {
-  contraComputador = true;
+  entrarNoModo('livre');
   luta = null;
   $('dica-nivel').innerHTML = comoVoltar();
   mostrarTela('dificuldade');
@@ -137,8 +137,7 @@ function criarCartas() {
   }
 }
 
-// No arcade e no tutorial só se escolhe um lutador.
-const escolheUm = () => emArcade || emTreino;
+const escolheUm = () => noModo('escolheUm');
 // Contra o computador, a mesma pessoa escolhe os dois: primeiro o seu, depois o adversário.
 const vezDe = (quem) => (contraComputador && !escolheUm() && escolhas.j1.pronto ? 'j2' : quem);
 // De quem é o clique ou o toque: do J1 até ele confirmar, depois do J2. Com um controle
@@ -166,7 +165,7 @@ function abrirSelecao() {
 }
 
 function atualizarCartas() {
-  const feitos = emTreino ? treinados() : [];
+  const feitos = modo === 'tutorial' ? treinados() : [];
   $('cartas').querySelectorAll('.carta').forEach((carta, i) => {
     carta.classList.toggle('treinada', feitos.includes(PERSONAGENS[i].pasta));
     carta.classList.toggle('com-j1', escolhas.j1.indice === i);
@@ -180,7 +179,7 @@ function atualizarCartas() {
     carta.querySelector('.carta__skin b').textContent = skin.nome;
     /** @type {HTMLElement} */ (carta.querySelector('.carta__skin i')).style.background = skin.cor ?? '';
   });
-  $('titulo-selecao').textContent = emTreino ? 'Com quem quer treinar?' : vezDe('j1') === 'j2' ? 'Escolha o adversário' : 'Escolha seu larper';
+  $('titulo-selecao').textContent = noModo('titulo')();
   $('dica').innerHTML = contraComputador
     ? `${comoEscolher('j1')} &nbsp; ${comoVoltar()}${escolheUm() ? '' : ` &nbsp; PC no ${DIFICULDADES[dificuldade].nome}`}`
     : `J1 ${comoEscolher('j1')} &nbsp; J2 ${comoEscolher('j2')} &nbsp; ${comoVoltar()}`;
@@ -218,10 +217,7 @@ function confirmar(quem) {
   atualizarCartas();
   if (escolhas.j1.pronto && (escolheUm() || escolhas.j2.pronto)) {
     setTimeout(() => {
-      if (telaAtual() !== 'selecao' || !escolhas.j1.pronto) return;
-      if (emTreino) comecarTutorial();
-      else if (emArcade) comecarSubida();
-      else if (escolhas.j2.pronto) abrirCenarios();
+      if (telaAtual() === 'selecao' && escolhas.j1.pronto && (escolheUm() || escolhas.j2.pronto)) noModo('escolheu')();
     }, 500);
   }
 }
@@ -374,7 +370,7 @@ function acabarConversa() {
   luta.passos = 0;
   legendar('j1', '');
   palco.classList.remove('conversa');
-  $('aviso').textContent = 'Preparar';
+  $('aviso').textContent = luta.abertura;
 }
 
 // Aproxima e afasta aos poucos. Com "reduzir movimento", a câmera não mexe.
@@ -403,7 +399,8 @@ function comecarLuta() {
   const j2 = new Lutador(fichaJ2, LARGURA - 300, -1, skinJ2);
   luta = {
     j1, j2,
-    computador: contraComputador ? new Computador(j2, emArcade ? nivelDoArcade() : undefined) : null,
+    computador: contraComputador ? new Computador(j2, noModo('nivel')()) : null,
+    abertura: noModo('abertura')(),
     fase: 'preparar',               // (conversa ->) preparar -> lutando -> acabou
     passos: 0,
     tempo: TEMPO_DE_LUTA * 60,
@@ -425,6 +422,7 @@ function comecarLuta() {
     combos: [{ golpes: 0, passos: 0 }, { golpes: 0, passos: 0 }],
     nomes: [0, 0]                   // passos que o nome do golpe ainda fica na tela
   };
+  noModo('comecou')();
   $('combo1').textContent = $('combo2').textContent = '';
   $('golpe1').textContent = $('golpe2').textContent = '';
   esconderEntradas();
@@ -435,7 +433,7 @@ function comecarLuta() {
   $('nome1').textContent = j1.ficha.nome;
   $('nome2').textContent = j2.ficha.nome;
   $('rotulo2').textContent = contraComputador ? 'PC' : 'J2';
-  $('aviso').textContent = 'Preparar';
+  $('aviso').textContent = luta.abertura;
   Object.assign(lente, { zoom: 1, x: LARGURA / 2, y: ALTURA / 2 });
   legendar('j1', '');
   comecarConversa(sortearConversa(j1.ficha, j2.ficha));
@@ -485,7 +483,10 @@ function passo() {
       luta.fase = 'lutando';
     }
   } else if (luta.fase === 'lutando') {
-    if (luta.passos === 105) $('aviso').textContent = '';
+    if (luta.passos === 105) {
+      $('aviso').textContent = '';
+      for (const lutador of [j1, j2]) if (lutador.ficha.forma) anunciarForma(lutador);      // o chefão já começa assim
+    }
     if (luta.treino) guiarTreino();
     else {
       if (luta.computador) luta.computador.pensar(j1);
@@ -1008,9 +1009,9 @@ function mostrarResultado() {
       legendar(quemE(vencedor), confrontoDe(vencedor.ficha, perdedor.ficha)?.vitoria?.[vencedor.ficha.pasta]);
     });
   }
-  $('outro-nivel').hidden = !contraComputador || emArcade;
-  $('trocar').hidden = $('trocar-lugar').hidden = emArcade;
-  $('revanche').textContent = emArcade ? contarNoArcade() : 'Revanche';
+  for (const id of MODOS.livre.botoes) $(id).hidden = !noModo('botoes').includes(id);
+  if (!contraComputador) $('outro-nivel').hidden = true;
+  $('revanche').textContent = noModo('acabou')();
   mostrarNivel();
   $('revanche').focus();
 }
@@ -1032,7 +1033,7 @@ function pausar() {
   soltarComandos();
   $('pular-passo').hidden = !luta.treino;
   $('pular-basico').hidden = !luta.treino || !noBasico();
-  $('sair').textContent = emArcade ? 'Sair da luta' : 'Trocar larper';
+  $('sair').textContent = noModo('sair');
   mostrarTela('pausa');
   $('continuar').focus();
 }
@@ -1315,7 +1316,7 @@ function voltar() {
 
 function irAoInicio() {
   luta = null;
-  emArcade = emTreino = false;
+  modo = 'livre';
   calar();
   mostrarTela('inicio');
 }
@@ -1420,12 +1421,12 @@ palco.addEventListener('click', ({ target }) => {
 for (const botao of palco.querySelectorAll('.botao-som')) botao.addEventListener('click', trocarSom);
 
 $('um-jogador').addEventListener('click', abrirDificuldade);
-$('dois-jogadores').addEventListener('click', () => { contraComputador = false; abrirSelecao(); });
+$('dois-jogadores').addEventListener('click', () => { entrarNoModo('livre', false); abrirSelecao(); });
 $('continuar').addEventListener('click', () => { mostrarTela('luta'); tirarFoco(); });
 $('comandos').addEventListener('click', abrirAjuda);
 $('comandos-pausa').addEventListener('click', abrirAjuda);
 $('fechar-ajuda').addEventListener('click', voltar);
-$('sair').addEventListener('click', () => (emArcade ? abrirEscada() : abrirSelecao()));
+$('sair').addEventListener('click', () => noModo('aoSair')());
 $('pular-passo').addEventListener('click', () => {
   mostrarTela('luta');
   tirarFoco();
@@ -1440,15 +1441,11 @@ $('tutorial').addEventListener('click', escolherTreino);
 $('formado-outro').addEventListener('click', escolherTreino);
 $('formado-repetir').addEventListener('click', () => comecarTutorial(false));
 $('formado-basico').addEventListener('click', () => comecarTutorial(true));
-$('formado-lutar').addEventListener('click', () => { emTreino = false; abrirDificuldade(); });
+$('formado-lutar').addEventListener('click', abrirDificuldade);
 $('formado-inicio').addEventListener('click', irAoInicio);
 $('trocar').addEventListener('click', abrirSelecao);
 $('trocar-lugar').addEventListener('click', abrirCenarios);
-$('revanche').addEventListener('click', () => {
-  if (emArcade) { continuarArcade(); return; }
-  comecarLuta();
-  acabarConversa();                 // já se falaram
-});
+$('revanche').addEventListener('click', () => noModo('seguir')());
 $('arcade').addEventListener('click', abrirArcade);
 $('arcade-lutar').addEventListener('click', lutarNoArcade);
 $('arcade-trocar').addEventListener('click', trocarNoArcade);
