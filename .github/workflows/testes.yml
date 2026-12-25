@@ -1,0 +1,45 @@
+# Roda os testes do jogo no GitHub a cada envio. Se algo quebrar, o envio fica com um X vermelho
+# e quem enviou recebe um e-mail. As fotos das telas ficam guardadas por uma semana quando falha.
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tipos:
+    name: Checagem de tipos
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npx --yes --package typescript@7.0.2 tsc -p jsconfig.json --noEmit
+
+  jogo:
+    name: O jogo
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node ferramentas/testes/rodar.mjs --fotos
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: fotos
+          path: ferramentas/testes/fotos/
+          retention-days: 7

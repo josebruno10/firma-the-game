@@ -36,10 +36,13 @@ export async function abrirNavegador() {
   const processo = spawn(acharNavegador(), [
     '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${perfil}`, '--window-size=1280,720', '--hide-scrollbars',
     '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required', '--mute-audio',
-    '--no-first-run', '--no-default-browser-check', 'about:blank'
+    '--no-first-run', '--no-default-browser-check',
+    ...(process.env.CI ? ['--no-sandbox'] : []),      // no GitHub, o Chrome não abre com a proteção que ele usa em casa
+    'about:blank'
   ], { stdio: ['ignore', 'ignore', 'pipe'] });
   const matar = () => processo.kill();
   process.on('exit', matar);
+  process.once('SIGTERM', () => process.exit(1));      // o teste que passa do tempo leva o navegador dele junto
 
   const porta = await new Promise((pronto, falhou) => {
     let texto = '';
