@@ -18,7 +18,8 @@ MODOS.desafio = {
   seguir() { lutarNoDesafio(); },
   botoes: ['mandar'],
   sair: 'Sair do desafio',
-  aoSair: () => abrirDesafio()
+  aoSair: () => abrirDesafio(),
+  foto: () => ({ texto: `Desafio do dia · contra ${nomesDe(doTime(3 - luta.venceu))} · ${emSegundos(tempoDaLuta())}` })
 };
 
 /** @type {{ dia: string, quem: number, outro: number, lugar: number, nivel: number, regra: NomeRegra | '', semente: number }} */

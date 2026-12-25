@@ -22,7 +22,8 @@ MODOS.chefao = {
     return 'De novo';
   },
   botoes: ['trocar'],
-  aoSair: () => abrirSelecao()
+  aoSair: () => abrirSelecao(),
+  foto: () => (luta.venceu === 1 ? { titulo: `${nomesDe(doTime(1))} derrubaram o chefão!` } : {})
 };
 
 // O chefão é o Professor. Se ele foi escolhido, vira o Zé de espada acesa.

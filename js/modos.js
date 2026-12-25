@@ -23,6 +23,7 @@
 //   botoes       -> os outros botões da tela final, além do Início
 //   sair, aoSair -> o botão de sair da pausa: o que está escrito nele e o que ele faz
 //   deNovo()     -> o botão Jogar de novo da festa do campeão
+//   foto()       -> o que muda na foto da vitória (foto.js), ou null se esta luta não tem foto
 
 /** @type {Record<string, Modo>} */
 const MODOS = {
@@ -49,7 +50,8 @@ const MODOS = {
     botoes: ['trocar', 'trocar-lugar', 'outro-nivel'],
     sair: 'Trocar larper',
     aoSair: () => abrirSelecao(),
-    deNovo: () => irAoInicio()
+    deNovo: () => irAoInicio(),
+    foto: () => ({})
   }
 };
 

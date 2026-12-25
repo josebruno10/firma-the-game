@@ -11,6 +11,7 @@
 
 const QUASE_NADA = 14;              // vida: um décimo de uma barra
 const RAPIDO = 25;                  // segundos
+const COLECAO = 15;                 // títulos
 const CHUTES = ['chute', 'rasteira', 'voadora'];
 
 /** @type {Conquista[]} */
@@ -38,7 +39,10 @@ const CONQUISTAS = [
   { id: 'campeao', titulo: ['Campeão', 'Campeã'], como: 'Ganhe um torneio' },
   { id: 'chefao', titulo: 'Caça-Chefe', como: 'Vença o Dois contra o chefão' },
   { id: 'parceria', titulo: 'Parceria', como: 'Vença em dupla sem ninguém cair', ganhou: ({ venceu, emDupla, caidos }) => venceu && emDupla && caidos === 0 },
-  { id: 'missoes', titulo: ['Mestre dos Combos', 'Mestra dos Combos'], como: 'Complete as missões de um larper' }
+  { id: 'missoes', titulo: ['Mestre dos Combos', 'Mestra dos Combos'], como: 'Complete as missões de um larper' },
+  { id: 'foto', titulo: 'Paparazzi', como: 'Guarde uma foto da vitória' },
+  { id: 'segredo', titulo: 'Caça-Tesouro', como: 'Ache o segredo da tela inicial' },
+  { id: 'colecao', titulo: ['Colecionador', 'Colecionadora'], como: `Junte ${COLECAO} títulos` }
 ];
 
 /** @returns {Perfil} */
@@ -66,19 +70,30 @@ function conquistar(id) {
   perfil.ganhas[id] = hoje();
   if (Object.keys(perfil.ganhas).length === 1) perfil.titulo = id;      // o primeiro já vai para baixo do nome
   guardarPerfil(perfil);
-  medalhas.push(CONQUISTAS.find((conquista) => conquista.id === id));
+  const conquista = CONQUISTAS.find((uma) => uma.id === id);
+  premiar({ selo: 'Título novo!', titulo: escreverTitulo(conquista), como: conquista.como });
+  if (Object.keys(perfil.ganhas).length >= COLECAO) conquistar('colecao');
+}
+
+/** @typedef {{ selo: string, titulo: string, como: string }} Premio */
+/** Os prêmios que acabaram de ser ganhos e ainda vão aparecer na tela. @type {Premio[]} */
+const medalhas = [];
+
+/** @param {Premio} premio */
+function premiar(premio) {
+  medalhas.push(premio);
   if (medalhas.length === 1) mostrarMedalha();
 }
 
-/** Os títulos que acabaram de ser ganhos e ainda vão aparecer na tela. @type {Conquista[]} */
-const medalhas = [];
 const TEMPO_DA_MEDALHA = 2800;      // milissegundos
 
 function mostrarMedalha() {
   $('medalha').hidden = medalhas.length === 0;
   if (medalhas.length === 0) return;
-  $('medalha-titulo').textContent = escreverTitulo(medalhas[0]);
-  $('medalha-como').textContent = medalhas[0].como;
+  const { selo, titulo, como } = medalhas[0];
+  $('medalha-selo').textContent = selo;
+  $('medalha-titulo').textContent = titulo;
+  $('medalha-como').textContent = como;
   tocar('medalha');
   setTimeout(() => { medalhas.shift(); mostrarMedalha(); }, TEMPO_DA_MEDALHA);
 }

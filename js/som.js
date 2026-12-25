@@ -3,7 +3,7 @@
 const VOLUME = { efeitos: 0.5, vozes: 1 };
 
 // Uma fala só interrompe outra de importância igual ou menor.
-const IMPORTANCIA = { golpe: 1, proprio: 1, forte: 1, provocar: 1, apanhar: 2, escolha: 3, especial: 3, entrada: 3, derrota: 4, vitoria: 5 };
+const IMPORTANCIA = { golpe: 1, proprio: 1, forte: 1, provocar: 1, apanhar: 2, escolha: 3, especial: 3, entrada: 3, narrador: 3, derrota: 4, vitoria: 5, final: 5 };
 
 // Sem gravação própria, estas usam a de outra fala.
 const RESERVA = { proprio: 'golpe', forte: 'golpe', provocar: 'escolha' };
@@ -128,18 +128,23 @@ const EFEITOS = {
   nocaute: () => { chiado(700, 60, 0.8, 1.8); tom(200, 30, 0.8, 0.6); }
 };
 
-/** @param {keyof typeof EFEITOS} nome @param {number} [nota] só a seta usa */
-function tocar(nome, nota) {
-  if (!som.ligado || somBloqueado()) return;
+// Diz se dá para fazer som agora, e deixa tudo pronto.
+function prepararSom() {
+  if (!som.ligado || somBloqueado()) return false;
   som.contexto ??= new AudioContext();
   if (som.contexto.state !== 'running') som.contexto.resume().catch(() => {});
-  EFEITOS[nome](nota);
+  return true;
+}
+
+/** @param {keyof typeof EFEITOS} nome @param {number} [nota] só a seta usa */
+function tocar(nome, nota) {
+  if (prepararSom()) EFEITOS[nome](nota);
 }
 
 /* ==================== vozes ==================== */
 
 /** @type {Record<string, { fala: string, audio: HTMLAudioElement } | null>} */
-const falando = { j1: null, j2: null, pc: null, amigo: null };
+const falando = { j1: null, j2: null, pc: null, amigo: null, narrador: null };
 /** @type {Map<string, HTMLAudioElement>} */
 const gravacoes = new Map();
 
@@ -158,6 +163,7 @@ function pegarGravacao(quem, pasta, arquivo) {
 
 function calar() {
   for (const voz of Object.values(falando)) voz?.audio.pause();
+  calarToque();
 }
 
 // Espera a pessoa terminar de falar. Se ela estiver quieta, segue na hora.
@@ -166,6 +172,13 @@ function depoisDaFala(quem, seguir) {
   if (!audio || audio.paused) seguir();
   else audio.addEventListener('pause', seguir, { once: true });     // também avisa quando acaba
 }
+
+// As gravações de uma fala: golpe, golpe2, golpe3…
+const gravadasDe = (pasta, nome) => (VOZES[pasta] ?? []).filter((arquivo) => arquivo.replace(/\d+$/, '') === nome);
+
+// O narrador: a voz de um de vocês nos avisos da luta, gravada em gravacoes/narrador/. Sem ela, fica só o som.
+/** @param {'preparar' | 'lutem' | 'counter' | 'nocaute' | 'tempo' | 'empate' | 'chefao'} nome */
+const narrar = (nome) => tocarVoz('narrador', { pasta: 'narrador' }, 'narrador', gravadasDe('narrador', nome));
 
 // Carrega antes da luta, para a voz não atrasar.
 function prepararVozes(quem, ficha) {
@@ -182,7 +195,7 @@ function prepararVozes(quem, ficha) {
  */
 function falar(quem, ficha, fala, chance = 1, rival = undefined) {
   if (Math.random() > chance) return;
-  const gravadas = (nome) => (VOZES[ficha.pasta] ?? []).filter((arquivo) => arquivo.replace(/\d+$/, '') === nome);
+  const gravadas = (nome) => gravadasDe(ficha.pasta, nome);
   const proprias = rival ? gravadas(`${fala}-${rival.pasta}`) : [];
   const reserva = RESERVA[fala];
   const gerais = gravadas(fala).length === 0 && reserva ? gravadas(reserva) : gravadas(fala);

@@ -21,18 +21,19 @@ function desenharRetrato(canvas, ficha, skin, escuro = false) {
   });
 }
 
-/** As folhas que já apareceram em algum retrato. @type {Map<string, Promise<HTMLImageElement>>} */
+/** As folhas que já apareceram em algum retrato. @type {Map<string, Promise<Desenho>>} */
 const folhas = new Map();
 
 // Baixa só a folha "parado" da roupa. A roupa inteira, com todos os movimentos, só quem vai lutar precisa.
 /** @param {Ficha} ficha */
 function folhaDoRetrato(ficha, skin) {
   const pronta = imagemDa(ficha, 'parado', skin);
-  const { pasta } = ficha.skins[skin];
-  if (!pasta || ficha.imagensDaSkin[skin]) return Promise.resolve(pronta);
+  const { nome, pasta, pintar } = ficha.skins[skin];
+  if ((!pasta && !pintar) || ficha.imagensDaSkin[skin]) return Promise.resolve(pronta);
   const caminho = caminhoDaImagem(ficha, pasta, ficha.acoes.parado.arquivo ?? 'parado');
-  if (!folhas.has(caminho)) folhas.set(caminho, carregarImagem(caminho).catch(() => pronta));
-  return folhas.get(caminho);
+  const chave = `${nome}/${caminho}`;
+  if (!folhas.has(chave)) folhas.set(chave, carregarImagem(caminho).then((imagem) => (pintar ? pintar(imagem) : imagem), () => pronta));
+  return folhas.get(chave);
 }
 
 // Retrato com o nome embaixo e, se houver, uma plaquinha em cima.

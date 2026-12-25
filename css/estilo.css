@@ -66,11 +66,12 @@ canvas { display: block; image-rendering: pixelated; }
 [data-tela="chave"] .tela--chave,
 [data-tela="arcade"] .tela--arcade,
 [data-tela="campeao"] .tela--campeao,
+[data-tela="foto"] .tela--foto,
 [data-tela="ajuda"] .tela--ajuda,
 [data-tela="formado"] .tela--formado,
 [data-tela="fim"] .tela--fim { display: flex; }
 
-.tela--dificuldade, .tela--instalar, .tela--selecao, .tela--cenario, .tela--pausa, .tela--formado, .tela--arcade, .tela--menu, .tela--desafio, .tela--inscricao, .tela--chave, .tela--titulos, .tela--numeros, .tela--ajuste { background: rgb(29 16 38 / 0.8); }
+.tela--dificuldade, .tela--instalar, .tela--selecao, .tela--cenario, .tela--pausa, .tela--formado, .tela--arcade, .tela--menu, .tela--desafio, .tela--inscricao, .tela--chave, .tela--titulos, .tela--numeros, .tela--ajuste, .tela--foto { background: rgb(29 16 38 / 0.8); }
 .tela--ajuda { gap: 1.5cqw; background: var(--noite); }
 .tela--fim {
   justify-content: flex-start;
@@ -186,14 +187,19 @@ kbd {
 .tela--numeros h2 { font-size: 5cqw; }
 .tela--titulos .botoes { align-items: center; }
 .tela--titulos .botoes button { padding-block: 0.7cqw 0.9cqw; }
-.titulos { display: grid; grid-template-columns: repeat(3, 30.6cqw); gap: 0.6cqw 0.9cqw; }
-.titulo { display: grid; padding: 0.3cqw 1.1cqw 0.5cqw; text-align: left; line-height: 1; color: var(--sol); background: var(--ameixa); }
-.titulo b { font-size: 2.1cqw; font-weight: 400; }
-.titulo small { font-size: 1.65cqw; opacity: 0.75; }
+.titulos { display: grid; grid-template-columns: repeat(3, 30.6cqw); gap: 0.45cqw 0.9cqw; }
+.titulo { display: grid; padding: 0.2cqw 1.1cqw 0.4cqw; text-align: left; line-height: 1; color: var(--sol); background: var(--ameixa); }
+.titulo b { font-size: 2cqw; font-weight: 400; }
+.titulo small { font-size: 1.6cqw; opacity: 0.75; }
 .titulo:not(.titulo--ganho) b { opacity: 0.45; }
 .titulo--ganho { color: var(--noite); background: var(--sol); }
 .titulo--ganho[aria-pressed="true"] { background: var(--especial); }
 .titulo:focus { outline: 0.35cqw solid var(--j2); }
+
+/* A foto de um lado e os botões do outro. */
+.tela--foto { flex-direction: row; gap: 3cqw; }
+.tela--foto canvas { max-width: 66cqw; max-height: 52cqw; box-shadow: 0 0 0 0.5cqw var(--sol); }
+.tela--foto .botoes { flex-direction: column; min-width: 24cqw; }
 
 .tela--numeros { gap: 2.2cqw; }
 .tela--numeros .detalhe { font-size: 2.2cqw; }
@@ -564,7 +570,8 @@ kbd {
   text-shadow: 0 0.35cqw 0 var(--noite), 0.35cqw 0 0 var(--noite), -0.35cqw 0 0 var(--noite), 0 -0.35cqw 0 var(--noite);
   pointer-events: none;
 }
-[data-tela="luta"] .legenda:not([hidden]), [data-tela="fim"] .legenda:not([hidden]) { display: block; }
+[data-tela="luta"] .legenda:not([hidden]), [data-tela="fim"] .legenda:not([hidden]), [data-tela="campeao"] .legenda:not([hidden]) { display: block; }
+[data-tela="campeao"] .legenda { inset: auto 0 0.5cqw; }      /* embaixo dos pés da turma */
 .tela--fim .legenda { position: static; margin-top: 0.8cqw; }      /* na tela do resultado, logo abaixo dos botões */
 .legenda b { font-weight: 400; color: var(--j1); }
 .legenda--j2 b { color: var(--j2); }
@@ -734,6 +741,8 @@ kbd {
 .toque .botoes button { padding: 1.4cqw 2.6cqw 1.6cqw; font-size: 3cqw; }
 .toque .tela--inicio { gap: 2cqw; }
 .toque .tela--inicio .botoes { width: 34cqw; }
+.toque .tela--fim .botoes { gap: 1.2cqw; }
+.toque .tela--fim .botoes button { padding-inline: 1.7cqw; font-size: 2.7cqw; }      /* os seis cabem em uma fileira */
 .toque .tela--inicio .botoes .par button { padding-inline: 0; }
 .toque #niveis { width: 56cqw; gap: 1.5cqw; }
 .toque .tela--dificuldade { gap: 2.4cqw; }

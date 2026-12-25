@@ -562,6 +562,22 @@ const CONFRONTOS = [
   }
 ];
 
+// O final do arcade: a festa de quem zerou a Firma, com a frase da pessoa embaixo.
+//   frase = troque os ??? pelo que a pessoa quer dizer. Com voz, grave em gravacoes/<pasta>/final
+//   lugar = (opcional) onde é a festa: a pasta do cenário em img/cenarios/. Sem ele, é no letreiro
+/** @type {Record<string, { frase: string, lugar?: string }>} */
+const FINAIS = {
+  ze: { frase: '???' },
+  vitor: { frase: '???' },
+  carol: { frase: '???' },
+  baiano: { frase: '???' },
+  lucas: { frase: '???' },
+  ana: { frase: '???' },
+  gabz: { frase: '???' },
+  kevyn: { frase: '???' },
+  professor: { frase: '???' }
+};
+
 /**
  * @param {Ficha} a
  * @param {Ficha} b

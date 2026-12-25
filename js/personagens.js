@@ -136,7 +136,7 @@ const PERSONAGENS = [
       especial: { ...ESPECIAIS.mrcss, nome: 'Mr. Css' }
     },
     skins: skinsCom('barraverde'),
-    acoes: { ...acoesPadrao(), quadrado: { quadros: 6, ritmo: 5 }, centralizar: { quadros: 9, ritmo: 4 }, vitoria: { quadros: 8, ritmo: 7 } }
+    acoes: { ...acoesPadrao(), quadrado: { quadros: 6, ritmo: 5 }, centralizar: { quadros: 9, ritmo: 4 }, vitoria: { quadros: 8, ritmo: 7, sentado: true } }
   },
   {
     nome: 'Carol', pasta: 'carol', icone: 'espada', talento: 'velocidade', ...CORPO,
@@ -317,15 +317,15 @@ function carregarPersonagens() {
 // para o lutador não aparecer com uma roupa em cada movimento.
 /** @param {Ficha} ficha */
 async function carregarSkin(ficha, skin) {
-  const { pasta } = ficha.skins[skin];
-  if (!pasta || ficha.imagensDaSkin[skin]) return;
+  const { pasta, pintar } = ficha.skins[skin];
+  if ((!pasta && !pintar) || ficha.imagensDaSkin[skin]) return;
   if (ficha.acordado) carregarSkin(/** @type {Ficha} */ (ficha.acordado), skin);
-  /** @type {Record<string, HTMLImageElement>} */
+  /** @type {Record<string, Desenho>} */
   const imagens = {};
   const arquivos = new Set(Object.entries(ficha.acoes).map(([nome, acao]) => acao.arquivo ?? nome));
   await Promise.all([...arquivos].map((arquivo) =>
     carregarImagem(caminhoDaImagem(ficha, pasta, arquivo))
-      .then((img) => { imagens[arquivo] = img; })
+      .then((img) => { imagens[arquivo] = pintar ? pintar(img) : img; })
       .catch(() => {})                // esta imagem fica com a roupa padrão
   ));
   ficha.imagensDaSkin[skin] = imagens;

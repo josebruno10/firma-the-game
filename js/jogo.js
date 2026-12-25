@@ -202,7 +202,10 @@ function confirmar(quem) {
   quem = vezDe(quem);
   escolhas[quem].pronto = !escolhas[quem].pronto;     // confirmar de novo desfaz
   tocar(escolhas[quem].pronto ? 'confirmar' : 'mover');
-  if (escolhas[quem].pronto) falar(quem, PERSONAGENS[escolhas[quem].indice], 'escolha');
+  const { pasta } = PERSONAGENS[escolhas[quem].indice];
+  if (!escolhas[quem].pronto) calarToque();
+  else if (gravadasDe(pasta, 'escolha').length > 0) falar(quem, PERSONAGENS[escolhas[quem].indice], 'escolha');
+  else tocarEntrada(pasta, 0.2);      // depois do som de confirmar
   if (contraComputador && !escolheUm() && quem === 'j1') sortearAdversario();
   atualizarCartas();
   if (escolhas.j1.pronto && (escolheUm() || escolhas.j2.pronto)) {
@@ -303,7 +306,7 @@ function moverNoCenario(comando) {
 
 /* ---------- conversa antes da luta ---------- */
 
-const conversa = { falas: [], indice: 0, passos: 0 };
+const conversa = { falas: [], indice: 0, passos: 0, espera: 0 };      // espera: passos que esta fala fica, no mínimo
 const APROXIMA = 2;                 // quanto a câmera fecha em quem fala
 const lente = { zoom: 1, x: LARGURA / 2, y: ALTURA / 2 };
 
@@ -314,8 +317,8 @@ const quemFala = ({ pasta }) => {
 };
 
 // Legenda embaixo da tela. Sem texto, some.
-/** @param {Lutador} [lutador] @param {string} [texto] */
-function legendar(lutador, texto) {
+/** @param {{ time: number, ficha: Ficha }} [lutador] @param {string} [texto] */
+function legendar(lutador = undefined, texto = '') {
   $('legenda').hidden = !texto;
   if (!texto) return;
   $('legenda').className = `legenda legenda--${lutador.time === 1 ? 'j1' : 'j2'}`;
@@ -337,7 +340,11 @@ function proximaFala() {
   const quem = quemFala(fala);
   conversa.passos = 0;
   legendar(luta[quem], fala.texto);
-  tocarVoz(quem, luta[quem].ficha, 'entrada', (VOZES[fala.pasta] ?? []).filter((arquivo) => arquivo === fala.arquivo));
+  const gravada = (VOZES[fala.pasta] ?? []).filter((arquivo) => arquivo === fala.arquivo);
+  const chegou = gravada.length === 0 && !conversa.falas.slice(0, conversa.indice).some(({ pasta }) => pasta === fala.pasta);
+  conversa.espera = Math.max(50 + fala.texto.length * 2.6, chegou ? duracaoDoToque(fala.pasta) * 60 : 0);
+  if (chegou) tocarEntrada(fala.pasta);
+  tocarVoz(quem, luta[quem].ficha, 'entrada', gravada);
 }
 
 // Fica na tela o tempo de ler ou, se houver gravação, até ela acabar.
@@ -345,7 +352,7 @@ function conversar() {
   const fala = conversa.falas[conversa.indice];
   const voz = falando[quemFala(fala)];
   const ouvindo = voz?.fala === 'entrada' && !voz.audio.paused && conversa.passos < 420;
-  if (++conversa.passos > 50 + fala.texto.length * 2.6 && !ouvindo) proximaFala();
+  if (++conversa.passos > conversa.espera && !ouvindo) proximaFala();
 }
 
 // Um botão de ação passa para a próxima fala.
@@ -499,9 +506,11 @@ function passo() {
   moverLente();
   if (luta.fase === 'conversa') conversar();
   else if (luta.fase === 'preparar') {
+    if (luta.passos === 1) narrar(luta.abertura === 'Chefão!' ? 'chefao' : 'preparar');
     if (luta.passos === 60) {
       $('aviso').textContent = 'Lutem!';
       tocar('lutem');
+      narrar('lutem');
       luta.fase = 'lutando';
     }
   } else if (luta.fase === 'lutando') {
@@ -864,6 +873,7 @@ function aplicarGolpe(atacante, alvo, acerto) {
   }
   if (!defendeu) {
     luta.festa = 75;
+    if (counter && !alvo.voltando && !alvo.perdeuBarra) narrar('counter');
     if (alvo.voltando) escrever(alvo, 'Ctrl + Z!');
     else if (alvo.perdeuBarra) escrever(atacante, 'Tirou uma barra!');
     else if (quebrou) escrever(atacante, 'Quebrou a defesa!');
@@ -1044,7 +1054,9 @@ function acabarLuta() {
     if (perdedor.vivo) falar(quemE(perdedor), perdedor.ficha, 'derrota', 1, vencedor.ficha);      // no nocaute, já falou
     legendar(perdedor, confrontoDe(vencedor.ficha, perdedor.ficha)?.derrota?.[perdedor.ficha.pasta]);
   }
-  $('aviso').textContent = timeCaiu(1) || timeCaiu(2) ? 'Nocaute!' : 'Tempo!';
+  const nocaute = timeCaiu(1) || timeCaiu(2);
+  $('aviso').textContent = nocaute ? 'Nocaute!' : 'Tempo!';
+  narrar(!luta.venceu ? 'empate' : nocaute ? 'nocaute' : 'tempo');
   atualizarPlacar();
 }
 
@@ -1065,12 +1077,13 @@ function mostrarResultado() {
   const [vencedor, perdedor] = luta.venceu ? quemRepresenta() : [];
   for (const id of BOTOES_DO_FIM) $(id).hidden = !noModo('botoes').includes(id);
   if (!contraComputador) $('outro-nivel').hidden = true;
+  $('fotografar').hidden = !temFoto();
   $('resultado').textContent = noModo('resultado')(vencedor, perdedor);
   $('detalhe').textContent = noModo('detalhe')();
   if (vencedor) {
     const estaLuta = luta;
     depoisDaFala(quemE(perdedor), () => {       // quem perdeu termina a frase primeiro
-      if (luta !== estaLuta || telaAtual() !== 'fim') return;
+      if (luta !== estaLuta || !['fim', 'foto'].includes(telaAtual())) return;
       falar(quemE(vencedor), vencedor.ficha, 'vitoria', 1, perdedor.ficha);
       legendar(vencedor, confrontoDe(vencedor.ficha, perdedor.ficha)?.vitoria?.[vencedor.ficha.pasta]);
     });
@@ -1358,7 +1371,7 @@ function ciclo(agora) {
   // Com "reduzir movimento" ligado no sistema, o cenário fica parado.
   const relogio = menosMovimento.matches ? 0 : agora;
   if (luta) desenharLuta(relogio);
-  else if (telaAtual() === 'campeao') desenharFinal(relogio);
+  else if (telaAtual() === 'campeao' || foto?.volta === 'campeao' && telaAtual() === 'foto') desenharFinal(relogio);
   else if (telaAtual() !== 'inicio') {              // nos menus a câmera passeia devagar
     const passeio = menosMovimento.matches ? 0 : Math.sin(agora / 5000) * sobraDo(cenario);
     desenharCenario(ctx, cenario, passeio, relogio, false, TODA_A_TURMA);
@@ -1383,6 +1396,7 @@ function voltar() {
   else if (['desafio', 'inscricao', 'chave'].includes(tela)) abrirMenu('modos');
   else if (['titulos', 'numeros'].includes(tela)) abrirMenu('perfil');
   else if (tela === 'ajuste') abrirMenu('opcoes');
+  else if (tela === 'foto') fecharFoto();
   else if (['menu', 'formado', 'arcade', 'campeao', 'instalar'].includes(tela)) irAoInicio();
   else if (tela === 'cenario') abrirSelecao();
   else if (tela === 'ajuda' && telaDaAjuda === 'menu') abrirMenu('opcoes');
@@ -1522,6 +1536,7 @@ palco.addEventListener('click', ({ target }) => {
 });
 for (const botao of palco.querySelectorAll('.botao-som')) botao.addEventListener('click', trocarSom);
 
+$('nome-do-jogo').addEventListener('click', tocarNoNome);
 $('um-jogador').addEventListener('click', abrirDificuldade);
 $('dois-jogadores').addEventListener('click', () => { entrarNoModo('livre', false); abrirSelecao(); });
 $('continuar').addEventListener('click', () => { mostrarTela('luta'); tirarFoco(); });

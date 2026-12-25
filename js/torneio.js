@@ -12,7 +12,7 @@ const NOME_DA_FASE = { 1: 'Final', 2: 'Semifinal', 4: 'Quartas de final' };     
 
 /** Fica guardado no navegador: fechar a página no meio não acaba com o torneio. @type {Torneio} */
 let torneio = lerGuardado('firma-torneio', { quantos: 2, nomes: [], gente: [], fases: [] });
-if (torneio.gente.some(({ indice }) => !PERSONAGENS[indice])) torneio.fases = [];
+if (torneio.gente.some(({ indice, skin }) => !PERSONAGENS[indice]?.skins[skin])) torneio.fases = [];
 
 /** Quem já escolheu o larper, enquanto a chave não é montada. @type {Inscrito[]} */
 let inscritos = [];
@@ -31,7 +31,8 @@ MODOS.torneio = {
   botoes: [],
   sair: 'Sair da luta',
   aoSair: () => abrirChave(),
-  deNovo: () => abrirInscricao()
+  deNovo: () => abrirInscricao(),
+  foto: () => ({ titulo: $('resultado').textContent })          // com o nome da pessoa
 };
 
 const nomeDaPessoa = (i) => torneio.nomes[i]?.trim() || `Jogador ${i + 1}`;

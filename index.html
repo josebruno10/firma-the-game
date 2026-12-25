@@ -37,11 +37,11 @@
     // O js/instalar.js também lê esta lista, para saber o que guardar no aparelho.
     const ARQUIVOS = [
       'css/estilo.css', 'js/habilidades.js', 'js/personagens.js', 'js/cenarios.js', 'js/sorteio.js', 'js/lutador.js',
-      'js/guardar.js', 'js/turma.js', 'js/computador.js', 'js/vozes.js', 'js/falas.js', 'js/som.js', 'js/controle.js', 'js/teclas.js', 'js/petalas.js',
-      'js/janelas.js', 'js/caixas.js', 'js/professor.js', 'js/agarrao.js', 'js/amigo.js', 'js/torcida.js', 'js/retratos.js', 'js/perfil.js',
+      'js/guardar.js', 'js/turma.js', 'js/computador.js', 'js/vozes.js', 'js/falas.js', 'js/som.js', 'js/toques.js', 'js/controle.js', 'js/teclas.js', 'js/petalas.js',
+      'js/janelas.js', 'js/caixas.js', 'js/professor.js', 'js/agarrao.js', 'js/amigo.js', 'js/torcida.js', 'js/retratos.js', 'js/perfil.js', 'js/segredos.js',
       'js/modos.js', 'js/regras.js', 'js/menus.js', 'js/tutorial.js', 'js/treino.js', 'js/missoes.js', 'js/arcade.js', 'js/sobrevivencia.js', 'js/desafio.js',
       'js/torneio.js', 'js/dupla.js', 'js/chefao.js',
-      'js/jogo.js', 'js/ajuste.js', 'js/toque.js',
+      'js/jogo.js', 'js/foto.js', 'js/ajuste.js', 'js/toque.js',
       'js/instalar.js'
     ];
     const NO_COMPUTADOR = location.protocol === 'file:';      // aberto direto da pasta, sem internet no meio
@@ -188,7 +188,7 @@
     <p class="aviso" id="aviso" aria-live="assertive"></p>
 
     <!-- Título novo: aparece por cima de qualquer tela -->
-    <p class="medalha" id="medalha" role="status" hidden><small>Título novo!</small><b id="medalha-titulo"></b><span id="medalha-como"></span></p>
+    <p class="medalha" id="medalha" role="status" hidden><small id="medalha-selo"></small><b id="medalha-titulo"></b><span id="medalha-como"></span></p>
 
     <button type="button" class="pausar" id="pausar" aria-label="Pausar"><i></i></button>
 
@@ -199,7 +199,7 @@
     <!-- Início -->
     <section class="tela tela--inicio">
       <video class="capa" id="capa" src="img/capa/firma.mp4" autoplay muted loop playsinline aria-label="A Firma no espaço"></video>
-      <h1>FIRMA, <span>THE GAME</span></h1>
+      <h1 id="nome-do-jogo">FIRMA, <span>THE GAME</span></h1>
       <div class="botoes">
         <button type="button" id="um-jogador">Contra o computador</button>
         <div class="par">
@@ -346,6 +346,7 @@
       <p class="escada__agora" id="campeao-texto"></p>
       <div class="botoes">
         <button type="button" id="campeao-de-novo">Jogar de novo</button>
+        <button type="button" id="campeao-foto">Foto</button>
         <button type="button" id="campeao-inicio">Início</button>
       </div>
     </section>
@@ -426,7 +427,19 @@
         <button type="button" id="trocar-lugar">Trocar lugar</button>
         <button type="button" id="outro-nivel"></button>
         <button type="button" id="mandar">Mandar no grupo</button>
+        <button type="button" id="fotografar">Foto</button>
         <button type="button" id="menu">Início</button>
+      </div>
+    </section>
+
+    <!-- Foto da vitória, pronta para mandar -->
+    <section class="tela tela--foto">
+      <canvas id="foto-folha" role="img"></canvas>
+      <div class="botoes">
+        <button type="button" id="foto-mandar">Mandar no grupo</button>
+        <button type="button" id="foto-copiar">Copiar</button>
+        <button type="button" id="foto-salvar">Salvar</button>
+        <button type="button" id="foto-voltar">Voltar</button>
       </div>
     </section>
   </main>

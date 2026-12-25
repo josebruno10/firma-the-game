@@ -102,6 +102,20 @@ Os recordes ficam guardados no navegador de cada um.
   pessoas não dá para saber de quem é cada uma.
 - **Seus números**: quem você mais usa, quem mais ganha de você, o golpe preferido e o tempo de luta.
 
+## Coisas da Firma
+
+- **Torcida**: quem não está lutando assiste no fundo do cenário e comemora a cada golpe.
+- **Foto da vitória**: no fim da luta e na festa do campeão, o botão **Foto** monta a imagem com quem
+  ganhou, quem perdeu e a frase do vencedor. No celular ela vai direto para o grupo; no computador, dá
+  para copiar ou salvar. Só existe no site, não na pasta aberta direto no navegador.
+- **Toque de entrada**: cada pessoa tem uma musiquinha de 8 bits, que toca ao ser escolhida e antes da
+  luta. As notas estão em `js/toques.js`. Quem gravou a voz entra com ela.
+- **Final do arcade**: quem zera aparece de coroa com a turma e a frase dele, escrita em `FINAIS`, no fim
+  de `js/falas.js`. Lá também dá para escolher o lugar da festa.
+- **Narrador**: a voz de um de vocês dizendo "Lutem!", "Counter!" e "Nocaute!". Veja em
+  [Colocar as vozes](#colocar-as-vozes).
+- **Segredo**: tem um escondido na tela inicial.
+
 ## Instalar no celular ou no computador
 
 No site, o botão **Instalar o jogo**, na tela inicial, coloca o ícone na tela do aparelho. O jogo
@@ -143,6 +157,7 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `js/professor.js` | ondas, raio, tela com bugs, Forma Suprema e corações do Professor |
 | `js/amigo.js` | o amigo que ajuda: quem vem, como chega e como sai, e o rosto no placar |
 | `js/torcida.js` | a turma que não está lutando, assistindo no fundo; o lugar de cada um fica em `turma`, em `js/cenarios.js`, e as imagens vêm de `ferramentas/gerar_torcida.py` |
+| `js/foto.js` | a foto da vitória: o que aparece nela, e mandar, copiar ou salvar |
 | `js/agarrao.js` | agarrão: quem pega, como escapa e para onde joga |
 | `js/modos.js` | lista dos modos de jogo e o que cada um pode mudar |
 | `js/menus.js` | telas que são uma lista de opções: Modos, Treino, Perfil e Opções |
@@ -159,7 +174,9 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `js/tutorial.js` | tutorial: comandos básicos e os passos de cada lutador |
 | `js/treino.js` | treino livre: o que o boneco faz, dano e combo na tela |
 | `js/missoes.js` | missões de combo: as sequências de cada lutador |
-| `js/som.js` | efeitos sonoros e vozes |
+| `js/som.js` | efeitos sonoros, vozes e narrador |
+| `js/toques.js` | a musiquinha de entrada de cada pessoa |
+| `js/segredos.js` | o segredo da tela inicial |
 | `js/jogo.js` | telas, teclado, placar e regras da luta |
 | `js/instalar.js` | botão de instalar, cópia no aparelho e atualização de quem instalou |
 | `sw.js` | entrega a cópia guardada, para o jogo abrir sem internet |
@@ -296,7 +313,9 @@ de quando os dois escolhem o mesmo lutador.
    Para variar a mesma fala, numere: `golpe`, `golpe2`, `golpe3`. Para um adversário
    específico, junte a pasta dele: `vitoria-ze`, `derrota-ze`. O golpe próprio e o forte podem
    ter voz só deles, com os nomes `proprio` e `forte`. Sem ela, usam a de `golpe`. A pose de
-   provocar usa `provocar` ou, sem ela, a de `escolha`.
+   provocar usa `provocar` ou, sem ela, a de `escolha`. A frase da festa do arcade é `final`.
+   O narrador é a pasta `gravacoes/narrador/`, com `preparar`, `lutem`, `counter`, `nocaute`,
+   `tempo`, `empate` e `chefao`. O que faltar fica só com o som do jogo.
 2. Rode `python3 ferramentas/preparar_vozes.py`. Ele corta o silêncio, iguala o volume e
    mostra o que falta. Precisa do `ffmpeg`.
 

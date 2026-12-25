@@ -114,6 +114,7 @@ interface Acao {
   arquivo?: string;             // nome da imagem, se for diferente do nome da ação
   achatar?: number;             // altura do desenho, de 0 a 1
   repete?: number;              // na derrota, quantos dos últimos quadros continuam se repetindo
+  sentado?: boolean;            // na comemoração, a pessoa está sentada: o balão da foto desce
   imagem?: HTMLImageElement;    // preenchida quando a imagem carrega
 }
 
@@ -179,6 +180,17 @@ interface Modo {
   botoes?: string[];
   sair?: string;
   aoSair?: () => void;
+  foto?: () => Partial<CenaDaFoto> | null;
+}
+
+// O que aparece na foto da vitória (foto.js).
+interface CenaDaFoto {
+  titulo: string;               // a frase grande
+  texto: string;                // a linha embaixo dela
+  frase: string;                // o que quem venceu diz no balão
+  cor: string;                  // da frase grande
+  emPe: { ficha: Ficha; skin: number }[];
+  caidos: { ficha: Ficha; skin: number }[];      // com mais de dois, viram uma pilha
 }
 
 // Um título e como ganhar. Os campos estão explicados em perfil.js.
@@ -250,10 +262,14 @@ interface Treino {
   dica?: string;                // aparece no fim
 }
 
+// Uma folha de quadros: a imagem do arquivo ou a pintada na hora.
+type Desenho = HTMLImageElement | HTMLCanvasElement;
+
 interface Skin {
   nome: string;
   pasta?: string;               // sem pasta = imagens padrão do lutador
   cor?: string;                 // cor do quadradinho na tela de seleção
+  pintar?: (imagem: HTMLImageElement) => HTMLCanvasElement;      // muda as cores depois de carregar (segredos.js)
 }
 
 interface Ficha {
@@ -263,7 +279,7 @@ interface Ficha {
   arte?: string;                // imagem grande que cruza a tela no especial
   cor?: string;                 // cor da faixa atrás da arte
   skins?: Skin[];
-  imagensDaSkin?: Record<string, HTMLImageElement>[];    // preenchido quando a skin carrega
+  imagensDaSkin?: Record<string, Desenho>[];    // preenchido quando a skin carrega
   quadro: [largura: number, altura: number];
   escala: number;
   centroX: number;

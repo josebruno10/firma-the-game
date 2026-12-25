@@ -27,7 +27,7 @@ const CHEFOES = [{ pasta: 'professor', lugar: 'sala' }, { pasta: 'ze', lugar: 'l
 /** A subida de agora. Fica guardada se a pessoa voltar ao início. @type {{ quem: number, etapa: number, derrotas: number, passos: number, degraus: Degrau[] } | null} */
 let subida = null;
 
-/** Quem aparece na tela final. @type {{ quem: number, skin: number, desde: number } | null} */
+/** Quem aparece na tela final. @type {{ quem: number, skin: number, desde: number, titulo: string, texto: string, frase: string } | null} */
 let campeao = null;
 
 /** @template T @param {T[]} lista @returns {T[]} */
@@ -140,16 +140,21 @@ function abrirFinal() {
   subida = null;
   conquistar('zerador');
   mostrarCampeao(quem, roupas.j1[quem], `${nome} zerou a Firma!`, `Tempo: ${minutos(segundos)} · Derrotas: ${derrotas}${
-    antes === undefined ? '' : antes <= segundos ? ` · Recorde: ${minutos(antes)}` : ` · Novo recorde! Antes era ${minutos(antes)}`}`);
+    antes === undefined ? '' : antes <= segundos ? ` · Recorde: ${minutos(antes)}` : ` · Novo recorde! Antes era ${minutos(antes)}`}`, FINAIS[pasta]);
+  falar('j1', PERSONAGENS[quem], 'final');
 }
 
 // A festa do fim do arcade, que também serve para o torneio.
-/** @param {number} quem posição em PERSONAGENS */
-function mostrarCampeao(quem, skin, titulo, texto) {
+/** @param {number} quem posição em PERSONAGENS @param {{ frase: string, lugar?: string }} [final] a frase e o lugar da festa dele (falas.js) */
+function mostrarCampeao(quem, skin, titulo, texto, final = { frase: '' }) {
+  const { frase, lugar } = final;
   luta = null;
   calar();
-  campeao = { quem, skin, desde: performance.now() };
-  cenario = CENARIOS[0];
+  campeao = { quem, skin, desde: performance.now(), titulo, texto, frase };
+  cenario = CENARIOS.find(({ pasta }) => pasta === lugar) ?? CENARIOS[0];
+  palco.append($('legenda'));       // a luta que acabou levou a legenda para a tela dela
+  legendar({ time: 1, ficha: PERSONAGENS[quem] }, frase);
+  $('campeao-foto').hidden = NO_COMPUTADOR;
   $('campeao-titulo').textContent = titulo;
   $('campeao-texto').textContent = texto;
   tocar('lutem');
