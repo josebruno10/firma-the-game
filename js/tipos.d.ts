@@ -15,6 +15,7 @@ interface Golpe {
   descanso: number;
   avanco?: number;
   ritmo?: number;
+  emenda?: number;
   dosLados?: boolean;
   vezes?: number;
   sangra?: number;

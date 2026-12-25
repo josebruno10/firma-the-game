@@ -65,7 +65,7 @@ class Computador {
     const vemGolpe = adversario.atacando && distancia < (adversario.golpe.salto?.longe ?? alcanceDe(adversario, adversario.golpe) + 20);
     const vemGente = adversario.livre && distancia < alcanceDe(adversario, adversario.ficha.golpes.chute) + 40 &&
       (this.esperteza > 0 || adversario.vx * (eu.x - adversario.x) > 0);
-    const vemCaixa = luta.caixas.some((b) => b.dono !== eu && b.espera === 0 && Math.abs(b.x + b.vx * 14 - eu.x) < 120 && b.y > CHAO - 300);
+    const vemCaixa = luta.caixas.some((b) => b.dono !== eu && b.espera === 0 && Math.abs(b.x + b.vx * 14 - eu.x) < CAIXA.lado / 2 + 58 && b.y > CHAO - 238 - CAIXA.lado / 2);
 
     let direcao = 0;        // 1 = avançar, -1 = recuar
     c.defender = c.abaixar = false;

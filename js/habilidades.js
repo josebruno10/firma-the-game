@@ -17,6 +17,8 @@
 //     e de que distância ainda alcança
 //   joga = empurrão do último acerto, quando é maior que o normal do golpe
 //   quadros = quantos quadros tem o desenho, se forem mais que os de sempre
+//   emenda = ritmo até o acerto quando o golpe sai no meio de um combo. É para os lentos: o acerto tem de
+//     chegar em até 23 passos, senão o outro já está protegido e o golpe passa direto
 //   aCada = de quantos em quantos quadros vem o próximo acerto, quando não é um por quadro
 //   agarra = segura o outro pelos pés e bate ele no chão até este quadro, em que larga
 //   suspende = passos em que o outro fica parado no ar, virado em sombra, antes de despencar
@@ -75,7 +77,7 @@ const RAPIDOS = {
     ajuda: 'O primeiro aperto liga o display: flex. Aperte de novo e um quadrado sai quicando até acertar o boneco.',
     alterna: [
       { liga: 600, som: 'flex' },
-      { quica: true, acao: 'quadrado', dano: 9, joga: 9 },
+      { quica: true, acao: 'quadrado', dano: 11, joga: 9 },
       { centraliza: true, certeiro: true, acao: 'centralizar', quadroAcerto: 5, nome: 'div centralizada', dano: 28 }
     ]
   },
@@ -87,13 +89,13 @@ const FORTES = {
   pancada: { dano: 18, quadroAcerto: 3, alcance: 76, topo: 56, base: 150, descanso: 22 },
   voadora: { dano: 19, quadroAcerto: 3, alcance: 66, topo: 76, base: 124, descanso: 20, avanco: 12 },
   gancho: { dano: 19, quadroAcerto: 3, alcance: 58, topo: 40, base: 124, descanso: 20, avanco: 8 },
-  punho: { dano: 19, quadroAcerto: 4, alcance: 84, topo: 56, base: 150, descanso: 17, ritmo: 5, quadros: 7 },
+  punho: { dano: 18, quadroAcerto: 4, alcance: 84, topo: 56, base: 150, descanso: 17, ritmo: 5, quadros: 7 },
   quiabo: { dano: 17, quadroAcerto: 3, alcance: 86, topo: 56, base: 150, descanso: 22, avanco: 14 },
   giratorio: { dano: 18, quadroAcerto: 3, alcance: 68, topo: 74, base: 124, descanso: 20, ritmo: 6, quadros: 7, avanco: 10, joga: 19 },
   quadrilada: { dano: 19, quadroAcerto: 3, alcance: 58, topo: 62, base: 122, descanso: 20, avanco: 8 },
-  salto: { dano: 11, quadroAcerto: 5, alcance: 72, topo: 40, base: 160, descanso: 16, ritmo: 5, quadros: 8, vezes: 2, dosLados: true, salto: { altura: 125, passos: 23, longe: 285 } },
+  salto: { dano: 9, quadroAcerto: 5, alcance: 72, topo: 40, base: 160, descanso: 26, ritmo: 5, emenda: 4, quadros: 8, vezes: 2, dosLados: true, salto: { altura: 125, passos: 23, longe: 285 } },
   push: { dano: 15, quadroAcerto: 3, alcance: 175, topo: 50, base: 126, descanso: 20, ritmo: 6, quadros: 7, voa: 11, projetil: 'push', joga: 30 },
-  bug: { dano: 10, quadroAcerto: 3, alcance: 235, topo: 118, base: 150, descanso: 18, ritmo: 7, quadros: 7, voa: 9, projetil: 'bug', troca: 120 },
+  bug: { dano: 10, quadroAcerto: 3, alcance: 235, topo: 118, base: 150, descanso: 18, ritmo: 7, emenda: 5, quadros: 7, voa: 9, projetil: 'bug', troca: 120 },
   sono: { dano: 5, quadroAcerto: 3, alcance: 260, topo: 118, base: 150, descanso: 16, ritmo: 6, quadros: 8, voa: 9, projetil: 'sono', paralisa: 75, dorme: true, pegaEsquiva: true }     // só escapa quem pula
 };
 
@@ -107,9 +109,9 @@ const ESPECIAIS = {
   mordidas: { dano: 8, quadroAcerto: 4, alcance: 62, topo: 45, base: 140, descanso: 20, avanco: 8, vezes: 3, sangra: 180 },
   flecha: { dano: 20, quadroAcerto: 4, alcance: 450, topo: 76, base: 92, descanso: 14, voa: 24, paralisa: 50 },     // passa por cima de quem abaixa
   rede: { dano: 25, quadroAcerto: 4, alcance: 420, topo: 62, base: 122, descanso: 14, ritmo: 5, quadros: 10, voa: 16, projetil: 'rede', joga: 18 },
-  apagao: { dano: 26, quadroAcerto: 5, alcance: 450, topo: 48, base: 148, descanso: 14, ritmo: 5, quadros: 11, voa: 20, projetil: 'sombra', atravessa: true, suspende: 38, escurece: true },
+  apagao: { dano: 22, quadroAcerto: 5, alcance: 450, topo: 48, base: 148, descanso: 14, ritmo: 5, emenda: 4, quadros: 11, voa: 20, projetil: 'sombra', atravessa: true, suspende: 38, escurece: true },
   resuma: { dano: 19, quadroAcerto: 10, alcance: 430, topo: 48, base: 120, descanso: 12, ritmo: 5, quadros: 20, voa: 18, projetil: 'rosa', acorda: true, textao: true, floresce: true, janela: 'claude', resposta: 'resumo' },
-  declaracao: { dano: 24, quadroAcerto: 6, alcance: 240, topo: 30, base: 150, descanso: 12, ritmo: 5, quadros: 15, corta: true, colhe: 0.35, silencio: 42, apaga: true, som: 'corte' },
+  declaracao: { dano: 24, quadroAcerto: 6, alcance: 240, topo: 30, base: 150, descanso: 12, ritmo: 5, emenda: 3, quadros: 15, corta: true, colhe: 0.35, silencio: 42, apaga: true, som: 'corte' },
   mrcss: { dano: 0, quadroAcerto: 14, alcance: 0, topo: 0, base: 150, descanso: 10, ritmo: 5, quadros: 20, certeiro: true, surge: 10, formas: true, constrange: 300, arte: 'arte-medo.svg' },
   gigante: { dano: 6.5, quadroAcerto: 4, alcance: 66, topo: 40, base: 150, descanso: 16, ritmo: 5, quadros: 16, avanco: 22, vezes: 5, aCada: 2, agarra: 13, som: 'rugido' }
 };
@@ -145,7 +147,7 @@ const TALENTOS = {
   vida: { nome: 'Mais vida', vida: 1.05 },
   velocidade: { nome: 'Mais velocidade', velocidade: 1.28, pulo: 1.05 },
   defesa: { nome: 'Defesa firme', defesa: 0.25 },         // dano que passa enquanto defende
-  energia: { nome: 'Especial rápido', energia: 1.3 },     // a barra enche mais depressa
+  energia: { nome: 'Especial rápido', energia: 1.4 },     // a barra enche mais depressa
   vampiro: { nome: 'Rouba vida', roubo: 0.09 },           // parte do dano que volta como vida
   desfaz: { nome: 'Ctrl + Z', desfaz: 0.04 }              // uma vez por luta, em vez de perder a primeira barra volta 2 s no tempo com esta parte da vida
 };

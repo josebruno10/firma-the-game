@@ -116,6 +116,7 @@ class Lutador {
     this.chance = '';
     /** @type {'' | 'defesa' | 'esquiva'} o golpe de agora é uma resposta? */
     this.resposta = '';
+    this.emendado = false;  // o golpe de agora saiu no meio de um combo
     this.inicioDaEsquiva = x;
     this.desviado = false;  // o outro desviou deste golpe
     this.flecha = 0;        // até onde já chegou o golpe que voa
@@ -275,6 +276,7 @@ class Lutador {
         this.virarPara(adversario);
         this.vx = this.lado * 6;             // um passo à frente, para não perder o alcance
         this.iniciarAtaque(ataque);
+        this.emendado = true;
       }
       if (this.golpe?.salto) this.saltar(adversario);
       if (this.golpe?.corta) this.cortar(adversario);
@@ -348,7 +350,7 @@ class Lutador {
   /** @param {Lutador} adversario */
   cortar(adversario) {
     const { golpe } = this;
-    if (this.quadro !== golpe.quadroAcerto - 1 || this.contador !== this.ficha.acoes[this.acao].ritmo - 1) return;
+    if (this.quadro !== golpe.quadroAcerto - 1 || this.contador !== this.ritmoDeAgora - 1) return;
     const alcance = golpe.alcance * this.ficha.escala;
     const falta = (adversario.x - this.x) * this.lado;
     this.inicioDoCorte = this.x;
@@ -448,6 +450,7 @@ class Lutador {
     if (versoes) this.vez = !versoes[0].liga ? this.vez + 1 : this.maximo > 0 ? 2 : this.flex > 0 ? 1 : 0;
     this.segurando = false;
     this.resposta = '';
+    this.emendado = false;
     this.desviado = false;
     this.podeEmendar = false;
     if (LEVES.includes(nome)) this.leves++;
@@ -490,8 +493,17 @@ class Lutador {
     this.quadro = this.ficha.acoes[this.acao].quadros - 1;      // depois de se levantar, já volta a lutar
   }
 
+  // Emendado, o golpe lento se prepara mais depressa. Sem isso ele chegava quando o outro já
+  // estava protegido, e passava direto.
+  get ritmoDeAgora() {
+    const { golpe } = this;
+    if (this.emendado && golpe?.emenda && this.quadro < golpe.quadroAcerto) return golpe.emenda;
+    return this.ficha.acoes[this.desenho].ritmo;
+  }
+
   animar() {
-    const { quadros, ritmo } = this.ficha.acoes[this.desenho];
+    const { quadros } = this.ficha.acoes[this.desenho];
+    const ritmo = this.ritmoDeAgora;
     if (this.preso || this.suspenso > 0 || this.despenca) return;
     if (this.deitado > 0) { this.deitado--; return; }
     if (this.congelado && this.quadro === Math.min(2, quadros - 1)) { this.paralisado--; return; }

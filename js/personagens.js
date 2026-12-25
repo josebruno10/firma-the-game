@@ -140,7 +140,7 @@ const PERSONAGENS = [
   {
     nome: 'O Baiano', pasta: 'baiano', talento: 'defesa', ...CORPO, espaco: 56,      // a rede é mais larga
     arte: 'arte.svg', cor: '#7a4fd0',
-    velocidade: 4.5, forca: 0.8,       // dormindo é mais lento e bate mais fraco
+    velocidade: 4.5, forca: 0.9,       // dormindo é mais lento e bate mais fraco
     golpes: {
       atacar: { ...RAPIDOS.acaraje, nome: 'Iguaria da Bahia' },
       forte: { ...FORTES.sono, nome: 'Zzzzz' },
@@ -149,7 +149,7 @@ const PERSONAGENS = [
     skins: skinsCom('branca'),
     acoes: acoesPadrao(),
     acordado: {                        // jogou a rede: de pé, rápido e vermelho de raiva até o fim da luta
-      subpasta: 'acordado', velocidade: 6.3, forca: 1.02, espaco: 35,
+      subpasta: 'acordado', velocidade: 6.3, forca: 1.12, espaco: 35,
       arte: 'arte-acordado.svg', cor: '#e0a51c',
       golpes: {
         atacar: { ...RAPIDOS.fogo, nome: 'Pimenta Baiana' },

@@ -2,7 +2,7 @@
 // e as setas da comemoração. Tudo aqui é desenhado na hora, sem imagens.
 
 const LENTIDAO_CSS = 0.55;          // multiplica a velocidade de quem está constrangido
-const CAIXA = { lado: 124, vida: 360, espera: 55, peso: 0.5 };      // espera = passos até poder acertar de novo
+const CAIXA = { lado: 170, vida: 360, espera: 55, peso: 0.5 };      // espera = passos até poder acertar de novo
 
 // Nome e cor de cada quadrado, sorteados. Pode trocar os nomes.
 const CLASSES = [
@@ -123,7 +123,7 @@ function desenharCaixa(caixa) {
   const mola = menosMovimento.matches ? 0 : amassa * 0.22;
   const cresce = Math.min(1, (CAIXA.vida - vida + 2) / 8, vida / 10);
   const [largura, altura] = [CAIXA.lado * cresce * (1 + mola), CAIXA.lado * cresce * (1 - mola)];
-  desenharForma(caixa, x, y + (CAIXA.lado * cresce - altura) / 2, largura, altura, cresce < 1 ? 0 : 22);
+  desenharForma(caixa, x, y + (CAIXA.lado * cresce - altura) / 2, largura, altura, cresce < 1 ? 0 : 30);
 }
 
 // Embaixo dos pés: o que está ligado e quanto tempo falta.
