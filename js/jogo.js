@@ -453,7 +453,10 @@ function atualizarPlacar() {
     $(`perda${i + 1}`).style.transform = escala;
     $(`energia${i + 1}`).style.transform = `scaleX(${lutador.energia / ENERGIA_CHEIA})`;
     $(`energia${i + 1}`).parentElement.classList.toggle('cheia', lutador.especialPronto);
-    if (quemE(lutador) === donoDoToque()) $('toque').classList.toggle('cheia', lutador.especialPronto);
+    if (quemE(lutador) === donoDoToque()) {
+      $('toque').classList.toggle('cheia', lutador.especialPronto);
+      $('toque').style.setProperty('--energia', `${lutador.energia / ENERGIA_CHEIA * 100}%`);
+    }
   });
   $('tempo').textContent = String(Math.ceil(luta.tempo / 60));
 }
@@ -1461,7 +1464,7 @@ $('outro-nivel').addEventListener('click', () => {
 // Quem chama é o index.html, depois que todos os arquivos abriram.
 async function abrirJogo() {
   const letra = document.fonts.load('110px "Jersey 25"').catch(() => {});      // sem ela, usa outra
-  await Promise.all([carregarCenarios(), carregarPersonagens(), letra]);
+  await Promise.all([carregarCenarios(), carregarPersonagens(), carregarBotoes(), letra]);
   cenario = CENARIOS[0];
   criarNiveis();
   criarCartas();

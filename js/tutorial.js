@@ -316,7 +316,7 @@ function mostrarPasso() {
   $('passo-titulo').textContent = pronto ? 'Muito bem!' : passo.titulo;
   $('passo-texto').textContent = passo.texto;
   $('passo-teclas').innerHTML = passo.usa
-    .map((comando) => `<kbd data-comando="${comando}">${nomeDoComando(comando)}</kbd>`)
+    .map((comando) => `<kbd ${aparelho === 'toque' && NOMES_DO_TOQUE[comando] ? 'class="no-toque"' : ''} data-comando="${comando}">${nomeDoComando(comando)}</kbd>`)
     .join(passo.juntos ? ' + ' : ' ');
   $('painel').classList.toggle('feito', pronto > 0);
   $('painel').dataset.aparelho = aparelho;

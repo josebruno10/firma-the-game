@@ -21,6 +21,13 @@ function mostrarToque(ligado) {
 // Quem joga na tela ocupa o lugar de quem jogaria no teclado.
 const donoDoToque = () => donoDaTecla('j1');
 
+// As imagens dos botões entram pelo mesmo caminho das outras, que insiste quando a internet falha.
+// O css/estilo.css usa cada uma pelo nome: var(--botoes) e var(--direcional).
+const carregarBotoes = () => Promise.all(['botoes', 'direcional'].map(async (nome) => {
+  const { src } = await carregarImagem(`img/toque/${nome}.png`);
+  document.documentElement.style.setProperty(`--${nome}`, `url("${src}")`);
+}));
+
 /* ==================== durante a luta ==================== */
 
 // O direcional vale pela direção do dedo a partir do centro, mesmo fora do círculo.
@@ -36,11 +43,21 @@ function direcoesDoDedo({ clientX, clientY }) {
   return direcoes;
 }
 
-// O dedo pode escorregar de um botão para outro sem sair da tela.
+const FOLGA_DO_BOTAO = 1.7;         // até onde o toque ainda vale: 1 seria só em cima do desenho
+
+// Vale o botão mais perto do dedo, por isso eles podem ser pequenos. O dedo também pode escorregar
+// de um para outro sem sair da tela.
 function comandosDoDedo(evento, comecouNoDirecional) {
   if (comecouNoDirecional) return direcoesDoDedo(evento);
-  const botao = document.elementFromPoint(evento.clientX, evento.clientY)?.closest('#acoes [data-comando]');
-  return botao instanceof HTMLElement ? [botao.dataset.comando] : [];
+  let menor = FOLGA_DO_BOTAO;
+  let comando = '';
+  for (const botao of /** @type {NodeListOf<HTMLElement>} */ ($('acoes').querySelectorAll('[data-comando]'))) {
+    const { left, top, width } = botao.getBoundingClientRect();
+    const raio = width / 2;
+    const distancia = Math.hypot(evento.clientX - left - raio, evento.clientY - top - raio) / raio;
+    if (distancia < menor) { menor = distancia; comando = botao.dataset.comando; }
+  }
+  return comando ? [comando] : [];
 }
 
 const apertadosNaTela = () => new Set([...dedos.values()].flat());

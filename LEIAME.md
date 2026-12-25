@@ -36,8 +36,10 @@ Na primeira vez vêm os comandos básicos. Depois, só os golpes e o segundo mod
 - Controle: ligue e aperte um botão. Com um controle e um teclado em 2 jogadores, o
   teclado inteiro fica com o outro jogador. Contra o computador, tudo controla o J1.
 - Celular: jogue deitado. O direcional e os botões aparecem na tela quando alguém toca nela
-  e somem quando alguém usa um teclado ou controle. Na escolha, o primeiro toque marca o
-  lutador e o segundo confirma. Para 2 jogadores no celular, ligue um controle.
+  e somem quando alguém usa um teclado ou controle. Soco, chute, próprio e forte ficam nos mesmos
+  lugares do controle, e vale o botão mais perto do dedo. O do especial enche junto com a barra.
+  Na escolha, o primeiro toque marca o lutador e o segundo confirma. Para 2 jogadores no
+  celular, ligue um controle.
 - Contra o computador, você escolhe o seu lutador e depois o adversário. O cursor já começa
   em alguém sorteado: é só confirmar ou trocar.
 - Contra o computador há quatro dificuldades: Fácil, Normal, Difícil e Insano. A vida e o
@@ -98,6 +100,7 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `ferramentas/preparar_vozes.py` | trata as gravações e coloca no jogo |
 | `ferramentas/listar_arquivos.py` | atualiza o `arquivos.json` |
 | `ferramentas/gerar_icone.py` | desenha o ícone do jogo instalado |
+| `ferramentas/gerar_botoes.py` | desenha os botões da tela do celular, em `img/toque/` |
 
 Criou um `.js`? Coloque o nome dele em `ARQUIVOS`, no começo do `index.html`. É essa lista que
 abre o jogo, em ordem. No site, um arquivo que falha é pedido de novo até cinco vezes, e se

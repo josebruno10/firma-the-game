@@ -524,96 +524,124 @@ kbd {
 .toque .tela--selecao .botoes button, .toque .tela--cenario .botoes button { padding-block: 0.9cqw 1.1cqw; }
 .toque .carta__skin { pointer-events: none; }      /* o toque vale para a carta toda: a skin troca no botão */
 .toque .tela--cenario { gap: 1.4cqw; }
-.toque .comandos :is(th, td):is(:nth-child(2), :nth-child(3), :nth-child(4)) { display: none; }
-.toque .comandos thead { display: none; }
-.toque .comandos { font-size: 2.4cqw; }
+/* Comandos no celular: o desenho de cada botão com o nome do lado, em duas colunas. */
+.toque .comandos :is(thead, th:nth-child(1n+2), td:nth-child(1n+2):not(:last-child)) { display: none; }
+.toque .tela--ajuda { gap: 1.4cqw; }
+.toque .tela--ajuda h2 { font-size: 5cqw; }
+.toque .comandos, .toque .comandos tbody { display: grid; font-size: 2.6cqw; }
+.toque .comandos tbody { grid-template-columns: repeat(2, 38cqw); gap: 0.8cqw; }
+.toque .comandos tr { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; min-height: 6.6cqw; background: var(--ameixa); }
+.toque .comandos td { min-width: 11cqw; padding: 0; }
+.toque .comandos th[scope="row"] { padding: 0; line-height: 1; }
+.toque .comandos small { display: block; margin: 0.5cqw 0 0; font-size: 1.7cqw; }
 html:not(.toque) .comandos :is(th, td):nth-child(5) { display: none; }
 
 .toque .palco:is([data-tela="luta"]):not(.conversa) .pausar { display: grid; }
 .pausar {
   position: absolute;
-  top: 6.4cqw;
+  top: 6.2cqw;
   left: 50%;
   translate: -50%;
   place-items: center;
-  width: 6.6cqw;
-  height: 6.6cqw;
+  width: 7cqw;
+  height: 6.2cqw;
   background: none;
 }
-.pausar i { width: 3.4cqw; height: 3.4cqw; background: linear-gradient(90deg, var(--sol) 35%, transparent 35% 65%, var(--sol) 65%); outline: 0.7cqw solid var(--noite); background-color: var(--noite); }
+.pausar i { width: 4.4cqw; aspect-ratio: 1; opacity: 0.88; }
 .treino .pausar { top: 1cqw; }
 
-/* Direcional e golpes ficam por cima do palco e usam a sobra dos lados. */
+/* Direcional e golpes ficam por cima do palco e usam a sobra dos lados. As duas imagens vêm de
+   ferramentas/gerar_botoes.py, e quem as carrega é o js/toque.js. --u é a medida de tudo aqui:
+   1% da altura da tela, com um limite para não ficar enorme no tablet. */
 .toque .palco[data-tela="luta"]:not(.conversa) ~ .toque-luta { display: block; }
 .toque-luta {
-  --botao: min(17.5vh, 9vw);
+  --u: min(1vh, 4.4px);
   position: fixed;
   inset: 0;
+  opacity: 0.88;
   pointer-events: none;
 }
-.toque-luta i {
-  display: grid;
-  place-items: center;
-  font-style: normal;
-  line-height: 1;
-  color: var(--sol);
-  -webkit-text-stroke: 0.7vh var(--noite);
-  paint-order: stroke fill;
-}
+
+/* Cada botão é um pedaço de botoes.png. --n é a posição dele na fila. */
+[data-comando="soco"] { --n: 0; }
+[data-comando="chute"] { --n: 1; }
+[data-comando="atacar"] { --n: 2; }
+[data-comando="forte"] { --n: 3; }
+[data-comando="especial"] { --n: 4; }
+[data-comando="defender"] { --n: 5; }
+[data-comando="esquivar"] { --n: 6; }
+.pausar { --n: 8; }
+.acoes i, .pausar i, .no-toque { background: var(--botoes) calc(var(--n) * 12.5%) 0 / 900% 100%; image-rendering: pixelated; }
+
+/* A área que sente o dedo é maior que a cruz. */
 .area-direcional {
   position: absolute;
   left: 0;
   bottom: 0;
-  padding: 7vh 7vh 4vh calc(max(3vh, env(safe-area-inset-left)));
+  padding: calc(var(--u) * 16) calc(var(--u) * 16) calc(var(--u) * 6) max(var(--u) * 5, env(safe-area-inset-left));
   pointer-events: auto;
 }
 .direcional {
   display: grid;
   grid: repeat(3, 1fr) / repeat(3, 1fr);
-  width: calc(var(--botao) * 2.6);
+  width: calc(var(--u) * 30);
   aspect-ratio: 1;
-  font-size: 6vh;
-  background: rgb(29 16 38 / 0.45);
-  border: 0.6vh solid rgb(255 240 189 / 0.6);
-  border-radius: 50%;
+  background: var(--direcional) 0 0 / 200% 100%;
+  image-rendering: pixelated;
 }
-.direcional [data-comando="cima"] { grid-area: 1 / 2; }
-.direcional [data-comando="esquerda"] { grid-area: 2 / 1; }
-.direcional [data-comando="direita"] { grid-area: 2 / 3; }
-.direcional [data-comando="baixo"] { grid-area: 3 / 2; }
-.direcional .apertado { color: var(--j1); scale: 1.3; }
+/* Por cima de cada braço fica o mesmo braço aceso, que só aparece apertado. */
+.direcional i { background: var(--direcional) var(--coluna) var(--fileira) / 600% 300%; opacity: 0; }
+.direcional [data-comando="cima"] { grid-area: 1 / 2; --coluna: 80%; --fileira: 0%; }
+.direcional [data-comando="esquerda"] { grid-area: 2 / 1; --coluna: 60%; --fileira: 50%; }
+.direcional [data-comando="direita"] { grid-area: 2 / 3; --coluna: 100%; --fileira: 50%; }
+.direcional [data-comando="baixo"] { grid-area: 3 / 2; --coluna: 80%; --fileira: 100%; }
+.direcional .apertado { opacity: 1; }
 
+/* Os golpes ficam em volta do dedão, nos mesmos lugares do controle: soco à esquerda, chute embaixo,
+   próprio em cima e forte à direita. O toque vale para o mais perto, até fora do desenho. */
 .acoes {
   position: absolute;
-  right: max(2vh, env(safe-area-inset-right));
-  bottom: 3vh;
-  display: grid;
-  grid: repeat(3, var(--botao)) / repeat(3, var(--botao));
-  font-size: calc(var(--botao) * 0.225);
+  right: max(var(--u) * 3, env(safe-area-inset-right));
+  bottom: calc(var(--u) * 4);
+  width: calc(var(--u) * 36);
+  aspect-ratio: 1;
+  pointer-events: auto;
 }
-.acoes i { position: relative; pointer-events: auto; }
-.acoes i::before {
+.acoes::before { content: ''; position: absolute; inset: calc(var(--u) * -5); }
+.acoes i { position: absolute; width: calc(var(--u) * 13.2); aspect-ratio: 1; translate: -50% -50%; }
+.acoes [data-comando="soco"] { left: 22%; top: 50%; }
+.acoes [data-comando="chute"] { left: 50%; top: 78%; }
+.acoes [data-comando="atacar"] { left: 50%; top: 22%; }
+.acoes [data-comando="forte"] { left: 78%; top: 50%; }
+.acoes :is([data-comando="defender"], [data-comando="esquivar"], [data-comando="especial"]) { width: calc(var(--u) * 11); }
+.acoes [data-comando="defender"] { left: 15%; top: 85%; }
+.acoes [data-comando="esquivar"] { left: 15%; top: 15%; }
+.acoes [data-comando="especial"] { left: 85%; top: 15%; }
+.acoes .apertado { translate: -50% -44%; filter: brightness(1.25); }
+
+/* O do especial começa apagado e a cor sobe conforme a barra enche. */
+.acoes [data-comando="especial"]:not(.apertado) { filter: none; }
+.acoes [data-comando="especial"] { background: none; }
+.acoes [data-comando="especial"]::before, .acoes [data-comando="especial"]::after {
   content: '';
   position: absolute;
-  inset: 5%;
-  z-index: -1;
-  background: rgb(29 16 38 / 0.5);
-  border: 0.6vh solid var(--cor, rgb(255 240 189 / 0.6));
-  border-radius: 50%;
+  inset: 0;
+  background: var(--botoes) calc(var(--n) * 12.5%) 0 / 900% 100%;
+  image-rendering: pixelated;
 }
-.acoes [data-comando="esquivar"] { grid-area: 1 / 1; }
-.acoes [data-comando="atacar"] { grid-area: 1 / 2; }
-.acoes [data-comando="especial"] { grid-area: 1 / 3; }
-.acoes [data-comando="soco"] { grid-area: 2 / 1 / auto / span 2; }
-.acoes [data-comando="forte"] { grid-area: 2 / 3; }
-.acoes [data-comando="defender"] { grid-area: 3 / 1; }
-.acoes [data-comando="chute"] { grid-area: 3 / 2 / auto / span 2; }
-.acoes .apertado::before { background: var(--brasa); }
-.acoes [data-comando="especial"] { --cor: var(--especial); opacity: 0.55; }
-.cheia .acoes [data-comando="especial"] { opacity: 1; }
-.cheia .acoes [data-comando="especial"]::before { background: rgb(70 130 40 / 0.85); }
-/* No tutorial, o botão do passo atual fica aceso. */
-.palco.treino ~ .toque-luta .acesa { --cor: var(--j1); color: var(--j1); opacity: 1; }
+.acoes [data-comando="especial"]::before { filter: grayscale(1) brightness(0.55); }
+.acoes [data-comando="especial"]::after { clip-path: inset(calc(100% - var(--energia, 0%)) 0 0); }
+.cheia .acoes [data-comando="especial"] { animation: pronto 0.9s ease-in-out infinite; }
+@keyframes pronto { 50% { scale: 1.14; filter: brightness(1.2); } }
+
+/* No tutorial, o botão do passo atual fica aceso e os outros quase somem. */
+.palco.treino ~ .toque-luta .acoes i:not(.acesa) { opacity: 0.4; }
+.palco.treino ~ .toque-luta .direcional .acesa { opacity: 1; }
+
+/* No painel do tutorial e na tela de comandos, o desenho do botão entra no lugar do nome. */
+kbd.no-toque { width: 5cqw; height: 5cqw; padding: 0; border: 0; font-size: 0; vertical-align: middle; }
+.painel kbd.no-toque { width: 5.6cqw; height: 5.6cqw; margin-block: -1cqw; border: 0; }
+.painel kbd.no-toque.apertada { background-color: transparent; filter: brightness(1.3); }
 
 /* Celular em pé */
 @media (orientation: portrait) {
