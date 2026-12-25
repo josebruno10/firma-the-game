@@ -244,6 +244,7 @@ await testar('todas as roupas têm as imagens dos dois modos', async () => {
   for (const [i, skin] of PERSONAGENS[L].skins.entries()) {
     if (!skin.pasta) continue;
     await carregarSkin(PERSONAGENS[L], i);
+    for (let espera = 0; espera < 200 && [PERSONAGENS[L], PERSONAGENS[L].acordado].some((f) => !f.imagensDaSkin[i]); espera++) await new Promise((p) => setTimeout(p, 50));      // o segundo modo carrega por trás
     for (const ficha of [PERSONAGENS[L], PERSONAGENS[L].acordado]) for (const acao in ficha.acoes) if (!ficha.imagensDaSkin[i]?.[ficha.acoes[acao].arquivo ?? acao]) faltam.push(`${skin.pasta}/${acao}`);
   }
   return faltam.length === 0 || faltam.slice(0, 5).join();
@@ -263,6 +264,11 @@ await testar('o computador quase só chuta quando ele está de gigachad', () => 
     passo();
   }
   return (usados.chute > 5 && usados.chute > usados.outros * 4) || JSON.stringify(usados);
+});
+
+await testar('no tutorial, o boneco nunca é ele: sumir é difícil demais para quem está aprendendo', () => {
+  const quem = PERSONAGENS.map((_, i) => { escolhas.j1.indice = i; chamarBoneco(); return luta.j2.ficha.pasta; });
+  return !quem.includes('lucas') || quem.join();
 });
 
 await fim();

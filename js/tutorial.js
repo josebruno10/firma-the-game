@@ -219,7 +219,7 @@ function escolherTreino() {
 // Começa a luta contra o boneco. Ele é o próximo da lista com um golpe forte simples: um dos passos do
 // tutorial é esquivar dele.
 /** @param {Ficha} ficha */
-const serveDeBoneco = ({ golpes: { forte } }) => !forte.voa && !forte.salto && !forte.onda && !forte.pegaEsquiva;
+const serveDeBoneco = ({ golpes: { forte } }) => !forte.voa && !forte.salto && !forte.surge && !forte.onda && !forte.pegaEsquiva;
 
 function chamarBoneco() {
   escolhas.j2.indice = escolhas.j1.indice;
