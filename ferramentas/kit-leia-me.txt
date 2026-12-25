@@ -79,6 +79,37 @@ CENÁRIO: camadas PNG de 640 x 288
   - No exemplo, arquivos mais largos que 640 são animados: vários quadros de 640
     lado a lado. É opcional, dá para entregar só um quadro.
 
+COMO ANIMAR UM CENÁRIO (opcional)
+  Só se anima o que se mexe. Céu, prédio e chão continuam com um desenho só.
+
+  1. Deixe o que se mexe em uma camada só dele: a árvore, a bandeira, a água.
+  2. Desenhe o primeiro quadro, com 640 x 288.
+  3. Copie esse quadro e mude pouca coisa: 1 ou 2 pixels já parecem vento.
+     Faça isso até ter 4 a 8 quadros. O último tem que combinar com o primeiro,
+     porque a animação volta para o começo sem parar.
+  4. Junte os quadros lado a lado em um PNG só, sem espaço entre eles:
+       4 quadros = 2560 x 288        8 quadros = 5120 x 288
+     No Piskel e no LibreSprite isso se chama "sprite sheet", em uma linha só.
+  5. Entregue o PNG e diga quantos quadros tem e se é para ser lento ou rápido.
+
+  Coisa pequena (borboleta, placa, lâmpada) não precisa do tamanho todo.
+    Desenhe só o pedaço, com os quadros lado a lado, e diga em que ponto do
+    cenário fica o canto de cima, à esquerda. No exemplo, borboletas.png tem 48
+    quadros de 100 x 44.
+  Nuvem não precisa de quadros. Desenhe uma faixa de 640 em que o lado direito
+    encaixa no esquerdo, e o jogo faz ela andar sozinha.
+  Algo que passa de vez em quando, como o ônibus: um desenho só, em PNG separado.
+    Diga de quantos em quantos segundos passa e para que lado.
+  Comemorar quando alguém acerta um golpe: faça uma segunda fileira de quadros
+    embaixo da primeira, com a mesma quantidade. Serve para gente e para placar.
+
+  Veja como ficou no exemplo-letreiro-em-camadas: arvores.png tem 8 quadros, e
+  ceu.png, predio.png e chao.png têm um só.
+
+  NOITE, CHUVA, NEBLINA E VENTO: não desenhe. O jogo faz tudo por cima do seu
+  desenho de dia. Só diga onde ficam as lâmpadas e as janelas, para elas
+  acenderem à noite, e se o lugar é aberto ou coberto, por causa da chuva.
+
 DICAS
   - Programas grátis: Piskel (no navegador), LibreSprite ou Krita.
   - Salve em PNG. JPG estraga o pixel art e não tem transparência.
