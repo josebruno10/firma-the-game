@@ -262,7 +262,7 @@ kbd {
 .destaque small { display: block; font-size: 1.7cqw; color: var(--laranja); }
 .destaque strong { display: block; font-size: 2.8cqw; font-weight: 400; }
 .destaque span { font-size: 1.9cqw; }
-.tela--numeros .escada .degrau { width: 9.6cqw; }
+.tela--numeros .escada .degrau { flex-basis: 9.6cqw; }
 .degrau small { display: block; font-size: 1.55cqw; line-height: 1.1; }
 .degrau small:last-child { color: var(--laranja); }
 .degrau--vazio { opacity: 0.45; }
@@ -471,8 +471,8 @@ kbd {
 .lugar.escolhido { background: var(--j1); color: var(--noite); }
 
 /* ---------- arcade ---------- */
-.escada { display: flex; gap: 1.1cqw; align-items: flex-end; }
-.degrau { position: relative; width: 11.4cqw; padding-bottom: 0.6cqw; background: var(--ameixa); }
+.escada { display: flex; gap: 1.1cqw; align-items: flex-end; max-width: 96cqw; }
+.degrau { position: relative; width: 11.4cqw; min-width: 0; padding-bottom: 0.6cqw; background: var(--ameixa); }     /* com mais gente, encolhem para caber */
 .degrau canvas { width: 100%; }
 .degrau strong { display: block; overflow: hidden; font-size: min(2.1cqw, 21cqw / var(--letras)); font-weight: 400; line-height: 2.3cqw; white-space: nowrap; }
 .escada:has(> :nth-child(8)) { gap: 0.8cqw; }
