@@ -1,6 +1,7 @@
 // Sons do jogo. Os efeitos são criados na hora, sem arquivos. As vozes são gravações
 // em som/voz/<pasta>/, listadas em vozes.js. Quem não gravou fica só com os efeitos.
-const VOLUME = { efeitos: 0.5, vozes: 1 };
+// Quanto vale cada tipo de som. A pessoa muda na tela Volume (volume.js), e aqui está o mais alto de cada um.
+const VOLUME = { musica: 1, efeitos: 0.5, vozes: 1 };
 
 // Uma fala só interrompe outra de importância igual ou menor.
 const IMPORTANCIA = { golpe: 1, proprio: 1, forte: 1, provocar: 1, apanhar: 2, escolha: 3, especial: 3, entrada: 3, narrador: 3, derrota: 4, vitoria: 5, final: 5 };
@@ -24,6 +25,7 @@ function trocarSom() {
 
 function mostrarSom() {
   for (const botao of palco.querySelectorAll('.botao-som')) botao.textContent = som.ligado ? 'Som: sim' : 'Som: não';
+  if (telaAtual() === 'volume') mostrarVolumes();
 }
 
 /* ==================== efeitos ==================== */
@@ -158,7 +160,7 @@ function prepararSom() {
 
 /** @param {keyof typeof EFEITOS} nome @param {number} [nota] só a seta usa */
 function tocar(nome, nota) {
-  if (prepararSom()) EFEITOS[nome](nota);
+  if (prepararSom() && VOLUME.efeitos > 0) EFEITOS[nome](nota);
 }
 
 /* ==================== vozes ==================== */
@@ -168,13 +170,19 @@ const falando = { j1: null, j2: null, pc: null, amigo: null, narrador: null };
 /** @type {Map<string, HTMLAudioElement>} */
 const gravacoes = new Map();
 
+/** @param {HTMLAudioElement} audio */
+function ajustarVoz(audio) {
+  audio.volume = VOLUME.vozes;
+  audio.muted = VOLUME.vozes === 0;      // no iPhone, é só isto que funciona
+}
+
 // Cada jogador tem a sua cópia, para os dois poderem usar o mesmo lutador.
 function pegarGravacao(quem, pasta, arquivo) {
   const chave = `${quem}/${pasta}/${arquivo}`;
   if (!gravacoes.has(chave)) {
     const audio = new Audio(`som/voz/${pasta}/${arquivo}.mp3`);
     audio.preload = 'auto';
-    audio.volume = VOLUME.vozes;
+    ajustarVoz(audio);
     audio.load();                   // dentro de um toque, isto libera a voz no iPhone
     gravacoes.set(chave, audio);
   }
@@ -226,7 +234,7 @@ function falar(quem, ficha, fala, chance = 1, rival = undefined) {
 
 // Enquanto a pessoa não grava, a fala da luta sobe escrita da cabeça dela.
 function escreverFala(quem, texto) {
-  if (!texto || telaAtual() !== 'luta') return;
+  if (!texto || telaAtual() !== 'luta' || replay.tocando) return;
   const { x, y } = luta[quem];
   const comprida = texto.length > 14;      // fica mais tempo e quase não sobe, para dar para ler
   luta.numeros.push({ texto, cor: '#ffffff', x, y: y - 190, vida: comprida ? 40 + texto.length * 1.3 : 46, sobe: comprida ? 0.12 : 1, tamanho: 48 });
@@ -243,6 +251,6 @@ function tocarVoz(quem, ficha, fala, opcoes) {
   const audio = pegarGravacao(quem, ficha.pasta, opcoes[Math.floor(Math.random() * opcoes.length)]);
   audio.currentTime = 0;
   audio.play().catch(() => {});
-  abaixarMusica(1.6);
+  if (VOLUME.vozes > 0) abaixarMusica(1.6);
   falando[quem] = { fala, audio };
 }

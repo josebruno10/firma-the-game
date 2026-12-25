@@ -1,5 +1,5 @@
 // A música de 8 bits: uma nos menus, uma em cada lugar e uma para o chefão. Tudo sai das notas escritas aqui,
-// sem nenhum arquivo de som. Nos últimos 20 segundos da luta ela acelera. Liga e desliga em Opções.
+// sem nenhum arquivo de som. Nos últimos 20 segundos da luta ela acelera. Liga e desliga em Opções, e o volume dela é na tela Volume.
 //
 // Quer mudar uma? A melodia usa a mesma escrita dos toques de entrada (js/toques.js): 'g4 b5:2 -'.
 //   tempo   -> segundos de cada passo: menor = mais rápida
@@ -200,8 +200,8 @@ function cuidarDaMusica() {
   }
   if (!nome) return;
   const { currentTime: agora } = som.contexto;
-  const baixinha = agora < musica.baixaAte || luta?.fase === 'conversa' || replay.tocando || telaAtual() === 'fim';
-  musica.saida.gain.setTargetAtTime(VOLUME_DA_MUSICA * VOLUME.efeitos * (baixinha ? 0.35 : 1), agora, 0.12);
+  const baixinha = agora < musica.baixaAte || telaAtual() !== 'volume' && (luta?.fase === 'conversa' || replay.tocando || telaAtual() === 'fim');
+  musica.saida.gain.setTargetAtTime(VOLUME_DA_MUSICA * VOLUME.musica * (baixinha ? 0.35 : 1), agora, 0.12);
   if (musica.quando < agora) musica.quando = agora + 0.05;      // a aba ficou parada: continua de onde estava
   while (musica.quando < agora + ADIANTADA) tocarPasso();
 }

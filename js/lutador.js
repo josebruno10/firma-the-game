@@ -644,7 +644,7 @@ class Lutador {
     if (golpe.aereo && this.noChao) return null;
     if (golpe.certeiro || golpe.aereo ? this.quadro < golpe.quadroAcerto : golpe.voa ? this.flecha === 0 : this.quadro !== golpe.quadroAcerto + this.acertos * (golpe.aCada ?? 1)) return null;
     if (golpe.projetil && this.flecha >= golpe.alcance) return null;        // caiu no chão
-    if (!adversario.vivo || adversario.intocavel) return null;
+    if (!adversario.vivo || adversario.intocavel || (golpe.fura && !adversario.noChao)) return null;
     const a = this.areaDoGolpe;
     const b = adversario.corpo;
     const desvia = adversario.desviando && !golpe.pegaEsquiva;
@@ -664,7 +664,7 @@ class Lutador {
   /** @param {Acerto} acerto */
   sofrer({ tipo, golpe, ultimo, forca = 1 }, direcao) {
     this.perdeuBarra = false;
-    const defendendo = this.acao === 'defender';
+    const defendendo = this.acao === 'defender' && !golpe.fura;
     if (defendendo && tipo !== 'forte') {
       const dano = tipo === 'especial' ? Math.min(this.vida - 1, Math.ceil(golpe.dano * CORTE_DEFESA * this.defesa)) : 0;
       this.vida -= dano;

@@ -46,6 +46,7 @@ const MENUS = {
       { nome: 'Botões da tela', dica: 'Arraste para o lugar que quiser e mude o tamanho', some: () => !noToque(), abrir: () => abrirAjuste() },
       { nome: 'Som', ligada: () => som.ligado, dica: 'Efeitos, vozes e música', abrir: () => trocarSom() },
       { nome: 'Música', ligada: () => musica.ligada, dica: 'De 8 bits, uma para cada lugar', abrir: () => trocarMusica() },
+      { nome: 'Volume', dica: 'Da música, dos efeitos e das vozes', abrir: () => abrirVolume() },
       { nome: 'Replay do nocaute', ligada: () => replay.ligado, dica: 'O golpe final em câmera lenta', abrir: () => trocarReplay() }
     ]
   },

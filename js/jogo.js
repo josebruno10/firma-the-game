@@ -26,7 +26,7 @@ const roupas = { j1: PERSONAGENS.map(atualizarVisual), j2: PERSONAGENS.map(atual
 let telaDesde = 0;                  // quando a tela atual apareceu
 
 // Telas com o botão Início no canto. As que faltam já têm um deles, ou o Voltar delas já leva para lá.
-const COM_INICIO_NO_CANTO = ['dificuldade', 'selecao', 'amigo', 'cenario', 'menu', 'titulos', 'vestir', 'numeros', 'desafio', 'inscricao', 'chave', 'ajuda'];
+const COM_INICIO_NO_CANTO = ['dificuldade', 'selecao', 'amigo', 'cenario', 'menu', 'titulos', 'vestir', 'numeros', 'desafio', 'inscricao', 'chave', 'ajuda', 'volume'];
 
 function mostrarTela(nome) {
   palco.dataset.tela = nome;
@@ -1137,13 +1137,14 @@ function mostrarResultado() {
   for (const id of BOTOES_DO_FIM) $(id).hidden = !noModo('botoes').includes(id);
   if (!contraComputador) $('outro-nivel').hidden = true;
   $('fotografar').hidden = !temFoto();
+  $('rever').hidden = !replay.visto;
   $('resultado').textContent = noModo('resultado')(vencedor, perdedor);
   $('detalhe').textContent = noModo('detalhe')();
   mostrarDica('dica-fim', luta.venceu === 2 && contraComputador ? vencedor.fichaDoComeco.pasta : undefined);
   if (vencedor) {
     const estaLuta = luta;
     depoisDaFala(quemE(perdedor), () => {       // quem perdeu termina a frase primeiro
-      if (luta !== estaLuta || !['fim', 'foto'].includes(telaAtual())) return;
+      if (luta !== estaLuta || !(['fim', 'foto'].includes(telaAtual()) || replay.revendo)) return;
       falar(quemE(vencedor), vencedor.ficha, 'vitoria', 1, perdedor.ficha);
       legendar(vencedor, confrontoDe(vencedor.ficha, perdedor.ficha)?.vitoria?.[vencedor.ficha.pasta]);
     });
@@ -1479,6 +1480,7 @@ function voltar() {
   else if (['titulos', 'numeros', 'vestir'].includes(tela)) abrirMenu('perfil');
   else if (tela === 'ajuste') abrirMenu('opcoes');
   else if (tela === 'foto') fecharFoto();
+  else if (tela === 'volume') fecharVolume();
   else if (['menu', 'formado', 'arcade', 'campeao', 'instalar'].includes(tela)) irAoInicio();
   else if (tela === 'amigo') voltarDoAmigo();
   else if (tela === 'cenario' && daParaEscolherAmigo()) abrirAmigos(contraComputador ? 'j1' : 'j2');
@@ -1495,6 +1497,7 @@ function sairDaDificuldade() {
 
 function irAoInicio() {
   luta = null;
+  limparReplay();
   modo = 'livre';
   esperando = null;                 // saiu no meio da troca de teclas
   regrasLigadas.clear();
@@ -1544,7 +1547,7 @@ const NOS_MENUS = { pular: 'cima', abaixar: 'baixo' };
 /** @param {KeyboardEvent} evento */
 function andarNosBotoes(evento, comando) {
   const direcao = NOS_MENUS[comando] ?? comando;
-  const semBotao = !(document.activeElement instanceof HTMLButtonElement);
+  const semBotao = !(document.activeElement instanceof HTMLButtonElement || document.activeElement instanceof HTMLInputElement);
   if (!DIRECOES.includes(direcao) && !(comando === 'defender' && semBotao)) return;
   evento.preventDefault();
   moverFoco(direcao);
@@ -1636,6 +1639,9 @@ $('um-jogador').addEventListener('click', abrirDificuldade);
 $('dois-jogadores').addEventListener('click', () => { entrarNoModo('livre', false); abrirSelecao(); });
 $('continuar').addEventListener('click', () => { mostrarTela('luta'); tirarFoco(); });
 $('comandos-pausa').addEventListener('click', abrirAjuda);
+$('volume-pausa').addEventListener('click', abrirVolume);
+$('volume-padrao').addEventListener('click', voltarVolumes);
+$('rever').addEventListener('click', reverReplay);
 $('fechar-ajuda').addEventListener('click', voltar);
 $('sair').addEventListener('click', () => noModo('aoSair')());
 $('pular-passo').addEventListener('click', () => {
@@ -1693,6 +1699,7 @@ async function abrirJogo() {
   await Promise.all([carregarCenarios(), carregarPersonagens(), carregarTorcida(), carregarBotoes(), letra]);
   cenario = CENARIOS[0];
   criarNiveis();
+  criarVolumes();
   criarCartas();
   criarLugares();
   criarPreparo();

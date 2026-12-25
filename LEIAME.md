@@ -65,7 +65,7 @@ vale para o teclado e para o controle. Nos menus, as de fábrica continuam funci
 - Finalização: depois do nocaute aparece **Finalize!**. Quem ganhou aperta um golpe e escolhe o fim do outro:
   soco (vira estrela no céu), chute (sai quicando como bola), golpe próprio (carimbo de reprovado), forte (enche
   como balão) ou especial (vira galinha). É só brincadeira: não muda o resultado.
-- Replay: o golpe final passa de novo, de perto e em câmera lenta. Um golpe pula. Dá para desligar em **Opções**.
+- Replay: o golpe final passa de novo, de perto e em câmera lenta. Um golpe pula, e o botão **Rever o replay**, no resultado, mostra outra vez. Dá para desligar em **Opções**.
 
 ## Escolher como vai ser a luta
 
@@ -135,12 +135,14 @@ Os recordes ficam guardados no navegador de cada um.
 - **Lugares**: oito cenários, desenhados a partir de fotos do campus e da cidade. No laboratório, os
   computadores travam quando alguém apanha. No ponto, o abrigo e o ônibus são os de Três Lagoas, e de
   tempos em tempos o ônibus passa atrás da luta.
-- **Torcida**: quem não está lutando assiste no fundo do cenário e comemora a cada golpe.
+- **Torcida**: quem não está lutando assiste no fundo do cenário e comemora a cada golpe. Na chuva, onde não
+  tem telhado, cada pessoa abre o guarda-chuva dela.
 - **Foto da vitória**: no fim da luta e na festa do campeão, o botão **Foto** monta a imagem com quem
   ganhou, quem perdeu e a frase do vencedor. No celular ela vai direto para o grupo; no computador, dá
   para copiar ou salvar. Só existe no site, não na pasta aberta direto no navegador.
 - **Música**: de 8 bits, uma para o menu, uma para cada lugar e uma para o chefão. Acelera nos últimos 20
   segundos e abaixa quando alguém fala. As notas estão em `js/musica.js`, e ela desliga em **Opções**.
+- **Volume**: música, efeitos e vozes, cada um com o seu, em **Opções** ou na pausa.
 - **Dicas**: aparecem no resultado, na escada do arcade e na chave do torneio. Quem perdeu pode receber uma sobre quem ganhou.
 - **Toque de entrada**: cada pessoa tem uma musiquinha de 8 bits, que toca ao ser escolhida e antes da
   luta. As notas estão em `js/toques.js`. Quem gravou a voz entra com ela.
@@ -199,6 +201,7 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `js/rapida.js` | a luta rápida e a última luta guardada |
 | `js/dicas.js` | as dicas entre uma luta e outra |
 | `js/musica.js` | as músicas de 8 bits, escritas em notas |
+| `js/volume.js` | a tela Volume |
 | `js/torcida.js` | a turma que não está lutando, assistindo no fundo; o lugar de cada um fica em `turma`, em `js/cenarios.js`, e as imagens vêm de `ferramentas/gerar_torcida.py` |
 | `js/foto.js` | a foto da vitória: o que aparece nela, e mandar, copiar ou salvar |
 | `js/agarrao.js` | agarrão: quem pega, como escapa e para onde joga |
@@ -310,6 +313,7 @@ aparece uma carta "Vaga", que não pode ser escolhida.
 - `suspende` deixa o outro parado no ar e depois derruba, `escurece` apaga a tela e `atravessa`
   faz o que voa seguir depois de acertar, como o Apagão Absoluto. `agarra` pega o outro pelos
   pés e bate no chão, como o gigante do Baiano, e `aCada` diz de quantos em quantos quadros.
+  `fura` passa pela defesa, mas só pega em quem está no chão.
 - `liga` faz o primeiro aperto do golpe ligar um modo por alguns segundos, e os próximos saem
   diferentes, na ordem de `alterna`. É o `display: flex` do Vitor: `quica` solta um quadrado que
   sai quicando sozinho e `centraliza` puxa o outro até a div do meio da tela.

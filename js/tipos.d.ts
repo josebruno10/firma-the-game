@@ -41,6 +41,7 @@ interface Golpe {
   aCada?: number;
   agarra?: number;
   suspende?: number;
+  fura?: boolean;
   escurece?: boolean;
   atravessa?: boolean;
   som?: 'fogo' | 'rugido' | 'corte' | 'lamina' | 'flex' | 'aura' | 'machado' | 'raio';

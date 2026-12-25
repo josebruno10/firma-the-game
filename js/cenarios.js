@@ -181,6 +181,7 @@ function desenharCenario(ctx, cenario, camera, agora, emFesta = false, torcida =
   let vaga = 0;
   let noCeu = true;
   const ultimaDeFora = cenario.tempo?.ate ?? (fechado(cenario) ? cenario.camadas[0].arquivo : '');
+  const molha = clima.has('chuva') && !cenario.tempo?.ate && !fechado(cenario);      // sem telhado: a turma abre o guarda-chuva
   const emPixel = (v) => Math.round(v / ZOOM_CENARIO) * ZOOM_CENARIO;
   for (const { arquivo, imagem, fundura, vento, passa, quadros = 1, ritmo = 10, festa, x, y = 0, turma } of cenario.camadas) {
     if (arquivo === 'cachorro' && cachorroCorrendo()) continue;      // é ele que está atrapalhando a luta (perigos.js)
@@ -197,7 +198,7 @@ function desenharCenario(ctx, cenario, camera, agora, emFesta = false, torcida =
     const torcer = (/** @type {[number, number][]} */ lugares = []) => {
       for (const [px, py] of lugares) {
         const quem = torcida[vaga++] ?? -1;
-        if (quem >= 0) desenharTorcedor(ctx, quem, turma.tamanho, emPixel(px * ZOOM_CENARIO - sobraDo(cenario) - camera * fundura), py * ZOOM_CENARIO, px < 320 ? 1 : -1, agora, emFesta);
+        if (quem >= 0) desenharTorcedor(ctx, quem, turma.tamanho, emPixel(px * ZOOM_CENARIO - sobraDo(cenario) - camera * fundura), py * ZOOM_CENARIO, px < 320 ? 1 : -1, agora, emFesta, molha);
       }
     };
     torcer(turma?.atras);

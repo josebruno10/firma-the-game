@@ -156,6 +156,12 @@ function moverFoco(comando, confirma = false) {
   const botoes = [...lista].filter((botao) => botao.offsetWidth > 0);     // alguns só aparecem no celular
   if (botoes.length === 0) return;
   if (telaAtual() === 'inicio' && !confirma) anotarDirecao(comando);      // pode ser o segredo (segredos.js)
+  const barra = document.activeElement;
+  if (barra instanceof HTMLInputElement && barra.type === 'range' && ['esquerda', 'direita'].includes(comando)) {      // o volume: para os lados, muda
+    barra[comando === 'direita' ? 'stepUp' : 'stepDown']();
+    barra.dispatchEvent(new Event('input'));
+    return;
+  }
   const atual = botoes.findIndex((botao) => botao === document.activeElement);
   if (!confirma) tocar('mover');
   if (atual === -1) botoes[0].focus();                              // o primeiro aperto só marca um botão

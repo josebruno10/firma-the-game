@@ -147,7 +147,7 @@ const TREINOS = {
       { golpe: 'especial', texto: 'Joga a rede no outro e acorda. De pé, fica mais rápido e mais forte até o fim da luta.' },
       { golpe: 'atacar', acordado: true, texto: 'Cospe fogo, que acerta três vezes seguidas. Quem abaixa escapa.', feito: acertouTudo },
       { golpe: 'forte', acordado: true, texto: 'Uma pancada com o quiabo gigante. Alcança longe, quebra a defesa e deixa tonto.', boneco: bonecoDefende },
-      { golpe: 'especial', acordado: true, texto: 'Vira o gigante amarelo, segura o outro pelos pés e bate no chão. Só pega de perto.' }
+      { golpe: 'especial', acordado: true, texto: 'Vira o gigante amarelo, segura o outro pelos pés e bate no chão. Só pega de perto, mas a defesa não segura.' }
     ],
     dica: 'Dormindo na rede tudo sai mais lento e mais fraco: encha a barra e acorde cedo.'
   },

@@ -20,6 +20,7 @@
 //   emenda = ritmo até o acerto quando o golpe sai no meio de um combo. É para os lentos: o acerto tem de
 //     chegar em até 23 passos, senão o outro já está protegido e o golpe passa direto
 //   aCada = de quantos em quantos quadros vem o próximo acerto, quando não é um por quadro
+//   fura = a defesa não adianta nada, mas só pega em quem está no chão: escapa quem pula ou esquiva
 //   agarra = segura o outro pelos pés e bate ele no chão até este quadro, em que larga
 //   suspende = passos em que o outro fica parado no ar, virado em sombra, antes de despencar
 //   escurece = a tela fica toda preta durante o golpe
@@ -125,7 +126,7 @@ const ESPECIAIS = {
   resuma: { dano: 19, quadroAcerto: 10, alcance: 430, topo: 48, base: 120, descanso: 12, ritmo: 5, quadros: 20, voa: 18, projetil: 'rosa', acorda: true, textao: true, floresce: true, janela: 'claude', resposta: 'resumo' },
   declaracao: { dano: 24, quadroAcerto: 6, alcance: 240, topo: 30, base: 150, descanso: 12, ritmo: 5, emenda: 3, quadros: 15, corta: true, colhe: 0.35, silencio: 42, apaga: true, som: 'corte' },
   mrcss: { dano: 0, quadroAcerto: 14, alcance: 0, topo: 0, base: 150, descanso: 10, ritmo: 5, quadros: 20, certeiro: true, surge: 10, formas: true, constrange: 300, arte: 'arte-medo.svg' },
-  gigante: { dano: 6.5, quadroAcerto: 4, alcance: 66, topo: 40, base: 150, descanso: 16, ritmo: 5, quadros: 16, avanco: 22, vezes: 5, aCada: 2, agarra: 13, som: 'rugido' },
+  gigante: { dano: 6.5, quadroAcerto: 4, alcance: 66, topo: 40, base: 150, descanso: 16, ritmo: 5, quadros: 16, avanco: 22, vezes: 5, aCada: 2, agarra: 13, fura: true, som: 'rugido' },
   desbugador: { dano: 18, quadroAcerto: 10, alcance: 520, topo: 44, base: 132, descanso: 14, ritmo: 5, quadros: 18, emenda: 2, voa: 45, atravessa: true, bugs: true, raio: true, lanca: { longe: 17, sobe: 11 }, som: 'raio' }
 };
 

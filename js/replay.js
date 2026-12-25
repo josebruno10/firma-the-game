@@ -1,6 +1,6 @@
 // Replay do golpe final, em câmera lenta. Quando alguém está perto de cair, o jogo guarda uma cópia de cada um dos últimos passos;
 // depois do nocaute, desenha essas cópias de novo, devagar e de perto. Qualquer botão de golpe pula.
-// Dá para desligar em Opções.
+// As cópias ficam até a próxima luta, para rever na tela do resultado. Dá para desligar em Opções.
 
 const REPLAY = { antes: 46, depois: 34, lento: 0.45, zoom: 1.5 };      // passos guardados antes e depois do nocaute; quanto anda por passo
 
@@ -9,17 +9,19 @@ const replay = {
   /** @type {CopiaDaLuta[]} */
   copias: [],
   onde: 0,
-  tocando: false
+  tocando: false,
+  visto: false,                     // já passou nesta luta: o resultado mostra o botão de rever
+  revendo: false
 };
 
 function trocarReplay() {
   replay.ligado = !replay.ligado;
   guardar('firma-replay', replay.ligado);
-  replay.copias = [];
+  limparReplay();
 }
 
 function limparReplay() {
-  Object.assign(replay, { copias: [], onde: 0, tocando: false });
+  Object.assign(replay, { copias: [], onde: 0, tocando: false, visto: false, revendo: false });
   palco.classList.remove('replay');
 }
 
@@ -55,12 +57,24 @@ function gravarReplay() {
 // Devolve false se não há o que mostrar: a luta acabou no tempo, o modo ainda continua ou o replay está desligado.
 function comecarReplay() {
   if (!replay.ligado || replay.copias.length < 30 || !luta.venceu || !timeCaiu(3 - luta.venceu) || !luta.decisiva || !noModo('fecho')()) return false;
-  Object.assign(replay, { onde: 0, tocando: true });
-  palco.classList.add('replay');
   $('aviso').textContent = '';
   legendar();
-  tocar('rebobinar');
+  rodarReplay();
   return true;
+}
+
+function rodarReplay() {
+  Object.assign(replay, { onde: 0, tocando: true, visto: true });
+  palco.classList.add('replay');
+  tocar('rebobinar');
+}
+
+// O botão da tela do resultado. A luta já terminou e não conta de novo: no fim, volta para a mesma tela.
+function reverReplay() {
+  replay.revendo = true;
+  mostrarTela('luta');
+  tirarFoco();
+  rodarReplay();
 }
 
 function andarNoReplay() {
@@ -73,8 +87,12 @@ function andarNoReplay() {
 
 function acabarReplay() {
   if (!replay.tocando) return;
-  limparReplay();
-  terminarLuta();
+  const { revendo } = replay;
+  Object.assign(replay, { onde: 0, tocando: false, revendo: false });
+  palco.classList.remove('replay');
+  if (!revendo) { terminarLuta(); return; }
+  mostrarTela('fim');
+  $('rever').focus();
 }
 
 // Troca a luta de verdade pela cópia só enquanto desenha.

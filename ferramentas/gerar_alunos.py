@@ -345,10 +345,8 @@ def cabeca(v, humor):
                 t.ponto(x0, y, LINHA); t.ponto(x1, y, LINHA)
         for x in range(18, 23): t.ponto(x, 23, LINHA)
         t.ponto(29, 23, LINHA); t.ponto(24, 22, branco)
-        if v.get("lente"):                                       # so os oculos aparecem no escuro
-            for x0, x1 in ((24, 27), (31, 32)):
-                for x in range(x0, x1 + 1):
-                    for y in range(22, 27): t.ponto(x, y, v["lente"])
+    if v.get("olhar"):                                        # na sombra, so os olhos bravos aparecem
+        for x, y in ((23, 22), (24, 22), (24, 23), (25, 23), (26, 23), (27, 23), (25, 24), (26, 24), (27, 24), (26, 25), (30, 23), (31, 23), (32, 23), (32, 22), (33, 22), (30, 24), (31, 24), (30, 25)): t.ponto(x, y, v["olhar"])
     if v.get("barba"):
         for x in range(23, 31): t.ponto(x, 33, cab[1])
         for x in range(25, 30): t.ponto(x, 28, cab[1])
@@ -2164,7 +2162,7 @@ def rosa_gigante(t, cx, cy, giro):
 GUARDA = dict(quadril=(0, -35), tronco=9, cabeca=1, pe_perto=(-14, -3), pe_longe=(14, -3), mao_perto=(15, -56), mao_longe=(28, -64))
 SOMBRA = tons("#0d0818", "#180f2c", "#2b1c4d")
 SO_A_SOMBRA = dict(pele=SOMBRA, cor_cabelo=SOMBRA, camisa=SOMBRA, manga=SOMBRA, punho=SOMBRA, barra=None, estampa=None, calca=SOMBRA, tenis=SOMBRA, cadarco=SOMBRA, sola=SOMBRA, luvas=SOMBRA, faixa=SOMBRA,
-                   logo=False, rosto=False, lente=cor("#f3e9ff"), na_cabeca=None, no_peito=None, mochila=None)
+                   logo=False, rosto=False, olhar=cor("#f3e9ff"), na_cabeca=None, no_peito=None, mochila=None)
 
 
 def opacidade(im, quanto):
@@ -2532,7 +2530,7 @@ UNIFORMES = {"branca": BRANCA, "mangaverde": LIMA, "barraverde": LIMA_CHEIA}
 ALUNOS = {
     "ze": dict(pele=PELES["dourada"], cabelo="cachos", cor_cabelo=CABELOS["cafe"], barba_rala=True, oculos="fino", **LIMA, calca=PRETO, calca_sempre=True, corte="longa", tenis=BRANCO,
                folhas=romantico),
-    "vitor": dict(pele=PELES["parda"], cabelo="black", cor_cabelo=CABELOS["preto"], oculos=True, luvas=VERMELHO, **LIMA_CHEIA, calca=PRETO, corte="longa", tenis=BRANCO,
+    "vitor": dict(pele=PELES["parda"], cabelo="black", cor_cabelo=CABELOS["preto"], luvas=VERMELHO, **LIMA_CHEIA, calca=PRETO, corte="longa", tenis=BRANCO,
                   golpe=golpe_flex, forte=forte_giro, especial=especial_css, defesa=defesa_bracos, parado=espera_vitor, vitoria=vitoria_vitor, extras={"quadrado": solta_quadrado, "centralizar": centraliza_div}),
     "carol": dict(pele=PELES["clara"], cabelo="longo", cor_cabelo=CABELOS["castanho"], oculos=True, **LIMA, calca=JEANS, corte="longa", tenis=VERMELHO, cadarco=BRANCO,
                   golpe=golpe_estocadas, forte=forte_ricochete, especial=especial_flecha, defesa=defesa_bracos, parado=espera_carol),

@@ -90,6 +90,8 @@ class Computador {
     } else if (vemGolpe && chance(nivel.reflexo + this.esperteza)) {
       if (ameaca.golpe.pegaEsquiva || ameaca.golpe.pega) {
         this.marcarFuga('pular', ameaca, ateEla);      // do sono só se escapa pulando, e do agarrão também dá
+      } else if (ameaca.golpe.fura) {
+        this.marcarFuga(chance(0.5) ? 'pular' : 'esquivar', ameaca, ateEla);
       // O golpe forte quebra a defesa, então dele é melhor escapar.
       } else if (ameaca.acao === 'forte' || ameaca.golpe.certeiro || chance(0.3)) {
         direcao = -1;

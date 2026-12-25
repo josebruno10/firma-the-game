@@ -37,7 +37,7 @@
     // O js/instalar.js também lê esta lista, para saber o que guardar no aparelho.
     const ARQUIVOS = [
       'css/estilo.css', 'js/habilidades.js', 'js/personagens.js', 'js/cenarios.js', 'js/sorteio.js', 'js/lutador.js',
-      'js/guardar.js', 'js/preparo.js', 'js/clima.js', 'js/perigos.js', 'js/turma.js', 'js/computador.js', 'js/vozes.js', 'js/falas.js', 'js/som.js', 'js/toques.js', 'js/musica.js', 'js/controle.js', 'js/teclas.js', 'js/petalas.js',
+      'js/guardar.js', 'js/preparo.js', 'js/clima.js', 'js/perigos.js', 'js/turma.js', 'js/computador.js', 'js/vozes.js', 'js/falas.js', 'js/som.js', 'js/toques.js', 'js/musica.js', 'js/volume.js', 'js/controle.js', 'js/teclas.js', 'js/petalas.js',
       'js/janelas.js', 'js/caixas.js', 'js/professor.js', 'js/agarrao.js', 'js/amigo.js', 'js/torcida.js', 'js/retratos.js', 'js/perfil.js', 'js/segredos.js',
       'js/encaixes.js', 'js/visual.js', 'js/cabecao.js',
       'js/modos.js', 'js/regras.js', 'js/menus.js', 'js/tutorial.js', 'js/treino.js', 'js/missoes.js', 'js/arcade.js', 'js/sobrevivencia.js', 'js/desafio.js',
@@ -396,6 +396,7 @@
         <button type="button" id="pular-basico" hidden>Pular o básico</button>
         <button type="button" id="comandos-pausa">Comandos</button>
         <button type="button" class="botao-som">Som: sim</button>
+        <button type="button" id="volume-pausa">Volume</button>
         <button type="button" id="sair">Trocar larper</button>
         <button type="button" id="pausa-inicio">Início</button>
       </div>
@@ -404,6 +405,17 @@
         <button type="button" id="treino-boneco"></button>
         <button type="button" id="treino-barra"></button>
         <button type="button" id="treino-areas"></button>
+      </div>
+    </section>
+
+    <!-- Volume: as barras são criadas em js/volume.js -->
+    <section class="tela tela--volume">
+      <h2>Volume</h2>
+      <div class="volumes" id="volumes"></div>
+      <p class="detalhe" id="volume-dica" aria-live="polite"></p>
+      <div class="botoes">
+        <button type="button" id="volume-padrao">Voltar ao padrão</button>
+        <button type="button" class="voltar">Pronto</button>
       </div>
     </section>
 
@@ -466,6 +478,7 @@
         <button type="button" id="trocar-lugar">Trocar lugar</button>
         <button type="button" id="outro-nivel"></button>
         <button type="button" id="mandar">Mandar no grupo</button>
+        <button type="button" id="rever">Rever o replay</button>
         <button type="button" id="fotografar">Foto</button>
         <button type="button" id="menu">Início</button>
       </div>

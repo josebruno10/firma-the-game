@@ -339,17 +339,29 @@ await testar('gigante errou: não bate no ar', () => {
   }
   return q.join() === '0,1,2,3,4,13,14,15' || q.join();
 });
-await testar('gigante: defender e esquivar salvam', () => {
+await testar('gigante: defender não adianta, e quem defendeu não fica tonto depois', () => {
   const l = bravo(0, 150);
   const v = l.j2.vida;
   l.j2.comandos.defender = true;
   passos(3);
+  const defendia = l.j2.acao === 'defender';
   esp(l);
-  let p = false;
-  for (let i = 0; i < 200; i++) {
-    passo();
-    p ||= !!l.j2.preso;
-  }
+  const pegou = ate(() => l.j2.preso) >= 0;
+  let tonto = false;
+  for (let i = 0; i < 200; i++) { passo(); tonto ||= l.j2.tonto; }
+  return (defendia && pegou && !tonto && v - l.j2.vida >= 22 && v - l.j2.vida <= 30) || [defendia, pegou, tonto, v - l.j2.vida];
+});
+await testar('gigante: quem está no ar escapa', () => {
+  const l = bravo(0, 150);
+  const v = l.j2.vida;
+  esp(l);
+  ate(() => l.congelar <= 0 && l.j1.quadro === 2);
+  l.j2.comandos.pular = 3;
+  let pegou = false;
+  for (let i = 0; i < 160; i++) { passo(); pegou ||= !!l.j2.preso; }
+  return (!pegou && l.j2.vida === v) || [pegou, v - l.j2.vida];
+});
+await testar('gigante: esquivar na hora salva', () => {
   let desviou = false;
   for (let q = 0; q < 50 && !desviou; q++) {
     const m = bravo(0, 150);
@@ -363,7 +375,7 @@ await testar('gigante: defender e esquivar salvam', () => {
       if (m.j2.contra > 0) desviou = m.j2.vida === w;
     }
   }
-  return (!p && v - l.j2.vida <= 3 && desviou) || [p, v - l.j2.vida, desviou];
+  return desviou;
 });
 await testar('gigante na parede', () =>
   [

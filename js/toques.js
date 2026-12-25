@@ -44,7 +44,7 @@ function tocarEntrada(pasta, atraso = 0) {
   const toque = TOQUES[pasta];
   if (!toque || !prepararSom()) return;
   calarToque();
-  abaixarMusica(atraso + duracaoDoToque(pasta));
+  if (VOLUME.efeitos > 0) abaixarMusica(atraso + duracaoDoToque(pasta));
   const c = som.contexto;
   const saida = toqueNoAr = c.createGain();
   saida.gain.value = VOLUME_DO_TOQUE * VOLUME.efeitos;

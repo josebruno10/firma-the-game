@@ -384,7 +384,7 @@ def arte_vitor(v):
 
 
 def vulto():
-    """A sombra do Vitor atras de alguem: Black Power, luvas para cima e so os oculos acesos."""
+    """A sombra do Vitor atras de alguem: Black Power, luvas para cima e so os olhos acesos."""
     cor, luz = "#130925", "#cbb6ff"
     volta = [(300 + math.cos(g) * 138, 104 + math.sin(g) * 124, 56) for g in [math.radians(a) for a in range(0, 360, 24)]]
     bolas = [(300, 104, 140), *volta, (24, 128, 66), (706, 96, 66)]
@@ -394,9 +394,10 @@ def vulto():
     s = f'<g opacity="0.6">' + rosto(f'fill="none" stroke="{luz}" stroke-width="22"') + f'<path d="{corpo_}" fill="none" stroke="{luz}" stroke-width="22"/><path d="{bracos}" fill="none" stroke="{luz}" stroke-width="112" stroke-linecap="round"/>' + "".join(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r + 11}" fill="{luz}"/>' for x, y, r in bolas) + "</g>"
     s += f'<path d="{corpo_}" fill="{cor}"/><path d="{bracos}" fill="none" stroke="{cor}" stroke-width="90" stroke-linecap="round"/><path d="M244,250 L240,372 L372,372 L352,250 Z" fill="{cor}"/>' + rosto(f'fill="{cor}"') + "".join(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r}" fill="{cor}"/>' for x, y, r in bolas)
     s += "".join(risco(f"M{x - 15:.0f},{y + 6:.0f} A17,17 0 0 1 {x + 13:.0f},{y - 8:.0f}", "#33215e", 8) for x, y, r in volta) + risco("M-16,196 L62,196 M664,160 L744,166", "#33215e", 10)
-    for x, rx in ((278, 40), (364, 31)):                       # os oculos
-        s += f'<ellipse cx="{x}" cy="196" rx="{rx + 16}" ry="{54}" fill="#fff" opacity="0.16"/><ellipse cx="{x}" cy="196" rx="{rx}" ry="40" fill="#f6f0ff"/>'
-    return s + risco("M316,190 Q324,184 334,190", "#f6f0ff", 8)
+    for x, vira, tam in ((278, 1, 1), (364, -1, 0.8)):         # os olhos bravos
+        olho = "M-44,-26 C-16,-22 18,-10 40,14 C16,26 -24,20 -44,-26 Z"
+        s += f'<g transform="translate({x} 196) scale({vira * tam} {tam})"><path d="{olho}" fill="#fff" stroke="#fff" stroke-width="30" stroke-linejoin="round" opacity="0.16"/><path d="{olho}" fill="#f6f0ff"/></g>'
+    return s
 
 
 def arte_medo(v):
@@ -629,7 +630,7 @@ def arte_raio(v):
 
 TURMA = {
     "ze": dict(pele="dourada", cabelo=CAFE, estilo=cachinhos, oculos="fino", barba_rala=True, boca="canto", uniforme="lima", arte=arte_ze),
-    "vitor": dict(pele="parda", cabelo=PRETO, estilo=black, oculos="redondo", boca="riso", uniforme="cheio", arte=arte_vitor),
+    "vitor": dict(pele="parda", cabelo=PRETO, estilo=black, oculos=None, boca="riso", uniforme="cheio", arte=arte_vitor),
     "carol": dict(pele="clara", cabelo=CASTANHO, estilo=longo, oculos="redondo", boca="canto", uniforme="lima", arte=arte_carol),
     "baiano": dict(pele="raiva", cabelo=PRETO, estilo=juba, oculos=None, boca="furia", uniforme="branco", arte=arte_baiano, calmo="morena"),
     "lucas": dict(pele="morena", cabelo=PRETO, estilo=reto, oculos=None, boca="grito", uniforme="branco", arte=arte_lucas),

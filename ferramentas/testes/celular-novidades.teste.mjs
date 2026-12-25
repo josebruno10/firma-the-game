@@ -46,6 +46,25 @@ await foto('replay');
 await toca('#acoes [data-comando=soco]');
 conferir('e um toque em um golpe pula', await esperar(() => telaAtual() === 'fim', 600), await tela());
 await cabe('o resultado cabe', 'button, h2, p');
+await noJogo(() => { for (const botao of document.querySelectorAll('.tela--fim .botoes button')) botao.hidden = false; $('trocar-amigo').textContent = 'Trocar amigo'; });
+await cabe('e até com todos os botões', 'button, h2, p');
+await foto('resultado');
+await dormir(300);
+await toca('#rever');
+conferir('o dedo revê o replay', await esperar(() => replay.revendo, 1000));
+await dormir(400);
+await toca('#acoes [data-comando=soco]');
+conferir('e pula', await esperar(() => telaAtual() === 'fim', 800), await tela());
+
+await noJogo(() => { luta = null; abrirMenu('opcoes'); abrirVolume(); });
+for (const [largura, altura] of [[667, 375], [1024, 768], [844, 390]]) {
+  await tamanho(largura, altura);
+  await dormir(150);
+  await cabe(`o volume cabe em ${largura} x ${altura}`, 'button, h2, label, input');
+}
+await foto('volume');
+await toca('#volume-efeitos');
+await testar('o dedo muda o volume', () => (volumes.efeitos === 5 && VOLUME.efeitos === 0.25) || volumes.efeitos);
 await noJogo(() => { entrarNoModo('arcade'); subida = null; escolhas.j1.indice = 1; comecarSubida(); });
 await cabe('a escada cabe', 'button, h2, p');
 await foto('escada');
