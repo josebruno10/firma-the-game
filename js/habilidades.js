@@ -153,7 +153,7 @@ const JANELAS = {
 // Cada número multiplica o valor normal. A dica aparece no fim do tutorial.
 /** @type {Record<NomeTalento, Talento>} */
 const TALENTOS = {
-  vida: { nome: 'Mais vida', vida: 1.05, dica: 'tem mais vida que os outros.' },
+  vida: { nome: 'Mais vida', vida: 1.12, dica: 'tem mais vida que os outros.' },
   velocidade: { nome: 'Mais velocidade', velocidade: 1.28, pulo: 1.05, dica: 'corre mais e pula um pouco mais alto.' },
   defesa: { nome: 'Defesa firme', defesa: 0.25, dica: 'defendendo, perde bem menos vida.' },         // dano que passa enquanto defende
   energia: { nome: 'Especial rápido', energia: 1.4, dica: 'a barra do especial enche mais rápido.' },
