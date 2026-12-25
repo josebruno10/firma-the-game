@@ -47,6 +47,7 @@ function mostrarTela(nome) {
   // O vídeo da capa só roda na tela inicial, para não pesar na luta.
   if (nome === 'inicio') capa.play().catch(() => {});
   else capa.pause();
+  if (nome === 'inicio') atualizar();
 }
 const telaAtual = () => palco.dataset.tela;
 
@@ -1304,7 +1305,7 @@ function voltar() {
     tocar('mover');
     atualizarCartas();
   } else if (tela === 'selecao' && contraComputador && !escolheUm()) abrirDificuldade();
-  else if (['selecao', 'dificuldade', 'formado', 'arcade', 'campeao'].includes(tela)) irAoInicio();
+  else if (['selecao', 'dificuldade', 'formado', 'arcade', 'campeao', 'instalar'].includes(tela)) irAoInicio();
   else if (tela === 'cenario') abrirSelecao();
   else if (tela === 'ajuda') mostrarTela(telaDaAjuda);
 }
@@ -1468,5 +1469,6 @@ async function abrirJogo() {
   mostrarControles();
   mostrarSom();
   mostrarTela('inicio');
+  prepararInstalacao();
   requestAnimationFrame((agora) => { anterior = agora; ciclo(agora); });
 }

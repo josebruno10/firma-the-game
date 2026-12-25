@@ -47,6 +47,23 @@ Na primeira vez vêm os comandos básicos. Depois, só os golpes e o segundo mod
   Fácil e termina no Insano. Quem perde tenta a mesma luta de novo. No fim aparecem o tempo
   de luta e as derrotas, e o melhor tempo com cada lutador fica guardado no navegador.
 
+## Instalar no celular ou no computador
+
+No site, o botão **Instalar o jogo**, na tela inicial, coloca o ícone na tela do aparelho. O jogo
+abre em tela cheia e deitado, sem a barra do navegador. Quando o navegador não oferece a
+instalação sozinho, como no iPhone, o botão mostra o caminho pelo menu dele.
+
+- Na primeira vez que abre pelo ícone, o jogo guarda tudo no aparelho. A tela inicial mostra a
+  porcentagem e depois **Pronto**. Daí em diante ele abre sem internet. Se a internet cair no
+  meio, ele continua de onde parou.
+- Quem instalou se atualiza sozinho. Publicou na `main`? Ao abrir com internet, ou ao voltar para a
+  tela inicial, o jogo baixa só o que mudou e troca para a versão nova. No meio da luta ele espera.
+- O código (`.js` e `.css`) é sempre conferido. As imagens e os sons são comparados pela lista
+  `arquivos.json`, que os geradores e o `preparar_vozes.py` já atualizam. Trocou, criou ou apagou
+  uma imagem ou um som sem passar por eles? Rode `python3 ferramentas/listar_arquivos.py`. Sem
+  isso, quem instalou continua vendo a imagem antiga.
+- Só funciona pelo site. Abrindo o `index.html` direto da pasta, o botão não aparece.
+
 ## Onde mexer
 
 Os números da defesa, da esquiva, do counter e das barras de vida ficam no começo de `js/lutador.js`.
@@ -69,16 +86,23 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `js/tutorial.js` | tutorial: comandos básicos e os passos de cada lutador |
 | `js/som.js` | efeitos sonoros e vozes |
 | `js/jogo.js` | telas, teclado, placar e regras da luta |
+| `js/instalar.js` | botão de instalar, cópia no aparelho e atualização de quem instalou |
+| `sw.js` | entrega a cópia guardada, para o jogo abrir sem internet |
+| `manifest.webmanifest` | nome, ícone e jeito de abrir do jogo instalado |
+| `arquivos.json` | lista das imagens e dos sons que o jogo instalado guarda |
 | `js/tipos.d.ts` e `jsconfig.json` | checagem de tipos no VS Code |
 | `ferramentas/gerar_alunos.py` | desenha os personagens |
 | `ferramentas/gerar_artes.py` | desenha as artes provisórias do especial |
 | `ferramentas/gerar_cenarios.py` | desenha os cenários em camadas |
 | `ferramentas/gerar_kit.py` | gera o kit de base para quem vai desenhar |
 | `ferramentas/preparar_vozes.py` | trata as gravações e coloca no jogo |
+| `ferramentas/listar_arquivos.py` | atualiza o `arquivos.json` |
+| `ferramentas/gerar_icone.py` | desenha o ícone do jogo instalado |
 
 Criou um `.js`? Coloque o nome dele em `ARQUIVOS`, no começo do `index.html`. É essa lista que
 abre o jogo, em ordem. No site, um arquivo que falha é pedido de novo até cinco vezes, e se
-ainda assim ele não vier aparece o botão **Tentar de novo**.
+ainda assim ele não vier aparece o botão **Tentar de novo**. Criou, trocou ou apagou uma imagem ou
+um som à mão? Rode `python3 ferramentas/listar_arquivos.py`.
 
 ## Criar um lutador
 

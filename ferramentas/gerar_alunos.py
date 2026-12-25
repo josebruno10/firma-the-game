@@ -13,6 +13,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+import listar_arquivos
+
 IMG = Path(__file__).resolve().parent.parent / "img"
 DESENHOS = Path(__file__).resolve().parent                    # partes desenhadas a mao pela turma
 LARG, ALT, CX, CHAO = 256, 160, 100, 150
@@ -2651,3 +2653,4 @@ if __name__ == "__main__":
         varios.map(gerar, [(nome, skin) for nome in nomes for skin in skins_de(nome) if not quais or (skin or padrao(nome)) in quais], chunksize=1)
     projeteis()
     print("Alunos gerados em", IMG)
+    listar_arquivos.listar()

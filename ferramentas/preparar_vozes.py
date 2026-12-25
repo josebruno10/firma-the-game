@@ -19,6 +19,8 @@ import unicodedata
 from multiprocessing import Pool
 from pathlib import Path
 
+import listar_arquivos
+
 RAIZ = Path(__file__).resolve().parent.parent
 ENTRADA, SAIDA = RAIZ / "gravacoes", RAIZ / "som" / "voz"
 FALAS = {"escolha": 3.5, "golpe": 1.5, "proprio": 2.5, "forte": 2.5, "especial": 4.5, "apanhar": 1.5, "vitoria": 7, "derrota": 7, "entrada": 7}     # segundos no maximo
@@ -98,6 +100,7 @@ if __name__ == "__main__":
         "// Feito por ferramentas/preparar_vozes.py. Não precisa editar à mão.\n"
         "/** @type {Record<string, string[]>} */\n"
         f"const VOZES = {json.dumps(vozes, ensure_ascii=False, indent=2)};\n", encoding="utf-8")
+    listar_arquivos.listar()
     for pasta in sorted(p.name for p in ENTRADA.iterdir() if p.is_dir()):
         tem = {re.sub(r"\d+$", "", n) for n in vozes.get(pasta, [])}
         falta = [f for f in FALAS if f not in tem and f not in ("entrada", "proprio", "forte")]

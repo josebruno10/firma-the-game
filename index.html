@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#1d1026">
   <title>FIRMA, THE GAME</title>
   <meta name="description" content="O jogo de luta da Firma, para um ou dois jogadores, no teclado, no controle ou no celular.">
   <link rel="icon" href="img/icone.png">
-  <link rel="apple-touch-icon" href="img/icone.png">
+  <link rel="apple-touch-icon" href="img/app/icone-iphone.png">
   <style>
     /* Fica aqui, e não no estilo.css, para aparecer mesmo quando ele ainda não chegou.
        O jogo continua escondido até o estilo.css mostrar o .palco. */
@@ -33,10 +34,12 @@
   </style>
   <script>
     // Todos os arquivos do jogo, na ordem em que precisam abrir. Criou um .js? Coloque aqui.
+    // O js/instalar.js também lê esta lista, para saber o que guardar no aparelho.
     const ARQUIVOS = [
       'css/estilo.css', 'js/habilidades.js', 'js/personagens.js', 'js/cenarios.js', 'js/lutador.js',
       'js/computador.js', 'js/vozes.js', 'js/falas.js', 'js/som.js', 'js/controle.js', 'js/petalas.js',
-      'js/janelas.js', 'js/caixas.js', 'js/professor.js', 'js/tutorial.js', 'js/arcade.js', 'js/jogo.js', 'js/toque.js'
+      'js/janelas.js', 'js/caixas.js', 'js/professor.js', 'js/tutorial.js', 'js/arcade.js', 'js/jogo.js', 'js/toque.js',
+      'js/instalar.js'
     ];
     const NO_COMPUTADOR = location.protocol === 'file:';      // aberto direto da pasta, sem internet no meio
     const TENTATIVAS = NO_COMPUTADOR ? 1 : 5;
@@ -70,6 +73,20 @@
       document.getElementById('carregando-de-novo').hidden = false;
     }
 
+    // No jogo instalado, o que estragou pode ser a cópia guardada. Com internet, ela sai e o jogo abre pelo site.
+    async function largarCopia() {
+      const temInternet = () => fetch('./?baixar', { method: 'HEAD', cache: 'no-store' }).then(({ ok }) => ok, () => false);
+      return Boolean(navigator.serviceWorker?.controller && await caches.match('atual') && await temInternet() && await caches.delete('firma'));
+    }
+
+    // O navegador oferece a instalação antes de o js/instalar.js chegar, por isso o convite é guardado aqui.
+    let convite;
+    addEventListener('beforeinstallprompt', (evento) => {
+      evento.preventDefault();
+      convite = evento;
+    });
+    if (!NO_COMPUTADOR) document.head.insertAdjacentHTML('beforeend', '<link rel="manifest" href="manifest.webmanifest">');
+
     // Já vai baixando todos ao mesmo tempo; quem abre um por um, em ordem, é o laço lá embaixo.
     document.head.insertAdjacentHTML('beforeend', ARQUIVOS.map((arquivo) =>
       `<link rel="preload" as="${arquivo.startsWith('css') ? 'style' : 'script'}" href="${enderecoDe(arquivo)}">`).join(''));
@@ -82,6 +99,7 @@
         document.getElementById('carregando').hidden = true;
       } catch (erro) {
         avisar(erro.message);
+        if (await largarCopia()) location.reload();
       }
       clearTimeout(demora);
     });
@@ -167,8 +185,26 @@
           <button type="button" id="comandos">Comandos</button>
           <button type="button" class="botao-som">Som: sim</button>
         </div>
+        <button type="button" class="botao-fino" id="instalar" hidden>Instalar o jogo (22 MB)</button>
       </div>
+      <p class="copia" id="copia" hidden></p>
       <p class="estado-controle" id="estado-controle">Tem controle? Ligue e aperte um botão.</p>
+    </section>
+
+    <!-- Como instalar, quando o navegador não oferece sozinho -->
+    <section class="tela tela--instalar">
+      <h2>Instalar o jogo</h2>
+      <ol class="passos" id="passos-iphone">
+        <li>Toque em <b>Compartilhar</b> <svg viewBox="0 0 12 14" role="img" aria-label="quadrado com uma seta para cima"><path d="M6 9V1M3 4l3-3 3 3M4 6H1v7h10V6H8"/></svg>. Não achou? Ele fica dentro do botão <b>•••</b>.</li>
+        <li>Escolha <b>Adicionar à Tela de Início</b>.</li>
+        <li>Abra pelo ícone novo e deixe com internet até aparecer <b>Pronto</b>.</li>
+      </ol>
+      <ol class="passos" id="passos-android">
+        <li>Toque no menu <svg class="pontos" viewBox="0 0 6 14" role="img" aria-label="três pontos"><path d="M3 1v2.5M3 5.75v2.5M3 10.5v2.5"/></svg> do navegador.</li>
+        <li>Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>. Não achou? Abra o site no Chrome.</li>
+        <li>Abra pelo ícone novo e deixe com internet até aparecer <b>Pronto</b>.</li>
+      </ol>
+      <div class="botoes"><button type="button" class="voltar">Voltar</button></div>
     </section>
 
     <!-- Dificuldade do computador -->

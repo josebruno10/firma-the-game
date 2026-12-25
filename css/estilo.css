@@ -52,6 +52,7 @@ canvas { display: block; image-rendering: pixelated; }
   text-align: center;
 }
 [data-tela="inicio"] .tela--inicio,
+[data-tela="instalar"] .tela--instalar,
 [data-tela="dificuldade"] .tela--dificuldade,
 [data-tela="selecao"] .tela--selecao,
 [data-tela="cenario"] .tela--cenario,
@@ -62,7 +63,7 @@ canvas { display: block; image-rendering: pixelated; }
 [data-tela="formado"] .tela--formado,
 [data-tela="fim"] .tela--fim { display: flex; }
 
-.tela--dificuldade, .tela--selecao, .tela--cenario, .tela--pausa, .tela--formado, .tela--arcade { background: rgb(29 16 38 / 0.8); }
+.tela--dificuldade, .tela--instalar, .tela--selecao, .tela--cenario, .tela--pausa, .tela--formado, .tela--arcade { background: rgb(29 16 38 / 0.8); }
 .tela--ajuda { gap: 1.8cqw; background: var(--noite); }
 .tela--fim {
   justify-content: flex-start;
@@ -92,7 +93,7 @@ canvas { display: block; image-rendering: pixelated; }
 .botoes .par button { padding-inline: 0; white-space: nowrap; }
 .par--tres { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1cqw; }
 .botoes .par--tres button { font-size: 2.1cqw; }
-.estado-controle { padding: 0.4cqw 1.2cqw 0.6cqw; font-size: 1.9cqw; background: rgb(29 16 38 / 0.82); }
+.estado-controle, .copia { padding: 0.4cqw 1.2cqw 0.6cqw; font-size: 1.9cqw; background: rgb(29 16 38 / 0.82); }
 .estado-controle.pronto { color: var(--noite); background: var(--especial); }
 
 h1, h2 {
@@ -117,7 +118,8 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; }
   background: var(--sol);
   box-shadow: 0 0.5cqw 0 var(--brasa);
 }
-.botoes button:hover { background: var(--j1); }
+.botoes .botao-fino { padding: 0.5cqw 1cqw 0.7cqw; font-size: 2.1cqw; color: var(--sol); background: rgb(29 16 38 / 0.82); box-shadow: inset 0 0 0 0.25cqw var(--sol); }
+.botoes button:hover { color: var(--noite); background: var(--j1); }
 .botoes button:active { translate: 0 0.3cqw; box-shadow: 0 0.2cqw 0 var(--brasa); }
 .botoes button:focus, button:focus-visible { outline: 0.35cqw solid var(--j2); outline-offset: 0.35cqw; }
 
@@ -129,6 +131,14 @@ kbd {
   color: var(--noite);
   background: var(--sol);
 }
+/* ---------- instalar ---------- */
+.passos { display: grid; gap: 1.8cqw; width: 74cqw; padding-left: 4cqw; font-size: 3cqw; line-height: 1.15; text-align: left; }
+.passos[hidden] { display: none; }
+.passos li::marker { color: var(--laranja); }
+.passos b { font-weight: 400; color: var(--j1); }
+.passos svg { height: 1em; margin: 0 0.1em; vertical-align: -0.15em; fill: none; stroke: var(--j1); stroke-width: 1.5; }
+.passos .pontos { stroke-width: 2.5; }
+
 /* ---------- dificuldade ---------- */
 #niveis { flex-direction: column; width: 46cqw; gap: 1.7cqw; }
 #niveis button { display: flex; align-items: baseline; justify-content: space-between; }
@@ -490,6 +500,8 @@ kbd {
 .toque .palco:not(.com-controle) #dois-jogadores { display: none; }       /* na tela só cabe um jogador */
 .toque .palco:not(.com-controle) .par:has(#dois-jogadores) { grid-template-columns: 1fr; }
 .toque .tela--inicio .par--tres button { font-size: 2.4cqw; }
+.toque .tela--inicio .botao-fino { padding: 1.1cqw 1cqw 1.3cqw; font-size: 2.4cqw; }
+.toque .copia { font-size: 2.2cqw; }
 .toque body {
   min-height: 100dvh;
   touch-action: none;

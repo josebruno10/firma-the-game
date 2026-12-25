@@ -110,9 +110,10 @@ $('escolher').addEventListener('click', () => confirmar(quemToca()));
 /* ==================== celular deitado ==================== */
 
 // Tela cheia e deitada só funcionam a partir de um toque, e o iPhone não tem nenhuma das duas.
+// O jogo instalado já abre assim.
 async function deitarTela() {
   try {
-    if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    if (!document.fullscreenElement && !noApp) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
     await /** @type {any} */ (screen.orientation).lock('landscape');
   } catch { /* o aviso para deitar o celular continua valendo */ }
 }

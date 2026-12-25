@@ -9,6 +9,8 @@ import math
 import random
 from pathlib import Path
 
+import listar_arquivos
+
 IMG = Path(__file__).resolve().parent.parent / "img"
 TINTA = "#1d1026"
 PELE = {"palida": ("#f6e2d3", "#deb9a7"), "branca": ("#fbdcc4", "#e5b394"), "clara": ("#f6cba6", "#dfa27c"), "parda": ("#dca67c", "#b97f58"), "trigo": ("#e9b48c", "#c68c64"), "dourada": ("#dc9c68", "#b87446"), "morena": ("#c08457", "#955f3c"), "negra": ("#8a5636", "#653a24"), "bronze": ("#be7b50", "#935739"), "raiva": ("#e0492f", "#a32a20"), "amarela": ("#f2c42e", "#c48f1c")}
@@ -681,3 +683,4 @@ if __name__ == "__main__":
             g = {**v, "go": True, "iris": "#12b9f2"}
             salvar(fundo(g) + tras + corpo(g) + cabeca(g) + frente + v["arte"](g), IMG / pasta / skin / "arte-acordado.svg")
     print("Artes geradas em", IMG)
+    listar_arquivos.listar()

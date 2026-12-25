@@ -2,8 +2,20 @@
 // ele serve para o VS Code completar nomes e sublinhar erros em vermelho.
 // "?" depois do nome quer dizer que o campo é opcional.
 
-// Fica no index.html, que é quem abre os outros arquivos.
+// Ficam no index.html, que é quem abre os outros arquivos.
+declare const NO_COMPUTADOR: boolean;
 declare function insistir<T>(arquivo: string, pedir: (endereco: string) => Promise<T>): Promise<T>;
+declare let convite: Convite | undefined;
+
+/** O navegador se oferecendo para instalar o jogo. */
+interface Convite extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+interface Navigator {
+  standalone?: boolean;         // só no iPhone e no iPad: o jogo foi aberto pelo ícone
+}
 
 interface Golpe {
   nome: string;

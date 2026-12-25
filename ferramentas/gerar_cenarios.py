@@ -16,6 +16,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+import listar_arquivos
+
 RAIZ = Path(__file__).resolve().parent.parent
 L, A = 640, 288
 QUADROS = 8                 # quadros de cada animacao
@@ -992,3 +994,4 @@ if __name__ == "__main__":
     with Pool(4) as varios:                                      # quatro cenarios de cada vez
         varios.map(gerar, sys.argv[1:] or CENAS, 1)
     print("Cenarios gerados em", RAIZ / "img" / "cenarios")
+    listar_arquivos.listar()
