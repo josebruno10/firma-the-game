@@ -12,7 +12,7 @@ const NOMES_DO_TOQUE = {
 
 // O golpe próprio tem um desenho para cada lutador (o "icone" da ficha). A ordem é a de PROPRIOS, em
 // ferramentas/gerar_botoes.py, e o primeiro deles é o 12º botão da imagem.
-const ICONES_DO_PROPRIO = ['rosa', 'chaves', 'acaraje', 'espada', 'guitarra', 'garrafa', 'livro', 'seissete', 'aura', 'fogo'];
+const ICONES_DO_PROPRIO = ['rosa', 'chaves', 'acaraje', 'espada', 'meiameia', 'garrafa', 'livro', 'seissete', 'aura', 'fogo'];
 /** @param {Ficha | null} ficha */
 function mostrarIcone(ficha) {
   const posicao = ICONES_DO_PROPRIO.indexOf(ficha?.icone);

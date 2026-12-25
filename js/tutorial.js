@@ -153,10 +153,12 @@ const TREINOS = {
   },
   lucas: {
     passos: [
-      { golpe: 'atacar', texto: 'Bate com a guitarra. Alcança mais longe que o soco.' },
-      { golpe: 'forte', texto: 'A guitarra vem de cima. É lento, mas quebra a defesa e deixa tonto.', boneco: bonecoDefende },
-      { golpe: 'especial', texto: 'Um som tão alto que vira uma onda na frente da guitarra. Chegue perto.' }
-    ]
+      { golpe: 'atacar', texto: 'Oito socos sem parar, um 666 em cada. Chegue perto e acerte todos.', feito: acertouTudo },
+      { golpe: 'forte', texto: 'Pula, some e aparece com um soco nas costas do outro. Pega de qualquer distância, e só escapa quem esquiva ou pula.', boneco: bonecoDefende },
+      { golpe: 'especial', texto: 'Enfia a seringa no outro, que fica verde e perde vida por 5 segundos. Só pega de perto.' },
+      { golpe: 'atacar', acordado: true, texto: 'Com 25% da vida ele tira os óculos: por 20 segundos, só chute machuca de verdade. Aproveite para bater.' }
+    ],
+    dica: 'Quanto menos vida, mais forte ele bate. Só fuja dos chutes, que são o ponto fraco dele.'
   },
   ana: {
     passos: [

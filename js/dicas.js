@@ -30,7 +30,7 @@ const DICAS_CONTRA = {
   vitor: 'Contra o Vitor: defenda ou pule o quadrado que quica. Da div do meio, só escapa quem esquiva na hora.',
   carol: 'Contra a Carol: a flecha vem reta e de longe. Abaixe ou esquive, e chegue perto.',
   baiano: 'Contra o Baiano: do sono só se escapa pulando. Se ele acordar, defenda mais.',
-  lucas: 'Contra o Lucas: ele tem mais vida que os outros. Guarde o especial para a segunda barra.',
+  lucas: 'Contra o Lucas: chute é o ponto fraco dele. Sem óculos, então, só o chute machuca.',
   ana: 'Contra a Aninha: a barra dela enche mais rápido. Espere o especial e desvie.',
   gabz: 'Contra o Gabz: ele rouba vida a cada golpe. Não troque soco com soco.',
   kevyn: 'Contra o Kevyn: ele é rápido e bate em sequência. Defenda e responda.',

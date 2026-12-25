@@ -63,8 +63,8 @@ const CONFRONTOS = [
         ['lucas', '???']
       ]
     ],
-    vitoria: { ze: '???', lucas: '???' },
-    derrota: { ze: '???', lucas: '???' }
+    vitoria: { ze: '???', lucas: 'mogadinho 67 42 Sigma farmando aura no passinho do saboor cowboy' },
+    derrota: { ze: '???', lucas: 'huuuu huuuuu, awygabury, sparquiiii' }
   },
   // ---------- Zé x Ana
   {
@@ -147,8 +147,8 @@ const CONFRONTOS = [
         ['lucas', '???']
       ]
     ],
-    vitoria: { vitor: 'Moggado', lucas: '???' },
-    derrota: { vitor: 'Uhhhhh, eu sou o Lucas', lucas: '???' }
+    vitoria: { vitor: 'Moggado', lucas: 'mogadinho 67 42 Sigma farmando aura no passinho do saboor cowboy' },
+    derrota: { vitor: 'Uhhhhh, eu sou o Lucas', lucas: 'huuuu huuuuu, awygabury, sparquiiii' }
   },
   // ---------- Vitor x Ana
   {
@@ -219,8 +219,8 @@ const CONFRONTOS = [
         ['lucas', '???']
       ]
     ],
-    vitoria: { carol: '???', lucas: '???' },
-    derrota: { carol: '???', lucas: '???' }
+    vitoria: { carol: '???', lucas: 'mogadinho 67 42 Sigma farmando aura no passinho do saboor cowboy' },
+    derrota: { carol: '???', lucas: 'huuuu huuuuu, awygabury, sparquiiii' }
   },
   // ---------- Carol x Ana
   {
@@ -279,8 +279,8 @@ const CONFRONTOS = [
         ['lucas', '???']
       ]
     ],
-    vitoria: { baiano: '???', lucas: '???' },
-    derrota: { baiano: '???', lucas: '???' }
+    vitoria: { baiano: '???', lucas: 'mogadinho 67 42 Sigma farmando aura no passinho do saboor cowboy' },
+    derrota: { baiano: '???', lucas: 'huuuu huuuuu, awygabury, sparquiiii' }
   },
   // ---------- Baiano x Ana
   {
@@ -339,8 +339,8 @@ const CONFRONTOS = [
         ['ana', '???']
       ]
     ],
-    vitoria: { lucas: '???', ana: '???' },
-    derrota: { lucas: '???', ana: '???' }
+    vitoria: { lucas: 'mogadinho 67 42 Sigma farmando aura no passinho do saboor cowboy', ana: '???' },
+    derrota: { lucas: 'huuuu huuuuu, awygabury, sparquiiii', ana: '???' }
   },
   // ---------- Lucas x Gabz
   {
@@ -351,8 +351,8 @@ const CONFRONTOS = [
         ['gabz', 'Hoje o sítio vai pro show!']
       ]
     ],
-    vitoria: { lucas: '???', gabz: 'Pião todo esbofeteado, passou vergonha no campo de batalha.' },
-    derrota: { lucas: '???', gabz: 'Gabz descendo na 4x4... Welcome to the show!' }
+    vitoria: { lucas: 'mogadinho 67 42 Sigma farmando aura no passinho do saboor cowboy', gabz: 'Pião todo esbofeteado, passou vergonha no campo de batalha.' },
+    derrota: { lucas: 'huuuu huuuuu, awygabury, sparquiiii', gabz: 'Gabz descendo na 4x4... Welcome to the show!' }
   },
   // ---------- Lucas x Kevyn
   {
@@ -363,8 +363,8 @@ const CONFRONTOS = [
         ['kevyn', '???']
       ]
     ],
-    vitoria: { lucas: '???', kevyn: '???' },
-    derrota: { lucas: '???', kevyn: '???' }
+    vitoria: { lucas: 'mogadinho 67 42 Sigma farmando aura no passinho do saboor cowboy', kevyn: '???' },
+    derrota: { lucas: 'huuuu huuuuu, awygabury, sparquiiii', kevyn: '???' }
   },
   // ---------- Lucas x Professor
   {
@@ -375,8 +375,8 @@ const CONFRONTOS = [
         ['professor', '???']
       ]
     ],
-    vitoria: { lucas: '???', professor: 'Pessoal, eu sou o coração mais mole do Instituto Federal…' },
-    derrota: { lucas: '???', professor: 'FlutterFlow mais atrapalha do que ajuda.' }
+    vitoria: { lucas: 'mogadinho 67 42 Sigma farmando aura no passinho do saboor cowboy', professor: 'Pessoal, eu sou o coração mais mole do Instituto Federal…' },
+    derrota: { lucas: 'huuuu huuuuu, awygabury, sparquiiii', professor: 'FlutterFlow mais atrapalha do que ajuda.' }
   },
   // ---------- Ana x Gabz
   {
@@ -509,8 +509,8 @@ const CONFRONTOS = [
         ['lucas', '???']
       ]
     ],
-    vitoria: { lucas: '???' },
-    derrota: { lucas: '???' }
+    vitoria: { lucas: 'mogadinho 67 42 Sigma farmando aura no passinho do saboor cowboy' },
+    derrota: { lucas: 'huuuu huuuuu, awygabury, sparquiiii' }
   },
   // ---------- Ana x Ana
   {

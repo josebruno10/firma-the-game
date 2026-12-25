@@ -133,6 +133,8 @@ const EFEITOS = {
   baque: () => { chiado(500, 60, 0.28, 1.7); tom(120, 32, 0.26, 0.6); },
   especial: () => { chiado(1200, 90, 0.5, 1.7); tom(220, 35, 0.5, 0.6); tom(880, 220, 0.3, 0.2, 'square', 0.03); },
   nocaute: () => { chiado(700, 60, 0.8, 1.8); tom(200, 30, 0.8, 0.6); },
+  sumir: () => { tom(300, 2600, 0.12, 0.16, 'triangle'); chiado(5200, 900, 0.22, 0.7, 0.04); },
+  veneno: () => { for (let i = 0; i < 10; i++) chiado(5200, 4200, 0.02, 0.9, 0.1 + [0, 0.05, 0.07, 0.15, 0.17, 0.24, 0.26, 0.3, 0.42, 0.45][i]); tom(520, 130, 0.5, 0.2, 'sawtooth'); },
   // o clima, os perigos, o replay e as finalizações
   trovao: () => { chiado(300, 50, 1.6, 1.6); chiado(900, 90, 0.5, 0.9); tom(70, 28, 1.3, 0.4, 'sawtooth'); },
   perigo: () => { tom(880, 880, 0.08, 0.16); tom(880, 880, 0.08, 0.16, 'square', 0.14); },

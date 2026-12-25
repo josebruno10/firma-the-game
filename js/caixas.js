@@ -179,8 +179,10 @@ function desenharFormas(lutador) {
 function surgir(lutador, alvo) {
   lutador.lado = alvo.lado;
   lutador.seguirDePerto(alvo);
-  if (Math.abs(lutador.x - alvo.x) < COLADO) alvo.x = lutador.x + alvo.lado * COLADO;      // sem espaço atrás, o outro vai um pouco para a frente
-  cruzarArte(lutador);
+  const { colado = COLADO } = lutador.golpe;
+  if (Math.abs(lutador.x - alvo.x) < colado) alvo.x = lutador.x + alvo.lado * colado;      // sem espaço atrás, o outro vai um pouco para a frente
+  if (lutador.acao === 'especial') cruzarArte(lutador);
+  else piscarTela();
 }
 
 // O susto não tira vida, mas o outro fica lento e a força do CSS vai ao máximo.

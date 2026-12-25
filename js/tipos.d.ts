@@ -66,6 +66,7 @@ interface Golpe {
   centraliza?: boolean;
   constrange?: number;
   surge?: number;
+  colado?: number;
   formas?: boolean;
   arremate?: number;
   letreiro?: string[];
@@ -78,6 +79,10 @@ interface Golpe {
   pega?: boolean;
   erra?: number;
   arte?: string;
+  numero?: string;
+  sobe?: number;
+  contamina?: boolean;
+  chute?: boolean;
   acao?: NomeAcao;
   frase?: string;               // texto que aparece com a arte, se for diferente do nome
 }
@@ -94,7 +99,7 @@ interface Projetil {
   imagem?: HTMLImageElement;    // preenchida quando a imagem carrega
 }
 
-type NomeTalento = 'vida' | 'velocidade' | 'defesa' | 'energia' | 'performance' | 'vampiro' | 'desfaz';
+type NomeTalento = 'vida' | 'velocidade' | 'defesa' | 'energia' | 'performance' | 'vampiro' | 'desfaz' | 'furia';
 
 type NomeTom = 'verde' | 'go';
 
@@ -108,6 +113,7 @@ interface Talento {
   energia?: number;
   roubo?: number;
   desfaz?: number;
+  furia?: { cada: number; soma: number };
 }
 
 interface Acao {
@@ -116,12 +122,13 @@ interface Acao {
   arquivo?: string;             // nome da imagem, se for diferente do nome da ação
   achatar?: number;             // altura do desenho, de 0 a 1
   repete?: number;              // na derrota, quantos dos últimos quadros continuam se repetindo
+  vagar?: number;               // quantas vezes mais devagar os que se repetem passam (4 é o normal)
   sentado?: boolean;            // na comemoração, a pessoa está sentada: o balão da foto desce
   imagem?: HTMLImageElement;    // preenchida quando a imagem carrega
 }
 
 type NomeAtaque = 'soco' | 'chute' | 'rasteira' | 'voadora' | 'agarrar' | 'atacar' | 'forte' | 'especial';
-type NomeAcao = 'parado' | 'correr' | 'pular' | 'cair' | 'dano' | 'derrota' | 'defender' | 'abaixar' | 'esquivar' | 'vitoria' | 'provocar' | 'quadrado' | 'centralizar' | NomeAtaque;
+type NomeAcao = 'parado' | 'correr' | 'pular' | 'cair' | 'dano' | 'derrota' | 'defender' | 'abaixar' | 'esquivar' | 'vitoria' | 'provocar' | 'quadrado' | 'centralizar' | 'transformar' | NomeAtaque;
 
 // O que acontece quando um golpe encosta.
 interface Acerto {
@@ -382,10 +389,14 @@ interface Ficha {
   tom?: NomeTom;                // cor da energia
   trava?: number;               // espera a mais depois de cada golpe
   forma?: { nome: string; grito: string };      // no outro modo: o que aparece quando ele começa
-  falas?: Partial<Record<'escolha' | 'proprio' | 'apanhar' | 'provocar', string>>;      // aparecem escritas até existir a gravação
-  icone?: 'rosa' | 'chaves' | 'acaraje' | 'espada' | 'guitarra' | 'garrafa' | 'livro' | 'seissete' | 'aura' | 'fogo';      // desenho do golpe próprio no celular
+  falas?: Partial<Record<'escolha' | 'proprio' | 'especial' | 'apanhar' | 'provocar', string>>;      // aparecem escritas até existir a gravação
+  icone?: 'rosa' | 'chaves' | 'acaraje' | 'espada' | 'meiameia' | 'garrafa' | 'livro' | 'seissete' | 'aura' | 'fogo';      // desenho do golpe próprio no celular
   subpasta?: string;            // onde ficam as imagens do outro modo, dentro da pasta da skin
   acordado?: Partial<Ficha>;    // o que muda depois de um golpe com "acorda"
+  desperta?: number;            // com esta parte da vida muda sozinho para o outro modo
+  dura?: number;                // no outro modo: passos até voltar
+  fraqueza?: number;            // quanto leva do dano dos chutes
+  resiste?: number;             // quanto leva do resto
   petalas?: number;             // quantas caem no chão a cada golpe que acerta
   despedida?: NomeJanela;       // janela que abre quando é nocauteado
   olhaPara: 1 | -1;

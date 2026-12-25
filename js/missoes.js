@@ -54,10 +54,10 @@ const MISSOES = {
     { golpes: ['voadora', 'chute', 'rasteira', 'forte', 'especial'], acordado: true }
   ],
   lucas: [
-    { golpes: ['soco', 'atacar', 'forte'] },
-    { golpes: ['atacar', 'chute', 'especial'] },
-    { golpes: ['chute', 'atacar', 'forte', 'especial'] },
-    { golpes: ['voadora', 'atacar', 'atacar', 'forte', 'especial'] }
+    { golpes: ['soco', 'atacar'] },
+    { golpes: ['chute', 'soco', 'forte'], dica: 'Ele some e aparece do outro lado: não precisa ir atrás.' },
+    { golpes: ['atacar', 'forte', 'especial'] },
+    { golpes: ['voadora', 'chute', 'forte', 'especial'], acordado: true }
   ],
   ana: [
     { golpes: ['atacar', 'soco', 'forte'] },

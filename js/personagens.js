@@ -19,6 +19,9 @@
 //   trava    -> espera a mais depois de cada golpe, com uma rodinha de carregando na cabeça (opcional)
 //   forma    -> só no outro modo: o nome que aparece quando ele começa e, em grito, o que a pessoa diz. Com ela
 //               vêm os códigos em volta do corpo e o rastro digital (opcional)
+//   desperta -> com esta parte da vida, uma vez por luta, a pessoa muda sozinha para o outro modo (opcional)
+//   dura     -> só no outro modo: em quantos passos ela volta para o primeiro (opcional)
+//   fraqueza -> quanto do dano dos chutes ela leva. resiste -> quanto leva do resto (opcionais, 1 é o normal)
 //   olhaPara -> 1 se o desenho olha para a direita, -1 para a esquerda
 //
 // arte: ilustração que cruza a tela no especial, em img/<pasta>/. PNG ou SVG de 1024 x 576,
@@ -181,15 +184,28 @@ const PERSONAGENS = [
     }
   },
   {
-    nome: 'Lucas', pasta: 'lucas', icone: 'guitarra', talento: 'vida', ...CORPO, forca: 1.02,
-    arte: 'arte.svg', cor: '#e8a21c',
+    nome: 'Lucas', pasta: 'lucas', icone: 'meiameia', talento: 'furia', ...CORPO, forca: 0.67,
+    arte: 'arte.svg', cor: '#1c7a2c',
+    fraqueza: 1.5,                     // levar chute dói mais nele
+    falas: { escolha: 'Boa escolha rsrs', especial: 'Eu vou lhe usar' },
     golpes: {
-      atacar: { ...RAPIDOS.objeto, nome: SEM_NOME },
-      forte: { ...FORTES.pancada, nome: SEM_NOME },
-      especial: { ...ESPECIAIS.onda, nome: SEM_NOME }
+      atacar: { ...RAPIDOS.rajada, nome: 'Rajada de binlada' },
+      forte: { ...FORTES.sumico, nome: 'Te peguei!!' },
+      especial: { ...ESPECIAIS.seringa, nome: 'Seringa césio 137', frase: 'Já era!' }
     },
-    skins: skinsCom('branca'),
-    acoes: acoesPadrao()
+    skins: skinsCom('preta'),        // o moletom da caveira
+    acoes: { ...acoesPadrao(), transformar: { quadros: 10, ritmo: 7 }, derrota: { quadros: 17, ritmo: 7, repete: 8, vagar: 1.3 }, vitoria: { quadros: 8, ritmo: 11 } },
+    desperta: 0.25,                    // com 25% da vida, uma vez por luta, tira os óculos
+    acordado: {                        // gigachad: por 20 segundos quase nada machuca, só o chute
+      subpasta: 'chad', dura: 1200, resiste: 0.05, fraqueza: 1,
+      cor: '#c98a1e', arte: 'arte-acordado.svg',
+      golpes: {
+        atacar: { ...RAPIDOS.rajada, nome: 'Rajada de binlada' },
+        forte: { ...FORTES.sumico, nome: 'Te peguei!!' },
+        especial: { ...ESPECIAIS.seringa, nome: 'Seringa césio 137', frase: 'Já era!' }
+      },
+      acoes: { ...acoesPadrao(), derrota: { quadros: 17, ritmo: 7, repete: 8, vagar: 1.3 }, vitoria: { quadros: 8, ritmo: 11 } }
+    }
   },
   {
     nome: 'Aninha', pasta: 'ana', icone: 'garrafa', talento: 'energia', ...CORPO, forca: 1.07,

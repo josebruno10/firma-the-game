@@ -453,6 +453,7 @@ function comecarLuta() {
     simbolos: [],                   // códigos que sobem em volta do Professor
     coracoes: [],                   // os que ele joga quando vence
     letreiro: null,                 // SIX SEVEN
+    clarao: 0,                      // quanto falta da piscada do sumiço (lucas.js)
     corte: null,                    // corte que ainda vai abrir, no silêncio depois do acerto
     escuro: 0,                      // de 0 a 1: quanto a tela já apagou
     combos: [{ golpes: 0, passos: 0 }, { golpes: 0, passos: 0 }],
@@ -587,6 +588,8 @@ function darPasso() {
       prepararEntrada(lutador.lugar, lutador, rivalDe(lutador));
       if (lutador.ficha.forma) anunciarForma(lutador);
     }
+    contarSocos(lutador);
+    if (lutador.acao === 'transformar' && lutador.quadro === 5 && lutador.contador === 0) { virarChad(lutador); tocar('forma'); }
     soltarSimbolos(lutador);
   });
   todos.forEach(carregarNaMao);
@@ -599,6 +602,7 @@ function darPasso() {
   todos.forEach(soltarFumaca);
   florirChao();
   apagarTela();
+  if (luta.clarao > 0) luta.clarao--;
   todos.forEach((um, i) => { for (const outro of todos.slice(i + 1)) separar(um, outro); });
   manterNaTela();
   moverCamera();
@@ -835,9 +839,9 @@ function sangrar(lutador) {
   if (lutador.sangrando <= 0 || !lutador.vivo) return;
   lutador.sangrando--;
   if (lutador.sangrando % 10 === 0) {
-    luta.faiscas.push({ x: lutador.x - 12 + Math.random() * 24, y: lutador.y - 112, cores: SANGUE, vx: -1 + Math.random() * 2, vy: -1, vida: 20, tamanho: 6 });
+    luta.faiscas.push({ x: lutador.x - 12 + Math.random() * 24, y: lutador.y - 112, cores: lutador.radioativo ? CESIO : SANGUE, vx: -1 + Math.random() * 2, vy: -1, vida: 20, tamanho: 6 });
   }
-  if (lutador.sangrando % 30 === 0) {
+  if (lutador.sangrando % 30 === 0 && !lutador.ficha.resiste) {
     lutador.vida = Math.max(1, lutador.vida - 1);
     atualizarPlacar();
   }
@@ -898,7 +902,8 @@ function aplicarGolpe(atacante, alvo, acerto) {
   }
   if (!defendeu && alvo.vivo && !alvo.voltando) {
     if (!atacante.jaAcertou && acerto.tipo === 'especial' && !acerto.golpe.agarra) segurar(atacante, alvo, direcao);
-    else if (acerto.golpe.sangra) alvo.sangrando = acerto.golpe.sangra;
+    else if (acerto.golpe.sangra) { alvo.sangrando = acerto.golpe.sangra; alvo.radioativo = false; }
+    if (acerto.golpe.contamina) contaminar(atacante, alvo);
   }
   if (!defendeu && acerto.golpe.agarra && !atacante.segurando) atacante.segurando = alvo.voltando ? null : alvo;      // com Ctrl + Z o outro escapa da mão
   anotarNoTreino({
@@ -934,6 +939,8 @@ function aplicarGolpe(atacante, alvo, acerto) {
     else if (atacante.acertos === 1 && atacante.resposta) escrever(atacante, counter ? 'Counter!' : 'Contra-ataque!');
     else if (atacante.acertos === 1) mostrarNome(atacante, acerto.golpe);
   }
+
+  if (!defendeu && (solto || atacante.acertos === 1)) avisarResistencia(atacante, alvo, acerto.golpe);
 
   const { topo, base } = acerto.area;
   const y = Math.max(alvo.y - 120, Math.min(alvo.y - 20, (topo + base) / 2));
@@ -1224,6 +1231,7 @@ function desenharLuta(agora) {
   ordem.forEach(desenharTontura);
   ordem.forEach(desenharVergonha);
   ordem.forEach(desenharCarregando);
+  ordem.forEach(desenharTempoDoModo);
   ordem.forEach(desenharEtiqueta);
   if (luta.fase !== 'conversa') {
     todos.forEach(marcar);
@@ -1237,6 +1245,7 @@ function desenharLuta(agora) {
   if (luta.clima.size > 0) pintarDeFrente();
   if (luta.corte) desenharCorte(luta.corte);
   desenharImpacto();
+  desenharClarao();
   desenharLetreiro();
   luta.janelas.forEach(desenharJanela);
   luta.coracoes.forEach(desenharCoracao);

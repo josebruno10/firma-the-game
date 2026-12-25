@@ -44,6 +44,7 @@
 //   centraliza = puxa o outro de onde ele estiver até bater na div do meio da tela
 //   constrange = não tira vida: por estes passos o outro anda e ataca devagar, e quem usou fica com a força máxima
 //   surge = quem bate some e, neste quadro, aparece colado nas costas do outro. A arte entra aqui, e não no começo
+//   colado = a que distância das costas ele aparece, quando não é a de sempre
 //   formas = quadrados e círculos com classes de CSS piscam no cenário
 //   arte = a arte que cruza a tela é a do outro lutador, neste arquivo
 //   acao = o golpe usa os desenhos desta outra ação da ficha
@@ -55,6 +56,10 @@
 //   bugs = enquanto ele se prepara, a tela inteira aparece quebrada, como um app do FlutterFlow
 //   raio = o que voa é um raio que atravessa a tela
 //   lanca = joga o outro para longe pelo ar: longe e sobe são a velocidade para o lado e para cima
+//   numero = o que aparece escrito a cada acerto da sequência (lucas.js)
+//   sobe = antes de sumir (surge), pula reto para cima esta quantidade de pixels por passo
+//   contamina = enquanto sangra, o outro fica verde (lucas.js)
+//   chute = o golpe é um chute. Só faz diferença em quem tem fraqueza, na ficha
 //   aereo = só sai no ar, e pode acertar a qualquer momento até os pés tocarem o chão
 //   pega = agarra em vez de bater (regras em agarrao.js). erra = passos parado quando não pega ninguém
 
@@ -62,9 +67,9 @@
 // de quem está no ar. O soco passa por cima de quem abaixa; o chute pega.
 const COMUNS = {
   soco: { nome: 'Soco', dano: 6, quadroAcerto: 1, alcance: 66, topo: 74, base: 96, descanso: 9, ritmo: 4 },
-  chute: { nome: 'Chute', dano: 8, quadroAcerto: 2, alcance: 72, topo: 84, base: 128, descanso: 13, ritmo: 4 },
-  rasteira: { nome: 'Rasteira', dano: 7, quadroAcerto: 2, alcance: 68, topo: 118, base: 150, descanso: 14, ritmo: 4 },
-  voadora: { nome: 'Voadora', dano: 7, quadroAcerto: 1, alcance: 66, topo: 92, base: 142, descanso: 8, ritmo: 4, aereo: true },
+  chute: { nome: 'Chute', dano: 8, quadroAcerto: 2, alcance: 72, topo: 84, base: 128, descanso: 13, ritmo: 4, chute: true },
+  rasteira: { nome: 'Rasteira', dano: 7, quadroAcerto: 2, alcance: 68, topo: 118, base: 150, descanso: 14, ritmo: 4, chute: true },
+  voadora: { nome: 'Voadora', dano: 7, quadroAcerto: 1, alcance: 66, topo: 92, base: 142, descanso: 8, ritmo: 4, aereo: true, chute: true },
   agarrar: { nome: 'Agarrão', dano: 12, quadroAcerto: 1, alcance: 43, topo: 60, base: 130, descanso: 14, ritmo: 5, pega: true, erra: 20, lanca: { longe: 9, sobe: 3 } }
 };
 
@@ -77,7 +82,7 @@ const CORTE_RAPIDO = { nome: 'Corte rápido', dano: 6, quadroAcerto: 1, alcance:
 const RAPIDOS = {
   soco: { dano: 9, quadroAcerto: 2, alcance: 76, topo: 66, base: 116, descanso: 11 },
   direto: { dano: 9, quadroAcerto: 2, alcance: 78, topo: 66, base: 116, descanso: 12, avanco: 8 },
-  chute: { dano: 10, quadroAcerto: 2, alcance: 74, topo: 66, base: 120, descanso: 14, ritmo: 4 },
+  chute: { dano: 10, quadroAcerto: 2, alcance: 74, topo: 66, base: 120, descanso: 14, ritmo: 4, chute: true },
   objeto: { dano: 9, quadroAcerto: 2, alcance: 76, topo: 66, base: 116, descanso: 13 },
   pesado: { dano: 11, quadroAcerto: 3, alcance: 78, topo: 50, base: 130, descanso: 17 },
   estocadas: { dano: 3, quadroAcerto: 2, alcance: 78, topo: 62, base: 112, descanso: 13, ritmo: 4, quadros: 8, avanco: 6, vezes: 5, joga: 11 },
@@ -93,20 +98,22 @@ const RAPIDOS = {
     ]
   },
   fogo: { dano: 3.5, quadroAcerto: 2, alcance: 88, topo: 66, base: 96, descanso: 15, ritmo: 4, quadros: 7, vezes: 3, joga: 9, som: 'fogo' },     // passa por cima de quem abaixa
-  sixseven: { dano: 2.6, quadroAcerto: 2, alcance: 76, topo: 56, base: 124, descanso: 14, ritmo: 4, quadros: 9, avanco: 8, vezes: 5, arremate: 5, joga: 14, letreiro: ['SIX', 'SEVEN'], som: 'aura' }
+  sixseven: { dano: 2.6, quadroAcerto: 2, alcance: 76, topo: 56, base: 124, descanso: 14, ritmo: 4, quadros: 9, avanco: 8, vezes: 5, arremate: 5, joga: 14, letreiro: ['SIX', 'SEVEN'], som: 'aura' },
+  rajada: { dano: 2.4, quadroAcerto: 2, alcance: 72, topo: 60, base: 118, descanso: 16, ritmo: 3, quadros: 12, avanco: 8, vezes: 8, joga: 13, numero: '666' }
 };
 
 /** @satisfies {Record<string, Omit<Golpe, 'nome'>>} */
 const FORTES = {
   pancada: { dano: 18, quadroAcerto: 3, alcance: 76, topo: 56, base: 150, descanso: 22 },
-  voadora: { dano: 19, quadroAcerto: 3, alcance: 66, topo: 76, base: 124, descanso: 20, avanco: 12 },
+  voadora: { dano: 19, quadroAcerto: 3, alcance: 66, topo: 76, base: 124, descanso: 20, avanco: 12, chute: true },
   gancho: { dano: 19, quadroAcerto: 3, alcance: 58, topo: 40, base: 124, descanso: 20, avanco: 8 },
   punho: { dano: 18, quadroAcerto: 4, alcance: 84, topo: 56, base: 150, descanso: 17, ritmo: 5, quadros: 7 },
   quiabo: { dano: 17, quadroAcerto: 3, alcance: 86, topo: 56, base: 150, descanso: 22, avanco: 14 },
-  giratorio: { dano: 18, quadroAcerto: 3, alcance: 68, topo: 74, base: 124, descanso: 20, ritmo: 6, quadros: 7, avanco: 10, joga: 19 },
+  giratorio: { dano: 18, quadroAcerto: 3, alcance: 68, topo: 74, base: 124, descanso: 20, ritmo: 6, quadros: 7, avanco: 10, joga: 19, chute: true },
   quadrilada: { dano: 19, quadroAcerto: 3, alcance: 58, topo: 62, base: 122, descanso: 20, avanco: 8 },
-  machado: { dano: 12, quadroAcerto: 3, alcance: 66, topo: 26, base: 150, descanso: 20, ritmo: 6, quadros: 7, avanco: 9, tonteia: 18, onda: { dano: 4, longe: 210, passo: 5 }, som: 'machado' },
+  machado: { dano: 12, quadroAcerto: 3, alcance: 66, topo: 26, base: 150, descanso: 20, ritmo: 6, quadros: 7, avanco: 9, tonteia: 18, onda: { dano: 4, longe: 210, passo: 5 }, som: 'machado', chute: true },
   salto: { dano: 9, quadroAcerto: 5, alcance: 72, topo: 40, base: 160, descanso: 26, ritmo: 5, emenda: 4, quadros: 8, vezes: 2, dosLados: true, salto: { altura: 125, passos: 23, longe: 285 } },
+  sumico: { dano: 16, quadroAcerto: 6, alcance: 62, topo: 84, base: 126, descanso: 26, ritmo: 6, emenda: 3, quadros: 9, surge: 5, sobe: 15, colado: 88 },
   push: { dano: 15, quadroAcerto: 3, alcance: 175, topo: 50, base: 126, descanso: 20, ritmo: 6, quadros: 7, voa: 11, projetil: 'push', joga: 30 },
   bug: { dano: 10, quadroAcerto: 3, alcance: 235, topo: 118, base: 150, descanso: 18, ritmo: 7, emenda: 5, quadros: 7, voa: 9, projetil: 'bug', troca: 120 },
   sono: { dano: 5, quadroAcerto: 3, alcance: 260, topo: 118, base: 150, descanso: 16, ritmo: 6, quadros: 8, voa: 9, projetil: 'sono', paralisa: 75, dorme: true, pegaEsquiva: true }     // só escapa quem pula
@@ -127,6 +134,7 @@ const ESPECIAIS = {
   declaracao: { dano: 24, quadroAcerto: 6, alcance: 240, topo: 30, base: 150, descanso: 12, ritmo: 5, emenda: 3, quadros: 15, corta: true, colhe: 0.35, silencio: 42, apaga: true, som: 'corte' },
   mrcss: { dano: 0, quadroAcerto: 14, alcance: 0, topo: 0, base: 150, descanso: 10, ritmo: 5, quadros: 20, certeiro: true, surge: 10, formas: true, constrange: 300, arte: 'arte-medo.svg' },
   gigante: { dano: 6.5, quadroAcerto: 4, alcance: 66, topo: 40, base: 150, descanso: 16, ritmo: 5, quadros: 16, avanco: 22, vezes: 5, aCada: 2, agarra: 13, fura: true, som: 'rugido' },
+  seringa: { dano: 19, quadroAcerto: 7, alcance: 84, topo: 60, base: 126, descanso: 18, ritmo: 5, emenda: 3, quadros: 15, avanco: 22, sangra: 300, contamina: true, escurece: true },
   desbugador: { dano: 18, quadroAcerto: 10, alcance: 520, topo: 44, base: 132, descanso: 14, ritmo: 5, quadros: 18, emenda: 2, voa: 45, atravessa: true, bugs: true, raio: true, lanca: { longe: 17, sobe: 11 }, som: 'raio' }
 };
 
@@ -164,5 +172,6 @@ const TALENTOS = {
   energia: { nome: 'Especial rápido', energia: 1.4, dica: 'a barra do especial enche mais rápido.' },
   performance: { nome: 'Performance Go', energia: 1.4, dica: 'a barra do especial enche mais rápido.' },      // a mesma coisa, com o nome que o Professor deu
   vampiro: { nome: 'Rouba vida', roubo: 0.09, dica: 'parte do dano que você dá volta como vida.' },           // parte do dano que volta
+  furia: { nome: 'Quanto menos vida, mais dano', furia: { cada: 0.3, soma: 0.5 }, dica: 'a cada 30% de vida que você perde, o seu dano sobe 50%.' },
   desfaz: { nome: 'Ctrl + Z', desfaz: 0.04, dica: 'uma vez por luta, em vez de perder a primeira barra, volta 2 segundos no tempo.' }      // volta com esta parte da vida
 };

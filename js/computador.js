@@ -64,7 +64,7 @@ class Computador {
     const eu = this.lutador;
     const c = eu.comandos;
     const chance = (valor) => acaso() < valor;
-    const alcanceDe = (lutador, golpe) => (golpe.certeiro ? Infinity : golpe.alcance * lutador.ficha.escala + MEIO_CORPO);
+    const alcanceDe = (lutador, golpe) => (golpe.certeiro || golpe.surge ? Infinity : golpe.alcance * lutador.ficha.escala + MEIO_CORPO);
     const { golpes } = eu.ficha;
     const deLonge = golpes.atacar.voa || golpes.atacar.alcance === 0;      // o golpe próprio não serve de medida para chegar perto
     const distancia = Math.abs(adversario.x - eu.x);
@@ -78,6 +78,8 @@ class Computador {
     const daParaAgarrar = adversario.livre && adversario.noChao && distancia < espacoEntre(eu, adversario) + AGARRA.folga - 8;
     const vemCaixa = luta.caixas.some((b) => b.dono !== eu && b.espera === 0 && Math.abs(b.x + b.vx * 14 - eu.x) < CAIXA.lado / 2 + 58 && b.y > CHAO - 238 - CAIXA.lado / 2);
 
+    const { resiste, fraqueza = 1 } = adversario.ficha;
+    const soChute = resiste !== undefined;                                  // o resto ele absorve
     const perigo = fugaDoPerigo(eu);
 
     let direcao = 0;        // 1 = avançar, -1 = recuar
@@ -116,7 +118,7 @@ class Computador {
       c.chamar = 2;
     } else if (golpes.atacar.versoes?.[0].liga && this.usarCss(distancia)) {
       c.atacar = MEMORIA_TECLA;
-    } else if (eu.especialPronto && distancia < alcanceDe(eu, golpes.especial) - 25 && chance(nivel.especial)) {
+    } else if (eu.especialPronto && !soChute && distancia < alcanceDe(eu, golpes.especial) - 25 && chance(nivel.especial)) {
       c.especial = MEMORIA_TECLA;
     } else if ((golpes.atacar.voa || golpes.atacar.onda) && distancia > 230 && daParaJogar(golpes.atacar) && chance(0.3)) {
       c[chance(0.35) ? 'forte' : 'atacar'] = MEMORIA_TECLA;     // joga de longe
@@ -134,17 +136,17 @@ class Computador {
         c.provocar = MEMORIA_TECLA;
       } else if (chance(0.03)) c.pular = MEMORIA_TECLA;
       else if (distancia > 320 && chance(0.12)) c.esquivar = MEMORIA_TECLA;
-      else if (distancia < golpes.forte.salto?.longe && chance(0.07)) c.forte = MEMORIA_TECLA;      // chega pulando
-    } else if (daParaAgarrar && chance(adversario.acao === 'defender' ? nivel.quebra * 0.5 : nivel.agressao * 0.1)) {
+      else if ((golpes.forte.surge || distancia < golpes.forte.salto?.longe) && chance(0.07)) c.forte = MEMORIA_TECLA;      // chega pulando
+    } else if (daParaAgarrar && !soChute && chance(adversario.acao === 'defender' ? nivel.quebra * 0.5 : nivel.agressao * 0.1)) {
       c.agarrar = MEMORIA_TECLA;
     } else if (adversario.acao === 'defender' && chance(nivel.quebra)) {
       c.forte = MEMORIA_TECLA;
     } else if (chance(nivel.agressao)) {
       const leves = golpes.atacar.alcance === 0 ? ['chute'] : ['chute', 'atacar'];
       if (!adversario.abaixado && distancia < alcanceDe(eu, golpes.soco) - 10) leves.push('soco');
-      const leve = sortear(leves);
+      const leve = soChute || (fraqueza > 1 && chance(0.5)) ? 'chute' : sortear(leves);
       if (leve === 'chute') c.abaixar = chance(0.35);
-      c[chance(0.22) ? 'forte' : leve] = MEMORIA_TECLA;
+      c[chance(0.22) && (!soChute || golpes.forte.chute) ? 'forte' : leve] = MEMORIA_TECLA;
     } else if (chance(0.3)) {
       c.defender = true;
     } else {

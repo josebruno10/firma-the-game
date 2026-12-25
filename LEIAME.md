@@ -191,6 +191,7 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `js/janelas.js` | janelas de terminal que abrem em cima de um lutador |
 | `js/caixas.js` | quadrados, formas, div centralizada e setas do Vitor |
 | `js/professor.js` | ondas, raio, tela com bugs, Forma Suprema e corações do Professor |
+| `js/lucas.js` | os 666, o sumiço, a doença do césio e o modo gigachad do Lucas |
 | `js/amigo.js` | o amigo que ajuda: quem vem, como chega e como sai, e o rosto no placar |
 | `js/preparo.js` | os botões da tela do lugar: clima, perigos e melhor de três |
 | `js/clima.js` | noite, chuva, raios, neblina e vento por cima do cenário |
@@ -314,6 +315,14 @@ aparece uma carta "Vaga", que não pode ser escolhida.
   faz o que voa seguir depois de acertar, como o Apagão Absoluto. `agarra` pega o outro pelos
   pés e bate no chão, como o gigante do Baiano, e `aCada` diz de quantos em quantos quadros.
   `fura` passa pela defesa, mas só pega em quem está no chão.
+- `numero`, no golpe, sobe um texto a cada acerto, como os 666 do Lucas. `sobe` faz pular reto para
+  cima antes de sumir (com `surge`), e `contamina` deixa o outro verde enquanto ele `sangra`.
+- `desperta`, na ficha, muda o lutador sozinho para o segundo modo quando a vida chega nesta parte,
+  uma vez por luta, com os desenhos de `transformar.png`. `dura`, no segundo modo, diz em quantos
+  passos ele volta. É o gigachad do Lucas.
+- `fraqueza`, na ficha, multiplica o dano dos chutes que a pessoa leva, e `resiste`, o de todo o
+  resto. Os golpes que são chute têm `chute: true`. `vagar`, na derrota, muda a velocidade dos
+  quadros que se repetem.
 - `liga` faz o primeiro aperto do golpe ligar um modo por alguns segundos, e os próximos saem
   diferentes, na ordem de `alterna`. É o `display: flex` do Vitor: `quica` solta um quadrado que
   sai quicando sozinho e `centraliza` puxa o outro até a div do meio da tela.

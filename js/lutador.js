@@ -110,6 +110,7 @@ class Lutador {
     this.defesa = talento.defesa ?? 1;           // quanto do dano passa enquanto defende
     this.ganhoDeEnergia = talento.energia ?? 1;
     this.roubo = talento.roubo ?? 0;             // quanto do dano que causa volta como vida
+    this.furia = talento.furia;                  // bate mais forte quanto menos vida tem
     this.desfaz = talento.desfaz ?? 0;           // parte da vida que volta com o Ctrl + Z; 0 = não tem ou já usou
 
     this.vida = this.vidaCheia;
@@ -174,6 +175,11 @@ class Lutador {
     this.parou = false;     // com vergonha: neste passo o golpe não andou
     this.comemorando = 0;   // passos desde que as setas começaram a subir
 
+    // O Lucas (lucas.js).
+    this.radioativo = false; // sangrando, e verde
+    this.despertou = false; // já mudou de modo por estar com pouca vida
+    this.modo = 0;          // quanto falta para voltar do outro modo
+
     // O Professor (professor.js).
     this.carregando = 0;    // quanto falta para destravar depois do golpe
     this.jaFalou = false;   // já disse a fala do golpe próprio nesta luta
@@ -209,7 +215,7 @@ class Lutador {
   get atacando() { return this.golpe !== undefined; }
   get abaixado() { return this.acao === 'abaixar' || this.acao === 'rasteira'; }
   get livre() {
-    return this.vivo && !this.atacando && this.travado === 0 && !['dano', 'esquivar', 'provocar'].includes(this.acao);
+    return this.vivo && !this.atacando && this.travado === 0 && !['dano', 'esquivar', 'provocar', 'transformar'].includes(this.acao);
   }
   get congelado() { return this.paralisado > 0 && this.acao === 'dano'; }
   get especialPronto() { return this.energia >= ENERGIA_CHEIA; }
@@ -234,9 +240,12 @@ class Lutador {
 
   get derrubado() { return this.suspenso > 0 || this.despenca || this.deitado > 0; }
 
-  // Protegido, caído, respondendo ou no começo do especial: nada acerta.
+  // Quanto o talento aumenta o dano agora: mais um tanto a cada parte da vida que já perdeu.
+  get raiva() { return this.furia ? 1 + this.furia.soma * Math.floor((1 - this.parteDaVida) / this.furia.cada + 1e-6) : 1; }
+
+  // Protegido, caído, sumido, respondendo ou no começo do especial: nada acerta.
   get intocavel() {
-    return this.protecao > 0 || this.derrubado || this.voltando || this.cena === 'chegando' ||
+    return this.protecao > 0 || this.derrubado || this.voltando || this.sumiu || this.acao === 'transformar' || this.cena === 'chegando' ||
       (this.resposta !== '' && LEVES.includes(this.acao) && this.quadro <= this.golpe.quadroAcerto) ||
       (this.acao === 'especial' && this.quadro <= this.golpe.quadroAcerto + ((this.golpe.vezes ?? 1) - 1) * (this.golpe.aCada ?? 1));
   }
@@ -251,6 +260,7 @@ class Lutador {
   // Troca para o outro modo da ficha, ou volta para o primeiro.
   trocarDeModo() {
     this.ficha = /** @type {Ficha} */ (this.ficha.acordado ?? this.fichaDoComeco);
+    this.modo = this.ficha.dura ?? 0;
     this.velocidade = this.ficha.velocidade * (TALENTOS[this.ficha.talento]?.velocidade ?? 1);
   }
 
@@ -258,6 +268,10 @@ class Lutador {
   mudarAcao(nome, recomecar = false) {
     if (this.acao === nome && !recomecar) return;
     if ((this.golpe?.acorda || this.golpe?.apaga) && this.quadro >= this.golpe.quadroAcerto) this.trocarDeModo();
+    if (this.acao === 'transformar') {
+      this.trocarDeModo();
+      this.protecao = 20;
+    }
     this.acao = nome;
     this.quadro = 0;
     this.contador = 0;
@@ -267,12 +281,13 @@ class Lutador {
     if (this.voltando) { this.rebobinar(); return; }
     if (this.desfaz > 0) this.lembrar();
     const c = this.comandos;
-    for (const nome of ['descanso', 'descansoEsquiva', 'travado', 'protecao', 'contra', 'trocado', 'flex', 'maximo', 'constrangido', 'carregando']) {
+    for (const nome of ['descanso', 'descansoEsquiva', 'travado', 'protecao', 'contra', 'trocado', 'flex', 'maximo', 'constrangido', 'carregando', 'modo']) {
       if (this[nome] > 0) this[nome]--;
     }
     this.parou = this.atacando && this.constrangido % 3 === 1;      // de vergonha, o golpe perde um passo a cada três
     if (this.parou) return;
 
+    this.mudarSozinho();
     const resposta = this.qualResposta();
     if (resposta) {
       this.responder(resposta, adversario);
@@ -315,6 +330,7 @@ class Lutador {
         this.iniciarAtaque(ataque);
         this.emendado = true;
       }
+      if (this.golpe?.sobe && this.quadro >= 2 && this.quadro < this.golpe.surge) this.vy = -this.golpe.sobe;
       if (this.golpe?.salto) this.saltar(adversario);
       if (this.golpe?.corta) this.cortar(adversario);
       if (this.espreitando && adversario.acao !== 'esquivar') this.seguirDePerto(adversario);
@@ -335,6 +351,18 @@ class Lutador {
     }
     this.animar();
     this.voar();
+  }
+
+  // Com pouca vida, uma vez por luta, vai para o outro modo. Quando o tempo dele acaba, volta.
+  mudarSozinho() {
+    if (!this.livre || !this.noChao || this.venceu || this.perdeu) return;
+    const { desperta, dura } = this.ficha;
+    if (dura && this.modo === 0) this.trocarDeModo();
+    else if (!dura && desperta && !this.despertou && this.parteDaVida <= desperta) {
+      this.despertou = true;
+      this.vx = 0;
+      this.mudarAcao('transformar');
+    }
   }
 
   // Defendeu ou desviou agora há pouco: qual golpe foi apertado para responder?
@@ -399,7 +427,7 @@ class Lutador {
   // Colado nas costas do outro, virado para ele.
   /** @param {Lutador} alvo */
   seguirDePerto(alvo) {
-    this.x = limitarX(alvo.x - this.lado * COLADO);
+    this.x = limitarX(alvo.x - this.lado * (this.golpe.colado ?? COLADO));
     this.y = CHAO;
     this.vx = this.vy = 0;
   }
@@ -431,7 +459,7 @@ class Lutador {
 
   // Tira tudo o que segura o lutador: sono, tontura, queda...
   limpar() {
-    this.perdeuBarra = this.semDefesa = this.tonto = this.dormindo = this.enfumacado = this.despenca = this.lancado = false;
+    this.perdeuBarra = this.semDefesa = this.tonto = this.dormindo = this.enfumacado = this.despenca = this.lancado = this.radioativo = false;
     this.paralisado = this.sangrando = this.suspenso = this.deitado = this.trocado = 0;
     this.preso = null;
     this.vx = this.vy = 0;
@@ -569,10 +597,10 @@ class Lutador {
   get ritmoDeAgora() {
     const { golpe } = this;
     if (this.emendado && golpe?.emenda && this.quadro < golpe.quadroAcerto) return golpe.emenda;
-    const { ritmo, quadros, repete = 0 } = this.ficha.acoes[this.desenho];
+    const { ritmo, quadros, repete = 0, vagar = 4 } = this.ficha.acoes[this.desenho];
     if (golpe?.aereo && this.quadro === 3) return 7;           // amortece, e dá tempo de emendar
     if (golpe?.pega && this.quadro === quadros - 1 && !this.jaAcertou) return golpe.erra;
-    return repete && this.quadro >= quadros - repete ? ritmo * 4 : ritmo;      // os que se repetem passam devagar
+    return repete && this.quadro >= quadros - repete ? Math.round(ritmo * vagar) : ritmo;      // os que se repetem passam devagar
   }
 
   animar() {
@@ -605,6 +633,8 @@ class Lutador {
     } else if (this.acao === 'provocar') {
       this.provocou = true;
       this.ganharEnergia(PROVOCACAO);
+      this.mudarAcao('parado');
+    } else if (this.acao === 'transformar') {
       this.mudarAcao('parado');
     } else if (this.acao !== 'derrota') {
       this.quadro = 0;      // as outras ações se repetem
@@ -657,7 +687,7 @@ class Lutador {
     if (!encostou) return null;
     return {
       tipo: /** @type {NomeAtaque} */ (this.acao), golpe, area: a, ultimo, desviou: desvia,
-      forca: (this.resposta === 'esquiva' ? FORCA_DO_COUNTER : 1) * (1 + (golpe.colhe ?? 0) * this.colheita) * (ultimo ? golpe.arremate ?? 1 : 1)
+      forca: this.raiva * (this.resposta === 'esquiva' ? FORCA_DO_COUNTER : 1) * (1 + (golpe.colhe ?? 0) * this.colheita) * (ultimo ? golpe.arremate ?? 1 : 1)
     };
   }
 
@@ -665,8 +695,9 @@ class Lutador {
   sofrer({ tipo, golpe, ultimo, forca = 1 }, direcao) {
     this.perdeuBarra = false;
     const defendendo = this.acao === 'defender' && !golpe.fura;
+    const passa = (golpe.chute ? this.ficha.fraqueza : this.ficha.resiste) ?? 1;      // o ponto fraco e o que ele absorve
     if (defendendo && tipo !== 'forte') {
-      const dano = tipo === 'especial' ? Math.min(this.vida - 1, Math.ceil(golpe.dano * CORTE_DEFESA * this.defesa)) : 0;
+      const dano = tipo === 'especial' ? Math.min(this.vida - 1, Math.ceil(golpe.dano * CORTE_DEFESA * this.defesa * passa)) : 0;
       this.vida -= dano;
       this.vx = direcao * 6;
       this.ganharChance('defesa');
@@ -679,7 +710,7 @@ class Lutador {
     // Um golpe não passa de uma barra para a outra: ele para no fim dela.
     const nestaBarra = this.vida - (this.barras - 1) * this.vidaPorBarra;
     const vale = !valeRegra('especial') || tipo === 'especial' || golpe.centraliza;
-    const dano = !vale ? 0 : Math.min(nestaBarra, Math.max(1, Math.round(golpe.dano * reducao * firmeza * forca)));
+    const dano = !vale ? 0 : Math.min(nestaBarra, Math.max(1, Math.round(golpe.dano * reducao * firmeza * forca * passa)));
     this.vida -= dano;
     this.perdeuBarra = dano === nestaBarra && this.vivo;
     if (this.perdeuBarra && this.desfaz > 0) {
@@ -803,6 +834,10 @@ class Lutador {
           quadro * largura, 0, largura, alto,
           -centroX, -peY, largura, alto
         );
+        if (this.radioativo && this.sangrando > 0) {      // contaminado: verde, até a doença passar
+          ctx.globalAlpha = opacidade * Math.min(0.5, this.sangrando / 80);
+          ctx.drawImage(silhueta(imagem, quadro, largura, alto, CESIO[1]), -centroX, -peY);
+        }
       }
       ctx.restore();
     }
