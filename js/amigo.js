@@ -53,7 +53,7 @@ function chamarAmigo(dono) {
   amigo.usado = true;
   luta.amigo = visita;
   luta.todos = [...luta.todos, visita];
-  if (luta.treino) luta.treino.ultimo = { atacante: dono, tipo: 'chamar' };
+  anotarNoTreino({ atacante: dono, tipo: 'chamar' });
   escrever(dono, `Vem, ${amigo.ficha.nome}!`);
   tocar('chamar');
   mostrarAjuda(dono);
@@ -102,8 +102,6 @@ const visitaBatendo = (lutador) => luta.todos.find((outro) => outro.visita && ou
 
 /* ==================== placar ==================== */
 
-const TECLA_DE_CHAMAR = { j1: 'C', j2: ',' };
-
 // O rosto embaixo da vida: o amigo que pode vir ou, na dupla, quem espera a vez com a vida que tem.
 /** @param {Lutador} lutador */
 function mostrarAjuda(lutador) {
@@ -115,7 +113,7 @@ function mostrarAjuda(lutador) {
   const { ficha, skin } = parceiro ?? { ficha: amigo.ficha, skin: skinPadrao(amigo.ficha) };
   desenharRetrato(quadro.querySelector('canvas'), ficha, skin);
   quadro.classList.toggle('ajuda--usada', parceiro ? !parceiro.vivo : amigo.usado);
-  quadro.querySelector('kbd').textContent = controladoPeloPC(lutador) ? '' : controles[lutador.quem] !== null ? nomeDoBotao(10) : TECLA_DE_CHAMAR[lutador.quem];
+  quadro.querySelector('kbd').textContent = controladoPeloPC(lutador) ? '' : controles[lutador.quem] !== null ? nomeDoBotao(botaoDe('chamar')) : escritoNaTecla(lutador.quem, 'chamar');
   quadro.querySelector('i').style.transform = `scaleX(${parceiro ? parceiro.parteDaVida : 0})`;
 }
 

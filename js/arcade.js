@@ -138,6 +138,7 @@ function abrirFinal() {
   const segundos = Math.round(passos / 60);
   const antes = guardarRecorde(pasta, segundos);
   subida = null;
+  conquistar('zerador');
   mostrarCampeao(quem, roupas.j1[quem], `${nome} zerou a Firma!`, `Tempo: ${minutos(segundos)} · Derrotas: ${derrotas}${
     antes === undefined ? '' : antes <= segundos ? ` · Recorde: ${minutos(antes)}` : ` · Novo recorde! Antes era ${minutos(antes)}`}`);
 }

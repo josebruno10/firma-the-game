@@ -83,6 +83,7 @@ const EFEITOS = {
   agarrar: () => { chiado(700, 260, 0.1, 1.2); tom(130, 210, 0.09, 0.35, 'triangle'); },
   chamar: () => { tom(440, 1760, 0.24, 0.16, 'triangle'); tom(1760, 1320, 0.16, 0.12, 'triangle', 0.24); },
   trocar: () => { tom(392, 784, 0.12, 0.16, 'square'); tom(784, 1175, 0.14, 0.14, 'square', 0.1); chiado(900, 3200, 0.2, 0.6); },
+  medalha: () => { [784, 988, 1175, 1568].forEach((nota, i) => tom(nota, nota, 0.22, 0.14, 'square', i * 0.09)); tom(1568, 1568, 0.5, 0.1, 'triangle', 0.36); },
   provocar: () => { tom(620, 930, 0.12, 0.14, 'triangle'); tom(930, 700, 0.18, 0.14, 'triangle', 0.14); },
   atacar: () => { chiado(1600, 400, 0.1, 1); tom(240, 80, 0.12, 0.35); },
   forte: () => { chiado(900, 150, 0.22, 1.4); tom(170, 45, 0.25, 0.5); },

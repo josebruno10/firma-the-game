@@ -20,9 +20,9 @@ Abra o `index.html` no navegador ou use o Live Server.
 | Pausar | Esc | Esc | Start |
 
 Nos menus: direções para escolher, Espaço, Enter ou A para confirmar, Esc ou B para voltar.
-Na escolha do lutador, F (J1), K (J2) ou X no controle troca a skin.
-O **Tutorial**, na tela inicial, pede para escolher um lutador e ensina contra um boneco de treino.
-Na primeira vez vêm os comandos básicos. Depois, só os golpes e o segundo modo de quem foi escolhido.
+Na escolha do lutador, a tecla do soco (F, K ou X no controle) troca a skin.
+As teclas da tabela são as de fábrica. Cada pessoa muda as dela em **Opções**, **Trocar as teclas**:
+vale para o teclado e para o controle. Nos menus, as de fábrica continuam funcionando.
 
 - O soco passa por cima de quem está abaixado. O pulo escapa da rasteira.
 - Cada lutador tem duas barras de vida no mesmo round. O golpe que acaba com a primeira para
@@ -52,7 +52,8 @@ Na primeira vez vêm os comandos básicos. Depois, só os golpes e o segundo mod
   lugares do controle, e vale o botão mais perto do dedo. O do especial enche junto com a barra, e
   o do golpe próprio muda de desenho com o lutador.
   Na escolha, o primeiro toque marca o lutador e o segundo confirma. Para 2 jogadores no
-  celular, ligue um controle.
+  celular, ligue um controle. Em **Opções**, **Botões da tela**, dá para arrastar cada botão para
+  outro lugar e mudar o tamanho de todos.
 - Contra o computador, você escolhe o seu lutador e depois o adversário. O cursor já começa
   em alguém sorteado: é só confirmar ou trocar.
 - Contra o computador há quatro dificuldades: Fácil, Normal, Difícil e Insano. A vida e o
@@ -83,6 +84,23 @@ Ficam no botão **Modos**, na tela inicial.
   ligar vários juntos.
 
 Os recordes ficam guardados no navegador de cada um.
+
+## Treino
+
+- **Tutorial**: pede para escolher um lutador e ensina contra um boneco. Na primeira vez vêm os comandos
+  básicos. Depois, só os golpes e o segundo modo de quem foi escolhido.
+- **Missões de combo**: oito sequências para cada lutador, da mais fácil para a mais longa. O que já foi feito
+  continua marcado.
+- **Treino livre**: sem tempo e sem nocaute, com o dano e o combo na tela. No menu de pausa dá para
+  escolher o que o boneco faz (parado, defendendo, esquivando, atacando, lutando...), deixar a barra
+  sempre cheia e ver a área que cada golpe acerta.
+
+## Perfil
+
+- **Títulos**: ganhos por conquistas, como vencer sem apanhar ou derrubar alguém com a rasteira. O título
+  escolhido aparece embaixo do nome, na luta. Só contam as lutas contra o computador, porque com duas
+  pessoas não dá para saber de quem é cada uma.
+- **Seus números**: quem você mais usa, quem mais ganha de você, o golpe preferido e o tempo de luta.
 
 ## Instalar no celular ou no computador
 
@@ -116,7 +134,9 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `js/sorteio.js` | o acaso da luta, que pode se repetir igual (desafio do dia) |
 | `js/computador.js` | decisões do computador e os números de cada dificuldade |
 | `js/controle.js` | controles de videogame: botões, menus e vibração |
+| `js/teclas.js` | teclas de cada jogador, tabela de comandos e a troca de teclas |
 | `js/toque.js` | celular: direcional, botões na tela, tela cheia e aviso para deitar |
+| `js/ajuste.js` | celular: arrastar os botões da tela e mudar o tamanho deles |
 | `js/petalas.js` | pétalas que caem no chão e o que elas fazem quando ele enche |
 | `js/janelas.js` | janelas de terminal que abrem em cima de um lutador |
 | `js/caixas.js` | quadrados, formas, div centralizada e setas do Vitor |
@@ -124,7 +144,7 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `js/amigo.js` | o amigo que ajuda: quem vem, como chega e como sai, e o rosto no placar |
 | `js/agarrao.js` | agarrão: quem pega, como escapa e para onde joga |
 | `js/modos.js` | lista dos modos de jogo e o que cada um pode mudar |
-| `js/menus.js` | telas que são uma lista de opções: Modos e Modos malucos |
+| `js/menus.js` | telas que são uma lista de opções: Modos, Treino, Perfil e Opções |
 | `js/regras.js` | as regras malucas e o que cada uma muda |
 | `js/arcade.js` | modo arcade: ordem das lutas, chefão, recorde e tela final |
 | `js/sobrevivencia.js` | modo sobrevivência: a fila, a vida que sobra e o recorde |
@@ -134,7 +154,10 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `js/chefao.js` | dois contra o chefão |
 | `js/retratos.js` | rosto de um lutador em um quadradinho |
 | `js/guardar.js` | recordes guardados no navegador e o "Mandar no grupo" |
+| `js/perfil.js` | títulos, conquistas e os números de cada pessoa |
 | `js/tutorial.js` | tutorial: comandos básicos e os passos de cada lutador |
+| `js/treino.js` | treino livre: o que o boneco faz, dano e combo na tela |
+| `js/missoes.js` | missões de combo: as sequências de cada lutador |
 | `js/som.js` | efeitos sonoros e vozes |
 | `js/jogo.js` | telas, teclado, placar e regras da luta |
 | `js/instalar.js` | botão de instalar, cópia no aparelho e atualização de quem instalou |
@@ -174,7 +197,8 @@ e o `js/arcade.js` serve de exemplo.
    Se alguma imagem de golpe ou de defesa ainda não existir, tire a ação de `acoes`:
    o jogo usa outra no lugar.
 3. Escreva os passos dele no tutorial, em `TREINOS`, no arquivo `js/tutorial.js`. Quem não está
-   na lista usa os textos de `TREINO_COMUM`.
+   na lista usa os textos de `TREINO_COMUM`. Os combos dele vão em `MISSOES`, em `js/missoes.js`:
+   confira no treino livre se a sequência entra mesmo.
 4. Opcional: a arte grande do especial. Salve um PNG de 1024 x 576, fundo transparente e
    olhando para a direita, em `img/<nome>/arte.png`, e coloque `arte: 'arte.png'` na ficha.
    `cor` é a cor da faixa. Sem arte, o jogo amplia o boneco em pixel.

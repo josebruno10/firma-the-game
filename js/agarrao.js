@@ -116,7 +116,7 @@ function escaparDoAgarrao(quem, alvo) {
     lutador.levarSusto(direcao);
     lutador.vx = direcao * 11;
   }
-  if (luta.treino) luta.treino.ultimo = { atacante: quem, escapou: true };
+  anotarNoTreino({ atacante: quem, escapou: true });
   luta.congelar = 6;
   escrever(alvo, 'Escapou!');
   tocar('defesa');

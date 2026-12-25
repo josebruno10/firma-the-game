@@ -59,6 +59,9 @@ canvas { display: block; image-rendering: pixelated; }
 [data-tela="pausa"] .tela--pausa,
 [data-tela="menu"] .tela--menu,
 [data-tela="desafio"] .tela--desafio,
+[data-tela="titulos"] .tela--titulos,
+[data-tela="ajuste"] .tela--ajuste,
+[data-tela="numeros"] .tela--numeros,
 [data-tela="inscricao"] .tela--inscricao,
 [data-tela="chave"] .tela--chave,
 [data-tela="arcade"] .tela--arcade,
@@ -67,8 +70,8 @@ canvas { display: block; image-rendering: pixelated; }
 [data-tela="formado"] .tela--formado,
 [data-tela="fim"] .tela--fim { display: flex; }
 
-.tela--dificuldade, .tela--instalar, .tela--selecao, .tela--cenario, .tela--pausa, .tela--formado, .tela--arcade, .tela--menu, .tela--desafio, .tela--inscricao, .tela--chave { background: rgb(29 16 38 / 0.8); }
-.tela--ajuda { gap: 1.8cqw; background: var(--noite); }
+.tela--dificuldade, .tela--instalar, .tela--selecao, .tela--cenario, .tela--pausa, .tela--formado, .tela--arcade, .tela--menu, .tela--desafio, .tela--inscricao, .tela--chave, .tela--titulos, .tela--numeros, .tela--ajuste { background: rgb(29 16 38 / 0.8); }
+.tela--ajuda { gap: 1.5cqw; background: var(--noite); }
 .tela--fim {
   justify-content: flex-start;
   gap: 2.2cqw;
@@ -176,6 +179,60 @@ kbd {
 .detalhe { font-size: 2.6cqw; line-height: 1.1; }
 .detalhe:empty { display: none; }
 .tela--fim .detalhe { margin-top: -1cqw; }
+
+/* ---------- perfil ---------- */
+.tela--titulos { gap: 1.3cqw; }
+.tela--titulos h2 { font-size: 4.2cqw; }
+.tela--numeros h2 { font-size: 5cqw; }
+.tela--titulos .botoes { align-items: center; }
+.tela--titulos .botoes button { padding-block: 0.7cqw 0.9cqw; }
+.titulos { display: grid; grid-template-columns: repeat(3, 30.6cqw); gap: 0.6cqw 0.9cqw; }
+.titulo { display: grid; padding: 0.3cqw 1.1cqw 0.5cqw; text-align: left; line-height: 1; color: var(--sol); background: var(--ameixa); }
+.titulo b { font-size: 2.1cqw; font-weight: 400; }
+.titulo small { font-size: 1.65cqw; opacity: 0.75; }
+.titulo:not(.titulo--ganho) b { opacity: 0.45; }
+.titulo--ganho { color: var(--noite); background: var(--sol); }
+.titulo--ganho[aria-pressed="true"] { background: var(--especial); }
+.titulo:focus { outline: 0.35cqw solid var(--j2); }
+
+.tela--numeros { gap: 2.2cqw; }
+.tela--numeros .detalhe { font-size: 2.2cqw; }
+.destaques { display: flex; gap: 1.6cqw; }
+.destaques:empty { display: none; }
+.destaque { display: flex; gap: 1cqw; align-items: center; min-width: 27cqw; padding-right: 1.6cqw; text-align: left; line-height: 1.05; background: var(--ameixa); }
+.destaque canvas { width: 9cqw; }
+.destaque > b { padding: 0 0 0.4cqw 1.6cqw; font-size: 6.4cqw; font-weight: 400; line-height: 9cqw; color: var(--especial); }
+.destaque small { display: block; font-size: 1.7cqw; color: var(--laranja); }
+.destaque strong { display: block; font-size: 2.8cqw; font-weight: 400; }
+.destaque span { font-size: 1.9cqw; }
+.tela--numeros .escada .degrau { width: 9.6cqw; }
+.degrau small { display: block; font-size: 1.55cqw; line-height: 1.1; }
+.degrau small:last-child { color: var(--laranja); }
+.degrau--vazio { opacity: 0.45; }
+
+/* Título novo: desce de cima, por cima de qualquer tela. */
+.medalha {
+  position: absolute;
+  inset: 0 auto auto 50%;
+  z-index: 1;
+  translate: -50%;
+  display: grid;
+  min-width: 30cqw;
+  padding: 0.8cqw 2.4cqw 1.2cqw;
+  text-align: center;
+  line-height: 1.05;
+  color: var(--noite);
+  background: var(--j1);
+  box-shadow: 0 0.5cqw 0 var(--brasa);
+  pointer-events: none;
+  animation: medalha 2.8s both;
+}
+.medalha[hidden] { display: none; }
+.medalha small { font-size: 1.8cqw; }
+.medalha b { font-size: 4.2cqw; font-weight: 400; }
+.medalha span { font-size: 1.9cqw; }
+@keyframes medalha { 0%, 100% { translate: -50% -115%; } 9%, 91% { translate: -50% 0; } }
+@media (prefers-reduced-motion: reduce) { .medalha { animation: none; } }
 
 /* ---------- torneio ---------- */
 .tela--inscricao { gap: 2cqw; }
@@ -423,6 +480,8 @@ kbd {
 .lado__linha { display: flex; align-items: center; gap: 1.2cqw; margin-top: 0.4cqw; }
 .lado--j2 .lado__linha { justify-content: flex-end; }
 .lado__nome { font-size: 2.3cqw; line-height: 1; white-space: nowrap; }
+.lado__titulo { display: block; font-size: 1.7cqw; color: var(--laranja); }
+.lado__titulo:empty { display: none; }
 
 /* Barra do especial: pisca quando enche */
 .energia { position: relative; width: 17cqw; height: 1.7cqw; background: var(--ameixa); border: 0.3cqw solid var(--noite); }
@@ -438,6 +497,7 @@ kbd {
 .lado { position: relative; }
 .ajuda { position: absolute; top: 6.6cqw; left: 0; width: 5.6cqw; padding: 0; line-height: 0; background: var(--ameixa); border: 0.35cqw solid var(--noite); }
 .lado--j2 .ajuda { left: auto; right: 0; }
+.placar:has(#titulo1:not(:empty)) .ajuda { top: 8.1cqw; }      /* o título ocupa uma linha */
 .ajuda[hidden], .parceiro[hidden] { display: none; }
 .ajuda canvas { width: 100%; }
 .ajuda i { position: absolute; inset: 0 0 auto; height: 0.8cqw; background: var(--especial); transform-origin: left; }
@@ -573,7 +633,7 @@ kbd {
 @media (prefers-reduced-motion: reduce) { .corte * { animation: none !important; } }
 
 /* ---------- tutorial ---------- */
-.treino .tempo { visibility: hidden; }
+.treino .tempo, .medindo .tempo { visibility: hidden; }
 .painel {
   position: absolute;
   inset: 9.4cqw 18cqw auto;
@@ -606,15 +666,47 @@ kbd {
 .desenho-controle .acesa { fill: var(--j1); }
 .desenho-controle .acesa text, .desenho-controle .acesa .seta { fill: var(--noite); }
 
+/* Nas missões, cada golpe da sequência é uma peça, que acende quando entra. */
+.peca { display: inline-flex; gap: 0.2cqw; align-items: center; vertical-align: middle; }
+.peca + .peca::before { content: '›'; margin: 0 0.7cqw 0 0.3cqw; color: var(--laranja); }
+.painel .peca--feita kbd { background-color: var(--especial); border-color: transparent; }
+.painel .peca--feita kbd.no-toque { background-color: transparent; filter: brightness(1.2); outline: 0.35cqw solid var(--especial); }
+
+/* ---------- treino livre ---------- */
+.medidor {
+  position: absolute;
+  inset: auto 26cqw 0.6cqw;
+  display: none;
+  gap: 2.4cqw;
+  justify-content: center;
+  padding: 0.3cqw 1cqw 0.5cqw;
+  line-height: 1;
+  white-space: nowrap;
+  background: rgb(29 16 38 / 0.9);
+}
+.medindo:is([data-tela="luta"], [data-tela="pausa"]) .medidor { display: flex; }
+.medidor small { margin-right: 0.7cqw; font-size: 1.8cqw; color: var(--laranja); }
+.medidor b { font-size: 2.8cqw; font-weight: 400; }
+.medindo .pausar { top: 1cqw; }
+#pausa-treino[hidden] { display: none; }
+
 /* ---------- comandos ---------- */
 .comandos { border-spacing: 0; font-size: 2.1cqw; }
-.comandos th, .comandos td { padding: 0.55cqw 1.6cqw; font-weight: 400; text-align: center; white-space: nowrap; }
+.comandos th, .comandos td { padding: 0.35cqw 1.6cqw; font-weight: 400; text-align: center; white-space: nowrap; }
 .comandos th[scope="row"] { text-align: left; }
 .comandos small { margin-left: 0.8cqw; font-size: 1.6cqw; color: var(--laranja); }
 .comandos tbody tr:nth-child(odd) { background: var(--ameixa); }
 .comandos thead th:nth-child(2) { color: var(--j1); }
 .comandos thead th:nth-child(3) { color: var(--j2); }
 .comandos thead th:nth-child(4) { color: var(--especial); }
+
+/* Trocando as teclas: cada uma vira um botão. */
+.comandos--trocar :is(th, td):nth-child(5), .comandos--trocar small { display: none; }
+.comandos--trocar :is(th, td) { padding: 0.25cqw 2.4cqw; }
+.tecla { min-width: 4.4cqw; padding: 0 0.9cqw 0.2cqw; margin: 0 0.3cqw; color: var(--noite); background: var(--sol); }
+.tecla:hover, .tecla--esperando { background: var(--j1); }
+.tecla:focus { outline: 0.35cqw solid var(--j2); }
+.tela--ajuda [hidden] { display: none !important; }
 
 /* ---------- celular ----------
    A classe "toque" entra no <html> quando alguém toca na tela (js/toque.js). */
@@ -680,9 +772,11 @@ html:not(.toque) .comandos :is(th, td):nth-child(5) { display: none; }
 /* Direcional e golpes ficam por cima do palco e usam a sobra dos lados. As duas imagens vêm de
    ferramentas/gerar_botoes.py, e quem as carrega é o js/toque.js. --u é a medida de tudo aqui:
    1% da altura da tela, com um limite para não ficar enorme no tablet. */
-.toque .palco[data-tela="luta"]:not(.conversa) ~ .toque-luta { display: block; }
+.toque .toque-luta { display: block; visibility: hidden; }              /* escondidos, mas no lugar: o js/ajuste.js mede cada um */
+.toque .palco:is([data-tela="luta"]:not(.conversa), [data-tela="ajuste"]) ~ .toque-luta { visibility: visible; }
 .toque-luta {
-  --u: min(1vh, 4.4px);
+  --m: min(1vh, 4.4px);
+  --u: calc(var(--m) * var(--tamanho, 1));      /* o tamanho e os lugares mudam em Opções (js/ajuste.js) */
   position: fixed;
   inset: 0;
   opacity: 0.88;
@@ -709,6 +803,7 @@ html:not(.toque) .comandos :is(th, td):nth-child(5) { display: none; }
   left: 0;
   bottom: 0;
   padding: calc(var(--u) * 16) calc(var(--u) * 16) calc(var(--u) * 6) max(var(--u) * 5, env(safe-area-inset-left));
+  translate: calc(var(--dx, 0) * var(--m)) calc(var(--dy, 0) * var(--m));
   pointer-events: auto;
 }
 .direcional {
@@ -738,7 +833,7 @@ html:not(.toque) .comandos :is(th, td):nth-child(5) { display: none; }
   pointer-events: auto;
 }
 .acoes::before { content: ''; position: absolute; inset: calc(var(--u) * -13) calc(var(--u) * -5) calc(var(--u) * -5); }
-.acoes i { position: absolute; width: calc(var(--u) * 13.2); aspect-ratio: 1; translate: -50% -50%; }
+.acoes i { position: absolute; width: calc(var(--u) * 13.2); aspect-ratio: 1; translate: calc(var(--dx, 0) * var(--m) - 50%) calc(var(--dy, 0) * var(--m) - 50%); }
 .acoes [data-comando="soco"] { left: 22%; top: 50%; }
 .acoes [data-comando="chute"] { left: 50%; top: 78%; }
 .acoes [data-comando="atacar"] { left: 50%; top: 22%; }
@@ -749,7 +844,14 @@ html:not(.toque) .comandos :is(th, td):nth-child(5) { display: none; }
 .acoes [data-comando="especial"] { left: 85%; top: 15%; }
 .acoes [data-comando="agarrar"] { left: 85%; top: 85%; }
 .acoes [data-comando="provocar"] { left: 15%; top: -17%; width: calc(var(--u) * 9); }
-.acoes .apertado { translate: -50% -44%; filter: brightness(1.25); }
+.acoes .apertado { translate: calc(var(--dx, 0) * var(--m) - 50%) calc(var(--dy, 0) * var(--m) - 44%); filter: brightness(1.25); }
+.na-mao { opacity: 0.6; }
+.tela--ajuste { justify-content: flex-start; padding: 0; }
+.ajuste { display: grid; justify-items: center; gap: 2cqw; padding: 5cqw 1cqw 1cqw; }
+.tela--ajuste .botoes { align-items: center; }
+#ajuste-tamanho { width: 8cqw; }
+[data-tela="ajuste"] ~ .toque-luta .area-direcional { pointer-events: none; }      /* só o desenho da cruz pega o dedo, senão ela cobre a barra */
+[data-tela="ajuste"] ~ .toque-luta .direcional { pointer-events: auto; }
 
 /* O do especial começa apagado e a cor sobe conforme a barra enche. */
 .acoes [data-comando="especial"]:not(.apertado) { filter: none; }

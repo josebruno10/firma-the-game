@@ -28,6 +28,7 @@ function mostrarToque(ligado) {
   document.documentElement.classList.toggle('toque', ligado);
   soltarDedos();
   mostrarControles();
+  if (ligado) aplicarAjuste();
 }
 
 // Quem joga na tela ocupa o lugar de quem jogaria no teclado.
@@ -103,16 +104,19 @@ const noDirecional = new Set();
 $('toque').addEventListener('pointerdown', (evento) => {
   const { target, pointerId } = evento;
   if (!(target instanceof HTMLElement)) return;
+  if (telaAtual() === 'ajuste') { pegarPeca(evento); return; }
   if (target.closest('#area-direcional')) noDirecional.add(pointerId);
   moverDedo(pointerId, comandosDoDedo(evento, noDirecional.has(pointerId)));
 });
 addEventListener('pointermove', (evento) => {
+  if (arrastando.has(evento.pointerId)) { arrastarPeca(evento); return; }
   if (!dedos.has(evento.pointerId)) return;
   moverDedo(evento.pointerId, comandosDoDedo(evento, noDirecional.has(evento.pointerId)));
 });
 for (const saida of ['pointerup', 'pointercancel']) {
   addEventListener(saida, (/** @type {PointerEvent} */ { pointerId }) => {
     noDirecional.delete(pointerId);
+    if (arrastando.has(pointerId)) soltarPeca(pointerId);
     if (dedos.has(pointerId)) moverDedo(pointerId, null);
   });
 }
@@ -123,6 +127,7 @@ palco.addEventListener('contextmenu', (evento) => { if (noToque()) evento.preven
 /* ==================== nos menus ==================== */
 
 if (matchMedia('(hover: none) and (pointer: coarse)').matches) document.documentElement.classList.add('toque');
+aplicarAjuste();
 addEventListener('pointerdown', ({ pointerType }) => { if (pointerType === 'touch') mostrarToque(true); }, { capture: true });
 
 // Tocar em qualquer lugar passa para a próxima fala.
@@ -156,7 +161,7 @@ async function deitarTela() {
 }
 $('virar').hidden = !document.fullscreenEnabled;
 $('virar').addEventListener('click', deitarTela);
-for (const id of ['um-jogador', 'modos', 'dois-jogadores', 'tutorial']) {
+for (const id of ['um-jogador', 'modos', 'dois-jogadores', 'treino', 'perfil', 'opcoes']) {
   $(id).addEventListener('click', () => { if (noToque()) deitarTela(); });
 }
 

@@ -2,7 +2,10 @@
 
 /** @template T @param {string} nome @param {T} padrao o que vale quando não há nada guardado @returns {T} */
 function lerGuardado(nome, padrao) {
-  try { return JSON.parse(localStorage.getItem(nome)) ?? padrao; } catch { return padrao; }
+  try {
+    const guardado = JSON.parse(localStorage.getItem(nome));
+    return guardado !== null && typeof guardado === typeof padrao ? guardado : padrao;
+  } catch { return padrao; }
 }
 
 /** @param {string} nome */

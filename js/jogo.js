@@ -9,18 +9,6 @@ const PASSO = 1000 / 60;            // o jogo anda 60 passos por segundo em qual
 const TEMPO_DE_LUTA = 120;
 const menosMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 
-// Usa a posição da tecla (event.code), então funciona com Caps Lock ligado.
-const TECLAS = {
-  KeyA: ['j1', 'esquerda'], KeyD: ['j1', 'direita'], KeyW: ['j1', 'pular'], KeyS: ['j1', 'abaixar'],
-  KeyF: ['j1', 'soco'], KeyG: ['j1', 'chute'], KeyH: ['j1', 'atacar'],
-  KeyR: ['j1', 'forte'], KeyT: ['j1', 'especial'], KeyY: ['j1', 'esquivar'], Space: ['j1', 'defender'],
-  KeyV: ['j1', 'agarrar'], KeyB: ['j1', 'provocar'], KeyC: ['j1', 'chamar'],
-  ArrowLeft: ['j2', 'esquerda'], ArrowRight: ['j2', 'direita'], ArrowUp: ['j2', 'pular'], ArrowDown: ['j2', 'abaixar'],
-  KeyK: ['j2', 'soco'], KeyL: ['j2', 'chute'], Semicolon: ['j2', 'atacar'],      // Semicolon é o Ç
-  KeyI: ['j2', 'forte'], KeyO: ['j2', 'especial'], KeyP: ['j2', 'esquivar'], Enter: ['j2', 'defender'], NumpadEnter: ['j2', 'defender'],
-  KeyJ: ['j2', 'agarrar'], KeyU: ['j2', 'provocar'], Comma: ['j2', 'chamar']
-};
-
 let lugarEscolhido = 0;             // posição em CENARIOS; a última carta é "Surpresa"
 let cenario;
 let camera = 0;
@@ -167,7 +155,7 @@ function abrirSelecao() {
 }
 
 function atualizarCartas() {
-  const feitos = modo === 'tutorial' ? treinados() : [];
+  const feitos = modo === 'tutorial' ? treinados() : modo === 'missoes' ? comMissoesFeitas() : [];
   $('cartas').querySelectorAll('.carta').forEach((carta, i) => {
     carta.classList.toggle('treinada', feitos.includes(PERSONAGENS[i].pasta));
     carta.classList.toggle('com-j1', escolhas.j1.indice === i);
@@ -204,7 +192,7 @@ function trocarSkin(quem) {
 // As dicas mudam conforme cada um joga no controle ou no teclado.
 function comoEscolher(quem) {
   const teclas = controles[quem] !== null ? ['◄', '►', nomeDoBotao(0), nomeDoBotao(2)]
-    : donoDaTecla('j1') === quem ? ['A', 'D', 'Espaço', 'F'] : ['←', '→', 'Enter', 'K'];
+    : ['esquerda', 'direita', 'defender', 'soco'].map((comando) => escritoNaTecla(donoDaTecla('j1') === quem ? 'j1' : 'j2', comando));
   const [antes, depois, escolhe, skin] = teclas.map((tecla) => `<kbd>${tecla}</kbd>`);
   return `${antes}${depois}${escolhe} ${skin} skin`;
 }
@@ -389,7 +377,7 @@ function moverLente() {
 
 function comecarLuta() {
   calar();
-  palco.classList.remove('treino');
+  palco.classList.remove('treino', 'medindo');
   mundo.sobra = sobraDo(cenario);
   camera = 0;
   const [fichaJ1, fichaJ2] = [PERSONAGENS[escolhas.j1.indice], PERSONAGENS[escolhas.j2.indice]];
@@ -411,6 +399,8 @@ function comecarLuta() {
     /** @type {Record<number, { ficha: Ficha, usado: boolean } | null>} quem cada time pode chamar (amigo.js) */
     amigos: { 1: null, 2: null },
     amigo: null,                    // o último que veio ajudar
+    /** @type {Conta | null} o que a pessoa fez, para o perfil dela */
+    conta: null,
     pc: null,                       // o chefão, contra duas pessoas
     computadores: contraComputador ? [new Computador(j2, noModo('nivel')())] : [],
     abertura: '',
@@ -438,6 +428,7 @@ function comecarLuta() {
     venceu: 0                       // o time que ganhou; 0 = empate, ou ainda não acabou
   };
   luta.abertura = noModo('abertura')();
+  luta.conta = abrirConta();
   noModo('comecou')();
   aplicarRegras();
   sortearAmigos();
@@ -467,6 +458,7 @@ function apresentar(lutador) {
   prepararVozes(quemE(lutador), ficha);
   $(`nome${lugar}`).textContent = ficha.nome;
   $(`rotulo${lugar}`).textContent = noModo('rotulo')(lutador);
+  if (lugar === 1) $('titulo1').textContent = tituloEmUso();
 }
 
 function atualizarPlacar() {
@@ -515,7 +507,7 @@ function passo() {
       $('aviso').textContent = '';
       for (const lutador of luta.todos) if (lutador.ficha.forma) anunciarForma(lutador);      // o chefão já começa assim
     }
-    if (luta.treino) guiarTreino();
+    if (luta.treino) noModo('guiar')();
     else {
       for (const computador of luta.computadores) computador.pensar(rivalDe(computador.lutador));
       if (valeRegra('especial')) for (const lutador of luta.todos) if (lutador.acao !== 'especial') lutador.ganharEnergia(ENCHE_SOZINHA);
@@ -626,7 +618,8 @@ const controladoPeloPC = (lutador) => luta.computadores.some((computador) => com
 /** @param {Lutador} lutador */
 function terminouDeProvocar(lutador) {
   lutador.provocou = false;
-  if (luta.treino) luta.treino.ultimo = { atacante: lutador, tipo: 'provocar' };
+  contarProvocacao(lutador);
+  anotarNoTreino({ atacante: lutador, tipo: 'provocar' });
   escrever(lutador, 'Provocou!');
   tocar('absorver');
   atualizarPlacar();
@@ -800,12 +793,13 @@ function faiscar(lutador) {
 /** @param {Lutador} atacante @param {Lutador} alvo @param {Golpe} golpe */
 function desviarDoGolpe(atacante, alvo, golpe) {
   atacante.desviado = true;
+  contarDesvio(alvo);
   gastarOnda(atacante);
   if (golpe.centraliza) atacante.maximo = 0;
   alvo.ganharChance('esquiva');
   alvo.ganharEnergia(8);
   if (alvo.vx * alvo.lado < 0) alvo.vx *= 0.3;       // recuando, para perto o bastante para responder
-  if (luta.treino) luta.treino.ultimo = { atacante, desviou: true };
+  anotarNoTreino({ atacante, desviou: true });
   luta.congelar = 8;
   escrever(alvo, 'Desviou!');
   for (let i = 0; i < 12; i++) {
@@ -832,6 +826,7 @@ function aplicarGolpe(atacante, alvo, acerto) {
   const peso = IMPACTO[acerto.golpe.arremate && acerto.ultimo ? 'forte' : acerto.tipo];
   const direcao = acerto.direcao ?? (atacante.x <= alvo.x ? 1 : -1);
   const { defendeu, dano, quebrou } = alvo.sofrer(acerto, direcao);
+  contarGolpe(atacante, alvo, acerto.tipo, dano, defendeu, !solto && atacante.acertos === 0 && atacante.resposta === 'esquiva');
   if (!solto) {
     gastarOnda(atacante);
     atacante.contarAcerto(acerto.golpe, defendeu);
@@ -842,7 +837,10 @@ function aplicarGolpe(atacante, alvo, acerto) {
     else if (acerto.golpe.sangra) alvo.sangrando = acerto.golpe.sangra;
   }
   if (!defendeu && acerto.golpe.agarra && !atacante.segurando) atacante.segurando = alvo.voltando ? null : alvo;      // com Ctrl + Z o outro escapa da mão
-  if (luta.treino) luta.treino.ultimo = { atacante, tipo: acerto.tipo, golpe: acerto.golpe, defendeu, solto, resposta: solto ? '' : atacante.resposta };
+  anotarNoTreino({
+    atacante, tipo: acerto.tipo, golpe: acerto.golpe, defendeu, solto, resposta: solto ? '' : atacante.resposta,
+    dano, combo: alvo.apanhou, primeiro: solto || atacante.acertos === 1
+  });
   if (acerto.tipo !== 'especial') atacante.ganharEnergia(defendeu ? 5 : dano * 1.4);
   const absorveu = !defendeu && atacante.absorver(dano);
   if (!defendeu && atacante.ficha.petalas) soltarPetalas(atacante, alvo.x, alvo.y - 80, atacante.ficha.petalas);
@@ -1002,6 +1000,7 @@ function contarCombos() {
     if (alvo.apanhou >= 2 && alvo.apanhou !== combo.golpes) {
       combo.golpes = alvo.apanhou;
       combo.passos = 75;
+      if (i === 0 && luta.conta) luta.conta.maiorCombo = Math.max(luta.conta.maiorCombo, combo.golpes);
       $(`combo${i + 1}`).textContent = `${combo.golpes} golpes!`;
     } else if (combo.passos > 0 && --combo.passos === 0) {
       combo.golpes = 0;
@@ -1037,6 +1036,7 @@ function acabarLuta() {
     if (luta.venceu) lutador[lutador.time === luta.venceu ? 'venceu' : 'perdeu'] = true;
   }
   soltarComandos();
+  fecharConta();
   if (luta.venceu) {
     const [vencedor, perdedor] = quemRepresenta();
     if (perdedor.vivo) falar(quemE(perdedor), perdedor.ficha, 'derrota', 1, vencedor.ficha);      // no nocaute, já falou
@@ -1093,9 +1093,11 @@ function soltarComandos() {
 function pausar() {
   if (telaAtual() !== 'luta' || luta.fase === 'acabou') return;
   soltarComandos();
-  $('pular-passo').hidden = !luta.treino;
-  $('pular-basico').hidden = !luta.treino || !noBasico();
+  $('pular-passo').hidden = !luta.treino?.passos;
+  $('pular-basico').hidden = modo !== 'tutorial' || !noBasico();
+  $('pular-passo').textContent = modo === 'missoes' ? 'Pular missão' : 'Pular passo';
   $('sair').textContent = noModo('sair');
+  mostrarAjustesDoTreino();
   mostrarTela('pausa');
   $('continuar').focus();
 }
@@ -1157,6 +1159,7 @@ function desenharLuta(agora) {
   luta.janelas.forEach(desenharJanela);
   luta.coracoes.forEach(desenharCoracao);
   luta.numeros.forEach(desenharNumero);
+  if (luta.treino && treinoLivre.areas && modo === 'treinolivre') todos.forEach(desenharAreas);
   ctx.restore();
   quebrarTela();
 }
@@ -1376,8 +1379,11 @@ function voltar() {
   else if (tela === 'dificuldade') sairDaDificuldade();
   else if (tela === 'menu' && MENUS[menuAberto].volta) abrirMenu(MENUS[menuAberto].volta);
   else if (['desafio', 'inscricao', 'chave'].includes(tela)) abrirMenu('modos');
+  else if (['titulos', 'numeros'].includes(tela)) abrirMenu('perfil');
+  else if (tela === 'ajuste') abrirMenu('opcoes');
   else if (['menu', 'formado', 'arcade', 'campeao', 'instalar'].includes(tela)) irAoInicio();
   else if (tela === 'cenario') abrirSelecao();
+  else if (tela === 'ajuda' && telaDaAjuda === 'menu') abrirMenu('opcoes');
   else if (tela === 'ajuda') mostrarTela(telaDaAjuda);
 }
 
@@ -1400,6 +1406,8 @@ let telaDaAjuda = 'inicio';         // de onde a tela de comandos foi aberta
 
 function abrirAjuda() {
   telaDaAjuda = telaAtual();
+  trocandoTeclas = false;
+  mostrarComandos();
   mostrarTela('ajuda');
   $('fechar-ajuda').focus();
 }
@@ -1416,8 +1424,9 @@ function mostrarControles() {
   }
   if (telaAtual() === 'selecao') atualizarCartas();
   if (telaAtual() === 'chave') mostrarProximaLuta();
+  if (telaAtual() === 'ajuda') mostrarComandos();
   if (telaAtual() === 'inscricao' && $('quantos').children.length !== cabeQuantos()) mostrarInscricao();
-  if (luta?.treino) mostrarPasso();
+  if (luta?.treino?.passos) mostrarPasso();
 }
 
 const NOS_MENUS = { pular: 'cima', abaixar: 'baixo' };
@@ -1435,10 +1444,18 @@ function andarNosBotoes(evento, comando) {
 
 addEventListener('keydown', (evento) => {
   const tela = telaAtual();
-  // Escrevendo um nome, as letras são só letras: quem anda são as setas e o Enter.
+  if (esperando) {                  // trocando as teclas (teclas.js)
+    evento.preventDefault();
+    if (!evento.repeat) receberTecla(evento);
+    return;
+  }
+  // Escrevendo um nome, as letras são só letras: quem anda são as setas, e o Enter vai para o próximo nome.
   if (evento.target instanceof HTMLInputElement && evento.code !== 'Escape') {
-    const direcao = { ArrowUp: 'cima', ArrowDown: 'baixo', Enter: 'baixo' }[evento.code];
-    if (direcao) { evento.preventDefault(); moverFoco(direcao); }
+    const direcao = { ArrowUp: 'cima', ArrowDown: 'baixo' }[evento.code];
+    const proximo = evento.target.nextElementSibling;
+    if (direcao || evento.code === 'Enter') evento.preventDefault();
+    if (evento.code === 'Enter' && proximo instanceof HTMLInputElement) proximo.focus();
+    else if (direcao || evento.code === 'Enter') moverFoco(direcao ?? 'baixo');
     return;
   }
 
@@ -1450,7 +1467,7 @@ addEventListener('keydown', (evento) => {
   // Segurar Enter ou Espaço no fim da luta não pode acionar os botões.
   if (evento.repeat && (evento.code === 'Enter' || evento.code === 'Space')) evento.preventDefault();
 
-  const tecla = TECLAS[evento.code];
+  const tecla = teclado.mapa[evento.code] ?? (tela === 'luta' ? undefined : TECLAS_PADRAO[evento.code]);      // nos menus, as de sempre continuam valendo
   if (!tecla) return;
   mostrarToque(false);
   if (!['luta', 'selecao', 'cenario'].includes(tela)) {
@@ -1483,7 +1500,7 @@ addEventListener('keydown', (evento) => {
 });
 
 addEventListener('keyup', (evento) => {
-  const tecla = TECLAS[evento.code];
+  const tecla = teclado.mapa[evento.code];
   if (!tecla) return;
   if (['luta', 'selecao', 'cenario'].includes(telaAtual())) evento.preventDefault();
   const [dono, comando] = tecla;
@@ -1506,7 +1523,6 @@ for (const botao of palco.querySelectorAll('.botao-som')) botao.addEventListener
 $('um-jogador').addEventListener('click', abrirDificuldade);
 $('dois-jogadores').addEventListener('click', () => { entrarNoModo('livre', false); abrirSelecao(); });
 $('continuar').addEventListener('click', () => { mostrarTela('luta'); tirarFoco(); });
-$('comandos').addEventListener('click', abrirAjuda);
 $('comandos-pausa').addEventListener('click', abrirAjuda);
 $('fechar-ajuda').addEventListener('click', voltar);
 $('sair').addEventListener('click', () => noModo('aoSair')());
@@ -1520,16 +1536,20 @@ $('pular-basico').addEventListener('click', () => {
   tirarFoco();
   pularBasico();
 });
-$('tutorial').addEventListener('click', escolherTreino);
-$('formado-outro').addEventListener('click', escolherTreino);
-$('formado-repetir').addEventListener('click', () => comecarTutorial(false));
+$('formado-outro').addEventListener('click', () => (modo === 'missoes' ? abrirMissoes() : escolherTreino()));
+$('formado-repetir').addEventListener('click', () => (modo === 'missoes' ? comecarMissoes() : comecarTutorial(false)));
+$('treino-boneco').addEventListener('click', mudarBoneco);
+$('treino-barra').addEventListener('click', () => ligarNoTreino('barra'));
+$('treino-areas').addEventListener('click', () => ligarNoTreino('areas'));
 $('formado-basico').addEventListener('click', () => comecarTutorial(true));
 $('formado-lutar').addEventListener('click', abrirDificuldade);
 $('formado-inicio').addEventListener('click', irAoInicio);
 $('trocar').addEventListener('click', abrirSelecao);
 $('trocar-lugar').addEventListener('click', abrirCenarios);
 $('revanche').addEventListener('click', () => noModo('seguir')());
-$('modos').addEventListener('click', () => abrirMenu('modos'));
+for (const nome of ['modos', 'treino', 'perfil', 'opcoes']) $(nome).addEventListener('click', () => abrirMenu(nome));
+$('titulos-jeito').addEventListener('click', trocarJeito);
+$('teclas-padrao').addEventListener('click', voltarAoPadrao);
 $('desafio-lutar').addEventListener('click', lutarNoDesafio);
 for (const id of ['desafio-mandar', 'mandar']) $(id).addEventListener('click', () => mandarDesafio($(id)));
 $('arcade-lutar').addEventListener('click', lutarNoArcade);

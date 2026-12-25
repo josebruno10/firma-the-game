@@ -37,11 +37,11 @@
     // O js/instalar.js também lê esta lista, para saber o que guardar no aparelho.
     const ARQUIVOS = [
       'css/estilo.css', 'js/habilidades.js', 'js/personagens.js', 'js/cenarios.js', 'js/sorteio.js', 'js/lutador.js',
-      'js/guardar.js', 'js/turma.js', 'js/computador.js', 'js/vozes.js', 'js/falas.js', 'js/som.js', 'js/controle.js', 'js/petalas.js',
-      'js/janelas.js', 'js/caixas.js', 'js/professor.js', 'js/agarrao.js', 'js/amigo.js', 'js/retratos.js',
-      'js/modos.js', 'js/regras.js', 'js/menus.js', 'js/tutorial.js', 'js/arcade.js', 'js/sobrevivencia.js', 'js/desafio.js',
+      'js/guardar.js', 'js/turma.js', 'js/computador.js', 'js/vozes.js', 'js/falas.js', 'js/som.js', 'js/controle.js', 'js/teclas.js', 'js/petalas.js',
+      'js/janelas.js', 'js/caixas.js', 'js/professor.js', 'js/agarrao.js', 'js/amigo.js', 'js/retratos.js', 'js/perfil.js',
+      'js/modos.js', 'js/regras.js', 'js/menus.js', 'js/tutorial.js', 'js/treino.js', 'js/missoes.js', 'js/arcade.js', 'js/sobrevivencia.js', 'js/desafio.js',
       'js/torneio.js', 'js/dupla.js', 'js/chefao.js',
-      'js/jogo.js', 'js/toque.js',
+      'js/jogo.js', 'js/ajuste.js', 'js/toque.js',
       'js/instalar.js'
     ];
     const NO_COMPUTADOR = location.protocol === 'file:';      // aberto direto da pasta, sem internet no meio
@@ -122,7 +122,7 @@
       <div class="lado lado--j1">
         <div class="vida"><i class="vida__perda" id="perda1"></i><i class="vida__atual" id="vida1"></i></div>
         <div class="lado__linha">
-          <p class="lado__nome"><b id="rotulo1">J1</b> <span id="nome1"></span></p>
+          <p class="lado__nome"><b id="rotulo1">J1</b> <span id="nome1"></span><small class="lado__titulo" id="titulo1"></small></p>
           <div class="energia"><i id="energia1"></i><span>Especial</span></div>
         </div>
         <button type="button" class="ajuda" id="ajuda1" tabindex="-1" aria-label="Chamar" hidden><canvas width="96" height="96"></canvas><i></i><kbd class="sem-toque"></kbd></button>
@@ -162,22 +162,33 @@
         <p id="passo-texto"></p>
       </div>
       <svg class="desenho-controle" id="desenho-controle" viewBox="0 0 240 150" aria-hidden="true">
-        <g data-usa="esquivar"><path d="M42 30q2-20 24-20h14v20z"/><text x="62" y="25" data-botao="6"></text></g>
-        <g data-usa="especial"><path d="M198 30q-2-20-24-20h-14v20z"/><text x="178" y="25" data-botao="7"></text></g>
-        <g data-usa="agarrar"><rect x="34" y="33" width="54" height="12" rx="5"/><text x="61" y="43" data-botao="4"></text></g>
-        <g data-usa="defender"><rect x="152" y="33" width="54" height="12" rx="5"/><text x="179" y="43" data-botao="5"></text></g>
+        <g data-indice="6"><path d="M42 30q2-20 24-20h14v20z"/><text x="62" y="25" data-botao="6"></text></g>
+        <g data-indice="7"><path d="M198 30q-2-20-24-20h-14v20z"/><text x="178" y="25" data-botao="7"></text></g>
+        <g data-indice="4"><rect x="34" y="33" width="54" height="12" rx="5"/><text x="61" y="43" data-botao="4"></text></g>
+        <g data-indice="5"><rect x="152" y="33" width="54" height="12" rx="5"/><text x="179" y="43" data-botao="5"></text></g>
         <path class="corpo" d="M62 48h116c26 0 38 22 46 56 6 28-2 40-14 40-16 0-24-26-40-28H70c-16 2-24 28-40 28-12 0-20-12-14-40 8-34 20-56 46-56z"/>
-        <g data-usa="provocar"><rect x="100" y="60" width="14" height="8" rx="4"/></g>
+        <g data-indice="8"><rect x="100" y="60" width="14" height="8" rx="4"/></g>
         <g data-usa="esquerda direita pular abaixar chamar"><circle cx="64" cy="76" r="15"/><path class="seta" d="M64 64l4 6h-8zM64 88l4-6h-8zM52 76l6-4v8zM76 76l-6-4v8z"/></g>
         <g data-usa="esquerda direita pular abaixar"><path d="M91 86h8v7h7v8h-7v7h-8v-7h-7v-8h7z"/></g>
-        <g data-usa="atacar"><circle cx="178" cy="62" r="9"/><text x="178" y="67" data-botao="3"></text></g>
-        <g data-usa="soco"><circle cx="160" cy="79" r="9"/><text x="160" y="84" data-botao="2"></text></g>
-        <g data-usa="forte"><circle cx="196" cy="79" r="9"/><text x="196" y="84" data-botao="1"></text></g>
-        <g data-usa="chute"><circle cx="178" cy="96" r="9"/><text x="178" y="101" data-botao="0"></text></g>
+        <g data-indice="3"><circle cx="178" cy="62" r="9"/><text x="178" y="67" data-botao="3"></text></g>
+        <g data-indice="2"><circle cx="160" cy="79" r="9"/><text x="160" y="84" data-botao="2"></text></g>
+        <g data-indice="1"><circle cx="196" cy="79" r="9"/><text x="196" y="84" data-botao="1"></text></g>
+        <g data-indice="0"><circle cx="178" cy="96" r="9"/><text x="178" y="101" data-botao="0"></text></g>
       </svg>
     </div>
 
+    <!-- Treino livre: os números do combo -->
+    <div class="medidor">
+      <p><small>Golpe</small><b id="medidor-golpe"></b></p>
+      <p><small>Combo</small><b id="medidor-combo"></b></p>
+      <p><small>Dano</small><b id="medidor-dano"></b></p>
+      <p><small>Recorde</small><b id="medidor-melhor"></b></p>
+    </div>
+
     <p class="aviso" id="aviso" aria-live="assertive"></p>
+
+    <!-- Título novo: aparece por cima de qualquer tela -->
+    <p class="medalha" id="medalha" role="status" hidden><small>Título novo!</small><b id="medalha-titulo"></b><span id="medalha-como"></span></p>
 
     <button type="button" class="pausar" id="pausar" aria-label="Pausar"><i></i></button>
 
@@ -196,9 +207,9 @@
           <button type="button" id="dois-jogadores">2 jogadores</button>
         </div>
         <div class="par par--tres">
-          <button type="button" id="tutorial">Tutorial</button>
-          <button type="button" id="comandos">Comandos</button>
-          <button type="button" class="botao-som">Som: sim</button>
+          <button type="button" id="treino">Treino</button>
+          <button type="button" id="perfil">Perfil</button>
+          <button type="button" id="opcoes">Opções</button>
         </div>
         <button type="button" class="botao-fino" id="instalar" hidden>Instalar o jogo (28 MB)</button>
       </div>
@@ -255,6 +266,26 @@
       <h2 id="menu-titulo"></h2>
       <div class="botoes menu" id="menu-opcoes"></div>
       <div class="botoes" id="menu-rodape"></div>
+    </section>
+
+    <!-- Perfil: os títulos ganhos e os que faltam -->
+    <section class="tela tela--titulos">
+      <h2>Títulos</h2>
+      <div class="titulos" id="titulos"></div>
+      <div class="botoes">
+        <p class="detalhe" id="titulos-dica"></p>
+        <button type="button" id="titulos-jeito"></button>
+        <button type="button" class="voltar">Voltar</button>
+      </div>
+    </section>
+
+    <!-- Perfil: estatísticas -->
+    <section class="tela tela--numeros">
+      <h2>Seus números</h2>
+      <div class="destaques" id="destaques"></div>
+      <div class="escada" id="numeros"></div>
+      <p class="detalhe" id="numeros-texto"></p>
+      <div class="botoes"><button type="button" class="voltar" id="numeros-voltar">Voltar</button></div>
     </section>
 
     <!-- Desafio do dia -->
@@ -330,30 +361,45 @@
         <button type="button" class="botao-som">Som: sim</button>
         <button type="button" id="sair">Trocar larper</button>
       </div>
+      <!-- Só no treino livre -->
+      <div class="botoes" id="pausa-treino" hidden>
+        <button type="button" id="treino-boneco"></button>
+        <button type="button" id="treino-barra"></button>
+        <button type="button" id="treino-areas"></button>
+      </div>
     </section>
 
     <!-- Comandos -->
     <section class="tela tela--ajuda">
-      <h2>Comandos</h2>
-      <table class="comandos">
+      <h2 id="ajuda-titulo">Comandos</h2>
+      <!-- As linhas estão em js/teclas.js -->
+      <table class="comandos" id="comandos-tabela">
         <thead><tr><td></td><th scope="col">Jogador 1</th><th scope="col">Jogador 2</th><th scope="col">Controle</th><th scope="col">Na tela</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Andar</th><td><kbd>A</kbd><kbd>D</kbd></td><td><kbd>←</kbd><kbd>→</kbd></td><td><kbd>◄</kbd><kbd>►</kbd></td><td><kbd>◄</kbd><kbd>►</kbd></td></tr>
-          <tr><th scope="row">Pular e abaixar</th><td><kbd>W</kbd><kbd>S</kbd></td><td><kbd>↑</kbd><kbd>↓</kbd></td><td><kbd>▲</kbd><kbd>▼</kbd></td><td><kbd>▲</kbd><kbd>▼</kbd></td></tr>
-          <tr><th scope="row">Soco <small>o mais rápido</small></th><td><kbd>F</kbd></td><td><kbd>K</kbd></td><td><kbd data-botao="2"></kbd></td><td><kbd class="no-toque" data-comando="soco">Soco</kbd></td></tr>
-          <tr><th scope="row">Chute <small>abaixado, rasteira; no ar, voadora</small></th><td><kbd>G</kbd></td><td><kbd>L</kbd></td><td><kbd data-botao="0"></kbd></td><td><kbd class="no-toque" data-comando="chute">Chute</kbd></td></tr>
-          <tr><th scope="row">Golpe próprio <small>um para cada lutador</small></th><td><kbd>H</kbd></td><td><kbd>Ç</kbd></td><td><kbd data-botao="3"></kbd></td><td><kbd class="no-toque" data-comando="atacar">Próprio</kbd></td></tr>
-          <tr><th scope="row">Golpe forte <small>lento, quebra a defesa e deixa tonto</small></th><td><kbd>R</kbd></td><td><kbd>I</kbd></td><td><kbd data-botao="1"></kbd></td><td><kbd class="no-toque" data-comando="forte">Forte</kbd></td></tr>
-          <tr><th scope="row">Especial <small>com a barra verde cheia</small></th><td><kbd>T</kbd></td><td><kbd>O</kbd></td><td><kbd data-botao="7"></kbd></td><td><kbd class="no-toque" data-comando="especial">Especial</kbd></td></tr>
-          <tr><th scope="row">Defender <small>segure; depois bata: contra-ataque</small></th><td><kbd>Espaço</kbd></td><td><kbd>Enter</kbd></td><td><kbd data-botao="5"></kbd></td><td><kbd class="no-toque" data-comando="defender">Defender</kbd></td></tr>
-          <tr><th scope="row">Esquivar <small>na hora certa, abre o counter</small></th><td><kbd>Y</kbd></td><td><kbd>P</kbd></td><td><kbd data-botao="6"></kbd></td><td><kbd class="no-toque" data-comando="esquivar">Esquivar</kbd></td></tr>
-          <tr><th scope="row">Agarrar <small>de perto; passa pela defesa</small></th><td><kbd>V</kbd></td><td><kbd>J</kbd></td><td><kbd data-botao="4"></kbd></td><td><kbd class="no-toque" data-comando="agarrar">Agarrar</kbd></td></tr>
-          <tr><th scope="row">Provocar <small>enche um pouco a barra verde</small></th><td><kbd>B</kbd></td><td><kbd>U</kbd></td><td><kbd data-botao="8"></kbd></td><td><kbd class="no-toque" data-comando="provocar">Provocar</kbd></td></tr>
-          <tr><th scope="row">Chamar o amigo <small>uma vez por luta; em dupla, troca</small></th><td><kbd>C</kbd></td><td><kbd>,</kbd></td><td><kbd data-botao="10"></kbd></td><td><kbd>Rosto</kbd></td></tr>
-        </tbody>
+        <tbody id="comandos-linhas"></tbody>
       </table>
-      <p class="dica">Combo: até 3 entre soco, chute e golpe próprio, depois o forte, depois o especial. <span class="sem-toque">&nbsp; <kbd>M</kbd> som</span></p>
-      <div class="botoes"><button type="button" id="fechar-ajuda">Voltar</button></div>
+      <p class="dica" id="ajuda-combo">Combo: até 3 entre soco, chute e golpe próprio, depois o forte, depois o especial. <span class="sem-toque">&nbsp; <kbd>M</kbd> som</span></p>
+      <p class="detalhe" id="ajuda-aviso" hidden></p>
+      <div class="botoes">
+        <button type="button" id="teclas-padrao" hidden>Voltar ao padrão</button>
+        <button type="button" id="fechar-ajuda">Voltar</button>
+      </div>
+    </section>
+
+    <!-- Celular: arrastar os botões da luta. Quem aparece por cima são os próprios botões -->
+    <section class="tela tela--ajuste">
+      <div class="ajuste" id="ajuste-barra">
+        <h2>Botões da tela</h2>
+        <p class="detalhe">Arraste cada um para o lugar que quiser.</p>
+        <div class="botoes">
+          <button type="button" id="ajuste-menor">Menor</button>
+          <p class="detalhe" id="ajuste-tamanho"></p>
+          <button type="button" id="ajuste-maior">Maior</button>
+        </div>
+        <div class="botoes">
+          <button type="button" id="ajuste-padrao">Padrão</button>
+          <button type="button" class="voltar">Pronto</button>
+        </div>
+      </div>
     </section>
 
     <!-- Fim do tutorial -->

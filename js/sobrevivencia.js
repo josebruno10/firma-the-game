@@ -21,6 +21,7 @@ MODOS.sobrevivencia = {
     if (luta.venceu !== 1) { mostrarResultado(); return; }
     const { vida, energia, desfaz } = luta.j1;
     Object.assign(fila, { vida, energia, desfaz, derrubados: fila.derrubados + 1 });
+    if (fila.derrubados >= 8) conquistar('sobrevivente');
     chamarProximo();
   },
   resultado: () => (fila.derrubados === 0 ? 'Não derrubou ninguém' : `Derrubou ${fila.derrubados} ${fila.derrubados === 1 ? 'larper' : 'larpers'}`),

@@ -166,6 +166,8 @@ interface Modo {
   amigo?: (time: number) => boolean;
   deNovo?: () => void;
   escolheUm?: boolean;
+  treino?: boolean;
+  guiar?: () => void;
   titulo?: () => string;
   escolheu?: () => void;
   nivel?: () => Dificuldade;
@@ -179,6 +181,55 @@ interface Modo {
   aoSair?: () => void;
 }
 
+// Um título e como ganhar. Os campos estão explicados em perfil.js.
+interface Conquista {
+  id: string;
+  titulo: string | [string, string];
+  como: string;
+  ganhou?: (resumo: Resumo, perfil: Perfil) => boolean;
+}
+
+interface Perfil {
+  titulo: string;               // o id da conquista em uso
+  jeito: number;                // 0 ou 1: qual dos dois títulos aparece
+  ganhas: Record<string, string>;      // id e o dia em que ganhou
+  com: Record<string, { lutas: number, vitorias?: number }>;       // com cada larper
+  contra: Record<string, { lutas: number, derrotas?: number }>;    // contra cada larper
+  golpes: Record<string, number>;
+  desvios: number;
+  counters: number;
+  provocou: number;
+  maiorCombo: number;
+  sequencia: number;            // vitórias seguidas até agora
+  maiorSequencia: number;
+  tempo: number;                // passos lutando
+}
+
+// O que a pessoa fez em uma luta.
+interface Conta {
+  golpes: Partial<Record<NomeAtaque, number>>;
+  desvios: number;
+  seguidos: number;             // desvios sem apanhar no meio
+  maisSeguidos: number;
+  counters: number;
+  provocou: number;
+  maiorCombo: number;
+  levou: number;                // vida que perdeu
+  atras: boolean;               // chegou a ficar com menos barras que o outro
+  ultimo: '' | 'amigo' | NomeAtaque;
+}
+
+interface Resumo extends Conta {
+  venceu: boolean;
+  tempo: number;
+  vida: number;
+  contra: string[];             // as pastas de quem estava do outro lado
+  comum: boolean;               // sem regra maluca e com a vida inteira dos dois lados
+  insano: boolean;
+  emDupla: boolean;
+  caidos: number;
+}
+
 interface PassoDoTutorial {
   golpe?: 'atacar' | 'forte' | 'especial';      // com ele, só o texto é obrigatório
   titulo?: string;
@@ -189,6 +240,7 @@ interface PassoDoTutorial {
   energia?: boolean;            // deixa a barra do especial cheia
   enche?: boolean;              // a barra enche como na luta, só que mais depressa
   amigo?: boolean;              // dá para chamar o amigo
+  golpes?: NomeAtaque[];        // nas missões, a sequência inteira
   boneco?: (boneco: any, treino: any) => void;
   feito?: (treino: any) => boolean;
 }

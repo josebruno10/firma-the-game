@@ -2,11 +2,13 @@
 // aperta um botão nele, então "entrar no jogo" é apertar qualquer botão.
 //
 // O número é a posição do botão no padrão dos navegadores (o do Xbox).
-const BOTOES = {
+const BOTOES_PADRAO = {
   0: 'chute', 1: 'forte', 2: 'soco', 3: 'atacar',
   4: 'agarrar', 5: 'defender', 6: 'esquivar', 7: 'especial', 8: 'provocar', 9: 'pausar', 10: 'chamar', 11: 'chamar',
   12: 'cima', 13: 'baixo', 14: 'esquerda', 15: 'direita'
 };
+/** O que cada botão faz na luta, com as trocas da pessoa (teclas.js). Nos menus vale sempre o padrão. @type {Record<string, string>} */
+const BOTOES = lerGuardado('firma-controle', { ...BOTOES_PADRAO });
 const NOMES_DOS_BOTOES = {
   xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Back', 'Start', 'LS', 'RS'],
   playstation: ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Share', 'Options', 'L3', 'R3']
@@ -20,7 +22,7 @@ const NA_LUTA = { cima: 'pular', baixo: 'abaixar' };       // o que a direção 
 /** Número do controle de cada jogador. @type {{ j1: number | null, j2: number | null }} */
 const controles = { j1: null, j2: null };
 const tecladoEmUso = { j1: false, j2: false };
-/** @type {Map<number, Set<string>>} */
+/** O que está apertado em cada controle: os números dos botões e as direções dos analógicos. @type {Map<number, Set<number | string>>} */
 const apertados = new Map();
 let marcaDoControle = 'xbox';
 
@@ -28,22 +30,28 @@ const nomeDoBotao = (i) => NOMES_DOS_BOTOES[marcaDoControle][i];
 const temControle = () => controles.j1 !== null || controles.j2 !== null;
 
 /** @param {Gamepad} controle */
-function comandosDo(controle) {
-  /** @type {Set<string>} */
-  const comandos = new Set();
+function botoesDo(controle) {
+  /** @type {Set<number | string>} */
+  const botoes = new Set();
   controle.buttons.forEach((botao, i) => {
-    if (BOTOES[i] && (botao.pressed || botao.value > 0.5)) comandos.add(BOTOES[i]);
+    if (botao.pressed || botao.value > 0.5) botoes.add(i);
   });
   const eixos = (x, y) => {
-    if (x < -FOLGA) comandos.add('esquerda');
-    if (x > FOLGA) comandos.add('direita');
-    if (y < -0.55) comandos.add('cima');
-    if (y > 0.55) comandos.add('baixo');
+    if (x < -FOLGA) botoes.add('esquerda');
+    if (x > FOLGA) botoes.add('direita');
+    if (y < -0.55) botoes.add('cima');
+    if (y > 0.55) botoes.add('baixo');
   };
   eixos(controle.axes[0], controle.axes[1]);
   // Em alguns controles genéricos o direcional vem como mais dois eixos.
   if (controle.mapping !== 'standard') eixos(controle.axes[6], controle.axes[7]);
-  return comandos;
+  return botoes;
+}
+
+/** @param {Set<number | string>} botoes */
+function comandosDe(botoes) {
+  const mapa = telaAtual() === 'luta' ? BOTOES : BOTOES_PADRAO;
+  return new Set([...botoes].map((botao) => (typeof botao === 'number' ? mapa[botao] : botao)).filter(Boolean));
 }
 
 // De quem é este controle? Quem chega primeiro é o J1, a menos que alguém já
@@ -71,10 +79,16 @@ function donoDaTecla(dono) {
 function lerControles() {
   for (const controle of navigator.getGamepads?.() ?? []) {
     if (!controle?.connected) continue;
-    const antes = apertados.get(controle.index) ?? new Set();
-    const agora = comandosDo(controle);
-    apertados.set(controle.index, agora);
+    const eram = apertados.get(controle.index) ?? new Set();
+    const sao = botoesDo(controle);
+    apertados.set(controle.index, sao);
+    if (esperando) {                // trocando os botões (teclas.js)
+      const novo = [...sao].find((botao) => typeof botao === 'number' && !eram.has(botao));
+      if (novo !== undefined) receberBotao(Number(novo));
+      continue;
+    }
 
+    const [antes, agora] = [comandosDe(eram), comandosDe(sao)];
     const novos = [...agora].filter((comando) => !antes.has(comando));
     if (novos.length > 0) {
       marcaDoControle = /playstation|dualshock|dualsense|054c|sony/i.test(controle.id) ? 'playstation' : 'xbox';
@@ -142,8 +156,34 @@ function moverFoco(comando, confirma = false) {
   if (!confirma) tocar('mover');
   if (atual === -1) botoes[0].focus();                              // o primeiro aperto só marca um botão
   else if (confirma) botoes[atual].click();
-  else if (comando === 'direita' || comando === 'baixo') botoes[(atual + 1) % botoes.length].focus();
-  else if (comando === 'esquerda' || comando === 'cima') botoes[(atual - 1 + botoes.length) % botoes.length].focus();
+  else {
+    const passo = comando === 'direita' || comando === 'baixo' ? 1 : -1;      // sem ninguém para aquele lado, vai para o vizinho na lista
+    (maisPerto(botoes, botoes[atual], comando) ?? botoes[(atual + passo + botoes.length) % botoes.length]).focus();
+  }
+}
+
+// O botão mais perto na direção pedida, ou undefined. Quem está bem na frente ganha de quem está na diagonal.
+/** @param {HTMLElement[]} botoes @param {HTMLElement} este */
+function maisPerto(botoes, este, direcao) {
+  const deitado = direcao === 'esquerda' || direcao === 'direita';
+  const sentido = direcao === 'direita' || direcao === 'baixo' ? 1 : -1;
+  const caixa = (/** @type {HTMLElement} */ botao) => {
+    const { left, right, top, bottom } = botao.getBoundingClientRect();
+    return deitado ? { de: left, ate: right, um: top, dois: bottom } : { de: top, ate: bottom, um: left, dois: right };
+  };
+  const meu = caixa(este);
+  let perto;
+  let menor = Infinity;
+  for (const botao of botoes) {
+    const dele = caixa(botao);
+    const longe = sentido > 0 ? dele.de - meu.ate : meu.de - dele.ate;
+    if (botao === este || longe < -4) continue;
+    const fora = Math.max(0, dele.um - meu.dois, meu.um - dele.dois);      // 0 = está na mesma fileira ou coluna
+    if (deitado && fora > 0) continue;                                     // para os lados, só na mesma fileira
+    const distancia = longe + fora * 3 + Math.abs(dele.um + dele.dois - meu.um - meu.dois) / 20;
+    if (distancia < menor) { menor = distancia; perto = botao; }
+  }
+  return perto;
 }
 
 // forca de 0 a 1. Nem todo controle vibra; nesse caso não acontece nada.

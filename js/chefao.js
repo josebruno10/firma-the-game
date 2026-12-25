@@ -16,7 +16,11 @@ MODOS.chefao = {
   comecou: chamarChefao,
   resultado: (vencedor) => (luta.venceu === 1 ? 'O chefão caiu!' : !vencedor ? 'Empate' : `${vencedor.ficha.nome} venceu`),
   detalhe: () => (luta.venceu === 1 ? `Em ${emSegundos(tempoDaLuta())}` : luta.venceu ? `Faltou ${Math.ceil(luta.pc.parteDaVida * 100)}% da vida dele` : ''),
-  acabou: () => (luta.venceu === 1 ? 'De novo' : 'Tentar de novo'),
+  acabou() {
+    if (luta.venceu !== 1) return 'Tentar de novo';
+    conquistar('chefao');
+    return 'De novo';
+  },
   botoes: ['trocar'],
   aoSair: () => abrirSelecao()
 };

@@ -22,6 +22,30 @@ const MENUS = {
       { nome: 'Modos malucos', dica: 'Lua, dobro de velocidade, um golpe e acabou…', abrir: () => abrirMenu('malucos') }
     ]
   },
+  treino: {
+    titulo: 'Treino',
+    opcoes: [
+      { nome: 'Tutorial', dica: 'Os comandos e os golpes, passo a passo', abrir: () => escolherTreino() },
+      { nome: 'Missões de combo', dica: 'Uma lista de sequências para cada larper', valor: () => quantasMissoes(), abrir: () => abrirMissoes() },
+      { nome: 'Treino livre', dica: 'Sem tempo e sem nocaute, com o dano na tela', abrir: () => { entrarNoModo('treinolivre'); abrirSelecao(); } }
+    ]
+  },
+  perfil: {
+    titulo: 'Perfil',
+    opcoes: [
+      { nome: 'Títulos', dica: 'Ganhe nas lutas e use embaixo do nome', valor: () => quantosTitulos(), abrir: () => abrirTitulos() },
+      { nome: 'Seus números', dica: 'Quem você mais usa e quem mais ganha de você', abrir: () => abrirNumeros() }
+    ]
+  },
+  opcoes: {
+    titulo: 'Opções',
+    opcoes: [
+      { nome: 'Comandos', dica: 'Todos os golpes e as teclas', abrir: () => abrirAjuda() },
+      { nome: 'Trocar as teclas', dica: 'Do teclado e do controle', some: () => noToque() && !temControle(), abrir: () => abrirTrocaDeTeclas() },
+      { nome: 'Botões da tela', dica: 'Arraste para o lugar que quiser e mude o tamanho', some: () => !noToque(), abrir: () => abrirAjuste() },
+      { nome: 'Som', ligada: () => som.ligado, dica: 'Efeitos e vozes', abrir: () => trocarSom() }
+    ]
+  },
   dupla: {
     titulo: 'Luta em dupla',
     volta: 'modos',

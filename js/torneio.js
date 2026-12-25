@@ -187,7 +187,8 @@ function ondeJoga(quem) {
   const outro = quem === 'j1' ? 'j2' : 'j1';
   if (controles[quem] !== null) return controles[outro] !== null ? `controle ${quem === 'j1' ? 1 : 2}` : 'controle';
   if (controles[outro] !== null) return noToque() ? 'tela' : 'teclado';
-  return quem === 'j1' ? 'teclado, lado do W A S D' : 'teclado, lado das setas';
+  const andar = ['pular', 'esquerda', 'abaixar', 'direita'].map((comando) => escritoNaTecla(quem, comando)).join(' ');
+  return `teclado, lado ${andar === '↑ ← ↓ →' ? 'das setas' : `do ${andar}`}`;
 }
 
 // A pessoa é sempre o J1 quando luta contra o computador.
@@ -268,6 +269,7 @@ function abrirFinalDoTorneio() {
   const campea = vencedorDoTorneio();
   const { a, b } = torneio.fases.at(-1)[0];
   const vice = torneio.gente[torneio.gente[a] === campea ? b : a];
+  if (!campea.pc) conquistar('campeao');
   mostrarCampeao(campea.indice, campea.skin, `${campea.nome} venceu o torneio!`, `Com ${PERSONAGENS[campea.indice].nome} · Final contra ${vice.nome}`);
   torneio.fases = [];
   guardarTorneio();

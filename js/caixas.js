@@ -189,7 +189,8 @@ function constranger(atacante, alvo, { golpe }) {
   atacante.jaAcertou = true;
   atacante.maximo = alvo.constrangido = golpe.constrange;
   alvo.levarSusto(atacante.x <= alvo.x ? 1 : -1);
-  if (luta.treino) luta.treino.ultimo = { atacante, tipo: 'especial', defendeu: false, resposta: '' };
+  contarGolpe(atacante, alvo, 'especial', 0, false, false);
+  anotarNoTreino({ atacante, tipo: 'especial', defendeu: false, resposta: '', primeiro: true });
   luta.congelar = 10;
   luta.festa = 75;
   escrever(atacante, 'Força máxima do CSS!');

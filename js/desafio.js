@@ -97,6 +97,7 @@ function anotarNoDesafio() {
     if (!(antes <= tempo)) guardado.melhor = tempo;
   }
   guardar('firma-desafio', guardado);
+  if (guardado.seguidos >= 3) conquistar('pontual');
   $('mandar').hidden = !guardado.melhor;
   if (luta.venceu !== 1) return antes ? `Seu melhor tempo hoje: ${emSegundos(antes)}` : 'Hoje ainda dá: tente de novo';
   return antes === undefined ? 'Primeira vitória do dia!' : antes <= tempo ? `Seu melhor hoje: ${emSegundos(antes)}` : `Novo recorde! Antes era ${emSegundos(antes)}`;

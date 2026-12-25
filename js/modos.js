@@ -2,6 +2,8 @@
 // diferente. O que ele não disser vale o da luta comum, que é o modo "livre", aqui embaixo.
 //
 //   escolheUm    -> true se a pessoa escolhe só o lutador dela
+//   treino       -> true se a luta não tem tempo nem nocaute e não conta no perfil
+//   guiar()      -> no treino, roda a cada passo no lugar do computador e do relógio
 //   titulo()     -> o que aparece em cima da escolha do lutador
 //   escolheu()   -> o que vem depois de escolher
 //   voltar()     -> para onde o Esc vai na tela de escolher
@@ -26,6 +28,8 @@
 const MODOS = {
   livre: {
     escolheUm: false,
+    treino: false,
+    guiar() {},
     titulo: () => (vezDe('j1') === 'j2' ? 'Escolha o adversário' : 'Escolha seu larper'),
     escolheu: () => abrirCenarios(),
     voltar: () => (contraComputador ? abrirDificuldade() : sairDaDificuldade()),
