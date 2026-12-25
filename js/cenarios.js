@@ -123,22 +123,6 @@ const CENARIOS = [
     ]
   },
   {
-    nome: 'Refeitório', pasta: 'refeitorio',
-    camadas: [
-      { arquivo: 'ceu', fundura: 0 },
-      { arquivo: 'nuvens', fundura: 0.1, vento: 0.06 },
-      { arquivo: 'fundo', fundura: 0.35 },
-      { arquivo: 'fumaca', fundura: 0.7, x: 176, y: 0, quadros: 8, ritmo: 15 },
-      { arquivo: 'predio', fundura: 0.7 },
-      { arquivo: 'janelas', fundura: 0.7, x: 246, y: 132, quadros: 8, ritmo: 14, festa: 5 },
-      {
-        arquivo: 'arbustos', fundura: 0.7, x: 234, y: 172, quadros: 8, ritmo: 13,
-        turma: { tamanho: 'perto', frente: [[230, 224], [400, 224], [202, 222], [430, 222], [174, 224], [490, 224], [146, 222], [540, 222], [118, 224]] }
-      },
-      { arquivo: 'chao', fundura: 1 }
-    ]
-  },
-  {
     nome: 'Ponto de ônibus', pasta: 'ponto',
     camadas: [
       { arquivo: 'ceu', fundura: 0 },

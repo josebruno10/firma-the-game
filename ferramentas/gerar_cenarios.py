@@ -1144,114 +1144,6 @@ def laboratorio():
     return dict(parede=p, cortina=tira([cortina], caixa=(202, 54, L, 178)), chao=f, mesas=m, telas=tira([ligadas, tela_azul], caixa=(28, 137, 612, 163)), cadeiras=d)
 
 
-# ---------------------------------------------------------------- Refeitorio
-def refeitorio():
-    """O refeitorio do campus, pela projecao que o IFMS divulgou: faixa verde, porta de vidro em X e arbustos redondos."""
-    sky, nuv = ceu(101, [(60, 40, 40), (210, 22, 30), (380, 50, 34), (545, 28, 44)], 190)
-    b = Camada(102)
-    for x in range(-10, L + 20, 32): b.copa(x, 158, 26, 24, MATA, 9)
-    for x, topo in ((22, 104), (606, 96)): b.palmeira(x, 176, 176 - topo, 34, MATA)
-    b.ret(0, 172, L, 215, GRAMA[1]); b.ret(0, 172, L, 174, GRAMA[0])
-
-    verde, bege, lado, cinza = tons("#256b2c", "#38a03c", "#55bd4f"), tons("#6f685d", "#8b8377", "#9d9588"), tons("#a9a294", "#c4bdae", "#d6d0c3"), tons("#4d483f", "#7a7368", "#a19a8d")
-    p = Camada(103)
-    # caixas do telhado: a chamine da cozinha e a caixa d'agua
-    p.ret(186, 62, 214, 82, cinza[1], cinza[0]); p.ret(183, 59, 217, 64, cinza[2], cinza[0]); p.ret(207, 65, 213, 81, cinza[0])
-    p.ret(446, 50, 562, 82, cinza[1], cinza[0]); p.ret(443, 47, 565, 53, cinza[2], cinza[0]); p.ret(540, 54, 561, 81, cor("#665f55"))
-    # parede do lado, mais clara, e a da frente
-    p.ret(44, 108, 118, 210, lado[1], lado[0]); p.poli([(45, 109), (117, 109), (117, 124), (45, 116)], lado[0]); p.ret(45, 176, 117, 209, lado[2])
-    for x in (58, 86): p.ret(x, 138, x + 17, 156, cor("#2c3340"), cor("#4d483f")); p.linha([(x + 9, 139), (x + 9, 155)], cor("#4d483f")); p.linha([(x + 2, 153), (x + 7, 141)], cor("#5b6b85"))
-    p.ret(118, 108, 592, 210, bege[1], bege[0]); p.ret(118, 112, 592, 118, bege[0])                      # sombra da faixa
-    p.ret(118, 108, 128, 210, bege[0])
-    for _ in range(420): x, y = p.rnd.randint(129, 590), p.rnd.randint(120, 208); p.ret(x, y, x, y, p.rnd.choice((bege[0], bege[2])))
-    p.ret(400, 164, 482, 209, lado[2]); p.linha([(400, 164), (482, 164)], lado[0]); p.linha([(400, 119), (400, 209)], bege[0])
-    # a faixa verde com o letreiro
-    p.ret(38, 82, 604, 110, verde[1], verde[0]); p.ret(38, 82, 118, 109, verde[0]); p.ret(39, 84, 117, 108, cor("#2f8a35")); p.ret(119, 84, 603, 86, verde[2]); p.ret(38, 106, 603, 109, verde[0])
-    p.ret(36, 78, 606, 82, cor("#d9d5cb"), cinza[0]); p.linha([(118, 83), (118, 109)], verde[0])
-    for dx, dy, t in ((2, 2, verde[0]), (1, 1, cor("#0f1712")), (0, 0, cor("#26302a"))): p.texto(320 + dx, 97 + dy, "REFEITÓRIO", 30, t, "mm")
-    # marca do IF ao lado da porta
-    for i, linha in enumerate(("rgg", "gg.", "ggg", "gg.")):
-        for j, k in enumerate(linha):
-            if k != ".": p.ret(133 + j * 7, 132 + i * 7, 140 + j * 7, 139 + i * 7, cor("#1f2a1f"))
-    p.logo(134, 133, 6, 1)
-    # portas de vidro em X, janelas azul-escuras e o portal vermelho
-    def porta(x0, x1, y0):
-        p.ret(x0 - 3, y0 - 3, x1 + 3, 210, cor("#4d483f"), cor("#2f2b26")); meio = (x0 + x1) // 2
-        for a, z in ((x0, meio - 1), (meio + 1, x1)):
-            p.ret(a, y0, z, 208, cor("#8fb8c4")); p.poli([(a + 2, 206), (a + 2, 180), (z - 1, y0 + 8), (z - 1, y0 + 34)], cor("#b5d6de")); p.ret(a, y0, z, y0 + 6, cor("#6d97a6"))
-            p.linha([(a, y0), (z, 208)], cor("#4d483f")); p.linha([(z, y0), (a, 208)], cor("#4d483f")); p.d.rectangle((a, y0, z, 208), outline=cor("#3a362f"))
-        p.ret(meio - 5, 168, meio - 3, 178, cor("#e8edf4"), ESCURO); p.ret(meio + 3, 168, meio + 5, 178, cor("#e8edf4"), ESCURO)
-    porta(166, 226, 134); porta(518, 560, 140)
-    for x in JANELAS: p.ret(x - 2, 130, x + 42, 172, cor("#4d483f"), cor("#2f2b26")); p.ret(x - 4, 172, x + 44, 175, cinza[2], cinza[0])
-    for x in (492, 508): p.ret(x, 116, x + 5, 210, cor("#c8322c"), cor("#6e1a18")); p.linha([(x + 1, 117), (x + 1, 209)], cor("#ec6a58"))
-    p.ret(498, 116, 507, 120, cor("#c8322c"), cor("#6e1a18")); p.ret(498, 121, 507, 209, cor("#5d564c"))
-    p.ret(570, 112, 592, 210, bege[0]); p.ret(575, 150, 578, 184, cinza[0]); p.ret(583, 150, 586, 184, cinza[0])
-    # calcada clara na frente
-    p.ret(0, 208, L, 230, cor("#cdc6ba")); p.ret(0, 208, L, 210, cor("#8f887b")); p.linha([(0, 211), (L, 211)], cor("#e2dcd1"))
-    for x in range(-40, L, 58): p.linha([(x, 211), (x - 9, 230)], cor("#aaa395"))
-    p.linha([(0, 219), (L, 219)], cor("#b7b0a2"))
-
-    def janelas(fase):
-        """Gente almocando atras do vidro."""
-        c = Camada(105); vidro(c, fase)
-        for i, x in enumerate(JANELAS):
-            for k, dx in enumerate((11, 29)):
-                come = max(0, math.sin(fase + i * 1.7 + k * 2.6)); y = 157 + round(come)
-                c.bola(x + dx, y, 4, 4, cor("#33507f")); c.d.pieslice((x + dx - 5, y - 6, x + dx + 5, y + 4), 180, 360, fill=cor("#1b2845")); c.ret(x + dx - 6, y + 5, x + dx + 6, 169, cor("#2c4570"))
-                s = 1 if k == 0 else -1; c.linha([(x + dx + s * 5, 167), (x + dx + s * 6, 164 - come * 5), (x + dx + s * 3, 163 - come * 4)], cor("#33507f"), 2)
-            c.ret(x + 1, 166, x + 39, 169, cor("#5674a4")); c.ret(x + 16, 163, x + 24, 165, cor("#9db4d8")); reflexo(c, x)
-        return c
-
-    def espiando(fase):
-        """Alguem apanhou la fora: todo mundo levanta para ver."""
-        c = Camada(105); vidro(c, fase)
-        for i, x in enumerate(JANELAS):
-            for k, dx in enumerate((8, 20, 32)):
-                g = fase + i * 1.7 + k * 2.1; y = 148 + round(1.5 * math.sin(g))
-                c.bola(x + dx, y, 4, 4, cor("#3d5d92")); c.d.pieslice((x + dx - 5, y - 6, x + dx + 5, y + 4), 180, 360, fill=cor("#1b2845")); c.ret(x + dx - 5, y + 5, x + dx + 5, 169, cor("#2c4570"))
-                if k != 1: s = -1 if k == 0 else 1; c.linha([(x + dx + s * 5, y + 8), (x + dx + s * 6, y - 2 + 3 * math.sin(g))], cor("#3d5d92"), 2)
-            reflexo(c, x)
-        return c
-
-    def vidro(c, fase):
-        for x in JANELAS: c.ret(x, 132, x + 40, 170, cor("#22335a")); c.ret(x, 132, x + 40, 140, cor("#1a2847"))
-
-    def reflexo(c, x):
-        for a in (6, 11): c.linha([(x + a, 169), (x + a + 14, 133)], cor("#4a6796"))
-        c.linha([(x + 20, 132), (x + 20, 170)], cor("#2f2b26"), 2); c.d.rectangle((x, 132, x + 40, 170), outline=cor("#2f2b26"))
-
-    def fumaca(fase):
-        """O almoco esta no fogo. Cada bolinha sobe um andar por volta, e o fim emenda no comeco."""
-        c, r = Camada(), random.Random(4)
-        for k in range(5):
-            u = (fase / (2 * math.pi) + k) / 5; x = 24 + math.sin(u * 5 + k) * 4 + u * 12; q = 3 + u * 7
-            if u < 0.9: c.d.ellipse((x - q, 56 - u * 50 - q * 0.8, x + q, 56 - u * 50 + q * 0.8), fill=(240, 244, 249, int(190 * (1 - u))))
-        return c
-
-    def arbustos(fase):
-        a = Camada(106, fase); t = tons("#3b4a35", "#576a4c", "#74875f", "#98a97a")
-        for x0, x1 in ((236, 388), (404, 478)): a.ret(x0, 199, x1, 211, cinza[2], cinza[0]); a.ret(x0, 199, x1, 201, cor("#c3bcae"))
-        for i, x in enumerate((250, 281, 312, 343, 374, 422, 458)):
-            dx = a.sopro(x, 186, 1)[0]; q = 13 if i % 2 else 12
-            a.bola(x + dx * 0.4, 187, q + 1, q + 1, cor("#26301f")); a.bola(x + dx * 0.4, 187, q, q, t[1]); a.bola(x + 2 + dx * 0.4, 191, q - 3, q - 5, t[0]); a.bola(x - 2 + dx * 0.4, 184, q - 4, q - 5, t[2])
-            for _ in range(34):
-                g, k = a.rnd.uniform(0, 2 * math.pi), math.sqrt(a.rnd.random()) * (q - 2); px, py = x + math.cos(g) * k + dx, 187 + math.sin(g) * k
-                a.linha([(px, py), (px + 1, py)], t[3] if py < 184 else t[0] if py > 191 else a.rnd.choice((t[0], t[2])))
-        return a
-
-    f = Camada(107)
-    f.ret(0, 226, L, A, cor("#6b6660"))
-    f.ret(0, 226, L, 232, cor("#ddd3c6")); f.linha([(0, 226), (L, 226)], cor("#f0e8dd")); f.ret(0, 230, L, 232, cor("#a89d8f")); f.ret(0, 233, L, 235, cor("#4b4742"))
-    for x in range(30, L, 62): f.linha([(x, 227), (x, 231)], cor("#a89d8f"))
-    for _ in range(1500):                                                # pedrinhas do asfalto
-        y = f.rnd.randint(236, A - 1); x = f.rnd.randint(0, L); f.ret(x, y, x + (y > 262), y, f.rnd.choice(tons("#7b766f", "#7b766f", "#5b5751", "#57534d", "#8a847c")))
-    for pts in ([(70, 246), (96, 250), (118, 248), (150, 255)], [(420, 270), (452, 266), (470, 271), (505, 268)], [(560, 243), (584, 246), (600, 244)]): f.linha(pts, cor("#4b4742"))
-    return dict(ceu=sky, nuvens=nuv, fundo=b, predio=p, fumaca=tira([fumaca], caixa=(0, 0, 60, 62)), janelas=tira([janelas, espiando], caixa=(246, 132, 388, 172)), arbustos=tira([arbustos], caixa=(234, 172, 480, 212)), chao=f)
-
-
-JANELAS = (247, 296, 345)                                                # onde comeca cada janela do refeitorio
-
-
 # ---------------------------------------------------------------- Ponto de onibus
 MINI = {"A": "010 101 111 101 101", "C": "011 100 100 100 011", "D": "110 101 101 101 110", "E": "111 100 110 100 111", "F": "111 100 110 100 100", "G": "0110 1000 1011 1001 0110",
         "I": "1 1 1 1 1", "L": "100 100 100 100 111", "M": "10001 11011 10101 10001 10001", "N": "1001 1101 1011 1001 1001", "O": "0110 1001 1001 1001 0110", "R": "110 101 110 101 101",
@@ -1439,7 +1331,7 @@ def ponto():
     return dict(ceu=sky, nuvens=nuv, casas=b, mato=tira([mato]), abrigo=p, gente=tira([espera, torce], caixa=(0, 104, L, 230)), chao=f, onibus=tira([onibus], n=4, caixa=(0, 0, 432, 138)))
 
 
-CENAS = {"letreiro": letreiro, "fachada": fachada, "quadra": quadra, "sala": sala, "patio": patio, "biblioteca": biblioteca, "laboratorio": laboratorio, "refeitorio": refeitorio, "ponto": ponto}
+CENAS = {"letreiro": letreiro, "fachada": fachada, "quadra": quadra, "sala": sala, "patio": patio, "biblioteca": biblioteca, "laboratorio": laboratorio, "ponto": ponto}
 
 
 def gerar(nome):

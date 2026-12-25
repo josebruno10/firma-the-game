@@ -14,9 +14,9 @@ await testar(
 await testar(
   'os antigos continuam na mesma posição',
   () =>
-    CENARIOS.slice(0, 9)
+    CENARIOS.slice(0, 8)
       .map((c) => c.pasta)
-      .join() === 'letreiro,fachada,quadra,patio,sala,biblioteca,laboratorio,refeitorio,ponto'
+      .join() === 'letreiro,fachada,quadra,patio,sala,biblioteca,laboratorio,ponto'
 );
 await testar('quadros batem com a imagem', () => {
   const r = [];
@@ -135,7 +135,7 @@ await noJogo(() => {
 for (let i = 0; i < 4; i++) await tecla('KeyD');
 await testar('direita quatro vezes', () => lugarEscolhido === 4 || lugarEscolhido);
 await tecla('KeyS');
-await testar('para baixo, na mesma coluna', () => lugarEscolhido === 9 || lugarEscolhido);
+await testar('para baixo, na mesma coluna', () => lugarEscolhido === CENARIOS.length || lugarEscolhido);
 await tecla('KeyA');
 await testar('esquerda: o ponto', () => CENARIOS[lugarEscolhido].pasta === 'ponto' || lugarEscolhido);
 await foto('cartas2');
@@ -164,8 +164,7 @@ await noJogo(() => {
 });
 for (const [c, a, b, ms] of [
   [6, 8, 1, 1500],
-  [7, 3, 2, 1500],
-  [8, 0, 5, 1500]
+  [7, 0, 5, 1500]
 ]) {
   await noJogo(
     (a, b, c, ms) => {
@@ -202,7 +201,7 @@ for (const [c, a, b, ms] of [
   await foto(`${c}c`);
 }
 await noJogo(() => {
-  nova(6, 4, 8);
+  nova(6, 4, 7);
   passos(20);
   luta.festa = 0;
   desenharLuta(23600);
