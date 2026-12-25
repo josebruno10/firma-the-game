@@ -37,12 +37,12 @@
     // O js/instalar.js também lê esta lista, para saber o que guardar no aparelho.
     const ARQUIVOS = [
       'css/estilo.css', 'js/habilidades.js', 'js/personagens.js', 'js/cenarios.js', 'js/sorteio.js', 'js/lutador.js',
-      'js/guardar.js', 'js/turma.js', 'js/computador.js', 'js/vozes.js', 'js/falas.js', 'js/som.js', 'js/toques.js', 'js/controle.js', 'js/teclas.js', 'js/petalas.js',
+      'js/guardar.js', 'js/preparo.js', 'js/clima.js', 'js/perigos.js', 'js/turma.js', 'js/computador.js', 'js/vozes.js', 'js/falas.js', 'js/som.js', 'js/toques.js', 'js/musica.js', 'js/controle.js', 'js/teclas.js', 'js/petalas.js',
       'js/janelas.js', 'js/caixas.js', 'js/professor.js', 'js/agarrao.js', 'js/amigo.js', 'js/torcida.js', 'js/retratos.js', 'js/perfil.js', 'js/segredos.js',
       'js/encaixes.js', 'js/visual.js', 'js/cabecao.js',
       'js/modos.js', 'js/regras.js', 'js/menus.js', 'js/tutorial.js', 'js/treino.js', 'js/missoes.js', 'js/arcade.js', 'js/sobrevivencia.js', 'js/desafio.js',
-      'js/torneio.js', 'js/dupla.js', 'js/chefao.js',
-      'js/jogo.js', 'js/foto.js', 'js/personalizar.js', 'js/album.js', 'js/figurinhas.js', 'js/ajuste.js', 'js/toque.js',
+      'js/torneio.js', 'js/dupla.js', 'js/chefao.js', 'js/serie.js', 'js/rapida.js', 'js/finalizacao.js', 'js/replay.js', 'js/dicas.js',
+      'js/jogo.js', 'js/foto.js', 'js/personalizar.js', 'js/ajuste.js', 'js/toque.js',
       'js/instalar.js'
     ];
     const NO_COMPUTADOR = location.protocol === 'file:';      // aberto direto da pasta, sem internet no meio
@@ -138,7 +138,7 @@
         <p class="combo" id="combo1"></p>
         <p class="golpe" id="golpe1"></p>
       </div>
-      <div class="relogio"><p class="tempo" id="tempo">120</p><p class="contagem" id="contagem"></p></div>
+      <div class="relogio"><p class="tempo" id="tempo">120</p><p class="contagem" id="contagem"></p><p class="serie" id="serie" role="img" hidden><span id="serie1"></span><span id="serie2"></span></p></div>
       <div class="lado lado--j2">
         <div class="vida"><i class="vida__perda" id="perda2"></i><i class="vida__atual" id="vida2"></i></div>
         <div class="lado__linha">
@@ -187,6 +187,7 @@
     </div>
 
     <p class="aviso" id="aviso" aria-live="assertive"></p>
+    <p class="selo-replay"><b>Replay</b> <span class="sem-toque">qualquer golpe pula</span><span class="so-toque">toque em um golpe para pular</span></p>
 
     <!-- Título novo: aparece por cima de qualquer tela -->
     <p class="medalha" id="medalha" role="status" hidden><small id="medalha-selo"></small><b id="medalha-titulo"></b><span id="medalha-como"></span></p>
@@ -203,6 +204,7 @@
       <h1 id="nome-do-jogo">FIRMA, <span>THE GAME</span></h1>
       <div class="botoes">
         <button type="button" id="um-jogador">Contra o computador</button>
+        <button type="button" id="rapida">Luta rápida <small id="rapida-quem"></small></button>
         <div class="par">
           <button type="button" id="modos">Modos</button>
           <button type="button" id="dois-jogadores">2 jogadores</button>
@@ -267,6 +269,7 @@
     <section class="tela tela--cenario">
       <h2>Escolha o lugar</h2>
       <div class="cartas" id="lugares"></div>
+      <div class="preparo" id="preparo" role="group" aria-label="Clima, perigos e rounds"></div>
       <p class="dica" id="dica-lugar"></p>
       <div class="botoes so-toque"><button type="button" class="voltar">Voltar</button></div>
     </section>
@@ -306,27 +309,6 @@
       <div class="botoes">
         <button type="button" id="vestir-limpar">Tirar tudo</button>
         <button type="button" class="voltar">Pronto</button>
-      </div>
-    </section>
-
-    <!-- Perfil: figurinhas -->
-    <section class="tela tela--figurinhas">
-      <h2>Figurinhas</h2>
-      <div class="vestir">
-        <div class="vestir__quem">
-          <img id="figurinha-grande" width="512" height="512" alt="">
-          <p><button type="button" id="figurinhas-antes" aria-label="Larper anterior">◄</button><strong id="figurinhas-nome"></strong><button type="button" id="figurinhas-depois" aria-label="Próximo larper">►</button></p>
-        </div>
-        <div class="vestir__escolhas">
-          <div class="figurinhas" id="figurinhas"></div>
-          <p class="detalhe" id="figurinhas-dica"></p>
-        </div>
-      </div>
-      <div class="botoes">
-        <button type="button" id="figurinha-mandar">Mandar</button>
-        <button type="button" id="figurinha-guardar">Guardar</button>
-        <button type="button" id="figurinhas-todas">Baixar todas</button>
-        <button type="button" class="voltar">Voltar</button>
       </div>
     </section>
 
@@ -371,6 +353,7 @@
       <h2 id="chave-titulo"></h2>
       <div class="chave" id="chave"></div>
       <p class="escada__agora" id="chave-texto"></p>
+      <p class="dica-da-luta" id="dica-chave"></p>
       <div class="botoes">
         <button type="button" id="chave-lutar">Lutar</button>
         <button type="button" id="chave-lados">Trocar os lados</button>
@@ -384,8 +367,10 @@
       <h2 id="arcade-titulo"></h2>
       <div class="escada" id="escada"></div>
       <p class="escada__agora" id="arcade-texto"></p>
+      <p class="dica-da-luta" id="dica-arcade"></p>
       <div class="botoes">
         <button type="button" id="arcade-lutar">Lutar</button>
+        <button type="button" id="arcade-amigo"></button>
         <button type="button" id="arcade-trocar">Trocar larper</button>
         <button type="button" id="arcade-inicio">Início</button>
       </div>
@@ -473,9 +458,11 @@
     <section class="tela tela--fim">
       <h2 id="resultado"></h2>
       <p class="detalhe" id="detalhe"></p>
+      <p class="dica-da-luta" id="dica-fim"></p>
       <div class="botoes">
         <button type="button" id="revanche">Revanche</button>
         <button type="button" id="trocar">Trocar larper</button>
+        <button type="button" id="trocar-amigo">Trocar amigo</button>
         <button type="button" id="trocar-lugar">Trocar lugar</button>
         <button type="button" id="outro-nivel"></button>
         <button type="button" id="mandar">Mandar no grupo</button>

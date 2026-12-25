@@ -75,11 +75,11 @@ await noJogo(() => {
   luta.passos = 200;
   luta.j2.vida = 0;
 });
-await esperar(() => telaAtual() === 'fim', 6000);
-await dormir(300);
+await esperar(() => telaAtual() === 'fim', 12000);
+await dormir(500);
 await toca('#revanche');
-await dormir(1200);
-conferir('final', (await tela()) === 'campeao', await tela());
+conferir('final', await esperar(() => telaAtual() === 'campeao', 4000), await tela());
+await dormir(800);
 await foto('final');
 await cabe('cabe final', 'button, h2');
 await toca('#campeao-inicio');

@@ -137,6 +137,54 @@ interface Acerto {
 
 type NomeComando = 'esquerda' | 'direita' | 'pular' | 'abaixar' | 'soco' | 'chute' | 'atacar' | 'forte' | 'especial' | 'defender' | 'esquivar' | 'agarrar' | 'provocar' | 'chamar';
 
+// O que se liga na tela do lugar (preparo.js).
+type NomeDaCena = 'noite' | 'chuva' | 'raios' | 'neblina' | 'vento' | 'perigos' | 'tres';
+
+// Os campos estão explicados em perigos.js.
+interface Perigo {
+  nome: string;
+  jeito: 'cai' | 'rola' | 'quica' | 'voa' | 'choque';
+  dano: number;
+  veloz?: number;
+  quantos?: number;
+  zoom: number;
+  som: 'baque' | 'rodas' | 'apito' | 'latido' | 'vento' | 'choque' | 'agua';
+  antes?: 'buzina';             // o som do aviso, se for outro
+  letras: string[][];
+}
+
+// Um perigo que está na tela.
+interface PerigoSolto {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  quadro: number;
+  passos: number;               // negativo enquanto só avisa
+  pegou: any[];                 // cada um só leva uma vez
+  fim: number;                  // passos até sumir; 0 = ainda vale
+}
+
+type NomeDoFinal = 'estrela' | 'bola' | 'carimbo' | 'balao' | 'galinha';
+
+// A finalização que está acontecendo (finalizacao.js).
+interface Final {
+  tipo: NomeDoFinal;
+  alvo: any;
+  passos: number;
+  para: number;                 // para que lado vai: 1 ou -1
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+}
+
+// Um passo guardado para o replay (replay.js).
+interface CopiaDaLuta {
+  luta: any;
+  camera: number;
+}
+
 type NomeRegra = 'lua' | 'dobro' | 'especial' | 'umgolpe' | 'cabecao';
 
 // Um botão das telas de lista. Os campos estão explicados em menus.js.
@@ -160,6 +208,8 @@ interface Menu {
 interface Modo {
   voltar?: () => void;
   regras?: () => NomeRegra[];
+  cena?: () => NomeDaCena[];
+  fecho?: () => boolean;
   semente?: () => number | undefined;
   contagem?: () => string;
   terminou?: () => void;
@@ -386,5 +436,6 @@ interface Camada {
 interface Cenario {
   nome: string;
   pasta: string;
+  tempo?: { ate?: string; janelas?: [number, number, number, number][]; goteiras?: number[]; luzes?: [number, number, number, number][] };      // explicado em clima.js
   camadas: Camada[];
 }

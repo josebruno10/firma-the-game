@@ -54,6 +54,8 @@ await testar(
 // volume de cada toque, desenhado fora do tempo
 const vol = await noJogo(async () => {
   const antes = som.contexto;
+  musica.ligada = false;              // senão ela tentaria tocar no som de mentira daqui
+  pararMusica();
   const sb = window.somBloqueado;
   const o = {};
   const mede = async (f) => {
@@ -77,6 +79,7 @@ const vol = await noJogo(async () => {
   o.nocaute = await mede(() => EFEITOS.nocaute());
   window.prepararSom = pr;
   som.contexto = antes;
+  musica.ligada = true;
   toqueNoAr = null;
   return o;
 });

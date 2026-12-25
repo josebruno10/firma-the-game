@@ -11,6 +11,7 @@ MODOS.chefao = {
   },
   voltar: () => sairDoModoDeDois('chefao'),
   regras: () => [],
+  cena: () => [],
   amigo: () => false,
   abertura: () => 'Chefão!',
   comecou: chamarChefao,

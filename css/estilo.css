@@ -64,7 +64,6 @@ canvas { display: block; image-rendering: pixelated; }
 [data-tela="ajuste"] .tela--ajuste,
 [data-tela="numeros"] .tela--numeros,
 [data-tela="vestir"] .tela--vestir,
-[data-tela="figurinhas"] .tela--figurinhas,
 [data-tela="inscricao"] .tela--inscricao,
 [data-tela="chave"] .tela--chave,
 [data-tela="arcade"] .tela--arcade,
@@ -74,7 +73,7 @@ canvas { display: block; image-rendering: pixelated; }
 [data-tela="formado"] .tela--formado,
 [data-tela="fim"] .tela--fim { display: flex; }
 
-.tela--dificuldade, .tela--instalar, .tela--selecao, .tela--amigo, .tela--cenario, .tela--pausa, .tela--formado, .tela--arcade, .tela--menu, .tela--desafio, .tela--inscricao, .tela--chave, .tela--titulos, .tela--numeros, .tela--vestir, .tela--figurinhas, .tela--ajuste, .tela--foto { background: rgb(29 16 38 / 0.8); }
+.tela--dificuldade, .tela--instalar, .tela--selecao, .tela--amigo, .tela--cenario, .tela--pausa, .tela--formado, .tela--arcade, .tela--menu, .tela--desafio, .tela--inscricao, .tela--chave, .tela--titulos, .tela--numeros, .tela--vestir, .tela--ajuste, .tela--foto { background: rgb(29 16 38 / 0.8); }
 .tela--ajuda { gap: 1.5cqw; background: var(--noite); }
 .tela--fim {
   justify-content: flex-start;
@@ -103,6 +102,9 @@ canvas { display: block; image-rendering: pixelated; }
 .tela--inicio .botoes { flex-direction: column; width: 30cqw; gap: 1.4cqw; }
 .par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4cqw; }
 .botoes .par button { padding-inline: 0; white-space: nowrap; }
+#rapida { display: flex; gap: 1cqw; align-items: baseline; justify-content: center; padding-block: 0.5cqw 0.7cqw; font-size: 2.4cqw; white-space: nowrap; }
+.tela--inicio:has(#instalar:not([hidden])) { gap: 1.7cqw; }
+#rapida small { font-size: 1.7cqw; opacity: 0.75; }
 .par--tres { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1cqw; }
 .botoes .par--tres button { font-size: 2.1cqw; }
 .estado-controle, .copia { padding: 0.4cqw 1.2cqw 0.6cqw; font-size: 1.9cqw; background: rgb(29 16 38 / 0.82); }
@@ -219,8 +221,8 @@ kbd {
 .titulo:focus { outline: 0.35cqw solid var(--j2); }
 
 /* Personalizar: o larper de um lado e as opções do outro. */
-:is(.tela--vestir, .tela--figurinhas) { gap: 1.6cqw; }
-:is(.tela--vestir, .tela--figurinhas) h2 { font-size: 4.6cqw; }
+.tela--vestir { gap: 1.6cqw; }
+.tela--vestir h2 { font-size: 4.6cqw; }
 .vestir { display: flex; gap: 2.4cqw; align-items: stretch; }
 .vestir button { color: var(--sol); background: var(--ameixa); }
 .vestir button:hover { background: #4a2f70; }
@@ -259,13 +261,6 @@ kbd {
 .amostra:nth-child(4) { --lugar: 3; }
 .vestir .detalhe { margin-top: 1.4cqw; font-size: 2.1cqw; text-align: left; }
 #vestir-limpar:disabled { opacity: 0.4; cursor: default; }
-
-/* Figurinhas: a escolhida em tamanho grande e todas as do larper do lado. */
-.vestir__quem img { display: block; width: 33cqw; height: 29.1cqw; padding: 1cqw; object-fit: contain; background: var(--ameixa); }
-.figurinhas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.8cqw; }
-.figurinhas button { height: 12.4cqw; padding: 0.5cqw; }
-.figurinhas img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.figurinhas button[aria-pressed="true"] { background: var(--especial); }
 
 /* A foto de um lado e os botões do outro. */
 .tela--foto { flex-direction: row; gap: 3cqw; }
@@ -492,6 +487,15 @@ kbd {
 .lugar canvas { width: 100%; }
 .lugar strong { display: block; margin-top: 0.4cqw; font-size: 2.6cqw; font-weight: 400; line-height: 1; }
 .lugar.escolhido { background: var(--j1); color: var(--noite); }
+/* O que se liga antes da luta (js/preparo.js): clima, perigos e melhor de três. */
+.preparo { display: flex; justify-content: center; gap: 0.8cqw; }
+.preparo button { min-width: 11cqw; padding: 0.7cqw 1.2cqw 0.9cqw; font-size: 2.1cqw; line-height: 1; color: var(--sol); background: var(--ameixa); }
+.preparo button::before { display: inline-block; width: 1.1cqw; height: 1.1cqw; margin-right: 0.7cqw; content: ''; background: var(--noite); box-shadow: 0 0 0 0.2cqw currentcolor; }
+.preparo button:hover { background: #4a2f70; }
+.preparo button[aria-pressed="true"] { color: var(--noite); background: var(--especial); }
+.preparo button[aria-pressed="true"]::before { background: var(--noite); }
+.preparo button:focus-visible { outline: 0.35cqw solid var(--j2); }
+.preparo button:nth-child(6) { margin-left: 1.4cqw; }      /* daqui em diante não é mais clima */
 
 /* ---------- quem vem ajudar ---------- */
 .tela--amigo { gap: 2.2cqw; }
@@ -536,6 +540,8 @@ kbd {
 }
 .degrau--chefe.degrau--vencido { box-shadow: none; }
 .escada__agora { font-size: 2.7cqw; }
+.dica-da-luta { max-width: 78cqw; padding: 0.7cqw 1.6cqw 0.9cqw; font-size: 2.2cqw; line-height: 1.1; background: rgb(29 16 38 / 0.82); }
+.dica-da-luta b { margin-right: 0.6cqw; font-weight: 400; color: var(--especial); }
 .tela--campeao { justify-content: flex-start; gap: 2cqw; padding-top: 5cqw; background: linear-gradient(rgb(29 16 38 / 0.7) 44%, transparent 62%); }
 
 /* ---------- placar ---------- */
@@ -629,6 +635,23 @@ kbd {
 .tempo { font-size: 5cqw; line-height: 0.75; }
 .contagem { margin: 1.1cqw -4cqw 0; font-size: 2.1cqw; line-height: 1; -webkit-text-stroke: 0.4cqw var(--noite); paint-order: stroke fill; }
 .contagem:empty { display: none; }
+/* Melhor de três: um quadradinho por round vencido, com a cor de cada lado. */
+.serie { display: flex; justify-content: center; gap: 1.4cqw; margin: 1cqw -4cqw 0; }
+.serie[hidden] { display: none; }
+.serie span { display: flex; gap: 0.5cqw; }
+.serie i { width: 1.5cqw; height: 1.5cqw; background: var(--noite); box-shadow: 0 0 0 0.25cqw var(--sol); }
+#serie1 .ganho { background: var(--j1); }
+#serie2 { flex-direction: row-reverse; }
+#serie2 .ganho { background: var(--j2); }
+
+/* Replay: faixas pretas em cima e embaixo, no lugar do placar. */
+.selo-replay { position: absolute; inset: 0 0 auto; display: none; justify-content: space-between; align-items: center; height: 6cqw; padding: 0 2.4cqw 0.4cqw; font-size: 2.1cqw; background: var(--noite); }
+.selo-replay b { font-size: 3.6cqw; font-weight: 400; color: var(--especial); }
+.selo-replay b::before { display: inline-block; width: 1.6cqw; height: 1.6cqw; margin-right: 1cqw; content: ''; background: #e03a5a; animation: replay-pisca 1s steps(2) infinite; }
+.replay .selo-replay { display: flex; }
+.replay::after { position: absolute; inset: auto 0 0; height: 4cqw; content: ''; background: var(--noite); }
+.replay :is(.placar, .pausar) { visibility: hidden; }
+@keyframes replay-pisca { to { opacity: 0; } }
 /* Raio Desbugador: enquanto a tela está cheia de bugs, até o placar sai do lugar. */
 .bugado .lado--j1 { translate: 2.6cqw 3.4cqw; rotate: 3.4deg; }
 .bugado .lado--j2 { translate: -4cqw 0.6cqw; rotate: -2.2deg; }
@@ -840,15 +863,16 @@ kbd {
 .toque .tela--selecao .botoes button, .toque .tela--cenario .botoes button { padding-block: 0.9cqw 1.1cqw; }
 .toque .carta__skin { pointer-events: none; }      /* o toque vale para a carta toda: a skin troca no botão */
 .toque .tela--cenario { gap: 1.4cqw; }
+.toque .tela--cenario .dica { display: block; font-size: 2.2cqw; }
+.toque .preparo button { padding-block: 1.3cqw 1.5cqw; font-size: 2.3cqw; }
 /* Comandos no celular: o desenho de cada botão com o nome do lado, em duas colunas. */
 .toque .comandos :is(thead, th:nth-child(1n+2), td:nth-child(1n+2):not(:last-child)) { display: none; }
 .toque .abas .amostra { padding-block: 1.3cqw 1.5cqw; }
 .toque .vestir__quem canvas { width: 31cqw; }
-.toque .vestir__quem img { width: 31cqw; height: 27.4cqw; }
 .toque .vestir__quem p button { width: 9cqw; }
 .toque .vestir__quem strong { line-height: 5.8cqw; }
-.toque :is(.tela--vestir, .tela--figurinhas) { gap: 1.2cqw; }
-.toque :is(.tela--vestir, .tela--figurinhas) .botoes button { padding-block: 1cqw 1.2cqw; }
+.toque .tela--vestir { gap: 1.2cqw; }
+.toque .tela--vestir .botoes button { padding-block: 1cqw 1.2cqw; }
 .toque .tela--ajuda { gap: 1.4cqw; }
 .toque .tela--ajuda h2 { font-size: 5cqw; }
 .toque .comandos, .toque .comandos tbody { display: grid; font-size: 2.6cqw; }

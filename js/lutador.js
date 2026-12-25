@@ -761,7 +761,7 @@ class Lutador {
     // Recuando de frente para o adversário: a corrida toca ao contrário.
     if ((this.acao === 'correr' || this.acao === 'esquivar') && this.vx * this.lado < 0) quadroDaFolha = quadros - 1 - quadroDaFolha;
 
-    if (!this.sumiu) {
+    if (!this.sumiu && luta?.final?.alvo !== this) {
       const altura = Math.min(1, (CHAO - this.y) / 220);
       ctx.fillStyle = `rgba(29, 16, 38, ${0.45 - altura * 0.25})`;
       const meia = 54 - altura * 20;

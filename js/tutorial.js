@@ -10,6 +10,7 @@ MODOS.tutorial = {
   escolheu: () => comecarTutorial(),
   voltar: () => abrirMenu('treino'),
   regras: () => [],
+  cena: () => [],
   amigo: () => false                  // só aparece no passo dele
 };
 

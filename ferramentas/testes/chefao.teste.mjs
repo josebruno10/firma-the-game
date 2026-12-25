@@ -84,7 +84,7 @@ await testar('anuncia a forma', () => ditos.includes('Forma Suprema!') || ditos)
 await noJogo(() => {
   luta.j2.vida = 0;
 });
-await esperar(() => telaAtual() === 'fim', 6000);
+await esperar(() => telaAtual() === 'fim', 10000);
 await dormir(400);
 await foto('chefefim');
 await testar(

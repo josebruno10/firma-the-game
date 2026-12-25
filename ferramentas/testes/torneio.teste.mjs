@@ -119,7 +119,7 @@ await noJogo(() => {
     luta.passos = 200;
     luta.computadores = [];
     luta[q === 'j1' ? 'j2' : 'j1'].vida = 0;
-    passos(110);
+    ateOFim();
   };
 });
 await dormir(60);
@@ -130,7 +130,7 @@ await testar('empate: desempata a mesma luta', () => {
   luta.fase = 'lutando';
   luta.passos = 200;
   luta.j1.vida = luta.j2.vida = 0;
-  passos(110);
+  ateOFim();
   const b = [$('resultado').textContent, $('revanche').textContent];
   $('revanche').click();
   return (JSON.stringify(torneio.fases) === antes && b.join() === 'Empate,Desempatar' && telaAtual() === 'luta') || b;

@@ -10,6 +10,7 @@ MODOS.desafio = {
   escolheUm: true,
   nivel: () => DIFICULDADES[desafio.nivel],
   regras: () => (desafio.regra ? [desafio.regra] : []),
+  cena: () => [],
   semente: () => desafio.semente,
   abertura: () => 'Desafio do dia',
   resultado: (vencedor) => (luta.venceu === 1 ? `Venceu em ${emSegundos(tempoDaLuta())}` : luta.venceu ? `${vencedor.ficha.nome} venceu` : 'Empate'),
@@ -28,7 +29,7 @@ let desafio;
 const doisDigitos = (n) => String(n).padStart(2, '0');
 const hoje = (data = new Date()) => `${data.getFullYear()}-${doisDigitos(data.getMonth() + 1)}-${doisDigitos(data.getDate())}`;
 const emSegundos = (passos) => `${(passos / 60).toFixed(1).replace('.', ',')} s`;
-const tempoDaLuta = () => TEMPO_DE_LUTA * 60 - luta.tempo;
+const tempoDaLuta = () => TEMPO_DE_LUTA * 60 - luta.tempo + luta.antes;      // antes: o tempo dos outros rounds
 
 function sortearDesafio(dia) {
   semear(Number(dia.replaceAll('-', '')) * 7919);

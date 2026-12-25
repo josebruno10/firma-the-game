@@ -10,6 +10,7 @@ MODOS.sobrevivencia = {
   escolheu: comecarFila,
   voltar: () => abrirMenu('modos'),
   regras: () => [],
+  cena: () => [],
   nivel: () => DIFICULDADES[Math.min(DIFICULDADES.length - 1, Math.floor(fila.derrubados / SOBE_A_CADA))],
   abertura: () => `Larper nº ${fila.derrubados + 1}`,
   contagem: () => (fila.derrubados ? `${fila.derrubados} no chão` : ''),
@@ -17,6 +18,7 @@ MODOS.sobrevivencia = {
     luta.j2.darBarras(1);
     if (fila.derrubados) Object.assign(luta.j1, { vida: Math.min(luta.j1.vidaCheia, fila.vida + CURA_DA_FILA), energia: fila.energia, desfaz: fila.desfaz });
   },
+  fecho: () => luta.venceu !== 1,
   terminou() {
     if (luta.venceu !== 1) { mostrarResultado(); return; }
     const { vida, energia, desfaz } = luta.j1;

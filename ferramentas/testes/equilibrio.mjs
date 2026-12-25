@@ -14,6 +14,7 @@ const ABERTOS = Math.max(1, Math.min(3, availableParallelism() - 1));      // na
 /** Roda dentro do jogo: faz a parte dele das lutas e conta os pontos de cada um. */
 function lutar(vezes, so, parte, partes) {
   som.ligado = false;
+  replay.ligado = false;
   window.requestAnimationFrame = () => 0;
   window.mostrarResultado = window.desenharLuta = () => {};
   const placar = PERSONAGENS.map(() => ({ pontos: 0, lutas: 0 }));

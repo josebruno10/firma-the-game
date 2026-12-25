@@ -43,16 +43,21 @@ function tom(de, ate, duracao, volume, /** @type {OscillatorType} */ forma = 'sq
 
 // Chiado filtrado: serve para vento, pancada e explosão.
 let ruido;
-function chiado(de, ate, duracao, volume, atraso = 0) {
+function pegarRuido() {
   const c = som.contexto;
-  const inicio = c.currentTime + atraso;
   if (!ruido) {
     ruido = c.createBuffer(1, c.sampleRate, c.sampleRate);
     const amostras = ruido.getChannelData(0);
     for (let i = 0; i < amostras.length; i++) amostras[i] = Math.random() * 2 - 1;
   }
+  return ruido;
+}
+
+function chiado(de, ate, duracao, volume, atraso = 0) {
+  const c = som.contexto;
+  const inicio = c.currentTime + atraso;
   const fonte = c.createBufferSource();
-  fonte.buffer = ruido;
+  fonte.buffer = pegarRuido();
   const filtro = c.createBiquadFilter();
   filtro.type = 'bandpass';
   filtro.frequency.setValueAtTime(de, inicio);
@@ -125,7 +130,22 @@ const EFEITOS = {
   desfazer: () => { tom(1200, 200, 0.4, 0.2, 'triangle'); chiado(3000, 400, 0.4, 0.7); tom(400, 800, 0.14, 0.2, 'square', 0.42); },
   baque: () => { chiado(500, 60, 0.28, 1.7); tom(120, 32, 0.26, 0.6); },
   especial: () => { chiado(1200, 90, 0.5, 1.7); tom(220, 35, 0.5, 0.6); tom(880, 220, 0.3, 0.2, 'square', 0.03); },
-  nocaute: () => { chiado(700, 60, 0.8, 1.8); tom(200, 30, 0.8, 0.6); }
+  nocaute: () => { chiado(700, 60, 0.8, 1.8); tom(200, 30, 0.8, 0.6); },
+  // o clima, os perigos, o replay e as finalizações
+  trovao: () => { chiado(300, 50, 1.6, 1.6); chiado(900, 90, 0.5, 0.9); tom(70, 28, 1.3, 0.4, 'sawtooth'); },
+  perigo: () => { tom(880, 880, 0.08, 0.16); tom(880, 880, 0.08, 0.16, 'square', 0.14); },
+  latido: () => { for (const quando of [0, 0.16]) { tom(420, 190, 0.09, 0.26, 'sawtooth', quando); chiado(1100, 500, 0.07, 0.6, quando); } },
+  buzina: () => { tom(311, 311, 0.34, 0.14, 'sawtooth'); tom(392, 392, 0.34, 0.14, 'sawtooth'); },
+  choque: () => { for (let i = 0; i < 6; i++) tom(90 + (i % 2) * 40, 1500, 0.04, 0.14, 'sawtooth', i * 0.05); chiado(5200, 2600, 0.3, 0.8); },
+  rodas: () => { chiado(260, 520, 0.7, 1.1); tom(90, 130, 0.6, 0.12, 'sawtooth'); },
+  agua: () => { chiado(900, 300, 0.5, 1.2); chiado(2600, 900, 0.3, 0.5, 0.1); },
+  rebobinar: () => { tom(1400, 260, 0.35, 0.16, 'square'); chiado(4200, 900, 0.35, 0.5); },
+  brilho: () => { tom(1568, 2637, 0.12, 0.16, 'triangle'); tom(2637, 2637, 0.5, 0.12, 'triangle', 0.1); },
+  decolar: () => { tom(180, 1900, 0.8, 0.22, 'square'); chiado(600, 4200, 0.7, 0.8); },
+  encher: () => { for (let i = 0; i < 4; i++) { tom(160 + i * 70, 260 + i * 90, 0.12, 0.16, 'triangle', i * 0.14); chiado(700, 1600, 0.1, 0.4, i * 0.14); } },
+  murchar: () => { for (let i = 0; i < 12; i++) tom(760 - i * 42 + (i % 2) * 130, 700 - i * 46, 0.09, 0.15, 'sawtooth', i * 0.08); },
+  galinha: () => { for (const [quando, nota] of [[0, 620], [0.11, 620], [0.22, 700], [0.34, 980]]) tom(nota, nota * 0.72, nota > 900 ? 0.26 : 0.08, 0.2, 'sawtooth', quando); },
+  apito: () => { tom(2100, 2160, 0.16, 0.12, 'square'); tom(2100, 2160, 0.4, 0.12, 'square', 0.22); }
 };
 
 // Diz se dá para fazer som agora, e deixa tudo pronto.
@@ -223,5 +243,6 @@ function tocarVoz(quem, ficha, fala, opcoes) {
   const audio = pegarGravacao(quem, ficha.pasta, opcoes[Math.floor(Math.random() * opcoes.length)]);
   audio.currentTime = 0;
   audio.play().catch(() => {});
+  abaixarMusica(1.6);
   falando[quem] = { fala, audio };
 }

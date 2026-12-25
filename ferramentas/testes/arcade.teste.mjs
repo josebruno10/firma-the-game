@@ -9,6 +9,7 @@ const foco = () => noJogo(() => document.activeElement.id || document.activeElem
 // teclado
 await tecla('KeyS');
 await tecla('KeyS');
+await tecla('KeyS');
 conferir('S chega em Modos', (await foco()) === 'modos', await foco());
 await tecla('Enter');
 conferir('Modos abre', (await tela()) === 'menu', await tela());
@@ -50,7 +51,7 @@ await tecla('Escape');
 await noJogo(() => {
   luta.j1.vida = 0;
 });
-conferir('perdeu', await esperar(() => telaAtual() === 'fim', 6000));
+conferir('perdeu', await esperar(() => telaAtual() === 'fim', 10000));
 conferir('tentar de novo', (await noJogo(() => $('revanche').textContent)) === 'Tentar de novo');
 await dormir(100);
 await tecla('Enter');
@@ -108,7 +109,7 @@ await noJogo(() => {
   luta.passos = 200;
   luta.j2.vida = 0;
 });
-await esperar(() => telaAtual() === 'fim', 6000);
+await esperar(() => telaAtual() === 'fim', 10000);
 await dormir(700);
 await aperta(0);
 conferir('A segue', (await tela()) === 'arcade' && (await noJogo(() => subida.etapa === 1)), await tela());

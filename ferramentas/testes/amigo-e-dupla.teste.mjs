@@ -161,7 +161,7 @@ await testar('nocaute com o amigo em cena', () => {
   l.j2.vida = 3;
   l.j1.comandos.chamar = 5;
   const k = ate(() => l.fase === 'acabou', 200);
-  passos(140);
+  ateOFim();
   return (k > 0 && telaAtual() === 'fim' && l.venceu === 1 && l.todos.length === 2) || [k, telaAtual(), l.todos.length];
 });
 await testar('amigo do Zé não deixa jardim sem dono', () => {
@@ -289,7 +289,7 @@ await testar('caiu um, entra o outro; caíram os dois, acaba', () => {
   l.j2.vida = 0;
   passos(3);
   const c = [l.fase, l.venceu];
-  passos(110);
+  ateOFim();
   return (
     (a === 'lutando' &&
       b.join() === 'baiano,lutando,2' &&
@@ -423,7 +423,7 @@ await testar('só perde quando os dois caem', () => {
   l.j2.vida = 0;
   passos(3);
   const b = [l.fase, l.venceu];
-  passos(110);
+  ateOFim();
   return (
     (a === 'lutando' &&
       r &&
@@ -437,7 +437,7 @@ await testar('vencer com um caído vale para os dois', () => {
   l.computadores = [];
   l.j1.vida = 0;
   l.pc.vida = 0;
-  passos(115);
+  ateOFim();
   return (l.venceu === 1 && $('resultado').textContent === 'O chefão caiu!') || [l.venceu, $('resultado').textContent];
 });
 await testar('o caído não prende a câmera', () => {

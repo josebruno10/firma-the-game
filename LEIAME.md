@@ -62,6 +62,28 @@ vale para o teclado e para o controle. Nos menus, as de fábrica continuam funci
   dano são iguais em todas, muda só o jeito de lutar. No fim da luta dá para trocar.
   Do Normal para cima, o computador percebe quem só repete o mesmo golpe.
 
+- Finalização: depois do nocaute aparece **Finalize!**. Quem ganhou aperta um golpe e escolhe o fim do outro:
+  soco (vira estrela no céu), chute (sai quicando como bola), golpe próprio (carimbo de reprovado), forte (enche
+  como balão) ou especial (vira galinha). É só brincadeira: não muda o resultado.
+- Replay: o golpe final passa de novo, de perto e em câmera lenta. Um golpe pula. Dá para desligar em **Opções**.
+
+## Escolher como vai ser a luta
+
+Na tela do lugar, embaixo dos cenários, ficam sete botões. Todos começam desligados, dá para juntar quantos
+quiser, e a escolha fica guardada.
+
+- **Noite, Chuva, Raios, Neblina e Vento** mudam só o visual e o som. Em lugar coberto, a chuva cai lá fora.
+- **Perigos**: cada lugar tem o seu, como a bola na Quadra, o cachorro no Pátio e o livro que cai na Biblioteca.
+  Um aviso aparece um segundo antes. Pega os dois, dá para defender ou escapar, e nunca nocauteia.
+- **Melhor de três**: ganha quem vencer dois rounds. Empate repete o round.
+
+Valem na luta contra o computador, em 2 jogadores, na luta em dupla, nos modos malucos e, menos a melhor de
+três, no treino livre. Os modos com
+recorde ou regra própria (arcade, sobrevivência, desafio do dia, torneio e chefão) não usam.
+
+**Luta rápida**, na tela inicial, repete a última luta comum: os mesmos larpers, roupas, amigos e lugar. Sem
+nenhuma guardada, ela sorteia.
+
 ## Modos
 
 Ficam no botão **Modos**, na tela inicial.
@@ -69,7 +91,7 @@ Ficam no botão **Modos**, na tela inicial.
 - **Arcade**: oito lutas, uma contra cada um dos outros, em ordem e lugares sorteados. A última é
   contra o chefão: o Professor, na sala de aula e já na Forma Suprema. Quem joga com ele
   enfrenta o Zé de espada acesa. Começa no Fácil e termina no Insano. Quem perde tenta a mesma luta
-  de novo. No fim aparecem o tempo de luta e as derrotas.
+  de novo, e pode trocar de amigo antes. No fim aparecem o tempo de luta e as derrotas.
 - **Sobrevivência**: uma vida só e uma fila de larpers, cada um com uma barra. A vida que sobrou vai
   para a luta seguinte, com um pouco de volta a cada vitória. A cada dois, o computador sobe um nível.
 - **Desafio do dia**: a data decide o lutador, o adversário, o lugar, a regra e até a sorte do
@@ -103,10 +125,6 @@ Os recordes ficam guardados no navegador de cada um.
   de calça, mais boné, óculos escuros, corrente e mochila. Ele vira a skin **Sua**, que já vem escolhida e fica
   guardada no aparelho. As cores livres só existem no site, não na pasta aberta direto no navegador. A arte
   grande do especial acompanha as cores, mas não os acessórios.
-- **Figurinhas**: os nove larpers e a turma prontos para o WhatsApp, com contorno branco e legenda. No celular,
-  **Guardar** salva a imagem, e no WhatsApp é só abrir Figurinhas, Criar e escolher a foto (no iPhone, toque em
-  **Mandar** e em Salvar Imagem). Quem montar um pacote com elas pode mandar o pacote inteiro no grupo. No
-  computador dá para baixar todas de uma vez. As imagens estão em `img/figurinhas/`.
 - **Títulos**: ganhos por conquistas, como vencer sem apanhar ou derrubar alguém com a rasteira. O título
   escolhido aparece embaixo do nome, na luta. Só contam as lutas contra o computador, porque com duas
   pessoas não dá para saber de quem é cada uma.
@@ -121,6 +139,9 @@ Os recordes ficam guardados no navegador de cada um.
 - **Foto da vitória**: no fim da luta e na festa do campeão, o botão **Foto** monta a imagem com quem
   ganhou, quem perdeu e a frase do vencedor. No celular ela vai direto para o grupo; no computador, dá
   para copiar ou salvar. Só existe no site, não na pasta aberta direto no navegador.
+- **Música**: de 8 bits, uma para o menu, uma para cada lugar e uma para o chefão. Acelera nos últimos 20
+  segundos e abaixa quando alguém fala. As notas estão em `js/musica.js`, e ela desliga em **Opções**.
+- **Dicas**: aparecem no resultado, na escada do arcade e na chave do torneio. Quem perdeu pode receber uma sobre quem ganhou.
 - **Toque de entrada**: cada pessoa tem uma musiquinha de 8 bits, que toca ao ser escolhida e antes da
   luta. As notas estão em `js/toques.js`. Quem gravou a voz entra com ela.
 - **Final do arcade**: quem zera aparece de coroa com a turma e a frase dele, escrita em `FINAIS`, no fim
@@ -169,6 +190,15 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `js/caixas.js` | quadrados, formas, div centralizada e setas do Vitor |
 | `js/professor.js` | ondas, raio, tela com bugs, Forma Suprema e corações do Professor |
 | `js/amigo.js` | o amigo que ajuda: quem vem, como chega e como sai, e o rosto no placar |
+| `js/preparo.js` | os botões da tela do lugar: clima, perigos e melhor de três |
+| `js/clima.js` | noite, chuva, raios, neblina e vento por cima do cenário |
+| `js/perigos.js` | o perigo de cada lugar: desenho, caminho e quanto machuca |
+| `js/serie.js` | melhor de três: os rounds e os quadradinhos do placar |
+| `js/finalizacao.js` | as finalizações cômicas |
+| `js/replay.js` | o replay do golpe final |
+| `js/rapida.js` | a luta rápida e a última luta guardada |
+| `js/dicas.js` | as dicas entre uma luta e outra |
+| `js/musica.js` | as músicas de 8 bits, escritas em notas |
 | `js/torcida.js` | a turma que não está lutando, assistindo no fundo; o lugar de cada um fica em `turma`, em `js/cenarios.js`, e as imagens vêm de `ferramentas/gerar_torcida.py` |
 | `js/foto.js` | a foto da vitória: o que aparece nela, e mandar, copiar ou salvar |
 | `js/agarrao.js` | agarrão: quem pega, como escapa e para onde joga |
@@ -185,8 +215,6 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `js/guardar.js` | recordes guardados no navegador e o "Mandar no grupo" |
 | `js/perfil.js` | títulos, conquistas e os números de cada pessoa |
 | `js/personalizar.js` | a tela Personalizar |
-| `js/figurinhas.js` | a tela Figurinhas |
-| `js/album.js` | quais figurinhas cada um tem; feito por `ferramentas/gerar_figurinhas.py`, não mexa à mão |
 | `js/visual.js` | a skin "Sua": as cores prontas, a troca de cores e os acessórios por cima do desenho |
 | `js/encaixes.js` | onde cada acessório e cada cabeça ficam em cada quadro; feito por `ferramentas/gerar_acessorios.py`, não mexa à mão |
 | `js/cabecao.js` | o modo Cabeção |
@@ -206,7 +234,6 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `ferramentas/gerar_artes.py` | desenha as artes provisórias do especial |
 | `ferramentas/gerar_acessorios.py` | desenha os acessórios e recorta as cabeças, quadro por quadro |
 | `ferramentas/gerar_cenarios.py` | desenha os cenários em camadas |
-| `ferramentas/gerar_figurinhas.py` | monta as figurinhas do WhatsApp |
 | `ferramentas/gerar_kit.py` | gera o kit de base para quem vai desenhar |
 | `ferramentas/preparar_vozes.py` | trata as gravações e coloca no jogo |
 | `ferramentas/listar_arquivos.py` | atualiza o `arquivos.json` |
@@ -242,9 +269,8 @@ e o `js/arcade.js` serve de exemplo.
 4. Opcional: a arte grande do especial. Salve um PNG de 1024 x 576, fundo transparente e
    olhando para a direita, em `img/<nome>/arte.png`, e coloque `arte: 'arte.png'` na ficha.
    `cor` é a cor da faixa. Sem arte, o jogo amplia o boneco em pixel.
-5. Para ele entrar no resto do jogo: o toque de entrada em `TOQUES` (`js/toques.js`), as figurinhas em
-   `ALBUM` e `NOMES` (`ferramentas/gerar_figurinhas.py`), as falas (`js/falas.js`) e mais um lugar em `turma`,
-   em cada cenário (`js/cenarios.js`). `node ferramentas/testes/rodar.mjs` avisa se algum deles faltar.
+5. Para ele entrar no resto do jogo: o toque de entrada em `TOQUES` (`js/toques.js`), as falas (`js/falas.js`),
+   a dica em `DICAS_CONTRA` (`js/dicas.js`) e mais um lugar em `turma`, em cada cenário (`js/cenarios.js`). `node ferramentas/testes/rodar.mjs` avisa se algum deles faltar.
 
 Sprites em outro tamanho também funcionam: mude `quadro`, `escala`, `centroX` e `peY` na ficha.
 
@@ -329,9 +355,6 @@ Mudou uma cabeça ou um movimento em `gerar_alunos.py`? Rode também `python3 fe
 ou só com a pasta da pessoa, para o boné, os óculos, a corrente, a mochila e o Cabeção acompanharem. A pasta
 `livre` de cada um é a roupa que troca de cor: ela usa tons que não aparecem em mais nada.
 
-As figurinhas usam esses mesmos desenhos: rode `python3 ferramentas/gerar_figurinhas.py` por último. Para criar
-outra, acrescente uma linha em `ALBUM`, no começo desse arquivo, com o nome, a legenda, o movimento e o quadro.
-
 A foto da turma no cartaz do ponto de ônibus vem da torcida. Mudou alguém? Depois de `gerar_torcida.py`, rode
 `python3 ferramentas/gerar_cenarios.py ponto`.
 
@@ -366,6 +389,8 @@ só libera o som depois de um clique ou de uma tecla: o botão do controle não 
 3. Para animar uma camada, salve os quadros lado a lado na mesma imagem e informe
    `quadros` e `ritmo`. Para algo que cruza a tela de vez em quando, como o ônibus, use `passa`.
    As opções estão explicadas no começo de `js/cenarios.js`.
+4. Em `tempo`, diga onde ficam as luzes e as janelas e até que camada a chuva cai (explicado em `js/clima.js`).
+   Crie também o perigo dele em `PERIGOS` (`js/perigos.js`) e a música em `MUSICAS` (`js/musica.js`).
 
 ## Testar
 
@@ -389,6 +414,9 @@ Edge, Brave ou Chromium. Não é preciso instalar mais nada.
 - Cada arquivo terminado em `.teste.mjs` é um teste. Para criar outro, comece copiando um pequeno, como o
   `cabecao.teste.mjs`. O que todos usam está em `base/jogo.mjs` e, para os do celular, em `base/celular.mjs`.
 - O navegador é achado sozinho. Para escolher outro, ponha `NAVEGADOR=/caminho/do/navegador` antes do comando.
+
+O GitHub também roda tudo isso a cada envio (`.github/workflows/testes.yml`). O resultado aparece na aba **Actions**
+do repositório e ao lado de cada commit: certo verde ou X vermelho. Se falhar, as fotos das telas ficam lá para baixar.
 
 ## Checagem de tipos
 

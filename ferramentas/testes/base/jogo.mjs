@@ -123,6 +123,8 @@ export async function abrirJogo({ site = false, trocar } = {}) {
 
   // um controle de videogame de mentira: o teste põe os botões apertados em window.pads
   await cdp('Page.addScriptToEvaluateOnNewDocument', { source: "Object.defineProperty(navigator, 'getGamepads', { value: () => window.pads ?? [], configurable: true, writable: true })" });
+  // com a luta já decidida, anda até a próxima tela: passa pela finalização e pelo replay
+  await cdp('Page.addScriptToEvaluateOnNewDocument', { source: "window.ateOFim = () => { passo(); for (let i = 0; i < 600 && luta?.fase === 'acabou' && telaAtual() === 'luta'; i++) passo(); }" });
   await cdp('Page.navigate', { url: servidor?.endereco ?? pathToFileURL(join(RAIZ, 'index.html')).href });
   if (!await abriu()) throw new Error('O jogo não abriu.');
   return { noJogo, testar, esperar, conferir, tela, clicar, clicarEm, tecla, desce, sobe, foraDoPalco, cabe, foto, recarregar, cdp, erros, fim, fechar: fecharTudo, endereco: servidor?.endereco };

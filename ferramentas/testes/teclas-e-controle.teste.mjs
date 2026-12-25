@@ -367,7 +367,7 @@ const anda = async (...cs) => {
   return r.join();
 };
 const casa = await anda('KeyS', 'KeyS', 'KeyD', 'KeyD', 'KeyA', 'KeyW', 'KeyW');
-conferir('início em duas direções', casa.startsWith('modos') || casa.startsWith('dois-jogadores'), casa);
+conferir('início em duas direções', casa.startsWith('rapida,modos,dois-jogadores') && casa.endsWith('rapida,um-jogador'), casa);
 await testar('todo botão se alcança pelo teclado', () => {
   const ruins = [];
   for (const [abre, nome] of [

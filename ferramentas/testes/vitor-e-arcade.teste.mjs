@@ -667,7 +667,7 @@ await noJogo(() => {
     luta.tempo -= 600;
     luta[quem].vida = 0;
     luta[quem === 'j1' ? 'j2' : 'j1'].vida = 50;
-    passos(110);
+    ateOFim();
   };
 });
 await testar('arcade: perder repete o mesmo, vencer passa', () => {
@@ -698,7 +698,7 @@ await testar('arcade: empate não passa nem conta derrota', () => {
   acabarConversa();
   luta.fase = 'lutando';
   luta.j1.vida = luta.j2.vida = 0;
-  passos(110);
+  ateOFim();
   return (
     (subida.etapa === 0 && subida.derrotas === 0 && $('revanche').textContent === 'Tentar de novo') || [
       subida.etapa,
@@ -783,7 +783,7 @@ await testar('luta normal depois do arcade volta ao normal', () => {
   acabarConversa();
   luta.fase = 'lutando';
   luta.j2.vida = 0;
-  passos(110);
+  ateOFim();
   const r = [
     $('revanche').textContent,
     $('trocar').hidden,

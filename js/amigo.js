@@ -155,12 +155,14 @@ function escolherAmigo(pasta) {
   tocar('confirmar');
   ajudantes[vezDoAmigo] = pasta;
   guardar('firma-amigos', ajudantes);
-  if (vezDoAmigo === 'j1' && !contraComputador && !escolheUm()) abrirAmigos('j2');
+  if (modo === 'arcade' && subida) { subida.amigo = pasta; abrirEscada(); }
+  else if (vezDoAmigo === 'j1' && !contraComputador && !escolheUm()) abrirAmigos('j2');
   else noModo('escolheu')();
 }
 
 function voltarDoAmigo() {
-  if (vezDoAmigo === 'j2') abrirAmigos('j1');
+  if (modo === 'arcade' && subida) abrirEscada();
+  else if (vezDoAmigo === 'j2') abrirAmigos('j1');
   else abrirSelecao();
 }
 

@@ -52,6 +52,7 @@ await noJogo(() => {
     semear(numero);
     Math.random = acaso; // a escolha dos parceiros e das roupas usa o Math.random
     regrasLigadas.clear();
+    replay.ligado = tipo === 'comum'; // gravar cada passo demora, e um tipo já basta para achar um defeito nele
     cenario = CENARIOS[quantos(CENARIOS.length)];
     try {
       montar[tipo]();

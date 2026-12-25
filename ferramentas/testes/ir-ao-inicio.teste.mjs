@@ -19,7 +19,6 @@ const prepara = () => {
     opcoes: () => abrirMenu('opcoes'),
     titulos: () => abrirTitulos(),
     vestir: () => abrirPersonalizar(),
-    figurinhas: () => abrirFigurinhas(),
     numeros: () => abrirNumeros(),
     desafio: () => abrirDesafio(),
     inscricao: () => abrirInscricao(),

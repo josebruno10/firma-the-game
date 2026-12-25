@@ -120,6 +120,7 @@ function apertouNoControle(quem, botao) {
   if (tela === 'luta') {
     if (comando === 'pausar') pausar();
     else if (luta.fase === 'conversa') { if (!ANDAR.includes(comando)) pularFala(); }
+    else if (luta.fase === 'acabou') apertouNoFim(quem, comando);
     else if (luta.fase === 'lutando' && comando in luta[quem].comandos && !SEGURADOS.includes(comando)) {
       luta[quem].comandos[comando] = MEMORIA_TECLA;
     }
@@ -139,7 +140,7 @@ function apertouNoControle(quem, botao) {
     else if (comando === 'soco') trocarSkin(quem);                  // X
     else if (DIRECOES.includes(comando)) moverNaSelecao(quem, comando);
   } else if (tela === 'cenario') {
-    if (confirma) confirmarLugar();
+    if (confirma) { if (!andarNoPreparo('confirmar')) confirmarLugar(); }
     else if (DIRECOES.includes(comando)) moverNoCenario(comando);
   } else if (tela === 'pausa' && comando === 'pausar') {
     voltar();

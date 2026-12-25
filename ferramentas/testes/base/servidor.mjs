@@ -1,4 +1,4 @@
-// Um servidor local com os arquivos do projeto, para testar o que só funciona no site: a foto, as cores livres, as figurinhas.
+// Um servidor local com os arquivos do projeto, para testar o que só funciona no site: a foto e as cores livres.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, sep } from 'node:path';

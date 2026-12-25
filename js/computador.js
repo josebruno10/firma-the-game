@@ -78,9 +78,14 @@ class Computador {
     const daParaAgarrar = adversario.livre && adversario.noChao && distancia < espacoEntre(eu, adversario) + AGARRA.folga - 8;
     const vemCaixa = luta.caixas.some((b) => b.dono !== eu && b.espera === 0 && Math.abs(b.x + b.vx * 14 - eu.x) < CAIXA.lado / 2 + 58 && b.y > CHAO - 238 - CAIXA.lado / 2);
 
+    const perigo = fugaDoPerigo(eu);
+
     let direcao = 0;        // 1 = avançar, -1 = recuar
     c.defender = c.abaixar = false;
-    if (chance(nivel.hesita)) {
+    if (perigo && chance(nivel.reflexo + 0.15)) {
+      if (perigo === 'pular') c.pular = MEMORIA_TECLA;
+      else c[perigo] = true;
+    } else if (chance(nivel.hesita)) {
       // distraído: fica parado desta vez
     } else if (vemGolpe && chance(nivel.reflexo + this.esperteza)) {
       if (ameaca.golpe.pegaEsquiva || ameaca.golpe.pega) {

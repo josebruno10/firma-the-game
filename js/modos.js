@@ -9,6 +9,8 @@
 //   voltar()     -> para onde o Esc vai na tela de escolher
 //   nivel()      -> a dificuldade do computador nesta luta
 //   regras()     -> as regras malucas que valem (regras.js)
+//   cena()       -> o que a pessoa ligou na tela do lugar: clima, perigos e melhor de três (preparo.js)
+//   fecho()      -> true se a luta termina aqui: só então há finalização e replay
 //   amigo(time)  -> se este lado pode chamar um amigo (amigo.js)
 //   semente()    -> um número para os sorteios da luta se repetirem iguais (sorteio.js)
 //   rotulo(l)    -> o que aparece do lado do nome do lutador, no placar
@@ -36,6 +38,8 @@ const MODOS = {
     voltar: () => (contraComputador ? abrirDificuldade() : sairDaDificuldade()),
     nivel: () => DIFICULDADES[dificuldade],
     regras: () => [...regrasLigadas],
+    cena: () => [...preparo],
+    fecho: () => true,
     amigo: () => true,
     semente: () => undefined,
     rotulo: (lutador) => (controladoPeloPC(lutador) ? 'PC' : quemE(lutador).toUpperCase()),
@@ -44,7 +48,7 @@ const MODOS = {
     comecou() {},
     terminou: () => mostrarResultado(),
     resultado: (vencedor) => !vencedor ? 'Empate' : `${vencedor.ficha.nome} (${controladoPeloPC(vencedor) ? 'computador' : quemE(vencedor).toUpperCase()}) venceu`,
-    detalhe: () => '',
+    detalhe: () => placarDaSerie(),
     acabou: () => 'Revanche',
     seguir() { comecarLuta(); acabarConversa(); },      // já se falaram
     botoes: ['trocar', 'trocar-lugar', 'outro-nivel'],

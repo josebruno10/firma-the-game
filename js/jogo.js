@@ -26,7 +26,7 @@ const roupas = { j1: PERSONAGENS.map(atualizarVisual), j2: PERSONAGENS.map(atual
 let telaDesde = 0;                  // quando a tela atual apareceu
 
 // Telas com o botão Início no canto. As que faltam já têm um deles, ou o Voltar delas já leva para lá.
-const COM_INICIO_NO_CANTO = ['dificuldade', 'selecao', 'amigo', 'cenario', 'menu', 'titulos', 'vestir', 'figurinhas', 'numeros', 'desafio', 'inscricao', 'chave', 'ajuda'];
+const COM_INICIO_NO_CANTO = ['dificuldade', 'selecao', 'amigo', 'cenario', 'menu', 'titulos', 'vestir', 'numeros', 'desafio', 'inscricao', 'chave', 'ajuda'];
 
 function mostrarTela(nome) {
   palco.dataset.tela = nome;
@@ -41,7 +41,7 @@ function mostrarTela(nome) {
   // O vídeo da capa só roda na tela inicial, para não pesar na luta.
   if (nome === 'inicio') capa.play().catch(() => {});
   else capa.pause();
-  if (nome === 'inicio') atualizar();
+  if (nome === 'inicio') { atualizar(); mostrarRapida(); }
 }
 const telaAtual = () => palco.dataset.tela;
 
@@ -280,12 +280,18 @@ function criarLugares() {
   });
 }
 
+function mostrarDicaDoLugar() {
+  if (noToque() && !temControle()) { $('dica-lugar').textContent = 'Ligue o que quiser e toque no lugar para lutar'; return; }
+  $('dica-lugar').innerHTML = `${contraComputador ? '' : 'Qualquer um dos dois escolhe &nbsp; '}
+    ${temControle() ? `<kbd>${nomeDoBotao(0)}</kbd> ou ` : ''}<kbd>Espaço</kbd> lutar &nbsp; ${comoVoltar()}`;
+}
+
 function abrirCenarios() {
   luta = null;
   $('aviso').textContent = '';
   tirarFoco();
-  $('dica-lugar').innerHTML = `${contraComputador ? '' : 'Qualquer um dos dois escolhe &nbsp; '}
-    ${temControle() ? `<kbd>${nomeDoBotao(0)}</kbd> ou ` : ''}<kbd>Espaço</kbd> lutar &nbsp; ${comoVoltar()}`;
+  mostrarDicaDoLugar();
+  mostrarPreparo();
   mostrarTela('cenario');
   marcarLugar(lugarEscolhido);
 }
@@ -304,6 +310,7 @@ function confirmarLugar() {
 }
 
 function moverNoCenario(comando) {
+  if (andarNoPreparo(comando)) return;
   tocar('mover');
   marcarLugar(vizinho($('lugares'), lugarEscolhido, comando));
 }
@@ -402,8 +409,19 @@ function comecarLuta() {
   const j1 = new Lutador(fichaJ1, 300, 1, skinJ1);
   const j2 = new Lutador(fichaJ2, LARGURA - 300, -1, skinJ2);
   semear(noModo('semente')());
+  prepararSerie();
+  limparReplay();
   luta = {
     j1, j2,
+    /** O clima do lugar (clima.js). @type {Set<NomeDaCena>} */
+    clima: new Set(noModo('cena')()),
+    /** @type {{ pasta: string, espera: number, soltos: PerigoSolto[] } | null} só se a pessoa ligou (perigos.js) */
+    perigos: null,
+    antes: serie.passos,            // quanto durou o que já passou da melhor de três (serie.js)
+    decisiva: true,                 // com este resultado a luta acaba mesmo?
+    /** @type {Final | null} a finalização de agora (finalizacao.js) */
+    final: null,
+    saida: 0,                       // em que passo a luta que acabou dá lugar ao resultado
     /** @type {Set<NomeRegra>} */
     regras: new Set(noModo('regras')()),
     todos: [j1, j2],                // quem está em cena (turma.js)
@@ -442,11 +460,16 @@ function comecarLuta() {
     venceu: 0                       // o time que ganhou; 0 = empate, ou ainda não acabou
   };
   luta.abertura = noModo('abertura')();
-  luta.conta = abrirConta();
+  if (serie.vale && (serie.round > 1 || luta.abertura === 'Preparar')) luta.abertura = nomeDoRound();
+  luta.conta = serie.conta ?? abrirConta();
+  serie.conta = luta.conta;
   noModo('comecou')();
   aplicarRegras();
   sortearAmigos();
   formarTorcida();
+  prepararPerigos();
+  mostrarSerie();
+  if (serie.round === 1) guardarUltima();
   $('contagem').textContent = noModo('contagem')();
   $('combo1').textContent = $('combo2').textContent = '';
   $('golpe1').textContent = $('golpe2').textContent = '';
@@ -495,6 +518,12 @@ function atualizarPlacar() {
 }
 
 function passo() {
+  if (replay.tocando) { andarNoReplay(); return; }
+  darPasso();
+  if (luta) gravarReplay();
+}
+
+function darPasso() {
   if (luta.tremor > 0) luta.tremor--;
   moverFaiscas();
   moverPetalas();
@@ -539,7 +568,7 @@ function passo() {
   const { todos } = luta;
   const antes = todos.map((lutador) => lutador.acao);
   const fichas = todos.map((lutador) => lutador.ficha);
-  for (const lutador of todos) if (!moverCena(lutador)) lutador.atualizar(rivalDe(lutador));
+  for (const lutador of todos) if (luta.final?.alvo !== lutador && !moverCena(lutador)) lutador.atualizar(rivalDe(lutador));
   todos.forEach((lutador, i) => {
     comemorar(lutador);
     if (lutador.parou) return;                    // com vergonha, este passo não contou
@@ -565,6 +594,7 @@ function passo() {
   moverAgarrao();
   moverCaixas();
   moverOndas();
+  moverPerigos();
   moverSimbolos();
   todos.forEach(soltarFumaca);
   florirChao();
@@ -582,9 +612,23 @@ function passo() {
     todos.forEach(faiscar);
     contarCombos();
     if (!luta.treino && !luta.corte && (timeCaiu(1) || timeCaiu(2) || luta.tempo <= 0)) acabarLuta();
-  } else if (luta.fase === 'acabou' && luta.passos === luta.fim + 100) {
-    noModo('terminou')();
+  } else if (luta.fase === 'acabou') {
+    cuidarDoFinal();
+    if (luta.passos === luta.saida && !comecarReplay()) terminarLuta();
   }
+}
+
+// Depois do nocaute, da finalização e do replay: mais um round ou o que o modo faz no fim.
+function terminarLuta() {
+  if (luta.decisiva) noModo('terminou')();
+  else proximoRound();
+}
+
+// Um botão apertado com a luta já decidida: pula o replay ou escolhe a finalização.
+/** @param {'j1' | 'j2'} quem @param {string} comando */
+function apertouNoFim(quem, comando) {
+  if (!replay.tocando) pedirFinal(quem, comando);
+  else if (!ANDAR.includes(comando) && replay.onde > 3) acabarReplay();
 }
 
 /** @param {Lutador} a @param {Lutador} b */
@@ -1053,6 +1097,7 @@ function moverFaiscas() {
 function acabarLuta() {
   luta.fase = 'acabou';
   luta.fim = luta.passos;
+  luta.saida = luta.fim + 100;
   luta.festa = 300;                 // continua durante a tela de resultado
   const [um, dois] = [vidaDoTime(1), vidaDoTime(2)];
   luta.venceu = um === dois ? 0 : um > dois ? 1 : 2;
@@ -1061,7 +1106,8 @@ function acabarLuta() {
     if (luta.venceu) lutador[lutador.time === luta.venceu ? 'venceu' : 'perdeu'] = true;
   }
   soltarComandos();
-  fecharConta();
+  luta.decisiva = contarRound();
+  if (luta.decisiva) fecharConta();
   if (luta.venceu) {
     const [vencedor, perdedor] = quemRepresenta();
     if (perdedor.vivo) falar(quemE(perdedor), perdedor.ficha, 'derrota', 1, vencedor.ficha);      // no nocaute, já falou
@@ -1080,7 +1126,7 @@ function quemRepresenta() {
   return [dono(luta.venceu), dono(3 - luta.venceu)];
 }
 
-const BOTOES_DO_FIM = ['trocar', 'trocar-lugar', 'outro-nivel', 'mandar'];      // os que só alguns modos mostram
+const BOTOES_DO_FIM = ['trocar', 'trocar-amigo', 'trocar-lugar', 'outro-nivel', 'mandar'];      // os que só alguns modos mostram
 
 function mostrarResultado() {
   $('aviso').textContent = '';
@@ -1093,6 +1139,7 @@ function mostrarResultado() {
   $('fotografar').hidden = !temFoto();
   $('resultado').textContent = noModo('resultado')(vencedor, perdedor);
   $('detalhe').textContent = noModo('detalhe')();
+  mostrarDica('dica-fim', luta.venceu === 2 && contraComputador ? vencedor.fichaDoComeco.pasta : undefined);
   if (vencedor) {
     const estaLuta = luta;
     depoisDaFala(quemE(perdedor), () => {       // quem perdeu termina a frase primeiro
@@ -1132,7 +1179,10 @@ function pausar() {
 
 /* ==================== desenho ==================== */
 
+let relogioDoCenario = 0;           // o mesmo relógio que move as camadas do cenário
+
 function desenharLuta(agora) {
+  relogioDoCenario = agora;
   const { todos, faiscas } = luta;
   ctx.save();
   if (luta.tremor > 0) {
@@ -1143,7 +1193,7 @@ function desenharLuta(agora) {
     ctx.scale(lente.zoom, lente.zoom);
     ctx.translate(meia.x - Math.max(meia.x, Math.min(LARGURA - meia.x, lente.x)), meia.y - Math.max(meia.y, Math.min(ALTURA - meia.y, lente.y)));
   }
-  desenharCenario(ctx, cenario, camera, agora, luta.festa > 0 && telaAtual() !== 'pausa', quemTorce());
+  desenharCenario(ctx, cenario, camera, agora, luta.festa > 0 && telaAtual() !== 'pausa', quemTorce(), luta.clima);
   if (todos.some((lutador) => lutador.acao === 'especial')) {      // o cenário escurece no especial
     ctx.fillStyle = 'rgba(29, 16, 38, 0.55)';
     ctx.fillRect(-20, -20, LARGURA + 40, ALTURA + 40);
@@ -1163,7 +1213,9 @@ function desenharLuta(agora) {
   /** @param {Lutador} l */
   const camadaDe = (l) => (l.golpe?.surge ? -10 : l.atacando ? 10 - l.lugar : l.lugar);
   const ordem = [...todos].sort((a, b) => camadaDe(a) - camadaDe(b));
-  ordem.forEach((lutador) => lutador.desenhar(ctx));
+  ordem.forEach((lutador) => { if (lutador !== luta.final?.alvo) lutador.desenhar(ctx); });
+  if (luta.final) desenharFinalizado();
+  desenharPerigos();
   luta.ondas.forEach(desenharOnda);
   ordem.forEach((lutador) => (lutador.golpe?.raio ? desenharRaio : lutador.golpe?.projetil ? desenharProjetil : desenharFlecha)(lutador));
   luta.caixas.forEach(desenharCaixa);
@@ -1181,6 +1233,7 @@ function desenharLuta(agora) {
     ctx.fillRect(Math.round(f.x / 2) * 2, Math.round(f.y / 2) * 2, f.tamanho, f.tamanho);
   }
   desenharPetalas(true);
+  if (luta.clima.size > 0) pintarDeFrente();
   if (luta.corte) desenharCorte(luta.corte);
   desenharImpacto();
   desenharLetreiro();
@@ -1190,6 +1243,14 @@ function desenharLuta(agora) {
   if (luta.treino && treinoLivre.areas && modo === 'treinolivre') todos.forEach(desenharAreas);
   ctx.restore();
   quebrarTela();
+}
+
+// A chuva e as folhas que passam na frente não andam com a câmera.
+function pintarDeFrente() {
+  ctx.save();
+  ctx.translate(Math.round(camera / 2) * 2, 0);
+  pintarNaFrente(ctx, cenario, luta.clima, relogioDoCenario);
+  ctx.restore();
 }
 
 // A linha do corte cruza a tela enquanto tudo está parado, e vai afinando.
@@ -1386,14 +1447,18 @@ function ciclo(agora) {
   }
   // Com "reduzir movimento" ligado no sistema, o cenário fica parado.
   const relogio = menosMovimento.matches ? 0 : agora;
-  if (luta) desenharLuta(relogio);
+  if (luta && replay.tocando) desenharReplay(relogio);
+  else if (luta) desenharLuta(relogio);
   else if (telaAtual() === 'campeao' || foto?.volta === 'campeao' && telaAtual() === 'foto') desenharFinal(relogio);
   else if (telaAtual() !== 'inicio') {              // nos menus a câmera passeia devagar
     const passeio = menosMovimento.matches ? 0 : Math.sin(agora / 5000) * sobraDo(cenario);
-    desenharCenario(ctx, cenario, passeio, relogio, false, TODA_A_TURMA);
+    desenharCenario(ctx, cenario, passeio, relogio, false, TODA_A_TURMA, climaDeAgora());
+    if (climaDeAgora().size > 0) pintarNaFrente(ctx, cenario, climaDeAgora(), relogio);
   }
   if (telaAtual() === 'selecao') desenharCartas(agora);
   if (telaAtual() === 'vestir') desenharPrevia(agora);
+  cuidarDoTempo();
+  cuidarDaMusica();
 }
 
 /* ==================== teclado e botões ==================== */
@@ -1411,7 +1476,7 @@ function voltar() {
   else if (tela === 'dificuldade') sairDaDificuldade();
   else if (tela === 'menu' && MENUS[menuAberto].volta) abrirMenu(MENUS[menuAberto].volta);
   else if (['desafio', 'inscricao', 'chave'].includes(tela)) abrirMenu('modos');
-  else if (['titulos', 'numeros', 'vestir', 'figurinhas'].includes(tela)) abrirMenu('perfil');
+  else if (['titulos', 'numeros', 'vestir'].includes(tela)) abrirMenu('perfil');
   else if (tela === 'ajuste') abrirMenu('opcoes');
   else if (tela === 'foto') fecharFoto();
   else if (['menu', 'formado', 'arcade', 'campeao', 'instalar'].includes(tela)) irAoInicio();
@@ -1533,10 +1598,12 @@ addEventListener('keydown', (evento) => {
     if (confirma) confirmar(quem);
     else moverNaSelecao(quem, direcao);
   } else if (tela === 'cenario') {
-    if (confirma) confirmarLugar();
+    if (confirma) { if (!andarNoPreparo('confirmar')) confirmarLugar(); }
     else moverNoCenario(direcao);
   } else if (luta.fase === 'conversa') {
     if (!ANDAR.includes(comando)) pularFala();
+  } else if (luta.fase === 'acabou') {
+    apertouNoFim(quem, comando);
   } else if (luta.fase === 'lutando') {
     if (dono === 'j1' || dono === 'j2') usouAparelho(dono);
     luta[quem].comandos[comando] = SEGURADOS.includes(comando) ? true : MEMORIA_TECLA;
@@ -1593,6 +1660,8 @@ $('pausa-inicio').addEventListener('click', irAoInicio);
 $('ir-ao-inicio').addEventListener('click', atalhoDoInicio);
 $('trocar').addEventListener('click', abrirSelecao);
 $('trocar-lugar').addEventListener('click', abrirCenarios);
+for (const id of ['trocar-amigo', 'arcade-amigo']) $(id).addEventListener('click', trocarAmigoNoArcade);
+$('rapida').addEventListener('click', lutarRapido);
 $('revanche').addEventListener('click', () => noModo('seguir')());
 for (const nome of ['modos', 'treino', 'perfil', 'opcoes']) $(nome).addEventListener('click', () => abrirMenu(nome));
 $('titulos-jeito').addEventListener('click', trocarJeito);
@@ -1626,6 +1695,7 @@ async function abrirJogo() {
   criarNiveis();
   criarCartas();
   criarLugares();
+  criarPreparo();
   mostrarControles();
   mostrarSom();
   mostrarTela('inicio');

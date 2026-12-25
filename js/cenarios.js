@@ -16,11 +16,14 @@
 //              desta camada, e se são os de 'perto' ou de 'longe'. Cada lugar é o [x, y] dos pés, e eles
 //              enchem os lugares na ordem em que aparecem aqui
 //
+// "tempo" diz onde aparecem a chuva, as janelas e as luzes da noite (explicado em js/clima.js).
+//
 // Um cenário simples pode ter uma camada só, com fundura 1.
 /** @type {Cenario[]} */
 const CENARIOS = [
   {
     nome: 'Letreiro', pasta: 'letreiro',
+    tempo: { luzes: [[330, 96, 80, 0.35], [470, 96, 80, 0.35], [600, 96, 70, 0.35], [336, 186, 110, 0.8]] },
     camadas: [
       { arquivo: 'ceu', fundura: 0 },
       { arquivo: 'nuvens', fundura: 0.1, vento: 0.06 },
@@ -37,6 +40,7 @@ const CENARIOS = [
   },
   {
     nome: 'Fachada', pasta: 'fachada',
+    tempo: { luzes: [[116, 90, 80, 0.45], [250, 90, 80, 0.45], [390, 90, 80, 0.45], [530, 90, 80, 0.45], [440, 152, 90, 0.45]] },
     camadas: [
       { arquivo: 'ceu', fundura: 0 },
       { arquivo: 'nuvens', fundura: 0.1, vento: 0.06 },
@@ -51,6 +55,7 @@ const CENARIOS = [
   },
   {
     nome: 'Quadra', pasta: 'quadra',
+    tempo: { ate: 'fora', luzes: [[160, 40, 120, 0.65], [320, 26, 120, 0.65], [480, 40, 120, 0.65]] },
     camadas: [
       { arquivo: 'fora', fundura: 0.2 },
       { arquivo: 'ginasio', fundura: 0.65 },
@@ -65,6 +70,7 @@ const CENARIOS = [
   },
   {
     nome: 'Pátio', pasta: 'patio',
+    tempo: { ate: 'jardim', luzes: [[236, 84, 90, 0.9], [404, 84, 90, 0.9], [90, 84, 80, 0.9], [560, 84, 80, 0.9]] },
     camadas: [
       { arquivo: 'ceu', fundura: 0 },
       { arquivo: 'nuvens', fundura: 0.1, vento: 0.06 },
@@ -81,6 +87,7 @@ const CENARIOS = [
   },
   {
     nome: 'Sala de aula', pasta: 'sala',
+    tempo: { janelas: [[5, 45, 78, 20], [597, 45, 5, 126]], goteiras: [250, 430], luzes: [[180, 14, 130, 0.7], [460, 14, 130, 0.7]] },
     camadas: [
       { arquivo: 'parede', fundura: 0.7 },
       { arquivo: 'recados', fundura: 0.7, x: 206, y: 34, quadros: 8, ritmo: 14 },
@@ -95,6 +102,7 @@ const CENARIOS = [
   },
   {
     nome: 'Biblioteca', pasta: 'biblioteca',
+    tempo: { janelas: [], goteiras: [150, 356, 500], luzes: [[96, 14, 110, 0.5], [300, 14, 110, 0.5], [500, 14, 110, 0.5]] },
     camadas: [
       { arquivo: 'parede', fundura: 0.5 },
       { arquivo: 'estantes', fundura: 0.7 },
@@ -110,6 +118,7 @@ const CENARIOS = [
   },
   {
     nome: 'Laboratório', pasta: 'laboratorio',
+    tempo: { janelas: [], goteiras: [250, 420], luzes: [[96, 8, 110, 0.6], [320, 8, 110, 0.6], [544, 8, 110, 0.6]] },
     camadas: [
       { arquivo: 'parede', fundura: 0.6 },
       { arquivo: 'cortina', fundura: 0.6, x: 202, y: 54, quadros: 8, ritmo: 16 },
@@ -124,6 +133,7 @@ const CENARIOS = [
   },
   {
     nome: 'Ponto de ônibus', pasta: 'ponto',
+    tempo: { luzes: [[320, 60, 110, 0.85], [320, 130, 90, 0.85], [130, 126, 50, 0.35], [536, 120, 60, 0.35]] },
     camadas: [
       { arquivo: 'ceu', fundura: 0 },
       { arquivo: 'nuvens', fundura: 0.1, vento: 0.06 },
@@ -164,11 +174,26 @@ function sobraDo(cenario) {
  * @param {number} agora relógio em milissegundos
  * @param {boolean} [emFesta] a torcida está comemorando?
  * @param {number[]} [torcida] quem ocupa cada lugar: a posição em PERSONAGENS, ou -1 para o lugar vazio
+ * @param {ReadonlySet<NomeDaCena>} [clima] noite, chuva... em qualquer mistura (clima.js)
  */
-function desenharCenario(ctx, cenario, camera, agora, emFesta = false, torcida = []) {
+function desenharCenario(ctx, cenario, camera, agora, emFesta = false, torcida = [], clima = CEU_LIMPO) {
+  const naTela = ctx;
   let vaga = 0;
+  let noCeu = true;
+  const ultimaDeFora = cenario.tempo?.ate ?? (fechado(cenario) ? cenario.camadas[0].arquivo : '');
   const emPixel = (v) => Math.round(v / ZOOM_CENARIO) * ZOOM_CENARIO;
-  for (const { imagem, fundura, vento, passa, quadros = 1, ritmo = 10, festa, x, y = 0, turma } of cenario.camadas) {
+  for (const { arquivo, imagem, fundura, vento, passa, quadros = 1, ritmo = 10, festa, x, y = 0, turma } of cenario.camadas) {
+    if (arquivo === 'cachorro' && cachorroCorrendo()) continue;      // é ele que está atrapalhando a luta (perigos.js)
+    if (noCeu && !PEDE_CEU.includes(arquivo)) {      // acabou o céu: entram a lua, os raios e, de noite, a folha escura
+      noCeu = false;
+      if (cenario.camadas[0].arquivo === arquivo) { /* lugar fechado: não tem céu */ }
+      else {
+        if (clima.has('noite')) desenharCeuDaNoite(ctx, agora);
+        else if (clima.has('chuva') || clima.has('raios')) fecharCeu(ctx);
+        if (clima.has('raios')) desenharRaioNoCeu(ctx);
+        if (clima.has('noite')) { noEscuro.clearRect(0, 0, LARGURA, ALTURA); ctx = noEscuro; }
+      }
+    }
     const torcer = (/** @type {[number, number][]} */ lugares = []) => {
       for (const [px, py] of lugares) {
         const quem = torcida[vaga++] ?? -1;
@@ -200,10 +225,21 @@ function desenharCenario(ctx, cenario, camera, agora, emFesta = false, torcida =
     const inicio = x === undefined ? (LARGURA - largura) / 2 : x * ZOOM_CENARIO - sobraDo(cenario);
     let px = inicio - camera * fundura;
     if (vento) {
-      px -= (agora * vento / 10) % largura;
+      px -= (agora * vento * (clima.has('vento') ? 5 : 1) / 10) % largura;
       desenhar(px + largura);
     }
     desenhar(px);
     torcer(turma?.frente);
+    if (arquivo === ultimaDeFora && clima.size > 0) pintarLaFora(ctx, cenario, clima, camera, agora, fundura);
   }
+  if (clima.size === 0) return;
+  if (clima.has('noite')) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-atop';      // só em cima do que foi desenhado
+    ctx.fillStyle = fechado(cenario) ? NOITE_DENTRO : NOITE;
+    ctx.fillRect(-20, -20, LARGURA + 40, ALTURA + 40);
+    ctx.restore();
+    if (ctx !== naTela) naTela.drawImage(folhaDaNoite, 0, 0);
+  }
+  pintarPorCima(naTela, cenario, clima, camera, agora);
 }

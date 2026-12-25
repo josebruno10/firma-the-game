@@ -13,6 +13,7 @@ MODOS.missoes = {
   escolheu: () => comecarMissoes(),
   voltar: () => abrirMenu('treino'),
   regras: () => [],
+  cena: () => [],
   amigo: () => false
 };
 

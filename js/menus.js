@@ -34,7 +34,6 @@ const MENUS = {
     titulo: 'Perfil',
     opcoes: [
       { nome: 'Personalizar', dica: 'Roupa, cores, boné, óculos, corrente e mochila', valor: () => quantosVisuais(), abrir: () => abrirPersonalizar() },
-      { nome: 'Figurinhas', dica: 'Os larpers para mandar no WhatsApp', valor: () => quantasFigurinhas(), abrir: () => abrirFigurinhas() },
       { nome: 'Títulos', dica: 'Ganhe nas lutas e use embaixo do nome', valor: () => quantosTitulos(), abrir: () => abrirTitulos() },
       { nome: 'Seus números', dica: 'Quem você mais usa e quem mais ganha de você', abrir: () => abrirNumeros() }
     ]
@@ -45,7 +44,9 @@ const MENUS = {
       { nome: 'Comandos', dica: 'Todos os golpes e as teclas', abrir: () => abrirAjuda() },
       { nome: 'Trocar as teclas', dica: 'Do teclado e do controle', some: () => noToque() && !temControle(), abrir: () => abrirTrocaDeTeclas() },
       { nome: 'Botões da tela', dica: 'Arraste para o lugar que quiser e mude o tamanho', some: () => !noToque(), abrir: () => abrirAjuste() },
-      { nome: 'Som', ligada: () => som.ligado, dica: 'Efeitos e vozes', abrir: () => trocarSom() }
+      { nome: 'Som', ligada: () => som.ligado, dica: 'Efeitos, vozes e música', abrir: () => trocarSom() },
+      { nome: 'Música', ligada: () => musica.ligada, dica: 'De 8 bits, uma para cada lugar', abrir: () => trocarMusica() },
+      { nome: 'Replay do nocaute', ligada: () => replay.ligado, dica: 'O golpe final em câmera lenta', abrir: () => trocarReplay() }
     ]
   },
   dupla: {

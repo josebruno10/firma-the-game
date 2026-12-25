@@ -263,7 +263,7 @@ await testar('perder mostra quantos e guarda o recorde', () => {
   luta.fase = 'lutando';
   luta.passos = 200;
   luta.j1.vida = 0;
-  passos(110);
+  ateOFim();
   return (
     (telaAtual() === 'fim' &&
       d === 9 &&
@@ -346,7 +346,7 @@ await testar('vencer guarda o tempo e conta', () => {
   luta.passos = 200;
   luta.tempo = TEMPO_DE_LUTA * 60 - 1234;
   luta.j2.vida = 0;
-  passos(110);
+  ateOFim();
   const g = guardadoDeHoje();
   return (
     (telaAtual() === 'fim' &&
@@ -366,7 +366,7 @@ await testar('pior tempo não troca o recorde, melhor troca', () => {
     luta.passos = 200;
     luta.tempo = TEMPO_DE_LUTA * 60 - t;
     luta.j2.vida = 0;
-    passos(110);
+    ateOFim();
     return $('detalhe').textContent;
   };
   const a = v(2000);
@@ -383,7 +383,7 @@ await testar('perder conta a tentativa', () => {
   luta.fase = 'lutando';
   luta.passos = 200;
   luta.j1.vida = 0;
-  passos(110);
+  ateOFim();
   return (
     guardadoDeHoje().tentativas === 4 &&
     $('detalhe').textContent.startsWith('Seu melhor tempo hoje') &&

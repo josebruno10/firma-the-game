@@ -7,13 +7,14 @@ MODOS.arcade = {
   escolheu: comecarSubida,
   voltar: () => abrirMenu('modos'),
   regras: () => [],
+  cena: () => [],
   nivel: () => DIFICULDADES[degrauDeAgora().nivel],
   abertura: () => (degrauDeAgora().chefe ? 'Chefão!' : 'Preparar'),
   amigo: (time) => time === 1 || !degrauDeAgora().chefe,       // o chefão luta sozinho
   comecou() { if (degrauDeAgora().chefe) luta.j2.trocarDeModo(); },
   acabou: contarNoArcade,
   seguir: continuarArcade,
-  botoes: [],
+  get botoes() { return luta?.j1.venceu ? [] : ['trocar-amigo']; },
   sair: 'Sair da luta',
   aoSair: abrirEscada,
   deNovo: abrirArcade
@@ -60,6 +61,12 @@ function comecarSubida() {
   abrirEscada();
 }
 
+// Dá para mudar de amigo no meio da subida, sem recomeçar: pela escada ou depois de perder.
+function trocarAmigoNoArcade() {
+  ajudantes.j1 = subida.amigo;
+  abrirAmigos();
+}
+
 function trocarNoArcade() {
   subida = null;
   abrirSelecao();
@@ -78,6 +85,8 @@ function abrirEscada() {
   cenario = CENARIOS[lugar];        // o lugar já aparece atrás
   $('arcade-titulo').textContent = chefe ? 'Última luta: o chefão' : `Luta ${etapa + 1} de ${degraus.length}`;
   $('arcade-texto').textContent = `${nomeInteiro(PERSONAGENS[indice])} · ${CENARIOS[lugar].nome} · ${DIFICULDADES[nivel].nome}${derrotas ? ` · Derrotas: ${derrotas}` : ''}`;
+  $('arcade-amigo').textContent = `Amigo: ${PERSONAGENS.find(({ pasta }) => pasta === subida.amigo)?.nome ?? 'surpresa'}`;
+  mostrarDica('dica-arcade');
   mostrarTela('arcade');
   $('arcade-lutar').focus();
 }

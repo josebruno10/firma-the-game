@@ -161,7 +161,7 @@ async function deitarTela() {
 }
 $('virar').hidden = !document.fullscreenEnabled;
 $('virar').addEventListener('click', deitarTela);
-for (const id of ['um-jogador', 'modos', 'dois-jogadores', 'treino', 'perfil', 'opcoes']) {
+for (const id of ['um-jogador', 'rapida', 'modos', 'dois-jogadores', 'treino', 'perfil', 'opcoes']) {
   $(id).addEventListener('click', () => { if (noToque()) deitarTela(); });
 }
 

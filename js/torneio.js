@@ -26,6 +26,7 @@ MODOS.torneio = {
   escolheu: inscrever,
   voltar: desinscrever,
   regras: () => [],
+  cena: () => [],
   rotulo: (lutador) => (controladoPeloPC(lutador) ? 'PC' : inscritoDe(lutador).nome),
   abertura: () => NOME_DA_FASE[faseDeAgora().length],
   resultado: (vencedor) => (!vencedor ? 'Empate' : faseDeAgora().length === 1 ? `${inscritoDe(vencedor).nome} venceu a final!` : `${inscritoDe(vencedor).nome} passou!`),
@@ -173,6 +174,7 @@ function abrirChave() {
     for (const { indice, skin } of duplaDe(vez)) carregarSkin(PERSONAGENS[indice], skin);
   }
   mostrarProximaLuta();
+  mostrarDica('dica-chave');
   mostrarTela('chave');
   $(vez ? 'chave-lutar' : 'chave-novo').focus();
 }

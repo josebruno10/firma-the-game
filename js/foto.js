@@ -82,7 +82,7 @@ function fotografarLuta(folha) {
   c.save();
   c.translate((lado - LARGURA * 2) / 2, chao - 38 - CHAO * 2);
   c.scale(2, 2);
-  desenharCenario(c, cenario, 0, 700, true, quemTorce());
+  desenharCenario(c, cenario, 0, 700, true, quemTorce(), luta.clima);
   c.restore();
 
   const { emPe, caidos } = cena;
