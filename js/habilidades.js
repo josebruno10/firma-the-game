@@ -34,6 +34,17 @@
 //   floresce = ao acertar, o projétil explode em pétalas que voltam para quem bateu
 //   apaga = depois do golpe o lutador volta do outro modo para o primeiro
 //   janela, resposta = janela de terminal que abre em quem bate e, se acertar, no outro (lista JANELAS)
+//   certeiro = pega de qualquer lugar, e nem a defesa nem o pulo adiantam: só escapa quem esquiva na hora
+//   liga = não bate: liga o display: flex por estes passos. O que o golpe vira depois está em "alterna":
+//     a segunda versão enquanto o flex está ligado e a terceira com a força máxima do Mr. Css
+//   quica = solta um quadrado que sai quicando pela arena e bate sozinho (regras em caixas.js)
+//   centraliza = puxa o outro de onde ele estiver até bater na div do meio da tela
+//   constrange = não tira vida: por estes passos o outro anda e ataca devagar, e quem usou fica com a força máxima
+//   surge = quem bate some e, neste quadro, aparece colado nas costas do outro. A arte entra aqui, e não no começo
+//   formas = quadrados e círculos com classes de CSS piscam no cenário
+//   arte = a arte que cruza a tela é a do outro lutador, neste arquivo
+//   acao = o golpe usa os desenhos desta outra ação da ficha
+//   ajuda = explicação que aparece no tutorial, no lugar da comum
 
 // Golpes que todo mundo tem. A rasteira é o chute de quem está abaixado.
 // O soco passa por cima de quem abaixa; o chute pega.
@@ -59,6 +70,15 @@ const RAPIDOS = {
   acaraje: { dano: 11, quadroAcerto: 3, alcance: 270, topo: 56, base: 92, descanso: 16, ritmo: 5, quadros: 7, voa: 13, projetil: 'acaraje' },     // só escapa quem abaixa
   malmequer: { dano: 9, quadroAcerto: 3, alcance: 88, topo: 40, base: 120, descanso: 20, ritmo: 4, quadros: 7, alterna: [{ nome: 'Bem me quer...', cura: 4 }, { nome: 'Mal me quer!', dano: 12 }] },
   chama: { dano: 12, quadroAcerto: 3, alcance: 94, topo: 34, base: 122, descanso: 20, ritmo: 4, quadros: 7, som: 'fogo' },
+  flex: {
+    dano: 0, quadroAcerto: 2, alcance: 0, topo: 66, base: 116, descanso: 8, ritmo: 4, quadros: 7,
+    ajuda: 'O primeiro aperto liga o display: flex. Aperte de novo e um quadrado sai quicando até acertar o boneco.',
+    alterna: [
+      { liga: 600, som: 'flex' },
+      { quica: true, acao: 'quadrado', dano: 9, joga: 9 },
+      { centraliza: true, certeiro: true, acao: 'centralizar', quadroAcerto: 5, nome: 'div centralizada', dano: 28 }
+    ]
+  },
   fogo: { dano: 3.5, quadroAcerto: 2, alcance: 88, topo: 66, base: 96, descanso: 15, ritmo: 4, quadros: 7, vezes: 3, joga: 9, som: 'fogo' }     // passa por cima de quem abaixa
 };
 
@@ -69,6 +89,7 @@ const FORTES = {
   gancho: { dano: 19, quadroAcerto: 3, alcance: 58, topo: 40, base: 124, descanso: 20, avanco: 8 },
   punho: { dano: 19, quadroAcerto: 4, alcance: 84, topo: 56, base: 150, descanso: 17, ritmo: 5, quadros: 7 },
   quiabo: { dano: 17, quadroAcerto: 3, alcance: 86, topo: 56, base: 150, descanso: 22, avanco: 14 },
+  giratorio: { dano: 18, quadroAcerto: 3, alcance: 68, topo: 74, base: 124, descanso: 20, ritmo: 6, quadros: 7, avanco: 10, joga: 19 },
   quadrilada: { dano: 19, quadroAcerto: 3, alcance: 58, topo: 62, base: 122, descanso: 20, avanco: 8 },
   salto: { dano: 11, quadroAcerto: 5, alcance: 72, topo: 40, base: 160, descanso: 16, ritmo: 5, quadros: 8, vezes: 2, dosLados: true, salto: { altura: 125, passos: 23, longe: 285 } },
   push: { dano: 15, quadroAcerto: 3, alcance: 175, topo: 50, base: 126, descanso: 20, ritmo: 6, quadros: 7, voa: 11, projetil: 'push', joga: 30 },
@@ -89,6 +110,7 @@ const ESPECIAIS = {
   apagao: { dano: 26, quadroAcerto: 5, alcance: 450, topo: 48, base: 148, descanso: 14, ritmo: 5, quadros: 11, voa: 20, projetil: 'sombra', atravessa: true, suspende: 38, escurece: true },
   resuma: { dano: 19, quadroAcerto: 10, alcance: 430, topo: 48, base: 120, descanso: 12, ritmo: 5, quadros: 20, voa: 18, projetil: 'rosa', acorda: true, textao: true, floresce: true, janela: 'claude', resposta: 'resumo' },
   declaracao: { dano: 24, quadroAcerto: 6, alcance: 240, topo: 30, base: 150, descanso: 12, ritmo: 5, quadros: 15, corta: true, colhe: 0.35, silencio: 42, apaga: true, som: 'corte' },
+  mrcss: { dano: 0, quadroAcerto: 14, alcance: 0, topo: 0, base: 150, descanso: 10, ritmo: 5, quadros: 20, certeiro: true, surge: 10, formas: true, constrange: 300, arte: 'arte-medo.svg' },
   gigante: { dano: 6.5, quadroAcerto: 4, alcance: 66, topo: 40, base: 150, descanso: 16, ritmo: 5, quadros: 16, avanco: 22, vezes: 5, aCada: 2, agarra: 13, som: 'rugido' }
 };
 

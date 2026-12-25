@@ -26,7 +26,7 @@ interface Golpe {
   suspende?: number;
   escurece?: boolean;
   atravessa?: boolean;
-  som?: 'fogo' | 'rugido' | 'corte' | 'lamina';
+  som?: 'fogo' | 'rugido' | 'corte' | 'lamina' | 'flex';
   pegaEsquiva?: boolean;
   dorme?: boolean;
   acorda?: boolean;
@@ -42,6 +42,16 @@ interface Golpe {
   floresce?: boolean;
   janela?: NomeJanela;
   resposta?: NomeJanela;
+  certeiro?: boolean;
+  liga?: number;
+  quica?: boolean;
+  centraliza?: boolean;
+  constrange?: number;
+  surge?: number;
+  formas?: boolean;
+  arte?: string;
+  acao?: NomeAcao;
+  ajuda?: string;
   frase?: string;               // texto que aparece com a arte, se for diferente do nome
 }
 
@@ -79,7 +89,7 @@ interface Acao {
 }
 
 type NomeAtaque = 'soco' | 'chute' | 'rasteira' | 'atacar' | 'forte' | 'especial';
-type NomeAcao = 'parado' | 'correr' | 'pular' | 'cair' | 'dano' | 'derrota' | 'defender' | 'abaixar' | 'esquivar' | 'vitoria' | NomeAtaque;
+type NomeAcao = 'parado' | 'correr' | 'pular' | 'cair' | 'dano' | 'derrota' | 'defender' | 'abaixar' | 'esquivar' | 'vitoria' | 'quadrado' | 'centralizar' | NomeAtaque;
 
 // O que acontece quando um golpe encosta.
 interface Acerto {
@@ -88,6 +98,8 @@ interface Acerto {
   forca?: number;               // o counter bate mais forte
   desviou?: boolean;            // o outro esquivou na hora certa
   ultimo: boolean;              // falso enquanto ainda vem outro acerto do mesmo golpe
+  solto?: boolean;              // quem bateu foi uma caixa, e não o corpo de quem ataca
+  direcao?: 1 | -1;             // para que lado empurra, quando não é o contrário de quem ataca
   area: { esquerda: number; direita: number; topo: number; base: number };
 }
 
@@ -124,6 +136,8 @@ interface Ficha {
   espaco?: number;
   forca?: number;               // multiplica o dano de todos os golpes
   numeros?: string[];           // sobem na tela, um a cada soco, repetindo a lista
+  setas?: boolean;              // na comemoração, setas sobem atrás da pessoa
+  falas?: Partial<Record<'escolha' | 'apanhar', string>>;      // aparecem escritas até existir a gravação
   subpasta?: string;            // onde ficam as imagens do outro modo, dentro da pasta da skin
   acordado?: Partial<Ficha>;    // o que muda depois de um golpe com "acorda"
   petalas?: number;             // quantas caem no chão a cada golpe que acerta
@@ -153,6 +167,9 @@ interface Dificuldade {
   reflexo: number;
   combo: number;
   especial: number;
+  quebra: number;
+  previne: number;
+  aprende: number;
 }
 
 interface Camada {

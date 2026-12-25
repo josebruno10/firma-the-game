@@ -41,6 +41,10 @@ O **Tutorial**, na tela inicial, ensina tudo isso contra um boneco de treino.
   em alguém sorteado: é só confirmar ou trocar.
 - Contra o computador há quatro dificuldades: Fácil, Normal, Difícil e Insano. A vida e o
   dano são iguais em todas, muda só o jeito de lutar. No fim da luta dá para trocar.
+  Do Normal para cima, o computador percebe quem só repete o mesmo golpe.
+- Arcade: sete lutas, uma contra cada um dos outros, em ordem e lugares sorteados. Começa no
+  Fácil e termina no Insano. Quem perde tenta a mesma luta de novo. No fim aparecem o tempo
+  de luta e as derrotas, e o melhor tempo com cada lutador fica guardado no navegador.
 
 ## Onde mexer
 
@@ -57,6 +61,8 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `js/toque.js` | celular: direcional, botões na tela, tela cheia e aviso para deitar |
 | `js/petalas.js` | pétalas que caem no chão e o que elas fazem quando ele enche |
 | `js/janelas.js` | janelas de terminal que abrem em cima de um lutador |
+| `js/caixas.js` | quadrados, formas, div centralizada e setas do Vitor |
+| `js/arcade.js` | modo arcade: ordem das lutas, recorde e tela final |
 | `js/tutorial.js` | passos do tutorial: textos, teclas e o que precisa fazer |
 | `js/som.js` | efeitos sonoros e vozes |
 | `js/jogo.js` | telas, teclado, placar e regras da luta |
@@ -116,6 +122,16 @@ aparece uma carta "Vaga", que não pode ser escolhida.
 - `suspende` deixa o outro parado no ar e depois derruba, `escurece` apaga a tela e `atravessa`
   faz o que voa seguir depois de acertar, como o Apagão Absoluto. `agarra` pega o outro pelos
   pés e bate no chão, como o gigante do Baiano, e `aCada` diz de quantos em quantos quadros.
+- `liga` faz o primeiro aperto do golpe ligar um modo por alguns segundos, e os próximos saem
+  diferentes, na ordem de `alterna`. É o `display: flex` do Vitor: `quica` solta um quadrado que
+  sai quicando sozinho e `centraliza` puxa o outro até a div do meio da tela.
+- `certeiro` pega de qualquer lugar, sem defesa nem pulo: só escapa quem esquiva na hora.
+  `constrange` deixa o outro lento, `surge` faz o lutador reaparecer nas costas dele e `formas`
+  enche a tela com as classes de CSS. Os nomes delas estão em `js/caixas.js`: é só trocar.
+- `arte`, no golpe, mostra na tela a arte do adversário. Todos têm `arte-medo.svg`, usada no Mr. Css.
+- `ajuda`, no golpe, troca o texto do tutorial quando ele funciona de um jeito diferente.
+- `falas`, na ficha, é o que a pessoa diz ao ser escolhida e ao apanhar. Aparece escrito até
+  existir a gravação. `setas` faz subir setas de jogo de ritmo na comemoração.
 - O nome do golpe próprio e do forte aparece na tela quando eles acertam. Com `SEM_NOME`, não
   aparece nada, e a carta do lutador mostra `???`.
 - `skins: skinsCom('branca')` diz com qual skin a pessoa começa. A ordem é igual para todos.

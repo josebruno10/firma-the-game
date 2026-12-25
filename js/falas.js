@@ -27,8 +27,8 @@ const CONFRONTOS = [
         ['vitor', '???']
       ]
     ],
-    vitoria: { ze: '???', vitor: '???' },
-    derrota: { ze: '???', vitor: '???' }
+    vitoria: { ze: '???', vitor: 'Moggado' },
+    derrota: { ze: '???', vitor: 'Uhhhhh, eu sou o Zé' }
   },
   // ---------- Zé x Carol
   {
@@ -111,8 +111,8 @@ const CONFRONTOS = [
         ['carol', '???']
       ]
     ],
-    vitoria: { vitor: '???', carol: '???' },
-    derrota: { vitor: '???', carol: '???' }
+    vitoria: { vitor: 'Moggado', carol: '???' },
+    derrota: { vitor: 'Uhhhhh, eu sou a Carol', carol: '???' }
   },
   // ---------- Vitor x Baiano
   {
@@ -123,8 +123,8 @@ const CONFRONTOS = [
         ['baiano', '???']
       ]
     ],
-    vitoria: { vitor: '???', baiano: '???' },
-    derrota: { vitor: '???', baiano: '???' }
+    vitoria: { vitor: 'Moggado', baiano: '???' },
+    derrota: { vitor: 'Uhhhhh, eu sou o Baiano', baiano: '???' }
   },
   // ---------- Vitor x Lucas
   {
@@ -135,8 +135,8 @@ const CONFRONTOS = [
         ['lucas', '???']
       ]
     ],
-    vitoria: { vitor: '???', lucas: '???' },
-    derrota: { vitor: '???', lucas: '???' }
+    vitoria: { vitor: 'Moggado', lucas: '???' },
+    derrota: { vitor: 'Uhhhhh, eu sou o Lucas', lucas: '???' }
   },
   // ---------- Vitor x Ana
   {
@@ -147,8 +147,8 @@ const CONFRONTOS = [
         ['ana', '???']
       ]
     ],
-    vitoria: { vitor: '???', ana: '???' },
-    derrota: { vitor: '???', ana: '???' }
+    vitoria: { vitor: 'Moggado', ana: '???' },
+    derrota: { vitor: 'Uhhhhh, eu sou a Aninha', ana: '???' }
   },
   // ---------- Vitor x Gabz
   {
@@ -159,8 +159,8 @@ const CONFRONTOS = [
         ['gabz', '???']
       ]
     ],
-    vitoria: { vitor: '???', gabz: 'Tipo, é... tipo, óbvio que eu ia vencer.' },
-    derrota: { vitor: '???', gabz: 'Ei, espera aí! Você não era meu casca de bala?' }
+    vitoria: { vitor: 'Moggado', gabz: 'Tipo, é... tipo, óbvio que eu ia vencer.' },
+    derrota: { vitor: 'Uhhhhh, eu sou o Gabz', gabz: 'Ei, espera aí! Você não era meu casca de bala?' }
   },
   // ---------- Vitor x Kevyn
   {
@@ -171,8 +171,8 @@ const CONFRONTOS = [
         ['kevyn', '???']
       ]
     ],
-    vitoria: { vitor: '???', kevyn: '???' },
-    derrota: { vitor: '???', kevyn: '???' }
+    vitoria: { vitor: 'Moggado', kevyn: '???' },
+    derrota: { vitor: 'Uhhhhh, eu sou o Kevyn', kevyn: '???' }
   },
   // ---------- Carol x Baiano
   {
@@ -377,8 +377,8 @@ const CONFRONTOS = [
         ['vitor', '???']
       ]
     ],
-    vitoria: { vitor: '???' },
-    derrota: { vitor: '???' }
+    vitoria: { vitor: 'Moggado' },
+    derrota: { vitor: 'Uhhhhh, eu sou o Vitor' }
   },
   // ---------- Carol x Carol
   {

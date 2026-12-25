@@ -56,12 +56,14 @@ canvas { display: block; image-rendering: pixelated; }
 [data-tela="selecao"] .tela--selecao,
 [data-tela="cenario"] .tela--cenario,
 [data-tela="pausa"] .tela--pausa,
+[data-tela="arcade"] .tela--arcade,
+[data-tela="campeao"] .tela--campeao,
 [data-tela="ajuda"] .tela--ajuda,
 [data-tela="formado"] .tela--formado,
 [data-tela="fim"] .tela--fim { display: flex; }
 
 .tela--carregando { font-size: 3cqw; background: var(--noite); }
-.tela--dificuldade, .tela--selecao, .tela--cenario, .tela--pausa, .tela--formado { background: rgb(29 16 38 / 0.8); }
+.tela--dificuldade, .tela--selecao, .tela--cenario, .tela--pausa, .tela--formado, .tela--arcade { background: rgb(29 16 38 / 0.8); }
 .tela--ajuda { gap: 1.8cqw; background: var(--noite); }
 .tela--fim {
   justify-content: flex-start;
@@ -89,6 +91,8 @@ canvas { display: block; image-rendering: pixelated; }
 .tela--inicio .botoes { flex-direction: column; width: 30cqw; gap: 1.4cqw; }
 .par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4cqw; }
 .botoes .par button { padding-inline: 0; white-space: nowrap; }
+.par--tres { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1cqw; }
+.botoes .par--tres button { font-size: 2.1cqw; }
 .estado-controle { padding: 0.4cqw 1.2cqw 0.6cqw; font-size: 1.9cqw; background: rgb(29 16 38 / 0.82); }
 .estado-controle.pronto { color: var(--noite); background: var(--especial); }
 
@@ -186,6 +190,21 @@ kbd {
 .cartas--muitas:has(> :nth-child(7)):not(:has(> :nth-child(9))) canvas { width: 15.4cqw; margin: 0 2cqw; }
 .tela--selecao:has(.cartas--muitas) { gap: 2.4cqw; }
 
+/* O que a pessoa diz ao ser escolhida, enquanto não existe a gravação */
+.carta__fala {
+  position: absolute;
+  inset: 8.6cqw auto auto 50%;
+  translate: -50%;
+  z-index: 1;
+  padding: 0.3cqw 1cqw 0.5cqw;
+  font-size: 2.2cqw;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--noite);
+  background: var(--sol);
+}
+.carta__fala[hidden] { display: none; }
+
 /* Lugar guardado para quem ainda não entrou */
 .carta-vaga {
   display: grid;
@@ -224,6 +243,26 @@ kbd {
 .lugar canvas { width: 100%; }
 .lugar strong { display: block; margin-top: 0.4cqw; font-size: 2.6cqw; font-weight: 400; line-height: 1; }
 .lugar.escolhido { background: var(--j1); color: var(--noite); }
+
+/* ---------- arcade ---------- */
+.escada { display: flex; gap: 1.1cqw; align-items: flex-end; }
+.degrau { position: relative; width: 11.4cqw; padding-bottom: 0.6cqw; background: var(--ameixa); }
+.degrau canvas { width: 100%; }
+.degrau strong { display: block; overflow: hidden; font-size: 2.1cqw; font-weight: 400; line-height: 1.1; white-space: nowrap; }
+.degrau--agora { scale: 1.14; margin-inline: 0.8cqw; background: var(--j1); color: var(--noite); }
+.degrau--vencido canvas { opacity: 0.35; }
+.degrau--vencido::before {
+  position: absolute;
+  inset: 3.4cqw 0 auto;
+  z-index: 1;
+  rotate: -14deg;
+  content: 'caiu!';
+  font-size: 3.2cqw;
+  line-height: 1;
+  color: var(--especial);
+}
+.escada__agora { font-size: 2.7cqw; }
+.tela--campeao { justify-content: flex-start; gap: 2cqw; padding-top: 5cqw; background: linear-gradient(rgb(29 16 38 / 0.7) 44%, transparent 62%); }
 
 /* ---------- placar ---------- */
 .placar { position: absolute; inset: 2cqw 2.4cqw auto; display: none; gap: 1cqw; align-items: flex-start; }
@@ -420,6 +459,7 @@ kbd {
 .toque .tela--ajuda .dica, .toque .tela--formado .dica { display: block; }
 .toque .palco:not(.com-controle) #dois-jogadores { display: none; }       /* na tela só cabe um jogador */
 .toque .palco:not(.com-controle) .par:has(#dois-jogadores) { grid-template-columns: 1fr; }
+.toque .tela--inicio .par--tres button { font-size: 2.4cqw; }
 .toque body {
   min-height: 100dvh;
   touch-action: none;

@@ -9,6 +9,8 @@
 //   petalas  -> quantas caem no chão a cada golpe que acerta (opcional, regras em petalas.js)
 //   despedida -> janela que abre quando a pessoa é nocauteada, da lista JANELAS (opcional)
 //   numeros  -> o que sobe na tela a cada soco, um por vez, repetindo a lista (opcional)
+//   setas    -> na comemoração, setas de jogo de ritmo sobem atrás da pessoa (opcional)
+//   falas    -> o que a pessoa diz ao ser escolhida e ao apanhar. Aparece escrito até existir a gravação (opcional)
 //   olhaPara -> 1 se o desenho olha para a direita, -1 para a esquerda
 //
 // arte: ilustração que cruza a tela no especial, em img/<pasta>/. PNG ou SVG de 1024 x 576,
@@ -112,15 +114,17 @@ const PERSONAGENS = [
     }
   },
   {
-    nome: 'Vitor', pasta: 'vitor', talento: 'vida', ...CORPO,
-    arte: 'arte.svg', cor: '#8a63e0',
+    nome: 'Vitor', pasta: 'vitor', talento: 'velocidade', ...CORPO,
+    arte: 'arte.svg', cor: '#7a3fd6',
+    setas: true,
+    falas: { escolha: 'Vai sobrar nada', apanhar: 'aaiii' },
     golpes: {
-      atacar: { ...RAPIDOS.objeto, nome: SEM_NOME },
-      forte: { ...FORTES.pancada, nome: SEM_NOME },
-      especial: { ...ESPECIAIS.onda, nome: SEM_NOME }
+      atacar: { ...RAPIDOS.flex, nome: 'Display flex' },
+      forte: { ...FORTES.giratorio, nome: 'Spinning back kick' },
+      especial: { ...ESPECIAIS.mrcss, nome: 'Mr. Css' }
     },
     skins: skinsCom('barraverde'),
-    acoes: acoesPadrao()
+    acoes: { ...acoesPadrao(), quadrado: { quadros: 6, ritmo: 5 }, centralizar: { quadros: 9, ritmo: 4 }, vitoria: { quadros: 8, ritmo: 7 } }
   },
   {
     nome: 'Carol', pasta: 'carol', talento: 'velocidade', ...CORPO,

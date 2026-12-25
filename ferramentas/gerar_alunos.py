@@ -79,12 +79,12 @@ CABELOS = {
 class Tela:
     """Folha de pixels. Cada peca entra com contorno escuro por fora."""
 
-    def __init__(self, larg=LARG, alt=ALT, chao=CHAO):
+    def __init__(self, larg=LARG, alt=ALT, chao=CHAO, borda=0):
         self.im = Image.new("RGBA", (larg, alt))
-        self.px, self.larg, self.alt, self.chao = self.im.load(), larg, alt, chao
+        self.px, self.larg, self.alt, self.chao, self.borda = self.im.load(), larg, alt, chao, borda
 
     def ponto(self, x, y, c):
-        x, y = round(x), round(y)
+        x, y = round(x) + self.borda, round(y) + self.borda
         if 0 <= x < self.larg and 0 <= y < min(self.alt, self.chao):
             self.px[x, y] = c
 
@@ -148,6 +148,36 @@ def tufos(centros, t, semente):
     return peca
 
 
+def black_power(k, t):
+    """Black Power: uma nuvem redonda de cachinhos em volta da cabeca. k = tamanho, 1 e o normal."""
+    cx, cy, r = 20, 16 - (k - 1) * 9, 14.6 * k
+    rnd, peca = random.Random(5), {}
+    for y in range(int(cy - r) - 3, int(cy + r) + 4):
+        for x in range(int(cx - r) - 3, int(cx + r) + 4):
+            dx, dy = x - cx, (y - cy) * 1.04
+            g = math.atan2(dy, dx)
+            if x > 28 and y > 18 - (x - 28) * 0.62: continue     # nada na frente dos olhos
+            if math.hypot(dx, dy) <= r + math.sin(g * round(10 * k)) * 0.8 + math.sin(g * round(5 * k) + 1) * 0.5: peca[x, y] = t[1]
+    passo, voltas = 4.6, int(r / 4.6) + 2                       # cada cachinho e uma voltinha: clara em cima, escura embaixo
+    for j in range(-voltas, voltas + 1):
+        for i in range(-voltas, voltas + 1):
+            x, y = cx + (i + (j % 2) * 0.5) * passo + rnd.uniform(-0.9, 0.9), cy + j * passo * 0.8 + rnd.uniform(-0.7, 0.7)
+            luz = -(y - cy) * 0.8 + (x - cx) * 0.3
+            for gx, gy, tom in ((-1, 0, 2), (0, -1, 2), (1, -1, 2), (2, 0, 0), (1, 1, 0), (0, 1, 0)):
+                if tom == 2 and luz < r * 0.12 + rnd.uniform(-4, 4): continue
+                c = (round(x + gx), round(y + gy))
+                if c in peca: peca[c] = t[tom]
+    return peca
+
+
+def luva(t, punho, g, cores, faixa):
+    """Luva de boxe: punho branco, a parte redonda e o polegar."""
+    t.colar(capsula(polar(punho, g, -2.4), polar(punho, g, -0.6), 3.9, 4.1, [faixa[0], faixa[1], faixa[1]]))
+    t.colar(capsula(polar(punho, g, 3), polar(punho, g, 4.8), 5.2, 5.5, cores))
+    dedao = polar(polar(punho, g, 2.6), g - 90, 3.4)
+    t.colar(capsula(dedao, polar(dedao, g, 2.6), 1.7, 1.6, [cores[0], cores[1], cores[2]]), cores[0])
+
+
 def camuflado(u, w):
     """Camisa do interclasse: manchas claras e escuras no roxo."""
     n = math.sin(u * 0.62 + w * 0.35) + math.sin(w * 0.8 - u * 0.3 + 1.7)
@@ -170,10 +200,10 @@ def mistura(a, b, quanto):
 
 def cabeca(v, humor):
     """Desenha a cabeca olhando para a direita em uma folha de 48 x 48."""
-    t = Tela(48, 48, 48)
     pele, cab, estilo = v["pele"], v["cor_cabelo"], v["cabelo"]
-    if estilo == "black":
-        t.colar(tufos([(20, 16, 11), (12, 20, 6.5), (28, 14, 6.5), (13, 12, 6), (20, 8, 6), (27, 9, 5.5), (12, 26, 4.5)], cab, 3))
+    borda = 0 if v.get("afro", 1) == 1 else 28                  # cabelo que cresce precisa de uma folha maior
+    t = Tela(48 + borda * 2, 48 + borda * 2, 48 + borda * 2, borda)
+    if estilo == "black": t.colar(black_power(v.get("afro", 1), cab))
     elif estilo == "cacheado":
         if v.get("nuca"): t.colar(tufos([(13, 28, 3.6), (15.5, 31.5, 3.4), (12, 32, 2.6)], v["nuca"], 3))      # parte de baixo colorida, atras da orelha
         if v.get("juba"): t.colar(tufos([(13, 13, 7), (9, 20, 6.5), (20, 8.5, 6.5), (28, 9, 5), (10, 28, 5.5), (14, 33, 4)], cab, 9))        # cabelo solto, cheio
@@ -284,12 +314,16 @@ def cabeca(v, humor):
                 t.ponto(x0, y, LINHA); t.ponto(x1, y, LINHA)
         for x in range(18, 23): t.ponto(x, 23, LINHA)
         t.ponto(29, 23, LINHA); t.ponto(24, 22, branco)
+        if v.get("lente"):                                       # so os oculos aparecem no escuro
+            for x0, x1 in ((24, 27), (31, 32)):
+                for x in range(x0, x1 + 1):
+                    for y in range(22, 27): t.ponto(x, y, v["lente"])
     if v.get("barba"):
         for x in range(23, 31): t.ponto(x, 33, cab[1])
         for x in range(25, 30): t.ponto(x, 28, cab[1])
 
     if estilo == "black":
-        t.colar(tufos([(18, 14, 5), (24, 13.5, 4.6), (29, 15, 3.4)], cab, 8), None)
+        t.colar(tufos([(15.5, 15, 4.6), (20.5, 13.6, 4.8), (26, 13.6, 4.2), (30, 15.2, 2.6)], cab, 8), None)
     elif estilo == "cacheado":
         t.colar(tufos([(16, 15, 5), (22, 12, 5.6), (28, 13, 5), (31, 16, 3.2), (15, 20, 3.4)], cab, 6))
     elif estilo == "longo":
@@ -387,11 +421,13 @@ def bufar(t, centro, giro, balanco):
 # ---------------------------------------------------------------- corpo
 LOGO = ("rgg", "gg.", "ggg", "gg.")
 POSE = dict(quadril=(0, -37), tronco=6, cabeca=3, pe_perto=(-13, -3), pe_longe=(13, -3), mao_perto=(11, -42),
-            mao_longe=(27, -61), pe_ang=(0, 0), balanco=0.0, humor="normal", item=None, efeito=None, fundo=None, costas=True)
+            mao_longe=(27, -61), pe_ang=(0, 0), balanco=0.0, humor="normal", item=None, efeito=None, fundo=None, costas=True,
+            cotovelo=(1, 1), olha_tras=False, troca=None)
 
 
 def desenhar(v, **mudancas):
     p = {**POSE, **mudancas}
+    if p["troca"]: v = {**v, **p["troca"]}                      # visual so deste quadro: sem luvas, cabelo maior, so a sombra...
     t = Tela()
     P = lambda c: (CX + c[0], CHAO + c[1])
     quadril = P(p["quadril"])
@@ -413,7 +449,7 @@ def desenhar(v, **mudancas):
     def braco(mao, desloc, fundo):
         f = escuro if fundo else (lambda s: s)
         o = local(23, desloc)
-        cot, pul = dobra(o, P(mao), 13, 13, 1)
+        cot, pul = dobra(o, P(mao), 13, 13, p["cotovelo"][fundo])
         tom = pele_fundo if fundo else pele
         t.colar(capsula(cot, pul, 3.4, 2.8, tom), contorno)
         t.colar(capsula(pul, pul, *[v.get("mao", 3.5)] * 2, tom), contorno)
@@ -429,6 +465,7 @@ def desenhar(v, **mudancas):
             g = math.degrees(math.atan2(pul[0] - cot[0], cot[1] - pul[1]))
             for i in range(-4, 5): t.ponto(*polar(polar(fim, g, 1.6), g + 90, i), f(manga)[0])
             return pul
+        if v.get("luvas"): luva(t, pul, math.degrees(math.atan2(pul[0] - cot[0], cot[1] - pul[1])), f(v["luvas"]), f(v.get("faixa", BRANCO)))
         t.colar(capsula(o, cot, 3.6, 3.5, tom))
         k = 0.72
         meio = (o[0] + (cot[0] - o[0]) * k, o[1] + (cot[1] - o[1]) * k)
@@ -474,7 +511,7 @@ def desenhar(v, **mudancas):
         bico = (tor[0] + 8 * math.cos(g), tor[1] + 8 * math.sin(g) + 0.6)
         t.colar(capsula(calc, bico, 3.3, 2.5, f(v["tenis"])))
         for i in range(-4, 11):
-            t.ponto(tor[0] + i * math.cos(g) - math.sin(g) * 2.4, tor[1] + i * math.sin(g) + math.cos(g) * 2.4, f(BRANCO)[2])
+            t.ponto(tor[0] + i * math.cos(g) - math.sin(g) * 2.4, tor[1] + i * math.sin(g) + math.cos(g) * 2.4, f(v.get("sola", BRANCO))[2])
         for i in (2, 4):
             t.ponto(tor[0] + i * math.cos(g), tor[1] - 2 + i * math.sin(g), f(v.get("cadarco", VERDE))[1])
 
@@ -543,12 +580,14 @@ def desenhar(v, **mudancas):
 
     # cabeca: so gira em quedas; em angulos pequenos fica inteira, mais nitida
     folha = v["cabeca"](p["humor"]) if v.get("cabeca") else cabeca(v, p["humor"])
+    borda = (folha.width - 48) // 2
+    if p["olha_tras"]: folha = folha.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     if abs(p["cabeca"]) > 14:
-        folha = folha.rotate(-p["cabeca"], Image.NEAREST, center=(23, 24))
-    ox, oy = round(centro[0] - 23), round(centro[1] - 24)
+        folha = folha.rotate(-p["cabeca"], Image.NEAREST, center=(23 + borda + p["olha_tras"], 24 + borda))
+    ox, oy = round(centro[0] - 23) - borda - p["olha_tras"], round(centro[1] - 24) - borda
     fp = folha.load()
-    for y in range(48):
-        for x in range(48):
+    for y in range(folha.height):
+        for x in range(folha.width):
             if fp[x, y][3]: t.ponto(ox + x, oy + y, fp[x, y])
     if v.get("fumaca"): bufar(t, centro, p["cabeca"], p["balanco"])
 
@@ -2022,6 +2061,132 @@ def rosa_gigante(t, cx, cy, giro):
         t.ponto(x, y, c[4] if i % 23 < 9 else c[0])
 
 
+# ---------------------------------------------------------------- Vitor: boxe e CSS
+GUARDA = dict(quadril=(0, -35), tronco=9, cabeca=1, pe_perto=(-14, -3), pe_longe=(14, -3), mao_perto=(15, -56), mao_longe=(28, -64))
+SOMBRA = tons("#0d0818", "#180f2c", "#2b1c4d")
+SO_A_SOMBRA = dict(pele=SOMBRA, cor_cabelo=SOMBRA, camisa=SOMBRA, manga=SOMBRA, punho=SOMBRA, barra=None, estampa=None, calca=SOMBRA, tenis=SOMBRA, cadarco=SOMBRA, sola=SOMBRA, luvas=SOMBRA, faixa=SOMBRA,
+                   logo=False, rosto=False, lente=cor("#f3e9ff"))
+
+
+def opacidade(im, quanto):
+    """opacity do CSS: 1 aparece inteiro, 0 some."""
+    im = im.copy()
+    im.putalpha(im.getchannel("A").point(lambda a: round(a * quanto)))
+    return im
+
+
+def achatar(im, quanto):
+    """A figura sobe do chao: 1 e a altura de sempre."""
+    alto = max(1, round(CHAO * quanto))
+    novo = Image.new("RGBA", im.size)
+    novo.paste(im.crop((0, 0, LARG, CHAO)).resize((LARG, alto), Image.NEAREST), (0, CHAO - alto))
+    return novo
+
+
+def espera_vitor(d):
+    """Postura de boxe: guarda alta e pulinhos na ponta dos pes."""
+    quadros = []
+    for i in range(8):
+        a, b = math.sin(math.pi * i / 4), abs(math.sin(math.pi * i / 4))
+        quadros.append(d(**{**GUARDA, "quadril": (a * 1.2, -34.4 - b * 2.6), "pe_perto": (-14 + a, -3 - max(0, b - 0.6) * 4), "pe_longe": (14 + a, -3 - max(0, b - 0.6) * 3), "pe_ang": (16 * b, 5 * b),
+                            "mao_perto": (15 + a, -56 - b * 1.6), "mao_longe": (28 + a * 2.4, -64 + a * 2 - b)}, balanco=i))
+    return quadros
+
+
+def golpe_flex(d):
+    """7 quadros, ativa no 3o: mostra os musculos dos dois bracos. Flex, como no display."""
+    forca = dict(quadril=(0, -36), tronco=-3, cabeca=2, pe_perto=(-16, -3), pe_longe=(16, -3), cotovelo=(-1, 1), humor="riso")
+    alto = dict(**forca, mao_perto=(-13, -77), mao_longe=(19, -78))
+    baixo = dict(**forca, mao_perto=(-12, -73), mao_longe=(20, -74))
+    luz = lambda r: juntar(brilho(-14, -92, r), brilho(23, -93, r))
+    return [d(quadril=(-1, -34), tronco=12, cabeca=6, mao_perto=(16, -42), mao_longe=(21, -44), humor="bravo"),
+            d(quadril=(0, -35), tronco=3, mao_perto=(-18, -58), mao_longe=(27, -60), cotovelo=(-1, 1), humor="bravo", balanco=1),
+            d(**alto, balanco=2, efeito=luz(9)), d(**baixo, balanco=3, efeito=luz(6)), d(**alto, balanco=4, efeito=luz(8)), d(**baixo, balanco=5, efeito=luz(4)),
+            d(**GUARDA, balanco=6)]
+
+
+def solta_quadrado(d):
+    """6 quadros, solta no 3o: joga os bracos para cima e o quadrado nasce."""
+    alto = dict(quadril=(7, -38), tronco=5, cabeca=-6, pe_perto=(-14, -3), pe_longe=(20, -3), pe_ang=(18, 0), mao_perto=(28, -84), mao_longe=(33, -78), humor="grito")
+    return [d(quadril=(-2, -32), tronco=14, cabeca=6, mao_perto=(-6, -36), mao_longe=(18, -40), humor="bravo"),
+            d(quadril=(-3, -27), tronco=22, cabeca=8, mao_perto=(-10, -24), mao_longe=(16, -28), humor="bravo", balanco=1),
+            d(**alto, balanco=2, efeito=juntar(arco(6, -56, 44, 120, 40, 8, RASTRO_ROXO), brilho(38, -92, 10))), d(**alto, balanco=3, efeito=brilho(39, -94, 6)),
+            d(quadril=(4, -36), tronco=9, mao_perto=(24, -70), mao_longe=(32, -68), humor="bravo", balanco=4), d(**GUARDA, balanco=5)]
+
+
+def centraliza_div(d):
+    """9 quadros, puxa no 6o: junta forca embaixo e ergue os bracos, levando o outro junto."""
+    def junta(k):
+        return d(quadril=(-2, -29 + k % 2), tronco=17, cabeca=5, pe_perto=(-16, -3), pe_longe=(17, -3), mao_perto=(9, -33 - k % 2), mao_longe=(20, -35 + k % 2), humor="bravo", balanco=k,
+                 troca=dict(afro=1 + k * 0.07), efeito=juntar(brilho(17, -41, 5 + k * 2), anel(30 - k * 5, -26, 3, RASTRO_ROXO, 1)))
+    alto = dict(quadril=(1, -39), tronco=-5, cabeca=-8, pe_perto=(-11, -3), pe_longe=(13, -3), pe_ang=(16, 10), mao_perto=(-11, -88), mao_longe=(21, -89), humor="grito")
+    return [junta(0), junta(1), junta(2), junta(3),
+            d(quadril=(-1, -33), tronco=6, mao_perto=(-8, -56), mao_longe=(26, -58), humor="grito", balanco=4, troca=dict(afro=1.3)),
+            d(**alto, balanco=5, troca=dict(afro=1.35), efeito=juntar(brilho(-12, -103, 10), brilho(24, -104, 10), arco(6, -56, 46, 150, 25, 8, RASTRO_ROXO))),
+            d(**alto, balanco=6, troca=dict(afro=1.3), efeito=juntar(brilho(-12, -103, 6), brilho(24, -104, 6))),
+            d(**{**alto, "quadril": (1, -37)}, balanco=7, troca=dict(afro=1.15)), d(**GUARDA, balanco=8)]
+
+
+def forte_giro(d):
+    """Spinning back kick, 7 quadros, acerta no 4o: gira de costas e chuta com o calcanhar."""
+    b = dict(humor="bravo")
+    costas = lambda **m: virar(d(olha_tras=True, **b, **m))
+    vento = lambda r, m: juntar(anel(r, -44, 5, RASTRO_PRATA, m), anel(r * 0.8, -30, 3, RASTRO_PRATA, m))
+    chute = dict(quadril=(-13, -40), tronco=42, cabeca=-26, pe_perto=(-48, -53), pe_longe=(-7, -3), pe_ang=(84, 0), mao_perto=(20, -58), mao_longe=(22, -66))
+    return [d(quadril=(2, -33), tronco=16, cabeca=4, pe_longe=(18, -3), mao_perto=(20, -50), mao_longe=(22, -58), **b),
+            costas(quadril=(-1, -35), tronco=6, pe_perto=(-9, -3), pe_longe=(8, -3), mao_perto=(12, -56), mao_longe=(20, -60), balanco=1, fundo=vento(34, -1), efeito=vento(34, 1)),
+            costas(quadril=(-6, -38), tronco=24, cabeca=-14, pe_perto=(-14, -27), pe_longe=(-4, -3), pe_ang=(60, 0), mao_perto=(16, -56), mao_longe=(24, -62), balanco=2, fundo=vento(30, -1), efeito=vento(30, 1)),
+            costas(**chute, balanco=3, efeito=juntar(risco(-40, -12, (-60, -50, -42), RASTRO_PRATA), impacto(-59, -54, 17, RASTRO))),
+            costas(**chute, balanco=4, efeito=impacto(-60, -54, 10, RASTRO)),
+            costas(quadril=(-7, -37), tronco=22, cabeca=-12, pe_perto=(-20, -25), pe_longe=(-4, -3), pe_ang=(50, 0), mao_perto=(16, -56), mao_longe=(24, -62), balanco=5),
+            d(**GUARDA, balanco=6, **b)]
+
+
+def especial_css(d):
+    """Mr. Css, 20 quadros, acerta no 15o. Levanta os bracos, o cabelo cresce, flutua e some. Volta como uma sombra."""
+    b = dict(humor="bravo")
+    def ergue(sobe, afro, k, **m):
+        return d(**{**dict(quadril=(0, -36 - sobe), tronco=-3, cabeca=-4, pe_perto=(-9 + min(sobe, 5) * 0.4, -3 - sobe), pe_longe=(9 - min(sobe, 5) * 0.4, -4 - sobe * 1.1), pe_ang=(min(sobe, 9) * 4, min(sobe, 9) * 3),
+                        mao_perto=(-15, -82 - sobe), mao_longe=(20, -83 - sobe), balanco=k, humor="grito"), **m}, troca=dict(afro=afro))
+    voa = lambda k: ergue(17 + math.sin(k) * 1.4, 1.95, k)
+    def vulto(afro=1.6, **m):
+        return d(**{**dict(quadril=(-1, -37), tronco=4, cabeca=6, pe_perto=(-9, -3), pe_longe=(10, -3), mao_perto=(-16, -78), mao_longe=(27, -76)), **m}, troca={**SO_A_SOMBRA, "afro": afro})
+    assusta = dict(quadril=(2, -38), tronco=9, cabeca=7, pe_ang=(14, 0), mao_perto=(-13, -84), mao_longe=(31, -83))
+    nada = Image.new("RGBA", (LARG, ALT))
+    return [d(quadril=(0, -31), tronco=14, cabeca=8, mao_perto=(10, -34), mao_longe=(18, -38), **b),
+            ergue(0, 1.1, 1), ergue(3, 1.3, 2), ergue(8, 1.55, 3), ergue(13, 1.8, 4), voa(0), voa(1.6), voa(3.2),
+            opacidade(voa(4), 0.66), opacidade(voa(4.6), 0.3), nada,
+            opacidade(achatar(vulto(1.2), 0.3), 0.8), achatar(vulto(1.4), 0.65), vulto(), vulto(1.7, **assusta), vulto(1.7, **assusta, balanco=1), vulto(1.6, **assusta, balanco=2),
+            ergue(0, 1.35, 1, mao_perto=(20, -70), mao_longe=(29, -70), humor="riso"), d(**GUARDA, humor="riso", troca=dict(afro=1.15)), d(**GUARDA, humor="riso", balanco=1)]
+
+
+def notebook(t, P):
+    """Aberto no colo, com a tela virada para quem digita."""
+    t.colar(capsula(P((5, -19)), P((21, -20)), 1.4, 1.4, ACO))
+    tampa = {}
+    for i in range(17):
+        for k in range(3): tampa[round(P((21 + i * 0.42 + k, 0))[0]), round(P((0, -21 - i))[1])] = ACO[2] if k == 2 else ACO[1] if k else cor("#8fe8ff")
+    t.colar(tampa)
+    for x, y in ((25, -29), (26, -29), (25, -30), (26, -30)): t.ponto(*P((x + 1, y)), ACO[0])
+    for i in range(18):                                          # luz da tela, so onde nao tem nada
+        for x in range(12 - i // 4, 21 + i // 3):
+            q = tuple(round(n) for n in P((x, -21 - i)))
+            if not t.px[q][3]: t.px[q] = (170, 240, 255, 40 + (x - 8) * 7)
+
+
+def vitoria_vitor(d):
+    """Senta no chao com o notebook no colo, digitando no ritmo. As setas de tras quem desenha e o jogo."""
+    quadros = []
+    for i in range(8):
+        s, bate = math.sin(math.pi * i / 2), i % 2
+        def cena(t, P, atras):
+            if atras: return notebook(t, P)
+            for x in (-31, -20): luva(t, P((x, -4)), 90 if x < -25 else 78, VERMELHO, BRANCO)
+        quadros.append(d(quadril=(-8, -9.5), tronco=5, cabeca=9 + s * 3, pe_perto=(27, -5), pe_longe=(20, -4), pe_ang=(-72, -50), mao_perto=(9, -21 - bate * 2), mao_longe=(14, -21 - (1 - bate) * 2),
+                         humor="riso" if i in (3, 7) else "normal", troca=dict(luvas=None), efeito=cena, balanco=i))
+    return quadros
+
+
 def especial_chutes(d):
     b = dict(humor="bravo")
     chute = lambda pe, ang, k, *ef: d(quadril=(6, -38), tronco=-28, pe_perto=pe, pe_longe=(2, -3), pe_ang=(ang, 0), mao_perto=(-20, -52), mao_longe=(10, -66), balanco=k, efeito=juntar(*ef), **b)
@@ -2111,9 +2276,8 @@ UNIFORMES = {"branca": BRANCA, "mangaverde": LIMA, "barraverde": LIMA_CHEIA}
 ALUNOS = {
     "ze": dict(pele=PELES["dourada"], cabelo="cachos", cor_cabelo=CABELOS["cafe"], barba_rala=True, oculos="fino", **LIMA, calca=PRETO, calca_sempre=True, corte="longa", tenis=BRANCO,
                folhas=romantico),
-    "vitor": dict(pele=PELES["parda"], cabelo="curto", cor_cabelo=CABELOS["preto"], oculos=True, **LIMA_CHEIA, calca=PRETO, corte="longa", tenis=BRANCO,
-                  golpe=golpe_com(lambda ang: livro(ang, 0.9, BRANCO), RASTRO_ROXO), forte=forte_com(carimbo, RASTRO_ROXO),
-                  especial=especial_som(megafone(84), dict(mao_perto=(26, -72), mao_longe=(-6, -46)), RASTRO_ROXO, -72), defesa=defesa_bracos),
+    "vitor": dict(pele=PELES["parda"], cabelo="black", cor_cabelo=CABELOS["preto"], oculos=True, luvas=VERMELHO, **LIMA_CHEIA, calca=PRETO, corte="longa", tenis=BRANCO,
+                  golpe=golpe_flex, forte=forte_giro, especial=especial_css, defesa=defesa_bracos, parado=espera_vitor, vitoria=vitoria_vitor, extras={"quadrado": solta_quadrado, "centralizar": centraliza_div}),
     "carol": dict(pele=PELES["clara"], cabelo="longo", cor_cabelo=CABELOS["castanho"], oculos=True, **LIMA, calca=JEANS, corte="longa", tenis=VERMELHO, cadarco=BRANCO,
                   golpe=golpe_estocadas, forte=forte_ricochete, especial=especial_flecha, defesa=defesa_bracos, parado=espera_carol),
     "baiano": dict(pele=PELES["morena"], cabelo="cacheado", cor_cabelo=CABELOS["preto"], **BRANCA, calca=JEANS, corte="longa", tenis=BRANCO,
@@ -2228,6 +2392,7 @@ def personagem(v, pasta):
             mao_longe=(26, -72 - i), balanco=i * 2 + 1) for i in range(2)], pasta / "cair.png")
     for chave, arquivo in (("golpe", "atacar"), ("forte", "forte"), ("especial", "especial"), ("defesa", "defender")):
         tira(v[chave](d), pasta / f"{arquivo}.png")
+    for arquivo, poses in v.get("extras", {}).items(): tira(poses(d), pasta / f"{arquivo}.png")      # folhas que so esta pessoa tem
     for arquivo, poses in (("soco", v.get("soco", soco_comum)), ("chute", chute_comum), ("abaixar", abaixar), ("rasteira", rasteira)):
         tira(poses(com(arquivo)), pasta / f"{arquivo}.png")
 

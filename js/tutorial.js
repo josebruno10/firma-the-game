@@ -139,7 +139,7 @@ function mostrarPasso() {
   const proprio = passo.usa[0] === 'atacar' && nome !== SEM_NOME ? ` (${nome})` : '';
   $('passo-numero').textContent = `${indice + 1} de ${PASSOS_DO_TUTORIAL.length}`;
   $('passo-titulo').textContent = pronto ? 'Muito bem!' : passo.titulo + proprio;
-  $('passo-texto').textContent = passo.texto;
+  $('passo-texto').textContent = (passo.usa[0] === 'atacar' && luta.j1.ficha.golpes.atacar.ajuda) || passo.texto;
   $('passo-teclas').innerHTML = passo.usa
     .map((comando) => `<kbd data-comando="${comando}">${nomeDoComando(comando)}</kbd>`)
     .join(passo.juntos ? ' + ' : ' ');

@@ -59,6 +59,7 @@ def cabeca(v):
     s += forma("M262,186 C236,168 218,190 228,222 C236,248 256,254 268,242 Z", luz, 8) + risco("M242,204 Q252,208 252,226", sombra, 6)
     s += forma(ROSTO, luz)
     s += f'<clipPath id="r"><path d="{ROSTO}"/></clipPath><g clip-path="url(#r)"><path d="M230,40 L460,40 L460,158 C390,132 320,140 288,196 C276,250 300,300 350,350 L230,350 Z" fill="{sombra}" opacity="0.55"/></g>'
+    if v.get("medo"): return s + susto(v)
     if v.get("dorme"):                                       # palpebras fechadas, sobrancelha solta e boca aberta
         s += risco("M298,214 Q330,240 362,214 M390,214 Q414,236 440,210", traco=11) + risco("M306,226 L298,236 M330,234 L328,246 M354,226 L362,236", traco=6)
         s += risco("M298,176 Q328,158 360,168 M392,180 Q416,168 440,178", v["cabelo"][0], 14) + risco("M386,226 Q402,248 388,257 Q378,260 371,255", sombra, 7)
@@ -76,10 +77,7 @@ def cabeca(v):
         s += forma("M290,176 C304,152 336,144 366,160 L364,175 C340,164 314,168 295,185 Z M388,172 C404,154 430,151 446,165 L443,177 C426,169 406,171 392,183 Z", c, 3)
         s += risco("M352,250 Q356,262 368,258 Q380,268 392,257 Q402,260 404,248", sombra, 7)
         s += '<path d="M342,294 C356,298 392,297 404,289 C398,304 386,309 372,309 C358,309 348,304 342,294 Z" fill="#c67a63"/>' + risco("M322,281 C340,300 396,299 419,271", "#6e3527", 7)
-        s += f'<path d="M321,283 C332,273 352,270 374,275 C394,267 410,265 420,271 C414,279 406,281 398,282 C390,280 382,280 375,284 C356,281 342,284 332,288 Z" fill="{c}" opacity="0.74"/>'
-        s += f'<clipPath id="queixo"><path d="{ROSTO}"/></clipPath><g clip-path="url(#queixo)" fill="#43210f">'        # barba fechada e fina: a pele aparece por baixo
-        s += '<path d="M240,208 L262,208 C268,246 288,272 319,280 C324,299 334,311 352,315 C368,319 387,316 399,307 C410,298 416,288 420,273 L434,258 L460,258 L460,360 L240,360 Z" opacity="0.4"/>'
-        s += '<path d="M240,240 L258,240 C270,276 298,300 330,318 C350,321 374,326 392,319 C408,310 420,294 430,276 L460,282 L460,360 L240,360 Z" opacity="0.42"/></g>'
+        s += barba(c)                                        # barba fechada e fina: a pele aparece por baixo
         return s + risco("M246,214 C250,260 262,280 285,300 C315,328 345,344 374,341 C404,332 430,294 441,250", traco=9)
     s += risco("M298,176 Q328,156 360,166" if leve else "M296,170 L360,184", v["cabelo"][0], 14) + risco("M392,182 Q416,170 440,180" if leve else "M392,184 L440,164", v["cabelo"][0], 14)
     s += risco("M386,226 Q402,248 388,257 Q378,260 371,255", sombra, 7)
@@ -94,6 +92,33 @@ def cabeca(v):
     else:
         s += risco("M328,290 Q366,304 408,276", traco=9) + risco("M404,268 Q416,272 416,282", traco=6)
     return s
+
+
+def gota(x, y, tam=1.0, giro=0):
+    return grupo(forma("M0,-26 C15,-4 20,6 20,14 A20,20 0 0 1 -20,14 C-20,6 -15,-4 0,-26 Z", "#8fd8ff", 7) + risco("M-8,12 A9,9 0 0 0 0,21", "#ffffff", 4), x, y, giro, tam)
+
+
+def susto(v):
+    """Rosto de medo: olhos arregalados espiando para tras, boca tremendo e suor. Entra no Mr. Css, do Vitor."""
+    luz, sombra = PELE[v["pele"]]
+    c = v["cabelo"][0]
+    s = f'<clipPath id="testa"><path d="{ROSTO}"/></clipPath><g clip-path="url(#testa)"><path d="M230,30 L470,30 L470,206 C400,182 300,184 230,220 Z" fill="#4b2fb0" opacity="0.3"/>'
+    s += "".join(risco(f"M{x},100 L{x},{y}", "#2f1b78", 6, 'opacity="0.55"') for x, y in ((292, 152), (314, 166), (336, 158), (398, 158), (418, 164), (438, 150))) + "</g>"
+    for x, y, rx, ry in ((330, 212, 35, 40), (416, 210, 28, 39)):
+        s += f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="#fff" stroke="{TINTA}" stroke-width="8"/><circle cx="{x - rx * 0.45:.0f}" cy="{y + 2}" r="9" fill="#2a1a16"/><circle cx="{x - rx * 0.45 + 3:.0f}" cy="{y - 1}" r="3" fill="#fff"/>'
+    s += risco("M288,164 Q322,136 360,142 M390,140 Q420,136 446,158", c, 14) + risco("M384,240 Q398,256 386,263 Q377,265 371,261", sombra, 7)
+    if v.get("barba_rala"): s += barba(c)
+    s += forma("M318,304 Q328,276 346,288 Q362,272 378,286 Q394,272 412,290 Q418,314 402,322 Q388,310 372,324 Q354,310 338,326 Q320,322 318,304 Z", "#7a1f2c", 8)
+    s += '<path d="M328,296 Q336,284 347,295 Q362,280 378,293 Q393,280 406,295 L404,301 Q392,292 378,302 Q362,290 347,303 Q337,296 329,304 Z" fill="#fff"/>'
+    return s + gota(268, 122, 0.9, 14) + gota(462, 236, 0.8, -10)
+
+
+def barba(c):
+    """Bigode e barba do Ze: fechada e fina, a pele aparece por baixo."""
+    s = f'<path d="M321,283 C332,273 352,270 374,275 C394,267 410,265 420,271 C414,279 406,281 398,282 C390,280 382,280 375,284 C356,281 342,284 332,288 Z" fill="{c}" opacity="0.74"/>'
+    s += f'<clipPath id="queixo"><path d="{ROSTO}"/></clipPath><g clip-path="url(#queixo)" fill="#43210f">'
+    s += '<path d="M240,208 L262,208 C268,246 288,272 319,280 C324,299 334,311 352,315 C368,319 387,316 399,307 C410,298 416,288 420,273 L434,258 L460,258 L460,360 L240,360 Z" opacity="0.4"/>'
+    return s + '<path d="M240,240 L258,240 C270,276 298,300 330,318 C350,321 374,326 392,319 C408,310 420,294 430,276 L460,282 L460,360 L240,360 Z" opacity="0.42"/></g>'
 
 
 def oculos_fino():
@@ -120,9 +145,8 @@ def reto(c):
     return "", cachos(alto + [(300, 108, 32), (346, 104, 32), (392, 106, 32)], c, 4)
 
 
-def cachinhos(c):
-    """O cabelo do Ze: cachos com volume em cima e degrade do lado, do cabelo ate a pele."""
-    pele = "#c88655"                                         # a pele dourada do lado da sombra
+def cachinhos(c, pele="#c88655"):
+    """O cabelo do Ze: cachos com volume em cima e degrade do lado, do cabelo ate a pele (pele = a cor dela na sombra)."""
     fade = f'<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" y1="156" x2="0" y2="212"><stop offset="0" stop-color="{c[0]}"/><stop offset="0.35" stop-color="{c[0]}" stop-opacity="0.72"/><stop offset="1" stop-color="{c[0]}" stop-opacity="0"/></linearGradient>'
     nuca = "M262,96 C224,120 212,170 222,214 C226,240 238,256 256,268 L284,268 L284,96 Z"
     atras = fade + forma(nuca, pele) + f'<path d="{nuca}" fill="url(#fade)"/>'
@@ -165,8 +189,10 @@ def chanel(c):
 
 
 def black(c):
-    volta = [(340 + math.cos(g) * 138, 118 + math.sin(g) * 104, 48) for g in [math.radians(a) for a in range(150, 392, 20)]]
-    return cachos([(340, 100, 130)] + volta, c, 7), cachos([(258, 116, 36), (300, 92, 38), (350, 84, 38), (398, 92, 36), (434, 116, 28)], c, 8, 0) + forma("M244,166 C290,122 390,118 446,152 L446,118 C390,84 290,88 246,130 Z", "#2f9e41") + risco("M262,140 C310,108 380,106 432,130", "#5fc56f", 7)
+    """Black Power: uma nuvem redonda bem maior que a cabeca. E o cabelo do Vitor."""
+    volta = [(338 + math.cos(g) * 146, 104 + math.sin(g) * 118, 50) for g in [math.radians(a) for a in range(140, 392, 19)]]
+    dentro = [(270 + k * 46, y, 34) for y in (20, 62) for k in range(4)]
+    return cachos([(338, 96, 138)] + volta, c, 7), cachos([(250, 128, 34), (290, 104, 38), (340, 96, 40), (390, 102, 38), (430, 126, 30)] + dentro, c, 8, 0)
 
 
 def bone(c):
@@ -307,9 +333,48 @@ def arte_chama(v):
     return petalas_no_ar(8, 30) + braco(v, (640, 440), grupo(katana(chama=True), 640, 440, -44), "") + grupo(rosa_aberta(0, 0, 60), 690, 392, 10)
 
 
+def luva(x, y, giro, tam=1.0):
+    """Luva de boxe com a ponta para cima."""
+    s = forma("M-40,58 L40,58 L46,112 L-46,112 Z", "#fbfaf5") + risco("M-42,84 L42,84", "#cfd3e2", 8)
+    s += forma("M-58,-6 C-66,-70 -34,-104 10,-102 C58,-100 78,-58 66,-4 C60,34 52,54 42,62 L-42,62 C-54,44 -58,26 -58,-6 Z", "#d8404a") + '<path d="M-48,-14 C-54,-62 -30,-90 4,-90 C-20,-70 -30,-20 -30,52 L-40,52 C-46,34 -48,10 -48,-14 Z" fill="#9c2430"/>'
+    s += risco("M22,-86 C44,-78 52,-52 48,-26", "#ffb3a8", 10) + forma("M-62,30 C-90,18 -92,-28 -64,-38 C-44,-42 -34,-22 -36,0 C-36,18 -44,34 -62,30 Z", "#d8404a", 8)
+    return grupo(s, x, y, giro, tam)
+
+
 def arte_vitor(v):
-    mega = forma("M604,392 L700,356 L840,240 L892,452 L724,430 L626,448 Z", BRANCO[0]) + '<path d="M626,440 L724,420 L888,440 L892,452 L724,430 Z" fill="#cfd3e2"/>' + grupo(f'<ellipse rx="44" ry="118" fill="#5b38b0" stroke="{TINTA}" stroke-width="9"/><ellipse rx="22" ry="78" fill="#35206e"/>', 868, 346, -13) + forma("M590,392 L622,382 L640,446 L606,452 Z", "#5b38b0")
-    return braco(v, (664, 450), mega) + "".join(risco(f"M{930 + k * 36},{230 - k * 30} Q{985 + k * 40},{330} {956 + k * 36},{440 + k * 26}", "#b79bff", 13) for k in range(2))
+    """Direto de direita: a luva vem para a frente."""
+    vento = "".join(risco(d, "#e6dcff", 13) for d in ("M560,250 L700,214", "M604,560 L760,540", "M640,170 L720,146"))
+    return vento + braco(v, (760, 392), "", "", False) + luva(842, 370, 78, 1.35) + estrela(1000, 214, 40) + estrela(930, 130, 24)
+
+
+def vulto():
+    """A sombra do Vitor atras de alguem: Black Power, luvas para cima e so os oculos acesos."""
+    cor, luz = "#130925", "#cbb6ff"
+    volta = [(300 + math.cos(g) * 138, 104 + math.sin(g) * 124, 56) for g in [math.radians(a) for a in range(0, 360, 24)]]
+    bolas = [(300, 104, 140), *volta, (24, 128, 66), (706, 96, 66)]
+    corpo_ = "M-20,720 C0,500 90,386 236,344 L370,344 C520,378 600,480 620,720 Z"
+    bracos = "M96,470 C40,400 14,300 22,170 M508,450 C620,390 690,280 704,140"
+    rosto = lambda extra: f'<path d="{ROSTO}" transform="translate(-52 -16)" {extra}/>'
+    s = f'<g opacity="0.6">' + rosto(f'fill="none" stroke="{luz}" stroke-width="22"') + f'<path d="{corpo_}" fill="none" stroke="{luz}" stroke-width="22"/><path d="{bracos}" fill="none" stroke="{luz}" stroke-width="112" stroke-linecap="round"/>' + "".join(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r + 11}" fill="{luz}"/>' for x, y, r in bolas) + "</g>"
+    s += f'<path d="{corpo_}" fill="{cor}"/><path d="{bracos}" fill="none" stroke="{cor}" stroke-width="90" stroke-linecap="round"/><path d="M244,250 L240,372 L372,372 L352,250 Z" fill="{cor}"/>' + rosto(f'fill="{cor}"') + "".join(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r}" fill="{cor}"/>' for x, y, r in bolas)
+    s += "".join(risco(f"M{x - 15:.0f},{y + 6:.0f} A17,17 0 0 1 {x + 13:.0f},{y - 8:.0f}", "#33215e", 8) for x, y, r in volta) + risco("M-16,196 L62,196 M664,160 L744,166", "#33215e", 10)
+    for x, rx in ((278, 40), (364, 31)):                       # os oculos
+        s += f'<ellipse cx="{x}" cy="196" rx="{rx + 16}" ry="{54}" fill="#fff" opacity="0.16"/><ellipse cx="{x}" cy="196" rx="{rx}" ry="40" fill="#f6f0ff"/>'
+    return s + risco("M316,190 Q324,184 334,190", "#f6f0ff", 8)
+
+
+def arte_medo(v):
+    """O adversario do Vitor no Mr. Css: maos no rosto e a sombra logo atras."""
+    luz, sombra = PELE[v["pele"]]
+    tras, frente = v["estilo"](v["cabelo"])
+    if v.get("nuca"): tras = cachos([(238, 226, 28), (252, 262, 26), (228, 264, 20)], v["nuca"], 4) + tras
+    lente = grupo(oculos_fino() if v["oculos"] == "fino" else oculos(v["oculos"] == "redondo"), 6, 14, 2) if v["oculos"] else ""
+    def mao(x, y, lado, pe):
+        dedos = risco("M-10,-44 L-6,-6 M10,-46 L10,-6 M-28,-34 L-20,-2", sombra, 6)
+        palma = forma("M-40,-20 C-44,-46 -30,-58 -20,-48 C-14,-66 2,-66 6,-50 C14,-64 30,-58 28,-40 C42,-40 44,-20 38,0 C34,34 18,50 -6,48 C-30,46 -38,16 -40,-20 Z", luz)
+        return tubo([(pe, 640), (x + lado * 4, y + 34)], luz, 56) + risco(f"M{pe + lado * 16},640 L{x + lado * 20},{y + 48}", sombra, 12) + f'<g transform="translate({x} {y}) scale({lado} 1) rotate(-14)">{palma}{dedos}</g>'
+    pessoa = tras + corpo(v) + cabeca({**v, "medo": True}) + lente + frente + mao(262, 330, 1, 214) + mao(446, 322, -1, 510)
+    return grupo(vulto(), -44, 0) + grupo(pessoa, 262, 58)
 
 
 def estrela(x, y, r, cor="#fff6cf"):
@@ -449,13 +514,13 @@ def cena_gigante(v, cabeca_pronta):
 
 TURMA = {
     "ze": dict(pele="dourada", cabelo=CAFE, estilo=cachinhos, oculos="fino", barba_rala=True, boca="canto", uniforme="lima", arte=arte_ze),
-    "vitor": dict(pele="parda", cabelo=PRETO, estilo=curto, oculos="redondo", boca="riso", uniforme="cheio", arte=arte_vitor),
+    "vitor": dict(pele="parda", cabelo=PRETO, estilo=black, oculos="redondo", boca="riso", uniforme="cheio", arte=arte_vitor),
     "carol": dict(pele="clara", cabelo=CASTANHO, estilo=longo, oculos="redondo", boca="canto", uniforme="lima", arte=arte_carol),
-    "baiano": dict(pele="raiva", cabelo=PRETO, estilo=juba, oculos=None, boca="furia", uniforme="branco", arte=arte_baiano),
+    "baiano": dict(pele="raiva", cabelo=PRETO, estilo=juba, oculos=None, boca="furia", uniforme="branco", arte=arte_baiano, calmo="morena"),
     "lucas": dict(pele="morena", cabelo=PRETO, estilo=reto, oculos=None, boca="grito", uniforme="branco", arte=arte_lucas),
     "ana": dict(pele="palida", cabelo=VERDE_ESCURO, estilo=chanel, oculos=None, boca="canto", uniforme="branco", arte=arte_garrafa, roupa=dict(cor="#302f37", sombra="#1c1b21", gola="#1c1b21"), moletom=True),
     "gabz": dict(pele="branca", cabelo=PRETO, estilo=cacheado, nuca=("#bd2a3c", "#ea5a62"), oculos=None, boca="beijo", pisca=True, uniforme="branco", arte=arte_gabz, roupa=dict(cor="#3a3748", sombra="#211f2c", gola="#211f2c")),
-    "kevyn": dict(pele="bronze", cabelo=PRETO, estilo=black, oculos=None, boca="canto", uniforme="cheio", cena=cena_kevyn),
+    "kevyn": dict(pele="bronze", cabelo=PRETO, estilo=lambda c: cachinhos(c, PELE["bronze"][1]), oculos=None, boca="canto", uniforme="cheio", cena=cena_kevyn),
 }
 
 # As mesmas roupas de gerar_alunos.py.
@@ -488,6 +553,7 @@ if __name__ == "__main__":
         desenho = v["cena"](v, tras + rosto) if v.get("cena") else tras + corpo(v) + rosto + v["arte"](v)      # cena = desenho inteiro proprio
         (IMG / pasta / skin).mkdir(parents=True, exist_ok=True)
         salvar(desenho, IMG / pasta / skin / "arte.svg")
+        salvar(arte_medo({**v, "pele": v.get("calmo", v["pele"])}), IMG / pasta / skin / "arte-medo.svg")      # quando o Vitor aparece atras
         if pasta == "ze":                                        # com a espada acesa
             salvar(tras + corpo(v) + rosto + arte_chama(v), IMG / pasta / skin / "arte-acordado.svg")
         if pasta == "baiano":                                    # acordado, o especial dele e outro

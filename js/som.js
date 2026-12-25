@@ -98,6 +98,12 @@ const EFEITOS = {
   corte: () => { chiado(5200, 1200, 0.16, 1.4); tom(2400, 900, 0.3, 0.14, 'triangle', 0.03); },
   digitar: () => { for (let i = 0; i < 7; i++) chiado(2600 + (i % 3) * 500, 1800, 0.03, 0.6, i * 0.055); },
   resumir: () => { chiado(400, 4200, 0.36, 0.9); tom(220, 1320, 0.36, 0.16, 'triangle'); },
+  flex: () => { tom(196, 392, 0.14, 0.24, 'square'); tom(294, 588, 0.18, 0.2, 'square', 0.1); },
+  quica: () => { tom(170, 340, 0.1, 0.22, 'triangle'); chiado(420, 180, 0.07, 0.5); },
+  formas: () => FORMAS.forEach(({ quando }, i) => tom(330 + (i * 5 % 9) * 70, 330 + (i * 5 % 9) * 70, 0.08, 0.13, 'square', quando / 60)),
+  susto: () => { for (const nota of [932, 988, 1397]) tom(nota, nota * 0.94, 0.5, 0.12, 'sawtooth'); chiado(3000, 500, 0.3, 0.9); },
+  puxar: () => { tom(130, 1040, 0.42, 0.28, 'sawtooth'); chiado(300, 3600, 0.42, 0.9); },
+  seta: (i = 0) => { const nota = [392, 494, 587, 784][i]; tom(nota, nota, 0.2, 0.16, 'square'); },
   florir: () => { [523, 659, 784, 1047].forEach((nota, i) => tom(nota, nota, 0.16, 0.12, 'triangle', i * 0.06)); },
   desfazer: () => { tom(1200, 200, 0.4, 0.2, 'triangle'); chiado(3000, 400, 0.4, 0.7); tom(400, 800, 0.14, 0.2, 'square', 0.42); },
   baque: () => { chiado(500, 60, 0.28, 1.7); tom(120, 32, 0.26, 0.6); },
@@ -105,12 +111,12 @@ const EFEITOS = {
   nocaute: () => { chiado(700, 60, 0.8, 1.8); tom(200, 30, 0.8, 0.6); }
 };
 
-/** @param {keyof typeof EFEITOS} nome */
-function tocar(nome) {
+/** @param {keyof typeof EFEITOS} nome @param {number} [nota] só a seta usa */
+function tocar(nome, nota) {
   if (!som.ligado || somBloqueado()) return;
   som.contexto ??= new AudioContext();
   if (som.contexto.state !== 'running') som.contexto.resume().catch(() => {});
-  EFEITOS[nome]();
+  EFEITOS[nome](nota);
 }
 
 /* ==================== vozes ==================== */
@@ -164,7 +170,16 @@ function falar(quem, ficha, fala, chance = 1, rival = undefined) {
   const proprias = rival ? gravadas(`${fala}-${rival.pasta}`) : [];
   // O golpe próprio e o forte usam a gravação deles ou, se não houver, a de golpe.
   const gerais = gravadas(fala).length === 0 && (fala === 'proprio' || fala === 'forte') ? gravadas('golpe') : gravadas(fala);
-  tocarVoz(quem, ficha, fala, proprias.length > 0 ? proprias : gerais);
+  const opcoes = proprias.length > 0 ? proprias : gerais;
+  if (opcoes.length === 0) escreverFala(quem, ficha.falas?.[fala]);
+  tocarVoz(quem, ficha, fala, opcoes);
+}
+
+// Enquanto a pessoa não grava, a fala da luta sobe escrita da cabeça dela.
+function escreverFala(quem, texto) {
+  if (!texto || telaAtual() !== 'luta') return;
+  const { x, y } = luta[quem];
+  luta.numeros.push({ texto, cor: '#ffffff', x, y: y - 190, vida: 46, tamanho: 48 });
 }
 
 /** @param {keyof typeof IMPORTANCIA} fala */

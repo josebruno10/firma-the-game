@@ -37,6 +37,8 @@ const ATAQUES = ['especial', 'forte', 'atacar', 'chute', 'soco'];
 const mundo = { sobra: 0 };
 const limitarX = (x) => Math.max(MARGEM - mundo.sobra, Math.min(LARGURA - MARGEM + mundo.sobra, x));
 
+const COLADO = 50;            // distância de quem aparece nas costas do outro
+
 // Ctrl + Z: o lutador guarda onde esteve e volta por esse caminho.
 const LEMBRANCA = 120;        // passos guardados (2 segundos)
 const REBOBINA = 4;           // passos desfeitos a cada passo do jogo
@@ -131,6 +133,8 @@ class Lutador {
     this.sentido = 1;       // para que lado escorrega
     this.enfumacado = false;
     this.socos = 0;         // quantos já deu nesta luta
+    this.seguidos = 0;      // quantas vezes usou o mesmo golpe, sem trocar
+    this.ultimoAtaque = '';
 
     this.vez = 0;           // qual versão do golpe que alterna é a de agora
     this.trocado = 0;       // quanto falta para a esquerda e a direita voltarem ao lugar
@@ -141,6 +145,13 @@ class Lutador {
     /** @type {{ x: number, y: number, lado: number, aparencia: [NomeAcao, number] }[]} */
     this.passado = [];
     this.voltando = false;  // está desfazendo os últimos passos
+
+    // O CSS do Vitor (caixas.js).
+    this.flex = 0;          // quanto falta para o display: flex desligar
+    this.maximo = 0;        // quanto falta para perder a força máxima, que centraliza o outro
+    this.constrangido = 0;  // quanto falta para passar a vergonha
+    this.parou = false;     // com vergonha: neste passo o golpe não andou
+    this.comemorando = 0;   // passos desde que as setas começaram a subir
 
     this.jaAcertou = false;
     this.acertos = 0;       // quantas vezes este golpe já pegou
@@ -182,6 +193,16 @@ class Lutador {
     return golpe?.versoes ? golpe.versoes[this.vez % golpe.versoes.length] : golpe;
   }
 
+  // A ação que tem os desenhos de agora: a versão de um golpe pode usar outra.
+  /** @returns {NomeAcao} */
+  get desenho() { return this.golpe?.acao ?? this.acao; }
+
+  // No golpe com "surge": sumiu, e depois está atrás do outro sem ele perceber.
+  get sumiu() { return this.golpe?.surge > 0 && this.quadro >= this.golpe.surge - 2 && this.quadro < this.golpe.quadroAcerto; }
+  get espreitando() { return this.golpe?.surge > 0 && this.quadro >= this.golpe.surge && this.quadro <= this.golpe.quadroAcerto; }
+
+  get naSombra() { return this.enfumacado && (this.suspenso > 0 || this.despenca); }
+
   get desviando() { return this.acao === 'esquivar' && ESQUIVA.passos - this.esquivando < ESQUIVA.janela; }
 
   get derrubado() { return this.suspenso > 0 || this.despenca || this.deitado > 0; }
@@ -212,9 +233,11 @@ class Lutador {
     if (this.voltando) { this.rebobinar(); return; }
     if (this.desfaz > 0) this.lembrar();
     const c = this.comandos;
-    for (const nome of ['descanso', 'descansoEsquiva', 'travado', 'protecao', 'contra', 'trocado']) {
+    for (const nome of ['descanso', 'descansoEsquiva', 'travado', 'protecao', 'contra', 'trocado', 'flex', 'maximo', 'constrangido']) {
       if (this[nome] > 0) this[nome]--;
     }
+    this.parou = this.atacando && this.constrangido % 3 === 1;      // de vergonha, o golpe perde um passo a cada três
+    if (this.parou) return;
 
     const resposta = this.qualResposta();
     if (resposta) {
@@ -224,7 +247,7 @@ class Lutador {
       const direcao = (Number(c.direita) - Number(c.esquerda)) * (this.trocado > 0 ? -1 : 1);
       const defendendo = c.defender && this.noChao;
       const agachado = c.abaixar && this.noChao;
-      this.vx = defendendo || agachado ? 0 : direcao * this.velocidade * (this.lento ? LENTIDAO : 1);
+      this.vx = defendendo || agachado ? 0 : direcao * this.velocidade * (this.lento ? LENTIDAO : 1) * (this.constrangido > 0 ? LENTIDAO_CSS : 1);
 
       const ataque = ATAQUES.find((nome) => c[nome] > 0 && this.podeUsar(nome));
       if (ataque) {
@@ -255,6 +278,7 @@ class Lutador {
       }
       if (this.golpe?.salto) this.saltar(adversario);
       if (this.golpe?.corta) this.cortar(adversario);
+      if (this.espreitando && adversario.acao !== 'esquivar') this.seguirDePerto(adversario);
     }
     for (const nome of ['pular', 'soco', 'chute', 'atacar', 'forte', 'especial', 'esquivar']) {
       if (c[nome] > 0) c[nome]--;
@@ -291,8 +315,8 @@ class Lutador {
     this.iniciarAtaque(nome);
     this.resposta = this.chance;
     const { golpe } = this;
-    const passos = golpe.quadroAcerto * this.ficha.acoes[this.acao].ritmo;
-    const falta = golpe.voa ? 0 : Math.abs(adversario.x - this.x) - golpe.alcance * this.ficha.escala;
+    const passos = golpe.quadroAcerto * this.ficha.acoes[this.desenho].ritmo;
+    const falta = golpe.voa || golpe.alcance === 0 ? 0 : Math.abs(adversario.x - this.x) - golpe.alcance * this.ficha.escala;
     this.vx = this.lado * Math.max(6, Math.min(32, falta * (1 - ATRITO) / (1 - ATRITO ** passos)));
   }
 
@@ -332,14 +356,35 @@ class Lutador {
     this.x = limitarX(falta > 0 && falta < alcance ? adversario.x + this.lado * 130 : this.x + this.lado * alcance * 0.8);
   }
 
+  // Colado nas costas do outro, virado para ele.
+  /** @param {Lutador} alvo */
+  seguirDePerto(alvo) {
+    this.x = limitarX(alvo.x - this.lado * COLADO);
+    this.y = CHAO;
+    this.vx = this.vy = 0;
+  }
+
+  // Leva um susto: para o que estava fazendo, sem perder vida.
+  levarSusto(direcao) {
+    this.contra = this.travado = 0;
+    this.podeEmendar = false;
+    this.vx = direcao * 5;
+    this.mudarAcao('dano', true);
+  }
+
+  // Tira tudo o que segura o lutador: sono, tontura, queda...
+  limpar() {
+    this.perdeuBarra = this.semDefesa = this.tonto = this.dormindo = this.enfumacado = this.despenca = false;
+    this.paralisado = this.sangrando = this.suspenso = this.deitado = this.trocado = 0;
+    this.preso = null;
+    this.vx = this.vy = 0;
+  }
+
   // Ctrl + Z: em vez de perder a barra, volta pelo caminho que fez e recupera um pouco de vida.
   desfazer() {
     this.vida += Math.round(this.vidaCheia * this.desfaz);
-    this.desfaz = 0;
-    this.perdeuBarra = this.semDefesa = this.tonto = this.dormindo = this.enfumacado = this.despenca = false;
-    this.paralisado = this.sangrando = this.suspenso = this.deitado = this.trocado = this.apanhou = 0;
-    this.preso = null;
-    this.vx = this.vy = 0;
+    this.desfaz = this.apanhou = this.constrangido = 0;
+    this.limpar();
     this.voltando = true;
     this.mudarAcao('parado', true);
   }
@@ -366,11 +411,12 @@ class Lutador {
   voar() {
     const { golpe } = this;
     if (!golpe?.voa || (this.jaAcertou && !golpe.atravessa) || this.quadro < golpe.quadroAcerto) return;
-    const passos = (this.quadro - golpe.quadroAcerto) * this.ficha.acoes[this.acao].ritmo + this.contador;
+    const passos = (this.quadro - golpe.quadroAcerto) * this.ficha.acoes[this.desenho].ritmo + this.contador;
     this.flecha = Math.min(golpe.alcance, golpe.voa * (passos + 2));
   }
 
   virarPara(adversario) {
+    if (adversario.espreitando) return;            // não percebeu quem está atrás
     const distancia = adversario.x - this.x;
     if (Math.abs(distancia) > 6) this.lado = Math.sign(distancia);
   }
@@ -398,7 +444,8 @@ class Lutador {
     this.acertos = 0;
     this.colheita = 0;
     this.flecha = 0;
-    if (this.ficha.golpes[nome].versoes) this.vez++;
+    const { versoes } = this.ficha.golpes[nome];
+    if (versoes) this.vez = !versoes[0].liga ? this.vez + 1 : this.maximo > 0 ? 2 : this.flex > 0 ? 1 : 0;
     this.segurando = false;
     this.resposta = '';
     this.desviado = false;
@@ -406,7 +453,10 @@ class Lutador {
     if (LEVES.includes(nome)) this.leves++;
     if (nome === 'especial') this.energia = 0;
     const rasteira = nome === 'chute' && this.comandos.abaixar && this.noChao;
-    this.mudarAcao(rasteira ? 'rasteira' : nome, true);
+    const ataque = rasteira ? 'rasteira' : nome;
+    this.seguidos = ataque === this.ultimoAtaque ? this.seguidos + 1 : 1;
+    this.ultimoAtaque = ataque;
+    this.mudarAcao(ataque, true);
   }
 
   mover() {
@@ -422,7 +472,7 @@ class Lutador {
     if (this.y >= CHAO) {
       this.y = CHAO;
       this.vy = 0;
-      if (this.despenca) this.deitar(this.sentido, 20);
+      if (this.despenca) this.deitar(this.sentido, this.enfumacado ? 20 : 9);
     } else {
       this.vy += this.golpe?.salto ? this.peso : GRAVIDADE;
     }
@@ -441,7 +491,7 @@ class Lutador {
   }
 
   animar() {
-    const { quadros, ritmo } = this.ficha.acoes[this.acao];
+    const { quadros, ritmo } = this.ficha.acoes[this.desenho];
     if (this.preso || this.suspenso > 0 || this.despenca) return;
     if (this.deitado > 0) { this.deitado--; return; }
     if (this.congelado && this.quadro === Math.min(2, quadros - 1)) { this.paralisado--; return; }
@@ -493,8 +543,8 @@ class Lutador {
   /** @returns {Acerto | null} */
   acerta(adversario) {
     const { golpe } = this;
-    if (!golpe || this.jaAcertou || this.desviado) return null;
-    if (golpe.voa ? this.flecha === 0 : this.quadro !== golpe.quadroAcerto + this.acertos * (golpe.aCada ?? 1)) return null;
+    if (!golpe || this.jaAcertou || this.desviado || golpe.liga || golpe.quica) return null;
+    if (golpe.certeiro ? this.quadro < golpe.quadroAcerto : golpe.voa ? this.flecha === 0 : this.quadro !== golpe.quadroAcerto + this.acertos * (golpe.aCada ?? 1)) return null;
     if (golpe.projetil && this.flecha >= golpe.alcance) return null;        // caiu no chão
     if (!adversario.vivo || adversario.intocavel) return null;
     const a = this.areaDoGolpe;
@@ -504,7 +554,7 @@ class Lutador {
       b.esquerda = Math.min(b.esquerda, adversario.inicioDaEsquiva - MEIO_CORPO);
       b.direita = Math.max(b.direita, adversario.inicioDaEsquiva + MEIO_CORPO);
     }
-    const encostou = a.esquerda < b.direita && a.direita > b.esquerda && a.topo < b.base && a.base > b.topo;
+    const encostou = golpe.certeiro || (a.esquerda < b.direita && a.direita > b.esquerda && a.topo < b.base && a.base > b.topo);
     const ultimo = this.acertos + 1 >= (golpe.vezes ?? 1);
     if (!encostou) return null;
     return {
@@ -595,7 +645,7 @@ class Lutador {
     if (this.suspenso > 0) return ['derrota', 1];
     if (this.despenca) return ['derrota', 2];
     if (this.deitado > 0) return ['derrota', this.deitado > 9 || !this.vivo ? 5 : 2];
-    return [this.acao, this.quadro];
+    return [this.desenho, this.quadro];
   }
 
   desenhar(ctx) {
@@ -607,12 +657,14 @@ class Lutador {
     // Recuando de frente para o adversário: a corrida toca ao contrário.
     if ((this.acao === 'correr' || this.acao === 'esquivar') && this.vx * this.lado < 0) quadro = quadros - 1 - quadro;
 
-    const altura = Math.min(1, (CHAO - this.y) / 220);
-    ctx.fillStyle = `rgba(29, 16, 38, ${0.45 - altura * 0.25})`;
-    const meia = 54 - altura * 20;
-    const sombraEm = this.preso?.x ?? this.x;
-    ctx.fillRect(sombraEm - meia, CHAO - 3, meia * 2, 6);
-    ctx.fillRect(sombraEm - meia + 9, CHAO - 6, meia * 2 - 18, 12);
+    if (!this.sumiu) {
+      const altura = Math.min(1, (CHAO - this.y) / 220);
+      ctx.fillStyle = `rgba(29, 16, 38, ${0.45 - altura * 0.25})`;
+      const meia = 54 - altura * 20;
+      const sombraEm = this.preso?.x ?? this.x;
+      ctx.fillRect(sombraEm - meia, CHAO - 3, meia * 2, 6);
+      ctx.fillRect(sombraEm - meia + 9, CHAO - 6, meia * 2 - 18, 12);
+    }
 
     if (this.voltando) this.desenharFantasmas(ctx);
     // Na esquiva, duas cópias transparentes ficam para trás como rastro.
@@ -629,7 +681,7 @@ class Lutador {
       if (this.congelado && this.dormindo) ctx.filter = 'saturate(0.6) brightness(0.8)';
       else if (this.congelado && !this.tonto && this.paralisado % 16 < 10) ctx.filter = 'sepia(1) saturate(5) brightness(1.25)';     // dourado
       ctx.scale(this.lado * ficha.olhaPara * ficha.escala, ficha.escala * (ficha.acoes[acao].achatar ?? 1));
-      if (this.suspenso > 0 || this.despenca) {
+      if (this.naSombra) {
         // engolido pela sombra: só o contorno claro e o miolo preto
         for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ctx.drawImage(silhueta(imagem, quadro, largura, alto, '#8b8a9c'), dx - ficha.centroX, dy - ficha.peY);
         ctx.drawImage(silhueta(imagem, quadro, largura, alto, '#0b0a11'), -ficha.centroX, -ficha.peY);
