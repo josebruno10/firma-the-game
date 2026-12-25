@@ -101,6 +101,10 @@ Os recordes ficam guardados no navegador de cada um.
   de calça, mais boné, óculos escuros, corrente e mochila. Ele vira a skin **Sua**, que já vem escolhida e fica
   guardada no aparelho. As cores livres só existem no site, não na pasta aberta direto no navegador. A arte
   grande do especial acompanha as cores, mas não os acessórios.
+- **Figurinhas**: os nove larpers e a turma prontos para o WhatsApp, com contorno branco e legenda. No celular,
+  **Guardar** salva a imagem, e no WhatsApp é só abrir Figurinhas, Criar e escolher a foto (no iPhone, toque em
+  **Mandar** e em Salvar Imagem). Quem montar um pacote com elas pode mandar o pacote inteiro no grupo. No
+  computador dá para baixar todas de uma vez. As imagens estão em `img/figurinhas/`.
 - **Títulos**: ganhos por conquistas, como vencer sem apanhar ou derrubar alguém com a rasteira. O título
   escolhido aparece embaixo do nome, na luta. Só contam as lutas contra o computador, porque com duas
   pessoas não dá para saber de quem é cada uma.
@@ -179,6 +183,8 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `js/guardar.js` | recordes guardados no navegador e o "Mandar no grupo" |
 | `js/perfil.js` | títulos, conquistas e os números de cada pessoa |
 | `js/personalizar.js` | a tela Personalizar |
+| `js/figurinhas.js` | a tela Figurinhas |
+| `js/album.js` | quais figurinhas cada um tem; feito por `ferramentas/gerar_figurinhas.py`, não mexa à mão |
 | `js/visual.js` | a skin "Sua": as cores prontas, a troca de cores e os acessórios por cima do desenho |
 | `js/encaixes.js` | onde cada acessório e cada cabeça ficam em cada quadro; feito por `ferramentas/gerar_acessorios.py`, não mexa à mão |
 | `js/cabecao.js` | o modo Cabeção |
@@ -198,6 +204,7 @@ Os números da defesa, da esquiva, do counter e das barras de vida ficam no come
 | `ferramentas/gerar_artes.py` | desenha as artes provisórias do especial |
 | `ferramentas/gerar_acessorios.py` | desenha os acessórios e recorta as cabeças, quadro por quadro |
 | `ferramentas/gerar_cenarios.py` | desenha os cenários em camadas |
+| `ferramentas/gerar_figurinhas.py` | monta as figurinhas do WhatsApp |
 | `ferramentas/gerar_kit.py` | gera o kit de base para quem vai desenhar |
 | `ferramentas/preparar_vozes.py` | trata as gravações e coloca no jogo |
 | `ferramentas/listar_arquivos.py` | atualiza o `arquivos.json` |
@@ -313,6 +320,9 @@ Para não esperar todos, diga o que desenhar: `python3 ferramentas/gerar_alunos.
 Mudou uma cabeça ou um movimento em `gerar_alunos.py`? Rode também `python3 ferramentas/gerar_acessorios.py`,
 ou só com a pasta da pessoa, para o boné, os óculos, a corrente, a mochila e o Cabeção acompanharem. A pasta
 `livre` de cada um é a roupa que troca de cor: ela usa tons que não aparecem em mais nada.
+
+As figurinhas usam esses mesmos desenhos: rode `python3 ferramentas/gerar_figurinhas.py` por último. Para criar
+outra, acrescente uma linha em `ALBUM`, no começo desse arquivo, com o nome, a legenda, o movimento e o quadro.
 
 A foto da turma no cartaz do ponto de ônibus vem da torcida. Mudou alguém? Depois de `gerar_torcida.py`, rode
 `python3 ferramentas/gerar_cenarios.py ponto`.

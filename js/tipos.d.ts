@@ -4,6 +4,7 @@
 
 // Ficam no index.html, que é quem abre os outros arquivos.
 declare const NO_COMPUTADOR: boolean;
+declare const enderecoDe: (arquivo: string) => string;
 declare function insistir<T>(arquivo: string, pedir: (endereco: string) => Promise<T>): Promise<T>;
 declare let convite: Convite | undefined;
 

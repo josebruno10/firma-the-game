@@ -1402,7 +1402,7 @@ function voltar() {
   else if (tela === 'dificuldade') sairDaDificuldade();
   else if (tela === 'menu' && MENUS[menuAberto].volta) abrirMenu(MENUS[menuAberto].volta);
   else if (['desafio', 'inscricao', 'chave'].includes(tela)) abrirMenu('modos');
-  else if (['titulos', 'numeros', 'vestir'].includes(tela)) abrirMenu('perfil');
+  else if (['titulos', 'numeros', 'vestir', 'figurinhas'].includes(tela)) abrirMenu('perfil');
   else if (tela === 'ajuste') abrirMenu('opcoes');
   else if (tela === 'foto') fecharFoto();
   else if (['menu', 'formado', 'arcade', 'campeao', 'instalar'].includes(tela)) irAoInicio();

@@ -42,7 +42,7 @@
       'js/encaixes.js', 'js/visual.js', 'js/cabecao.js',
       'js/modos.js', 'js/regras.js', 'js/menus.js', 'js/tutorial.js', 'js/treino.js', 'js/missoes.js', 'js/arcade.js', 'js/sobrevivencia.js', 'js/desafio.js',
       'js/torneio.js', 'js/dupla.js', 'js/chefao.js',
-      'js/jogo.js', 'js/foto.js', 'js/personalizar.js', 'js/ajuste.js', 'js/toque.js',
+      'js/jogo.js', 'js/foto.js', 'js/personalizar.js', 'js/album.js', 'js/figurinhas.js', 'js/ajuste.js', 'js/toque.js',
       'js/instalar.js'
     ];
     const NO_COMPUTADOR = location.protocol === 'file:';      // aberto direto da pasta, sem internet no meio
@@ -297,6 +297,27 @@
       <div class="botoes">
         <button type="button" id="vestir-limpar">Tirar tudo</button>
         <button type="button" class="voltar">Pronto</button>
+      </div>
+    </section>
+
+    <!-- Perfil: figurinhas -->
+    <section class="tela tela--figurinhas">
+      <h2>Figurinhas</h2>
+      <div class="vestir">
+        <div class="vestir__quem">
+          <img id="figurinha-grande" width="512" height="512" alt="">
+          <p><button type="button" id="figurinhas-antes" aria-label="Larper anterior">◄</button><strong id="figurinhas-nome"></strong><button type="button" id="figurinhas-depois" aria-label="Próximo larper">►</button></p>
+        </div>
+        <div class="vestir__escolhas">
+          <div class="figurinhas" id="figurinhas"></div>
+          <p class="detalhe" id="figurinhas-dica"></p>
+        </div>
+      </div>
+      <div class="botoes">
+        <button type="button" id="figurinha-mandar">Mandar</button>
+        <button type="button" id="figurinha-guardar">Guardar</button>
+        <button type="button" id="figurinhas-todas">Baixar todas</button>
+        <button type="button" class="voltar">Voltar</button>
       </div>
     </section>
 

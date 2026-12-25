@@ -63,6 +63,7 @@ canvas { display: block; image-rendering: pixelated; }
 [data-tela="ajuste"] .tela--ajuste,
 [data-tela="numeros"] .tela--numeros,
 [data-tela="vestir"] .tela--vestir,
+[data-tela="figurinhas"] .tela--figurinhas,
 [data-tela="inscricao"] .tela--inscricao,
 [data-tela="chave"] .tela--chave,
 [data-tela="arcade"] .tela--arcade,
@@ -72,7 +73,7 @@ canvas { display: block; image-rendering: pixelated; }
 [data-tela="formado"] .tela--formado,
 [data-tela="fim"] .tela--fim { display: flex; }
 
-.tela--dificuldade, .tela--instalar, .tela--selecao, .tela--cenario, .tela--pausa, .tela--formado, .tela--arcade, .tela--menu, .tela--desafio, .tela--inscricao, .tela--chave, .tela--titulos, .tela--numeros, .tela--vestir, .tela--ajuste, .tela--foto { background: rgb(29 16 38 / 0.8); }
+.tela--dificuldade, .tela--instalar, .tela--selecao, .tela--cenario, .tela--pausa, .tela--formado, .tela--arcade, .tela--menu, .tela--desafio, .tela--inscricao, .tela--chave, .tela--titulos, .tela--numeros, .tela--vestir, .tela--figurinhas, .tela--ajuste, .tela--foto { background: rgb(29 16 38 / 0.8); }
 .tela--ajuda { gap: 1.5cqw; background: var(--noite); }
 .tela--fim {
   justify-content: flex-start;
@@ -198,8 +199,8 @@ kbd {
 .titulo:focus { outline: 0.35cqw solid var(--j2); }
 
 /* Personalizar: o larper de um lado e as opções do outro. */
-.tela--vestir { gap: 1.6cqw; }
-.tela--vestir h2 { font-size: 4.6cqw; }
+:is(.tela--vestir, .tela--figurinhas) { gap: 1.6cqw; }
+:is(.tela--vestir, .tela--figurinhas) h2 { font-size: 4.6cqw; }
 .vestir { display: flex; gap: 2.4cqw; align-items: stretch; }
 .vestir button { color: var(--sol); background: var(--ameixa); }
 .vestir button:hover { background: #4a2f70; }
@@ -238,6 +239,13 @@ kbd {
 .amostra:nth-child(4) { --lugar: 3; }
 .vestir .detalhe { margin-top: 1.4cqw; font-size: 2.1cqw; text-align: left; }
 #vestir-limpar:disabled { opacity: 0.4; cursor: default; }
+
+/* Figurinhas: a escolhida em tamanho grande e todas as do larper do lado. */
+.vestir__quem img { display: block; width: 33cqw; height: 29.1cqw; padding: 1cqw; object-fit: contain; background: var(--ameixa); }
+.figurinhas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.8cqw; }
+.figurinhas button { height: 12.4cqw; padding: 0.5cqw; }
+.figurinhas img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.figurinhas button[aria-pressed="true"] { background: var(--especial); }
 
 /* A foto de um lado e os botões do outro. */
 .tela--foto { flex-direction: row; gap: 3cqw; }
@@ -801,10 +809,11 @@ kbd {
 .toque .comandos :is(thead, th:nth-child(1n+2), td:nth-child(1n+2):not(:last-child)) { display: none; }
 .toque .abas .amostra { padding-block: 1.3cqw 1.5cqw; }
 .toque .vestir__quem canvas { width: 31cqw; }
+.toque .vestir__quem img { width: 31cqw; height: 27.4cqw; }
 .toque .vestir__quem p button { width: 9cqw; }
 .toque .vestir__quem strong { line-height: 5.8cqw; }
-.toque .tela--vestir { gap: 1.2cqw; }
-.toque .tela--vestir .botoes button { padding-block: 1cqw 1.2cqw; }
+.toque :is(.tela--vestir, .tela--figurinhas) { gap: 1.2cqw; }
+.toque :is(.tela--vestir, .tela--figurinhas) .botoes button { padding-block: 1cqw 1.2cqw; }
 .toque .tela--ajuda { gap: 1.4cqw; }
 .toque .tela--ajuda h2 { font-size: 5cqw; }
 .toque .comandos, .toque .comandos tbody { display: grid; font-size: 2.6cqw; }

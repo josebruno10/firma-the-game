@@ -15,7 +15,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 PASTAS = ("img", "som", "fontes")
-TIPOS = {".png", ".jpg", ".svg", ".mp4", ".mp3", ".ttf"}
+TIPOS = {".png", ".jpg", ".webp", ".svg", ".mp4", ".mp3", ".ttf"}
 
 
 def resumo(arquivo):
