@@ -143,6 +143,22 @@ interface Acerto {
   area: { esquerda: number; direita: number; topo: number; base: number };
 }
 
+// Tudo sobre um golpe que acabou de encostar, para os avisos, as faíscas e os sons (acerto.js).
+interface Pancada {
+  atacante: Lutador;
+  alvo: Lutador;
+  acerto: Acerto;
+  direcao: number;
+  defendeu: boolean;
+  quebrou?: boolean;            // a defesa do outro
+  solto: boolean;               // não foi o corpo de quem ataca, ou já contou neste passo
+  absorveu: boolean;            // roubou vida
+  parcial: boolean;             // ainda vem outro acerto do mesmo golpe
+  counter: boolean;
+  decisivo: boolean;            // tirou a última vida ou uma barra inteira
+  peso: { congelar: number; tremor: number; faiscas: number; vibra: number };
+}
+
 type NomeComando = 'esquerda' | 'direita' | 'pular' | 'abaixar' | 'soco' | 'chute' | 'atacar' | 'forte' | 'especial' | 'defender' | 'esquivar' | 'agarrar' | 'provocar' | 'chamar';
 
 // O que se liga na tela do lugar (preparo.js).

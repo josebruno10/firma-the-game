@@ -1,0 +1,76 @@
+/* ---------- tutorial ---------- */
+.treino .tempo, .medindo .tempo { visibility: hidden; }
+.painel {
+  position: absolute;
+  inset: 9.4cqw 18cqw auto;
+  display: none;
+  gap: 2cqw;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1cqw 1.6cqw 1.2cqw;
+  font-size: 2cqw;
+  line-height: 1.1;
+  background: rgb(29 16 38 / 0.9);
+  border-left: 0.8cqw solid var(--j1);
+}
+.treino[data-tela="luta"] .painel { display: flex; }
+.painel.feito { border-color: var(--especial); }
+.painel__topo { display: flex; gap: 1.6cqw; align-items: center; font-size: 1.6cqw; }
+.painel__topo b { font-weight: 400; color: var(--j1); }
+.aparelhos { display: flex; gap: 0.6cqw; }
+.aparelhos i { padding: 0 0.7cqw 0.1cqw; font-style: normal; background: var(--ameixa); }
+[data-aparelho="j1"] i:nth-child(1), [data-aparelho="j2"] i:nth-child(2), [data-aparelho="controle"] i:nth-child(3) { color: var(--noite); background: var(--j1); }
+.painel__titulo { display: flex; flex-wrap: wrap; gap: 0.4cqw 1.4cqw; align-items: center; margin: 0.5cqw 0; font-size: 3.4cqw; }
+.painel__titulo strong { font-weight: 400; }
+.painel.feito strong { color: var(--especial); }
+.painel kbd { padding: 0 1cqw; border-bottom: 0.4cqw solid var(--brasa); }
+.painel kbd.apertada { background: var(--especial); border-color: transparent; }
+.desenho-controle { flex: none; display: none; width: 19cqw; fill: var(--ameixa); stroke: var(--sol); stroke-width: 2.5; }
+[data-aparelho="controle"] .desenho-controle { display: block; }
+.desenho-controle text { font-size: 13px; text-anchor: middle; fill: var(--sol); stroke: none; }
+.desenho-controle .seta { fill: var(--sol); stroke: none; }
+.desenho-controle .acesa { fill: var(--j1); }
+.desenho-controle .acesa text, .desenho-controle .acesa .seta { fill: var(--noite); }
+
+/* Nas missões, cada golpe da sequência é uma peça, que acende quando entra. */
+.peca { display: inline-flex; gap: 0.2cqw; align-items: center; vertical-align: middle; }
+.peca + .peca::before { content: '›'; margin: 0 0.7cqw 0 0.3cqw; color: var(--laranja); }
+.painel .peca--feita kbd { background-color: var(--especial); border-color: transparent; }
+.painel .peca--feita kbd.no-toque { background-color: transparent; filter: brightness(1.2); outline: 0.35cqw solid var(--especial); }
+
+/* ---------- treino livre ---------- */
+.medidor {
+  position: absolute;
+  inset: auto 26cqw 0.6cqw;
+  display: none;
+  gap: 2.4cqw;
+  justify-content: center;
+  padding: 0.3cqw 1cqw 0.5cqw;
+  line-height: 1;
+  white-space: nowrap;
+  background: rgb(29 16 38 / 0.9);
+}
+.medindo:is([data-tela="luta"], [data-tela="pausa"]) .medidor { display: flex; }
+.medidor small { margin-right: 0.7cqw; font-size: 1.8cqw; color: var(--laranja); }
+.medidor b { font-size: 2.8cqw; font-weight: 400; }
+.medindo .pausar { top: 1cqw; }
+#pausa-treino[hidden] { display: none; }
+
+/* ---------- comandos ---------- */
+.comandos { border-spacing: 0; font-size: 2.1cqw; }
+.comandos th, .comandos td { padding: 0.35cqw 1.6cqw; font-weight: 400; text-align: center; white-space: nowrap; }
+.comandos th[scope="row"] { text-align: left; }
+.comandos small { margin-left: 0.8cqw; font-size: 1.6cqw; color: var(--laranja); }
+.comandos tbody tr:nth-child(odd) { background: var(--ameixa); }
+.comandos thead th:nth-child(2) { color: var(--j1); }
+.comandos thead th:nth-child(3) { color: var(--j2); }
+.comandos thead th:nth-child(4) { color: var(--especial); }
+
+/* Trocando as teclas: cada uma vira um botão. */
+.comandos--trocar :is(th, td):nth-child(5), .comandos--trocar small { display: none; }
+.comandos--trocar :is(th, td) { padding: 0.25cqw 2.4cqw; }
+.tecla { min-width: 4.4cqw; padding: 0 0.9cqw 0.2cqw; margin: 0 0.3cqw; color: var(--noite); background: var(--sol); }
+.tecla:hover, .tecla--esperando { background: var(--j1); }
+.tecla:focus { outline: 0.35cqw solid var(--j2); }
+.tela--ajuda [hidden] { display: none !important; }
+

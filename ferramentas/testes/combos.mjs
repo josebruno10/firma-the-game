@@ -1,4 +1,4 @@
-// Descobre quais sequências de golpes emendam até o fim, para escolher as missões de combo de alguém (js/missoes.js).
+// Descobre quais sequências de golpes emendam até o fim, para escolher as missões de combo de alguém (js/modos/missoes.js).
 // Mostra as de maior dano, separadas pela quantidade de golpes.
 //
 //   node ferramentas/testes/combos.mjs lucas        só do Lucas

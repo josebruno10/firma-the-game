@@ -29,7 +29,7 @@ function apito(segundos = 0.6, hertz = 440, ritmo = 8000) {
 }
 
 const trocar = (caminho) => {
-  if (caminho === 'js/vozes.js') return { tipo: 'text/javascript', dados: `const VOZES = ${JSON.stringify(VOZES)};` };
+  if (caminho === 'js/som/vozes.js') return { tipo: 'text/javascript', dados: `const VOZES = ${JSON.stringify(VOZES)};` };
   if (caminho.startsWith('som/voz/')) return { tipo: 'audio/wav', dados: apito() };
   return undefined;
 };

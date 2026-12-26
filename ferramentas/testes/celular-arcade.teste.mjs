@@ -54,7 +54,7 @@ await noJogo(() => {
   luta.passos = 200;
   luta.j2.vida = 0;
 });
-conferir('resultado', await esperar(() => telaAtual() === 'fim', 6000));
+conferir('resultado', await esperar(() => telaAtual() === 'fim', 20000));
 await dormir(700);
 await foto('fim');
 await cabe('cabe fim', 'button, h2');

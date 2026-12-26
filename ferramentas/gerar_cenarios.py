@@ -6,7 +6,7 @@ Cada cenario e uma pasta com camadas PNG de 640 x 288. A tela mostra 512 de
 largura; a sobra aparece quando a camera anda. Os pes ficam em y = 260.
 
 O que se mexe e salvo em tiras: os quadros lado a lado, na mesma imagem. Os
-numeros de quadros e as posicoes precisam bater com js/cenarios.js.
+numeros de quadros e as posicoes precisam bater com js/cenario/cenarios.js.
 """
 import math
 import random

@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 RAIZ = Path(__file__).resolve().parent.parent
 LADO = 64
-NOITE, SOL, BRASA, LARANJA, AMARELO = "#1d1026", "#fff0bd", "#dd5426", "#f39d5f", "#ffc13b"       # as cores do css/estilo.css
+NOITE, SOL, BRASA, LARANJA, AMARELO = "#1d1026", "#fff0bd", "#dd5426", "#f39d5f", "#ffc13b"       # as cores do css/base.css
 
 
 def desenhar(raio, vale, letra):

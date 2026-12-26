@@ -1,0 +1,168 @@
+/* ---------- seleção ---------- */
+.cartas { display: flex; gap: 1.4cqw; }
+
+.carta {
+  position: relative;
+  width: 21cqw;
+  padding: 0 1.3cqw 1.3cqw;
+  text-align: left;
+  background: var(--ameixa);
+  box-shadow: inset 0 0 0 0.3cqw transparent;
+}
+.carta canvas { width: 100%; image-rendering: pixelated; }
+.carta strong { display: block; font-size: 3.4cqw; font-weight: 400; line-height: 1; }
+/* Roupa do lutador: clicar troca para a próxima */
+.carta__skin {
+  float: right;
+  display: flex;
+  align-items: center;
+  gap: 0.5cqw;
+  padding: 0.1cqw 0.6cqw 0.2cqw;
+  font-size: 1.5cqw;
+  line-height: 1.2;
+  background: var(--noite);
+}
+.carta__skin[hidden] { display: none; }
+.carta__skin:hover { color: var(--noite); background: var(--sol); }
+.carta__skin i { width: 1cqw; height: 1cqw; outline: 0.15cqw solid var(--sol); }
+.carta__skin b { font-weight: 400; }
+.carta__golpe { display: block; margin-bottom: 0.9cqw; font-size: 1.7cqw; color: var(--laranja); }
+
+.carta__talento { display: block; font-size: 1.7cqw; color: var(--especial); }
+
+.atributo { display: grid; grid-template-columns: 8.4cqw 1fr; align-items: center; font-size: 1.6cqw; line-height: 1.3; }
+.atributo i { height: 0.8cqw; background: linear-gradient(90deg, var(--sol) var(--valor), var(--noite) var(--valor)); }
+
+.carta.com-j1 { box-shadow: inset 0 0 0 0.4cqw var(--j1); }
+.carta.com-j2 { box-shadow: inset 0 0 0 0.4cqw var(--j2); }
+.carta.com-j1.com-j2 { box-shadow: inset 0 0 0 0.4cqw var(--j1), inset 0 0 0 0.8cqw var(--j2); }
+
+/* Com mais de 4 lutadores os cartões diminuem e formam até duas fileiras. */
+.cartas--muitas { flex-wrap: wrap; justify-content: center; max-width: 94cqw; row-gap: 2cqw; }
+.cartas--muitas .carta { width: 14cqw; padding: 0 0.8cqw 0.7cqw; }
+/* Nome comprido diminui para caber ao lado da etiqueta da skin. */
+.cartas--muitas .carta strong { font-size: min(2.6cqw, 15.6cqw / var(--letras)); line-height: 2.6cqw; }
+.cartas--muitas .carta__golpe { margin: 0; font-size: 1.4cqw; }
+.cartas--muitas .carta__talento { font-size: 1.4cqw; line-height: 1; }
+.cartas--muitas .atributo { display: none; }
+/* De 7 a 8 lutadores: duas fileiras de quatro. */
+.cartas--muitas:has(> :nth-child(7)):not(:has(> :nth-child(9))) { max-width: 90cqw; }
+.cartas--muitas:has(> :nth-child(7)):not(:has(> :nth-child(9))) :is(.carta, .carta-vaga) { width: 21cqw; }
+.cartas--muitas:has(> :nth-child(7)):not(:has(> :nth-child(9))) canvas { width: 15.4cqw; margin: 0 2cqw; }
+/* Com 9 ou 10: cinco em cima e o resto embaixo. A etiqueta da skin sobe para o nome ter a linha toda. */
+.cartas--muitas:has(> :nth-child(9)):not(:has(> :nth-child(11))) :is(.carta, .carta-vaga) { width: 17.4cqw; }
+.cartas--muitas:has(> :nth-child(9)):not(:has(> :nth-child(11))) canvas { width: 12.4cqw; margin: 0 1.7cqw; }
+.cartas--muitas:has(> :nth-child(9)):not(:has(> :nth-child(11))) .carta strong { font-size: min(2.6cqw, 34cqw / var(--letras)); }
+.cartas--muitas:has(> :nth-child(9)):not(:has(> :nth-child(11))) .carta__skin { float: none; justify-content: center; margin-bottom: 0.4cqw; }
+.cartas--muitas:has(> :nth-child(9)) { row-gap: 1.7cqw; }
+.tela--selecao:has(.cartas--muitas) { gap: 1.3cqw; }
+
+/* O nome completo ocupa duas linhas. */
+.cartas--muitas .carta strong.carta__inteiro.carta__inteiro.carta__inteiro { font-size: 1.6cqw; line-height: 1.45cqw; }
+
+/* O que a pessoa diz ao ser escolhida, enquanto não existe a gravação */
+.carta__fala {
+  position: absolute;
+  inset: 8.6cqw auto auto 50%;
+  translate: -50%;
+  z-index: 1;
+  width: max-content;
+  max-width: 18.4cqw;               /* frase comprida quebra a linha, para não cobrir as cartas do lado */
+  padding: 0.3cqw 1cqw 0.5cqw;
+  font-size: 2.2cqw;
+  line-height: 1;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--noite);
+  background: var(--sol);
+}
+.cartas--muitas:has(> :nth-child(9)) .carta__fala { top: 7cqw; }
+.carta__fala[hidden] { display: none; }
+
+/* No que o larper marcado é bom e onde ele perde */
+.pontos-do-larper { display: flex; justify-content: center; gap: 1.2cqw; }
+.pontos-do-larper__um { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: start; gap: 0.3cqw 1.2cqw; padding: 0.4cqw 1.2cqw 0.6cqw; font-size: 1.7cqw; line-height: 1; text-align: left; background: rgb(29 16 38 / 0.82); border-left: 0.5cqw solid var(--j1); }
+.pontos-do-larper__um--j2 { border-color: var(--j2); }
+.pontos-do-larper__um strong { grid-row: 1 / 3; max-width: 9cqw; font-size: 2cqw; font-weight: 400; color: var(--j1); }
+.pontos-do-larper__um--j2 strong { color: var(--j2); }
+.pontos-do-larper__um b { font-weight: 400; color: var(--especial); }
+.pontos-do-larper__um span + span b { color: #ff8a5c; }
+
+/* Lugar guardado para quem ainda não entrou */
+.carta-vaga {
+  display: grid;
+  place-content: center;
+  width: 14cqw;
+  font-size: 2.2cqw;
+  line-height: 1;
+  color: rgb(255 240 189 / 0.6);
+  text-align: center;
+  background: rgb(29 16 38 / 0.5);
+  border: 0.3cqw dashed rgb(255 240 189 / 0.35);
+}
+.carta-vaga b { display: block; font-size: 7cqw; font-weight: 400; }
+
+.etiqueta {
+  position: absolute;
+  top: -1.4cqw;
+  display: none;
+  padding: 0.1cqw 0.9cqw 0.3cqw;
+  font-size: 2cqw;
+  color: var(--noite);
+}
+.etiqueta--j1 { left: 0.9cqw; background: var(--j1); }
+.etiqueta--j2 { right: 0.9cqw; background: var(--j2); }
+.com-j1 .etiqueta--j1, .com-j2 .etiqueta--j2 { display: block; }
+/* No tutorial: com quem a pessoa já treinou */
+.treinada::after {
+  position: absolute;
+  inset: 0.8cqw 0.8cqw auto auto;
+  padding: 0 0.7cqw 0.2cqw;
+  content: 'feito';
+  font-size: 1.7cqw;
+  color: var(--noite);
+  background: var(--especial);
+}
+.dica { font-size: 2cqw; }
+
+/* ---------- cenários ---------- */
+#lugares { flex-wrap: wrap; justify-content: center; max-width: 58cqw; }
+#lugares:has(> :nth-child(5)) { max-width: 84cqw; }   /* 5 cartas ou mais: três por fileira */
+#lugares:has(> :nth-child(7)) { max-width: 92cqw; }   /* 7 ou mais: quatro por fileira, menores */
+#lugares:has(> :nth-child(7)) .lugar { width: 20.5cqw; }
+#lugares:has(> :nth-child(7)) .lugar strong { font-size: 2.3cqw; }
+#lugares:has(> :nth-child(9)) { gap: 1.2cqw; }         /* 9 ou mais: cinco por fileira */
+#lugares:has(> :nth-child(9)) .lugar { width: 17.2cqw; }
+#lugares:has(> :nth-child(9)) .lugar strong { font-size: 2cqw; }
+.tela--cenario { gap: 2cqw; }
+.lugar { width: 25cqw; padding: 0.7cqw 0.7cqw 0.9cqw; background: var(--ameixa); }
+.lugar canvas { width: 100%; }
+.lugar strong { display: block; margin-top: 0.4cqw; font-size: 2.6cqw; font-weight: 400; line-height: 1; }
+.lugar.escolhido { background: var(--j1); color: var(--noite); }
+/* O que se liga antes da luta (js/telas/preparo.js): clima, perigos e melhor de três. */
+.preparo { display: flex; justify-content: center; gap: 0.9cqw; }
+.preparo button { position: relative; display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 0.7cqw; min-width: 11cqw; padding: 0.6cqw 1.1cqw 0.8cqw; font-size: 2.1cqw; line-height: 1; color: rgb(255 240 189 / 0.72); background: var(--noite); box-shadow: inset 0 0 0 0.25cqw rgb(255 240 189 / 0.28); }
+.preparo button::before { width: 1.5cqw; height: 1.5cqw; content: ''; box-shadow: inset 0 0 0 0.25cqw currentcolor; }
+.preparo button::after { grid-column: 1 / -1; margin-top: 0.4cqw; content: 'desligado'; font-size: 1.5cqw; opacity: 0.8; }
+.preparo button:hover { color: var(--sol); background: #4a2f70; }
+.preparo button[aria-pressed="true"] { color: var(--noite); background: var(--especial); box-shadow: 0 0 0 0.3cqw var(--sol); }
+.preparo button[aria-pressed="true"]::before { background: var(--noite); box-shadow: none; clip-path: polygon(0 50%, 18% 32%, 40% 54%, 82% 8%, 100% 26%, 40% 92%); }
+.preparo button[aria-pressed="true"]::after { content: 'LIGADO'; opacity: 1; }
+/* Onde a pessoa está agora, no teclado e no controle: maior e em volta de amarelo. */
+.preparo button:focus-visible { z-index: 1; outline: 0.5cqw solid var(--j1); outline-offset: 0.5cqw; scale: 1.08; }
+.ligados { font-size: 2.2cqw; line-height: 1; }
+.ligados b { font-weight: 400; color: var(--especial); }
+.preparo button:nth-child(6) { margin-left: 1.4cqw; }      /* daqui em diante não é mais clima */
+
+/* ---------- quem vem ajudar ---------- */
+.tela--amigo { gap: 2.2cqw; }
+.tela--amigo h2 { font-size: 5cqw; }
+.tela--amigo .detalhe { font-size: 2.2cqw; }
+.ajudantes { display: flex; flex-wrap: wrap; gap: 1.4cqw; justify-content: center; max-width: 86cqw; }
+.ajudantes button { width: 15.6cqw; padding: 0.6cqw 0.6cqw 0.8cqw; color: var(--sol); background: var(--ameixa); }
+.ajudantes :is(canvas, b) { display: block; width: 11cqw; height: 11cqw; margin: 0 auto; }
+.ajudantes b { font-size: 9cqw; font-weight: 400; line-height: 11cqw; color: var(--especial); }
+.ajudantes strong { display: block; font-size: 2.1cqw; font-weight: 400; line-height: 1.1; white-space: nowrap; }
+.ajudantes button:is(:hover, :focus) { color: var(--noite); background: var(--j1); outline: 0; }
+.ajudantes button:is(:hover, :focus) b { color: var(--noite); }
+

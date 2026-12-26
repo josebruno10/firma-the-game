@@ -54,7 +54,7 @@ JEANS_ESCURO = tons("#141c36", "#222f58", "#3d5088")
 SINO = tons("#65727d", "#76848f", "#85929c")
 ASFALTO = tons("#101418", "#1c2328", "#343d44")
 MARINHO = tons("#12123e", "#22246a", "#43469c")
-# Tons que so existem na roupa "livre": o jogo troca cada um pela cor que a pessoa escolher (js/visual.js).
+# Tons que so existem na roupa "livre": o jogo troca cada um pela cor que a pessoa escolher (js/lutadores/visual.js).
 LIVRE_CAMISA = tons("#a53f1f", "#e2662d", "#ff9d5c")
 LIVRE_CALCA = tons("#1b3b3d", "#2a5a5c", "#45827f")
 PELES = {
@@ -1709,7 +1709,7 @@ def gigante(v, **mudancas):
 
 def especial_gigante(d, v):
     """Vira o gigante, agarra o outro pelos pes e bate no chao dos dois lados. 16 quadros: agarra no 5o e larga no 14o.
-    Quem esta na mao dele e desenhado pelo jogo (carregarNaMao, em js/jogo.js), com as mesmas posicoes de mao daqui."""
+    Quem esta na mao dele e desenhado pelo jogo (carregarNaMao, em js/luta/momentos.js), com as mesmas posicoes de mao daqui."""
     m = {**v, "pele": PELES["amarela"], "fumaca": False}
     G = lambda **k: gigante(m, **k)
     bate = dict(quadril=(4, -34), tronco=54, cabeca=20, pe_perto=(-24, -5), pe_longe=(24, -5), mao_perto=(44, -15), mao_longe=(50, -17), humor="grito", efeito=juntar(impacto(66, -10, 17, RASTRO), poeira(74, 9)))
@@ -2751,7 +2751,7 @@ ALUNOS = {
 
 
 # Outras roupas: cada uma troca so o que esta aqui e vai para img/<aluno>/<roupa>/.
-# Os nomes precisam bater com SKINS, em js/personagens.js.
+# Os nomes precisam bater com SKINS, em js/lutadores/personagens.js.
 SKINS = {
     **UNIFORMES,
     "preta": dict(camisa=PRETO, manga=PRETO, punho=PRETO, barra=None, cor_logo=BRANCO[1], calca=CINZA),
@@ -2827,7 +2827,7 @@ def voadora(d):
 
 def agarrar(d):
     """Agarrao. 6 quadros: abre os bracos, pega no 2o, segura pela roupa, ergue em cima da cabeca, joga e se recompoe.
-    Quem esta sendo jogado e colocado no lugar pelo jogo (js/agarrao.js)."""
+    Quem esta sendo jogado e colocado no lugar pelo jogo (js/luta/agarrao.js)."""
     b = dict(humor="bravo")
     firme = dict(pe_perto=(-17, -3), pe_longe=(20, -3))
     return [d(quadril=(-3, -33), tronco=6, pe_perto=(-16, -3), pe_longe=(15, -3), mao_perto=(-7, -58), mao_longe=(26, -70), **b),

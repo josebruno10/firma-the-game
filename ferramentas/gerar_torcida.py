@@ -3,8 +3,8 @@
     python3 ferramentas/gerar_torcida.py
 
 Cria img/torcida/perto.png e longe.png, em dois tamanhos: o segundo e para quem esta la no fundo.
-Cada linha e uma pessoa, na ordem de ALUNOS, que e a mesma de js/personagens.js. Os 4 primeiros quadros
-sao de quem so assiste e os 4 ultimos sao da festa. O pulo quem faz e o jogo (js/torcida.js).
+Cada linha e uma pessoa, na ordem de ALUNOS, que e a mesma de js/lutadores/personagens.js. Os 4 primeiros quadros
+sao de quem so assiste e os 4 ultimos sao da festa. O pulo quem faz e o jogo (js/cenario/torcida.js).
 """
 import math
 from collections import Counter

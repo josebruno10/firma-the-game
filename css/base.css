@@ -1,0 +1,167 @@
+@font-face {
+  font-family: "Jersey 25";
+  src: url("../fontes/Jersey25-Regular.ttf") format("truetype");
+}
+
+:root {
+  --noite: #1d1026;
+  --ameixa: #33204f;
+  --sol: #fff0bd;
+  --laranja: #f39d5f;
+  --brasa: #dd5426;
+  --j1: #ffc13b;
+  --j2: #5fdcd3;
+  --especial: #9be36a;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--noite);
+  color: var(--sol);
+  font-family: "Jersey 25", "Arial Narrow", sans-serif;
+}
+
+/* O palco sempre fica em 16:9. Dentro dele, 1cqw = 1% da largura. */
+.palco {
+  display: block;
+  position: relative;
+  width: min(100vw, 177.78vh);
+  width: min(100vw, 177.78dvh);     /* no celular, desconta a barra do navegador */
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+canvas { display: block; image-rendering: pixelated; }
+#arena { width: 100%; height: 100%; }
+
+/* ---------- telas: só aparece a que estiver em data-tela ---------- */
+.tela {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3cqw;
+  text-align: center;
+}
+[data-tela="inicio"] .tela--inicio,
+[data-tela="instalar"] .tela--instalar,
+[data-tela="dificuldade"] .tela--dificuldade,
+[data-tela="selecao"] .tela--selecao,
+[data-tela="amigo"] .tela--amigo,
+[data-tela="cenario"] .tela--cenario,
+[data-tela="pausa"] .tela--pausa,
+[data-tela="menu"] .tela--menu,
+[data-tela="desafio"] .tela--desafio,
+[data-tela="titulos"] .tela--titulos,
+[data-tela="ajuste"] .tela--ajuste,
+[data-tela="volume"] .tela--volume,
+[data-tela="numeros"] .tela--numeros,
+[data-tela="vestir"] .tela--vestir,
+[data-tela="inscricao"] .tela--inscricao,
+[data-tela="chave"] .tela--chave,
+[data-tela="arcade"] .tela--arcade,
+[data-tela="campeao"] .tela--campeao,
+[data-tela="foto"] .tela--foto,
+[data-tela="ajuda"] .tela--ajuda,
+[data-tela="formado"] .tela--formado,
+[data-tela="fim"] .tela--fim { display: flex; }
+
+.tela--dificuldade, .tela--instalar, .tela--selecao, .tela--amigo, .tela--cenario, .tela--pausa, .tela--formado, .tela--arcade, .tela--menu, .tela--desafio, .tela--inscricao, .tela--chave, .tela--titulos, .tela--numeros, .tela--vestir, .tela--ajuste, .tela--volume, .tela--foto { background: rgb(29 16 38 / 0.8); }
+.tela--ajuda { gap: 1.5cqw; background: var(--noite); }
+.tela--fim {
+  justify-content: flex-start;
+  gap: 2.2cqw;
+  padding-top: 11.5cqw;
+  background: linear-gradient(transparent 8%, rgb(29 16 38 / 0.75) 24% 48%, transparent 66%);
+}
+
+/* Capa: o vídeo ocupa a direita e se mistura com o céu desfocado do fundo. */
+.tela--inicio {
+  align-items: flex-start;
+  padding-left: 4cqw;
+  gap: 2.6cqw;
+  text-align: left;
+  background: url("../img/capa/ceu.jpg") center / cover var(--noite);
+}
+.tela--inicio > :not(.capa) { position: relative; }
+.capa {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  aspect-ratio: 1;
+  mask-image: linear-gradient(90deg, transparent, #000 16%);
+}
+.tela--inicio .botoes { flex-direction: column; width: 30cqw; gap: 1.4cqw; }
+.par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4cqw; }
+.botoes .par button { padding-inline: 0; white-space: nowrap; }
+#rapida { display: flex; gap: 1cqw; align-items: baseline; justify-content: center; padding-block: 0.5cqw 0.7cqw; font-size: 2.4cqw; white-space: nowrap; }
+.tela--inicio:has(#instalar:not([hidden])) { gap: 1.7cqw; }
+#rapida small { font-size: 1.7cqw; opacity: 0.75; }
+.par--tres { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1cqw; }
+.botoes .par--tres button { font-size: 2.1cqw; }
+.estado-controle, .copia { padding: 0.4cqw 1.2cqw 0.6cqw; font-size: 1.9cqw; background: rgb(29 16 38 / 0.82); }
+.estado-controle.pronto { color: var(--noite); background: var(--especial); }
+
+h1, h2 {
+  font-weight: 400;
+  line-height: 0.85;
+  -webkit-text-stroke: 0.09em var(--noite);   /* contorno, para não sumir sobre o sol */
+  paint-order: stroke fill;
+  text-shadow: 0 0.09em 0 var(--brasa), 0 0.15em 0 var(--noite);
+}
+h1 { font-size: 15.4cqw; }
+h1 span { display: block; margin-top: 0.1em; font-size: 10.2cqw; }
+h2 { font-size: 6cqw; }
+
+/* ---------- botões ---------- */
+.botoes { display: flex; gap: 1.6cqw; }
+
+button { font: inherit; color: inherit; cursor: pointer; border: 0; }
+.botoes button {
+  padding: 0.9cqw 2.2cqw 1.1cqw;
+  font-size: 2.7cqw;
+  color: var(--noite);
+  background: var(--sol);
+  box-shadow: 0 0.5cqw 0 var(--brasa);
+}
+.botoes .botao-fino { padding: 0.5cqw 1cqw 0.7cqw; font-size: 2.1cqw; color: var(--sol); background: rgb(29 16 38 / 0.82); box-shadow: inset 0 0 0 0.25cqw var(--sol); }
+.botoes button:hover { color: var(--noite); background: var(--j1); }
+/* No canto dos menus: leva direto para a tela inicial. */
+.ir-ao-inicio {
+  position: absolute;
+  top: 1.3cqw;
+  left: 1.3cqw;
+  display: flex;
+  gap: 0.7cqw;
+  align-items: center;
+  padding: 0.6cqw 1.3cqw 0.8cqw;
+  font-size: 2.1cqw;
+  line-height: 1.2;
+  background: rgb(29 16 38 / 0.82);
+  box-shadow: inset 0 0 0 0.25cqw var(--sol);
+}
+.ir-ao-inicio[hidden] { display: none; }
+.ir-ao-inicio svg { width: 2.2cqw; fill: currentcolor; shape-rendering: crispedges; }
+.ir-ao-inicio:hover { color: var(--noite); background: var(--j1); }
+.toque .ir-ao-inicio { top: 0.8cqw; left: 0.8cqw; padding: 0.5cqw 1.4cqw 0.7cqw; }
+.toque .ir-ao-inicio::after { content: ''; position: absolute; inset: -0.8cqw -1.6cqw 0 -0.8cqw; }      /* o dedo não precisa acertar bem no meio */
+.botoes button:active { translate: 0 0.3cqw; box-shadow: 0 0.2cqw 0 var(--brasa); }
+.botoes button:focus, button:focus-visible { outline: 0.35cqw solid var(--j2); outline-offset: 0.35cqw; }
+
+kbd {
+  display: inline-block;
+  padding: 0 0.6cqw;
+  margin: 0 0.2cqw;
+  font: inherit;
+  color: var(--noite);
+  background: var(--sol);
+}

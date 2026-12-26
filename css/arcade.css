@@ -1,0 +1,35 @@
+/* ---------- arcade ---------- */
+.escada { display: flex; gap: 1.1cqw; align-items: flex-end; max-width: 96cqw; }
+.degrau { position: relative; width: 11.4cqw; min-width: 0; padding-bottom: 0.6cqw; background: var(--ameixa); }     /* com mais gente, encolhem para caber */
+.degrau canvas { width: 100%; }
+.degrau strong { display: block; overflow: hidden; font-size: min(2.1cqw, 21cqw / var(--letras)); font-weight: 400; line-height: 2.3cqw; white-space: nowrap; }
+.escada:has(> :nth-child(8)) { gap: 0.8cqw; }
+.escada:has(> :nth-child(8)) .degrau { width: 10.2cqw; }      /* 8 lutas ou mais: menores, para caber na tela */
+.degrau--agora { scale: 1.14; margin-inline: 0.8cqw; background: var(--j1); color: var(--noite); }
+.degrau--vencido canvas { opacity: 0.35; }
+.degrau--vencido::before {
+  position: absolute;
+  inset: 3.4cqw 0 auto;
+  z-index: 1;
+  rotate: -14deg;
+  content: 'caiu!';
+  font-size: 3.2cqw;
+  line-height: 1;
+  color: var(--especial);
+}
+.degrau--chefe { box-shadow: 0 0 0 0.4cqw var(--brasa); }
+.degrau--chefe::after {                /* a plaquinha em cima do último */
+  position: absolute;
+  inset: -2.6cqw 0 auto;
+  content: 'Chefão';
+  font-size: 1.9cqw;
+  line-height: 2.2cqw;
+  color: var(--sol);
+  background: var(--brasa);
+}
+.degrau--chefe.degrau--vencido { box-shadow: none; }
+.escada__agora { font-size: 2.7cqw; }
+.dica-da-luta { max-width: 78cqw; padding: 0.7cqw 1.6cqw 0.9cqw; font-size: 2.2cqw; line-height: 1.1; background: rgb(29 16 38 / 0.82); }
+.dica-da-luta b { margin-right: 0.6cqw; font-weight: 400; color: var(--especial); }
+.tela--campeao { justify-content: flex-start; gap: 2cqw; padding-top: 5cqw; background: linear-gradient(rgb(29 16 38 / 0.7) 44%, transparent 62%); }
+

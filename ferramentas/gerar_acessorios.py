@@ -5,7 +5,7 @@
 
 Cada movimento e desenhado com e sem o acessorio, e so o que mudou e guardado. Por isso ele fica no lugar certo em
 todos os quadros, atras do braco quando o braco passa na frente, e serve por cima de qualquer roupa.
-Cria img/<pessoa>/acessorios.png, com os recortes, e js/encaixes.js, que diz onde cada um entra.
+Cria img/<pessoa>/acessorios.png, com os recortes, e js/lutadores/encaixes.js, que diz onde cada um entra.
 Rode de novo sempre que mudar um movimento ou uma cabeca em gerar_alunos.py.
 """
 import json
@@ -21,7 +21,7 @@ from PIL import Image, ImageChops
 import gerar_alunos as g
 import listar_arquivos
 
-ENCAIXES = Path(__file__).resolve().parent.parent / "js" / "encaixes.js"
+ENCAIXES = Path(__file__).resolve().parent.parent / "js" / "lutadores" / "encaixes.js"
 LARGURA = 512                                                   # da folha com todos os recortes de uma pessoa
 
 BONE = g.tons("#1f6b38", "#2f9e4f", "#63cf78")
@@ -146,7 +146,7 @@ def tarefa(pedido):
 
 
 def juntar(quem, partes):
-    """Salva a folha de recortes da pessoa e devolve o que vai para o js/encaixes.js."""
+    """Salva a folha de recortes da pessoa e devolve o que vai para o js/lutadores/encaixes.js."""
     recortes, numero, dados = [], {}, {}
     for o_que, por_folha in partes.items():
         dados[o_que] = {}
@@ -167,7 +167,7 @@ def juntar(quem, partes):
 
 
 def icones():
-    """Os quatro desenhos da tela Personalizar, em 36 x 28, na ordem de ACESSORIOS em js/visual.js."""
+    """Os quatro desenhos da tela Personalizar, em 36 x 28, na ordem de ACESSORIOS em js/lutadores/visual.js."""
     larg, alt, folhas_deles = 36, 28, []
     def caixa(x0, y0, x1, y1, t):                                # retangulo de cantos cortados, com luz em cima e sombra embaixo
         return {(x, y): t[2] if y < y0 + 2 else t[0] if y > y1 - 3 or x == x1 else t[1] for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)

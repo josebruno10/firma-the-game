@@ -12,8 +12,8 @@
   <link rel="icon" href="img/icone.png">
   <link rel="apple-touch-icon" href="img/app/icone-iphone.png">
   <style>
-    /* Fica aqui, e não no estilo.css, para aparecer mesmo quando ele ainda não chegou.
-       O jogo continua escondido até o estilo.css mostrar o .palco. */
+    /* Fica aqui, e não no css/base.css, para aparecer mesmo quando ele ainda não chegou.
+       O jogo continua escondido até o css/base.css mostrar o .palco. */
     main { display: none; }
     #carregando {
       position: fixed;
@@ -33,17 +33,33 @@
     #carregando button { padding: 0.4em 1em 0.5em; font: inherit; color: #1d1026; background: #fff0bd; border: 0; }
   </style>
   <script>
-    // Todos os arquivos do jogo, na ordem em que precisam abrir. Criou um .js? Coloque aqui.
-    // O js/instalar.js também lê esta lista, para saber o que guardar no aparelho.
+    // Todos os arquivos do jogo, na ordem em que abrem: quem já usa algo ao abrir vem depois de quem cria.
+    // Criou um .js? Coloque aqui.
+    // O js/base/instalar.js também lê esta lista, para saber o que guardar no aparelho.
     const ARQUIVOS = [
-      'css/estilo.css', 'js/habilidades.js', 'js/personagens.js', 'js/cenarios.js', 'js/sorteio.js', 'js/lutador.js',
-      'js/guardar.js', 'js/preparo.js', 'js/clima.js', 'js/perigos.js', 'js/turma.js', 'js/computador.js', 'js/vozes.js', 'js/falas.js', 'js/som.js', 'js/toques.js', 'js/musica.js', 'js/volume.js', 'js/controle.js', 'js/teclas.js', 'js/petalas.js',
-      'js/janelas.js', 'js/caixas.js', 'js/professor.js', 'js/lucas.js', 'js/agarrao.js', 'js/amigo.js', 'js/torcida.js', 'js/retratos.js', 'js/perfil.js', 'js/segredos.js',
-      'js/encaixes.js', 'js/visual.js', 'js/cabecao.js',
-      'js/modos.js', 'js/regras.js', 'js/menus.js', 'js/tutorial.js', 'js/treino.js', 'js/missoes.js', 'js/arcade.js', 'js/sobrevivencia.js', 'js/desafio.js',
-      'js/torneio.js', 'js/dupla.js', 'js/chefao.js', 'js/serie.js', 'js/rapida.js', 'js/finalizacao.js', 'js/replay.js', 'js/dicas.js',
-      'js/jogo.js', 'js/foto.js', 'js/personalizar.js', 'js/ajuste.js', 'js/toque.js',
-      'js/instalar.js'
+      'css/base.css', 'css/menus.css', 'css/selecao.css', 'css/arcade.css', 'css/luta.css', 'css/treino.css', 'css/celular.css',
+      'js/base/pagina.js', 'js/base/guardar.js', 'js/base/sorteio.js',
+      'js/luta/medidas.js',
+      'js/lutadores/habilidades.js', 'js/lutadores/personagens.js', 'js/lutadores/imagens.js', 'js/lutadores/falas.js', 'js/lutadores/encaixes.js',
+      'js/lutadores/visual.js', 'js/lutadores/petalas.js', 'js/lutadores/janelas.js', 'js/lutadores/vitor-caixas.js', 'js/lutadores/vitor-css.js',
+      'js/lutadores/vitor-setas.js', 'js/lutadores/professor.js', 'js/lutadores/professor-bugs.js', 'js/lutadores/professor-forma.js',
+      'js/lutadores/lucas.js',
+      'js/cenario/cenarios.js', 'js/cenario/clima.js', 'js/cenario/perigos.js', 'js/cenario/torcida.js',
+      'js/luta/lutador-estado.js', 'js/luta/lutador-combate.js', 'js/luta/lutador.js', 'js/luta/lutador-desenho.js', 'js/luta/turma.js',
+      'js/luta/computador.js', 'js/luta/agarrao.js', 'js/luta/amigo.js',
+      'js/luta/comecar.js', 'js/luta/conversa.js', 'js/luta/passo.js', 'js/luta/posicao.js', 'js/luta/momentos.js', 'js/luta/acerto.js',
+      'js/luta/efeitos.js', 'js/luta/entrada.js', 'js/luta/placar.js', 'js/luta/desenho.js', 'js/luta/desenho-golpes.js', 'js/luta/fim.js',
+      'js/luta/serie.js', 'js/luta/finalizacao.js', 'js/luta/replay.js',
+      'js/som/vozes.js', 'js/som/som.js', 'js/som/toques.js', 'js/som/musica.js',
+      'js/controles/controle.js', 'js/controles/teclas.js',
+      'js/modos/modos.js', 'js/modos/regras.js', 'js/modos/tutorial-passos.js', 'js/modos/tutorial.js', 'js/modos/treino.js', 'js/modos/missoes.js',
+      'js/modos/arcade.js', 'js/modos/sobrevivencia.js', 'js/modos/desafio.js', 'js/modos/torneio.js', 'js/modos/dupla.js', 'js/modos/chefao.js',
+      'js/modos/rapida.js', 'js/modos/cabecao.js',
+      'js/telas/navegacao.js', 'js/telas/dificuldade.js', 'js/telas/selecao.js', 'js/telas/lugar.js', 'js/telas/preparo.js', 'js/telas/resultado.js',
+      'js/telas/ajuda.js', 'js/telas/menus.js', 'js/telas/retratos.js', 'js/telas/perfil.js', 'js/telas/personalizar.js', 'js/telas/foto.js',
+      'js/telas/dicas.js', 'js/telas/segredos.js', 'js/telas/volume.js', 'js/telas/botoes.js',
+      'js/controles/teclado.js', 'js/controles/ajuste.js', 'js/controles/toque.js',
+      'js/base/abrir.js', 'js/base/instalar.js'
     ];
     const NO_COMPUTADOR = location.protocol === 'file:';      // aberto direto da pasta, sem internet no meio
     const TENTATIVAS = NO_COMPUTADOR ? 1 : 5;
@@ -83,7 +99,7 @@
       return Boolean(navigator.serviceWorker?.controller && await caches.match('atual') && await temInternet() && await caches.delete('firma'));
     }
 
-    // O navegador oferece a instalação antes de o js/instalar.js chegar, por isso o convite é guardado aqui.
+    // O navegador oferece a instalação antes de o js/base/instalar.js chegar, por isso o convite é guardado aqui.
     let convite;
     addEventListener('beforeinstallprompt', (evento) => {
       evento.preventDefault();
@@ -257,7 +273,7 @@
       </div>
     </section>
 
-    <!-- Quem vem ajudar: os rostos são criados em js/amigo.js -->
+    <!-- Quem vem ajudar: os rostos são criados em js/luta/amigo.js -->
     <section class="tela tela--amigo">
       <h2 id="titulo-amigo"></h2>
       <div class="ajudantes" id="ajudantes"></div>
@@ -276,7 +292,7 @@
       <div class="botoes so-toque"><button type="button" class="voltar">Voltar</button></div>
     </section>
 
-    <!-- Listas de opções: Modos, Modos malucos... O que aparece aqui está em js/menus.js -->
+    <!-- Listas de opções: Modos, Modos malucos... O que aparece aqui está em js/telas/menus.js -->
     <section class="tela tela--menu">
       <h2 id="menu-titulo"></h2>
       <div class="botoes menu" id="menu-opcoes"></div>
@@ -410,7 +426,7 @@
       </div>
     </section>
 
-    <!-- Volume: as barras são criadas em js/volume.js -->
+    <!-- Volume: as barras são criadas em js/telas/volume.js -->
     <section class="tela tela--volume">
       <h2>Volume</h2>
       <div class="volumes" id="volumes"></div>
@@ -424,7 +440,7 @@
     <!-- Comandos -->
     <section class="tela tela--ajuda">
       <h2 id="ajuda-titulo">Comandos</h2>
-      <!-- As linhas estão em js/teclas.js -->
+      <!-- As linhas estão em js/controles/teclas.js -->
       <table class="comandos" id="comandos-tabela">
         <thead><tr><td></td><th scope="col">Jogador 1</th><th scope="col">Jogador 2</th><th scope="col">Controle</th><th scope="col">Na tela</th></tr></thead>
         <tbody id="comandos-linhas"></tbody>
@@ -497,7 +513,7 @@
       </div>
     </section>
 
-    <!-- Em todos os menus, no canto: vai direto para a tela inicial. Em quais aparece está em js/jogo.js -->
+    <!-- Em todos os menus, no canto: vai direto para a tela inicial. Em quais aparece está em js/telas/navegacao.js -->
     <button type="button" class="ir-ao-inicio" id="ir-ao-inicio" title="Ir para o início (tecla Home)" hidden><svg viewBox="0 0 11 10" aria-hidden="true"><path d="M5 0h1v1h1v1h1v1h1v1h1v1h1v1h-2v4H7V7H4v3H2V6H0V5h1V4h1V3h1V2h1V1h1z"/></svg>Início</button>
   </main>
 

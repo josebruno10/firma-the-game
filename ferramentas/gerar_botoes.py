@@ -8,7 +8,7 @@ Sai em img/toque/:
 
 Para mudar um ícone, edite o desenho dele aqui embaixo: cada letra é um quadradinho de 16 x 16.
   o = cor clara   x = sombra   . = vazio      O contorno escuro entra sozinho. As outras letras estão em CORES.
-Botão novo: coloque no fim da lista e, no css/estilo.css, diga em que posição ele está.
+Botão novo: coloque no fim da lista e, no css/celular.css, diga em que posição ele está.
 O golpe próprio tem um ícone para cada lutador, em PROPRIOS. O nome dele vai em "icone", na ficha.
 """
 from pathlib import Path
@@ -213,7 +213,7 @@ ICONES = {
         ................""",
 }
 
-# Os ícones do golpe próprio, na ordem de ICONES_DO_PROPRIO, em js/toque.js.
+# Os ícones do golpe próprio, na ordem de ICONES_DO_PROPRIO, em js/controles/toque.js.
 PROPRIOS = {
     "rosa": """
         ................
@@ -427,7 +427,7 @@ def botao(nome, cima, baixo):
 
 
 def cruz(cima, baixo, seta):
-    """A cruz tem 66 x 66: três partes de 22, para o css/estilo.css acender um braço de cada vez."""
+    """A cruz tem 66 x 66: três partes de 22, para o css/celular.css acender um braço de cada vez."""
     im = Image.new("RGBA", (66, 66))
     d = ImageDraw.Draw(im)
     for folga, sobe, cor in ((0, 0, NOITE), (1, 0, baixo), (1, 4, cima)):

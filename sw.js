@@ -1,5 +1,5 @@
 // Entrega ao jogo a cópia guardada no aparelho de quem instalou, para ele abrir sem internet.
-// Quem só visita o site não passa por aqui: o js/instalar.js liga este arquivo e baixa a cópia.
+// Quem só visita o site não passa por aqui: o js/base/instalar.js liga este arquivo e baixa a cópia.
 //
 // Cada arquivo é guardado com o resumo do conteúdo no endereço (img/ze/soco.png?3f2a90bc11), e a
 // lista "atual" diz qual resumo vale para cada um. A versão que chega depois fica na lista "nova"
@@ -7,7 +7,7 @@
 //
 // Não apague este arquivo do site: os aparelhos que já instalaram continuariam com o antigo.
 
-const COPIA = 'firma';                // o mesmo nome está no js/instalar.js e no index.html
+const COPIA = 'firma';                // o mesmo nome está no js/base/instalar.js e no index.html
 const PASTA = new URL('./', location.href);
 
 const SEM_INTERNET = `<!DOCTYPE html>
@@ -84,7 +84,7 @@ async function responder(pedido) {
 
 addEventListener('fetch', (evento) => {
   const { request } = evento;
-  // Com "baixar" no endereço, é o js/instalar.js buscando no site o que vai guardar.
+  // Com "baixar" no endereço, é o js/base/instalar.js buscando no site o que vai guardar.
   if (request.method !== 'GET' || !request.url.startsWith(PASTA.href) || new URL(request.url).searchParams.has('baixar')) return;
   evento.respondWith(responder(request));
 });

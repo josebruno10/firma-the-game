@@ -1,0 +1,207 @@
+/* ---------- placar ---------- */
+.placar { position: absolute; inset: 2cqw 2.4cqw auto; display: none; gap: 1cqw; align-items: flex-start; }
+[data-tela="luta"] .placar, [data-tela="pausa"] .placar, [data-tela="fim"] .placar { display: flex; }
+
+.lado { flex: 1; }
+.lado--j2 { text-align: right; }
+.vida { position: relative; height: 2.6cqw; background: var(--ameixa); border: 0.35cqw solid var(--noite); }
+.vida i { position: absolute; inset: 0; transform-origin: right; }
+.lado--j2 .vida i { transform-origin: left; }
+.vida__atual { background: linear-gradient(var(--sol) 25%, var(--j1) 25%); }
+.lado--j2 .vida__atual { background: linear-gradient(var(--sol) 25%, var(--j2) 25%); }
+.vida__perda { background: #fff; transition: transform 0.45s 0.3s; }
+/* Com duas barras, a de baixo aparece conforme a de cima esvazia. */
+.vida::after {
+  position: absolute;
+  inset: 50% auto auto 0.7cqw;
+  translate: 0 -55%;
+  font-size: 2cqw;
+  line-height: 1;
+  color: var(--noite);
+}
+.lado--j2 .vida::after { inset: 50% 0.7cqw auto auto; }
+.vida[data-barras="2"] { background: #ef7d35; }
+.lado--j2 .vida[data-barras="2"] { background: #3d86dd; }
+.vida[data-barras="2"]::after { content: 'x2'; }
+.vida[data-barras="3"] { background: var(--j1); }
+.lado--j2 .vida[data-barras="3"] { background: var(--j2); }
+.vida[data-barras="3"] .vida__atual, .lado--j2 .vida[data-barras="3"] .vida__atual { background: linear-gradient(#e2d4ff 25%, #8f6be0 25%); }
+.vida[data-barras="3"]::after { content: 'x3'; }
+.vida[data-barras="1"] .vida__atual { background: linear-gradient(#ffd0a0 25%, #ef7d35 25%); }
+.lado--j2 .vida[data-barras="1"] .vida__atual { background: linear-gradient(#b5d8ff 25%, #3d86dd 25%); }
+
+/* contorno escuro: os cenários do IF têm céu e parede claros atrás do placar */
+.lado__nome, .tempo, .aviso, .combo, .golpe, .corte strong { -webkit-text-stroke: 0.5cqw var(--noite); paint-order: stroke fill; }
+.lado__linha { display: flex; align-items: center; gap: 1.2cqw; margin-top: 0.4cqw; }
+.lado--j2 .lado__linha { justify-content: flex-end; }
+.lado__nome { font-size: 2.3cqw; line-height: 1; white-space: nowrap; }
+.lado__titulo { display: block; font-size: 1.7cqw; color: var(--laranja); }
+.lado__titulo:empty { display: none; }
+
+/* Barra do especial: pisca quando enche */
+.energia { position: relative; width: 17cqw; height: 1.7cqw; background: var(--ameixa); border: 0.3cqw solid var(--noite); }
+.energia i { position: absolute; inset: 0; background: var(--especial); transform: scaleX(0); transform-origin: left; transition: transform 0.2s; }
+.lado--j2 .energia i { transform-origin: right; }
+.energia span { position: absolute; inset: 0; display: none; font-size: 1.5cqw; line-height: 1.05cqw; text-align: center; color: var(--noite); }
+.energia.cheia span { display: block; }
+.energia.cheia i { animation: pronto 0.5s steps(2) infinite; }
+@keyframes pronto { to { background: #fff; } }
+@media (prefers-reduced-motion: reduce) { .energia.cheia i { animation: none; } }
+
+/* O amigo que pode vir ou o parceiro que espera a vez (js/luta/amigo.js). No celular, chama com um toque. */
+.lado { position: relative; }
+.ajuda { position: absolute; top: 6.6cqw; left: 0; width: 5.6cqw; padding: 0; line-height: 0; background: var(--ameixa); border: 0.35cqw solid var(--noite); }
+.lado--j2 .ajuda { left: auto; right: 0; }
+.placar:has(#titulo1:not(:empty)) .ajuda { top: 8.1cqw; }      /* o título ocupa uma linha */
+.ajuda[hidden], .parceiro[hidden] { display: none; }
+.ajuda canvas { width: 100%; }
+.ajuda i { position: absolute; inset: 0 0 auto; height: 0.8cqw; background: var(--especial); transform-origin: left; }
+.ajuda kbd { position: absolute; top: 100%; left: 50%; translate: -50% -40%; margin: 0; padding: 0 0.5cqw 0.1cqw; font-size: 1.7cqw; line-height: 1; }
+.ajuda kbd:empty { display: none; }
+.ajuda--usada { opacity: 0.4; filter: grayscale(1); }
+.ajuda--usada kbd { display: none; }
+.lado .ajuda:not([hidden]) ~ :is(.combo, .golpe) { padding-inline: 6.8cqw; }
+.toque .ajuda { width: 7.4cqw; pointer-events: auto; }
+.toque .lado .ajuda:not([hidden]) ~ :is(.combo, .golpe) { padding-inline: 8.6cqw; }
+
+/* Contra o chefão, a vida de quem luta junto fica embaixo, menor e verde. */
+.parceiro { width: 72%; margin-top: 0.8cqw; }
+.parceiro .vida { height: 1.9cqw; }
+.parceiro .vida__atual { background: linear-gradient(var(--sol) 25%, var(--especial) 25%); }
+.parceiro .vida[data-barras="2"] { background: #3f8f3a; }
+.parceiro .vida[data-barras="1"] .vida__atual { background: linear-gradient(#d3f5b8 25%, #3f8f3a 25%); }
+.parceiro .vida::after { font-size: 1.6cqw; }
+.parceiro .lado__nome { font-size: 1.9cqw; }
+.parceiro .lado__nome b { color: var(--especial); }
+.parceiro .energia { width: 13cqw; height: 1.4cqw; }
+.vida[data-barras="4"] { background: #8f6be0; }
+.lado--j2 .vida[data-barras="4"] { background: #8f6be0; }
+.vida[data-barras="4"] .vida__atual, .lado--j2 .vida[data-barras="4"] .vida__atual { background: linear-gradient(#ffd6e4 25%, #e0508a 25%); }
+.vida[data-barras="4"]::after { content: 'x4'; }
+
+.combo { min-height: 1.1em; font-size: 3.6cqw; line-height: 1.1; color: var(--j1); }
+.golpe { font-size: 3.2cqw; line-height: 1.1; transform-origin: left; }
+.lado--j2 .golpe { transform-origin: right; }
+.treino .golpe { display: none; }      /* o painel do tutorial já diz o nome */
+.lado__nome b { font-weight: 400; color: var(--j1); }
+.lado--j2 b { color: var(--j2); }
+.relogio { width: 7cqw; text-align: center; }
+.tempo { font-size: 5cqw; line-height: 0.75; }
+.contagem { margin: 1.1cqw -4cqw 0; font-size: 2.1cqw; line-height: 1; -webkit-text-stroke: 0.4cqw var(--noite); paint-order: stroke fill; }
+.contagem:empty { display: none; }
+/* Melhor de três: um quadradinho por round vencido, com a cor de cada lado. */
+.serie { display: flex; justify-content: center; gap: 1.4cqw; margin: 1cqw -4cqw 0; }
+.serie[hidden] { display: none; }
+.serie span { display: flex; gap: 0.5cqw; }
+.serie i { width: 1.5cqw; height: 1.5cqw; background: var(--noite); box-shadow: 0 0 0 0.25cqw var(--sol); }
+#serie1 .ganho { background: var(--j1); }
+#serie2 { flex-direction: row-reverse; }
+#serie2 .ganho { background: var(--j2); }
+
+/* Replay: faixas pretas em cima e embaixo, no lugar do placar. */
+.selo-replay { position: absolute; inset: 0 0 auto; display: none; justify-content: space-between; align-items: center; height: 6cqw; padding: 0 2.4cqw 0.4cqw; font-size: 2.1cqw; background: var(--noite); }
+.selo-replay b { font-size: 3.6cqw; font-weight: 400; color: var(--especial); }
+.selo-replay b::before { display: inline-block; width: 1.6cqw; height: 1.6cqw; margin-right: 1cqw; content: ''; background: #e03a5a; animation: replay-pisca 1s steps(2) infinite; }
+.replay .selo-replay { display: flex; }
+.replay::after { position: absolute; inset: auto 0 0; height: 4cqw; content: ''; background: var(--noite); }
+.replay :is(.placar, .pausar) { visibility: hidden; }
+@keyframes replay-pisca { to { opacity: 0; } }
+/* Raio Desbugador: enquanto a tela está cheia de bugs, até o placar sai do lugar. */
+.bugado .lado--j1 { translate: 2.6cqw 3.4cqw; rotate: 3.4deg; }
+.bugado .lado--j2 { translate: -4cqw 0.6cqw; rotate: -2.2deg; }
+.bugado .energia { translate: 0 1.1cqw; rotate: -4deg; }
+.bugado .tempo { translate: 1.4cqw 1.6cqw; rotate: 168deg; }
+
+.aviso {
+  position: absolute;
+  inset: 34% 0 auto;
+  font-size: 9cqw;
+  line-height: 1;
+  text-align: center;
+  text-shadow: 0 0.5cqw 0 var(--brasa), 0 1cqw 0 var(--noite);
+  pointer-events: none;
+}
+
+/* ---------- falas: conversa antes da luta e frases do fim ---------- */
+.legenda {
+  position: absolute;
+  inset: 48.5% 0 auto;              /* no nocaute: em cima dos lutadores */
+  z-index: 1;
+  display: none;
+  padding: 0 6cqw;
+  font-size: 3.2cqw;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 0.35cqw 0 var(--noite), 0.35cqw 0 0 var(--noite), -0.35cqw 0 0 var(--noite), 0 -0.35cqw 0 var(--noite);
+  pointer-events: none;
+}
+[data-tela="luta"] .legenda:not([hidden]), [data-tela="fim"] .legenda:not([hidden]), [data-tela="campeao"] .legenda:not([hidden]) { display: block; }
+[data-tela="campeao"] .legenda { inset: auto 0 0.5cqw; }      /* embaixo dos pés da turma */
+.tela--fim .legenda { position: static; margin-top: 0.8cqw; }      /* na tela do resultado, logo abaixo dos botões */
+.legenda b { font-weight: 400; color: var(--j1); }
+.legenda--j2 b { color: var(--j2); }
+.legenda b::after { content: ':'; }
+.conversa .legenda { inset: auto 0 0; min-height: 9cqw; padding: 1.6cqw 8cqw 2cqw; font-size: 3.4cqw; text-shadow: none; background: var(--noite); }
+.conversa .legenda b { display: block; font-size: 2.2cqw; }
+.conversa .legenda b::after { content: none; }
+.dica-pular { position: absolute; inset: 0 0 auto; display: none; padding: 1.2cqw 2.4cqw; font-size: 1.9cqw; text-align: right; background: var(--noite); }
+/* Na conversa, faixas de cinema no lugar do placar. */
+.conversa .placar { display: none !important; }
+.conversa .dica-pular { display: block; }
+
+/* ---------- entrada do especial ----------
+   Dura 0,9 s, o mesmo tempo que a luta fica parada (ENTRADA_ESPECIAL em entrada.js). */
+.corte { position: absolute; inset: 0; display: none; overflow: hidden; pointer-events: none; }
+[data-tela="luta"] .corte.ativo, [data-tela="pausa"] .corte.ativo { display: block; }
+.corte__faixa {
+  position: absolute;
+  inset: 25% -6% 23%;
+  rotate: -4deg;
+  background:
+    repeating-linear-gradient(96deg, rgb(255 255 255 / 0.28) 0 1.2cqw, transparent 1.2cqw 5cqw, rgb(29 16 38 / 0.2) 5cqw 9cqw, transparent 9cqw 12cqw),
+    var(--cor);
+  border-block: 0.7cqw solid var(--sol);
+  outline: 0.6cqw solid var(--noite);
+  animation: corte-faixa 0.9s linear both;
+}
+.corte img, .corte canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; animation: corte-entra 0.9s both; }
+.corte.sem-arte img, .corte:not(.sem-arte) canvas, .corte.virado img:not(.virada), .corte:not(.virado) .virada { display: none; }
+.corte strong {
+  position: absolute;
+  right: 4%;
+  bottom: 13%;
+  max-width: 56%;
+  font-size: 7.4cqw;
+  font-weight: 400;
+  line-height: 0.85;
+  text-align: right;
+  animation: corte-nome 0.9s both;
+}
+/* Quem olha para a esquerda entra pelo outro lado, com o texto desvirado. */
+.corte.virado, .corte.virado strong { scale: -1 1; }
+.corte.virado strong { text-align: left; }
+.corte strong.frase { font-size: 5.6cqw; }       /* mais de 30 letras */
+/* Os dois ao mesmo tempo: metade da tela para cada um. */
+#corte1.ativo:has(+ #corte2.ativo) { bottom: 50%; }
+#corte1.ativo + #corte2.ativo { top: 50%; }
+
+@keyframes corte-faixa {
+  0% { clip-path: inset(50% 0); background-position: 0 0; }
+  14%, 86% { clip-path: inset(-2cqw 0); }
+  100% { clip-path: inset(50% 0); background-position: 60cqw 0; }
+}
+@keyframes corte-entra {
+  0% { translate: -100%; }
+  20% { translate: -1.5%; animation-timing-function: linear; }
+  80% { translate: 1.5%; animation-timing-function: ease-in; }
+  100% { translate: 100%; }
+}
+@keyframes corte-nome {
+  0%, 12% { opacity: 0; translate: 20%; }
+  26%, 82% { opacity: 1; translate: 0; }
+  100% { opacity: 0; }
+}
+[data-tela="pausa"] .corte * { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .corte * { animation: none !important; } }
+

@@ -1,7 +1,7 @@
 """Desenha a arte grande que cruza a tela no especial (img/<pasta>/arte.svg).
 
 Sao provisorias, em traco liso. Quando a ilustracao de alguem ficar pronta, salve como
-img/<pasta>/arte.png e troque o nome do arquivo na ficha, em js/personagens.js.
+img/<pasta>/arte.png e troque o nome do arquivo na ficha, em js/lutadores/personagens.js.
 
 Uso:  python3 ferramentas/gerar_artes.py
 """

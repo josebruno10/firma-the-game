@@ -6,12 +6,12 @@
    e a da festa de quem zera o arcade.
    Para variar, numere: golpe.ogg, golpe2.ogg, golpe3.ogg.
    Para um adversário específico, junte a pasta dele: vitoria-ze, derrota-ze. As conversas de
-   js/falas.js usam entrada-ze, entrada-ze2... na ordem em que a pessoa fala.
+   js/lutadores/falas.js usam entrada-ze, entrada-ze2... na ordem em que a pessoa fala.
    O narrador e a pasta gravacoes/narrador/, com preparar, lutem, counter, nocaute, tempo, empate e chefao.
    Tudo opcional: o que faltar fica so com o som do jogo.
 2. Rode:  python3 ferramentas/preparar_vozes.py
 
-Corta o silencio, deixa todos no mesmo volume, salva em som/voz/ e atualiza js/vozes.js.
+Corta o silencio, deixa todos no mesmo volume, salva em som/voz/ e atualiza js/som/vozes.js.
 """
 import array
 import json
@@ -102,7 +102,7 @@ if __name__ == "__main__":
     for pasta, nome, aviso in prontos:
         if nome: vozes.setdefault(pasta, []).append(nome)
         if aviso: avisos.append(f"{pasta}/{aviso}")
-    (RAIZ / "js" / "vozes.js").write_text(
+    (RAIZ / "js" / "som" / "vozes.js").write_text(
         "// Feito por ferramentas/preparar_vozes.py. Não precisa editar à mão.\n"
         "/** @type {Record<string, string[]>} */\n"
         f"const VOZES = {json.dumps(vozes, ensure_ascii=False, indent=2)};\n", encoding="utf-8")
