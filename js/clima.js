@@ -7,6 +7,7 @@
 //   janelas   -> lugar fechado: chove só nestes retângulos [x, y, largura, altura] da primeira camada
 //   goteiras  -> e também pinga nestes pontos do teto
 //   luzes     -> o que acende de noite: [x, y, tamanho, fundura]
+//   escuro    -> quanto a noite escurece, de 0 a 1, para quem tem mais luz que o normal (a quadra, com os refletores)
 // Sem "ate" e sem "janelas", é a céu aberto.
 
 /** @type {ReadonlySet<NomeDaCena>} */
@@ -23,6 +24,9 @@ const fechado = (lugar) => lugar.tempo?.janelas !== undefined;
 
 const NOITE = 'rgb(16 18 66 / 0.6)';
 const NOITE_DENTRO = 'rgb(18 16 58 / 0.42)';      // com a luz acesa, nunca fica tão escuro
+
+/** @param {Cenario} lugar */
+const noiteDe = (lugar) => (lugar.tempo?.escuro !== undefined ? `rgb(16 18 66 / ${lugar.tempo.escuro})` : fechado(lugar) ? NOITE_DENTRO : NOITE);
 
 // O que fica na frente do céu é desenhado aqui e escurecido de uma vez, sem apagar as estrelas.
 const folhaDaNoite = document.createElement('canvas');

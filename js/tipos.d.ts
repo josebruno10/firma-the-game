@@ -370,6 +370,8 @@ interface QuadroPronto {
 interface Ficha {
   nome: string;
   nomeCompleto?: string;        // aparece onde há espaço; sem ele, vale o nome
+  bom?: string;                 // o ponto forte e o ponto fraco, escritos na escolha
+  ruim?: string;
   pasta: string;
   talento?: NomeTalento;
   arte?: string;                // imagem grande que cruza a tela no especial
@@ -448,6 +450,6 @@ interface Camada {
 interface Cenario {
   nome: string;
   pasta: string;
-  tempo?: { ate?: string; janelas?: [number, number, number, number][]; goteiras?: number[]; luzes?: [number, number, number, number][] };      // explicado em clima.js
+  tempo?: { ate?: string; janelas?: [number, number, number, number][]; goteiras?: number[]; escuro?: number; luzes?: [number, number, number, number][] };      // explicado em clima.js
   camadas: Camada[];
 }

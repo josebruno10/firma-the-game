@@ -46,6 +46,28 @@ function contaminar(atacante, alvo) {
   tocar('veneno');
 }
 
+// De noite, quem está contaminado brilha e ilumina o lugar em volta. Vai apagando com a doença.
+/** @param {Lutador} lutador */
+function brilharNoEscuro({ x, y, radioativo, sangrando }) {
+  if (!radioativo || sangrando <= 0 || !luta.clima.has('noite')) return;
+  const forca = Math.min(1, sangrando / 90) * (menosMovimento.matches ? 0.85 : 0.85 + Math.sin(relogioDoCenario / 130) * 0.12);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const [meio, raio, alto, quanto] of [[y - 80, 260, 1, 0.55], [y + 8, 230, 0.22, 0.6]]) {      // em volta do corpo e no chão
+    ctx.save();
+    ctx.translate(emPar(x), meio);
+    ctx.scale(1, alto);
+    const luz = ctx.createRadialGradient(0, 0, 8, 0, 0, raio);
+    luz.addColorStop(0, `rgb(120 255 120 / ${quanto * forca})`);
+    luz.addColorStop(0.4, `rgb(60 220 90 / ${quanto * 0.45 * forca})`);
+    luz.addColorStop(1, 'rgb(20 160 60 / 0)');
+    ctx.fillStyle = luz;
+    ctx.fillRect(-raio, -raio, raio * 2, raio * 2);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
 /* ==================== modo gigachad ==================== */
 
 /** @param {Lutador} lutador */

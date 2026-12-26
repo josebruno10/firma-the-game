@@ -55,7 +55,7 @@ const CENARIOS = [
   },
   {
     nome: 'Quadra', pasta: 'quadra',
-    tempo: { ate: 'fora', luzes: [[160, 40, 120, 0.65], [320, 26, 120, 0.65], [480, 40, 120, 0.65]] },
+    tempo: { ate: 'fora', escuro: 0.32, luzes: [[130, 40, 90, 0.65], [225, 24, 90, 0.65], [320, 18, 100, 0.65], [415, 24, 90, 0.65], [510, 40, 90, 0.65]] },
     camadas: [
       { arquivo: 'fora', fundura: 0.2 },
       { arquivo: 'ginasio', fundura: 0.65 },
@@ -198,7 +198,7 @@ function desenharCenario(ctx, cenario, camera, agora, emFesta = false, torcida =
     const torcer = (/** @type {[number, number][]} */ lugares = []) => {
       for (const [px, py] of lugares) {
         const quem = torcida[vaga++] ?? -1;
-        if (quem >= 0) desenharTorcedor(ctx, quem, turma.tamanho, emPixel(px * ZOOM_CENARIO - sobraDo(cenario) - camera * fundura), py * ZOOM_CENARIO, px < 320 ? 1 : -1, agora, emFesta, molha);
+        if (quem >= 0) desenharTorcedor(ctx, quem, turma.tamanho, emPixel(px * ZOOM_CENARIO - sobraDo(cenario) - camera * fundura), py * ZOOM_CENARIO, px < 320 ? 1 : -1, agora, emFesta, molha, clima.has('vento'));
       }
     };
     torcer(turma?.atras);
@@ -237,7 +237,7 @@ function desenharCenario(ctx, cenario, camera, agora, emFesta = false, torcida =
   if (clima.has('noite')) {
     ctx.save();
     ctx.globalCompositeOperation = 'source-atop';      // só em cima do que foi desenhado
-    ctx.fillStyle = fechado(cenario) ? NOITE_DENTRO : NOITE;
+    ctx.fillStyle = noiteDe(cenario);
     ctx.fillRect(-20, -20, LARGURA + 40, ALTURA + 40);
     ctx.restore();
     if (ctx !== naTela) naTela.drawImage(folhaDaNoite, 0, 0);

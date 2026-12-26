@@ -136,7 +136,7 @@ Os recordes ficam guardados no navegador de cada um.
   computadores travam quando alguém apanha. No ponto, o abrigo e o ônibus são os de Três Lagoas, e de
   tempos em tempos o ônibus passa atrás da luta.
 - **Torcida**: quem não está lutando assiste no fundo do cenário e comemora a cada golpe. Na chuva, onde não
-  tem telhado, cada pessoa abre o guarda-chuva dela.
+  tem telhado, cada pessoa abre o guarda-chuva dela, e com vento ele vira do avesso de vez em quando.
 - **Foto da vitória**: no fim da luta e na festa do campeão, o botão **Foto** monta a imagem com quem
   ganhou, quem perdeu e a frase do vencedor. No celular ela vai direto para o grupo; no computador, dá
   para copiar ou salvar. Só existe no site, não na pasta aberta direto no navegador.
@@ -336,6 +336,7 @@ aparece uma carta "Vaga", que não pode ser escolhida.
   com `codigo`, um texto voando. `tonteia` deixa tonto até quem não está defendendo.
 - `bugs` quebra a tela inteira enquanto o golpe se prepara, `raio` troca o feixe por um raio
   gigante e `lanca` joga o outro para longe pelo ar.
+- `bom` e `ruim`, na ficha, são o ponto forte e o fraco que aparecem embaixo das cartas na escolha.
 - `nomeCompleto`, na ficha, é opcional: aparece na escolha, na conversa antes da luta e no arcade.
   Nos lugares apertados, como a barra de vida, continua o `nome`.
 - `trava`, na ficha, é uma espera a mais depois de cada golpe. `forma`, no segundo modo, dá o nome
@@ -402,7 +403,7 @@ só libera o som depois de um clique ou de uma tecla: o botão do controle não 
 3. Para animar uma camada, salve os quadros lado a lado na mesma imagem e informe
    `quadros` e `ritmo`. Para algo que cruza a tela de vez em quando, como o ônibus, use `passa`.
    As opções estão explicadas no começo de `js/cenarios.js`.
-4. Em `tempo`, diga onde ficam as luzes e as janelas e até que camada a chuva cai (explicado em `js/clima.js`).
+4. Em `tempo`, diga onde ficam as luzes e as janelas, quanto a noite escurece (`escuro`) e até que camada a chuva cai (explicado em `js/clima.js`).
    Crie também o perigo dele em `PERIGOS` (`js/perigos.js`) e a música em `MUSICAS` (`js/musica.js`).
 
 ## Testar

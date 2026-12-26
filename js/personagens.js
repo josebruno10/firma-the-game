@@ -113,6 +113,7 @@ const PERSONAGENS = [
     despedida: 'erro',
     arte: 'arte.svg',
     cor: '#d8404a',
+    bom: 'as pétalas no chão deixam o outro lento', ruim: 'com a espada apagada, bate mais fraco',
     golpes: {
       soco: { ...CORTE_RAPIDO },
       atacar: { ...RAPIDOS.malmequer, nome: 'Bem me quer, mal me quer' },
@@ -142,6 +143,7 @@ const PERSONAGENS = [
     arte: 'arte.svg', cor: '#7a3fd6',
     setas: true,
     falas: { escolha: 'Vai sobrar nada', apanhar: 'aaiii' },
+    bom: 'corre muito e puxa o outro para a div do meio', ruim: 'o quadrado que quica dá para defender',
     golpes: {
       atacar: { ...RAPIDOS.flex, nome: 'Display flex' },
       forte: { ...FORTES.giratorio, nome: 'Spinning back kick' },
@@ -153,6 +155,7 @@ const PERSONAGENS = [
   {
     nome: 'Carol', pasta: 'carol', icone: 'espada', talento: 'velocidade', ...CORPO, forca: 1.04,
     arte: 'arte.svg', cor: '#d9961c',
+    bom: 'é rápida e salta por cima para bater nas costas', ruim: 'a flecha passa por cima de quem abaixa',
     golpes: {
       atacar: { ...RAPIDOS.estocadas, nome: 'Staccato' },
       forte: { ...FORTES.salto, nome: 'Ricochete' },
@@ -165,6 +168,7 @@ const PERSONAGENS = [
     nome: 'O Baiano', pasta: 'baiano', icone: 'acaraje', talento: 'defesa', ...CORPO, espaco: 56,      // a rede é mais larga
     arte: 'arte.svg', cor: '#7a4fd0',
     velocidade: 4.5, forca: 0.9,       // dormindo é mais lento e bate mais fraco
+    bom: 'acorda no especial: rápido e furioso', ruim: 'dormindo, anda devagar e bate fraco',
     golpes: {
       atacar: { ...RAPIDOS.acaraje, nome: 'Iguaria da Bahia' },
       forte: { ...FORTES.sono, nome: 'Zzzzz' },
@@ -188,6 +192,7 @@ const PERSONAGENS = [
     arte: 'arte.svg', cor: '#1c7a2c',
     fraqueza: 1.5,                     // levar chute dói mais nele
     falas: { escolha: 'Boa escolha rsrs', especial: 'Eu vou lhe usar' },
+    bom: 'quanto menos vida, mais forte ele bate', ruim: 'cada chute que leva dói 50% mais',
     golpes: {
       atacar: { ...RAPIDOS.rajada, nome: 'Rajada de binlada' },
       forte: { ...FORTES.sumico, nome: 'Te peguei!!' },
@@ -210,6 +215,7 @@ const PERSONAGENS = [
   {
     nome: 'Aninha', pasta: 'ana', icone: 'garrafa', talento: 'energia', ...CORPO, forca: 1.07,
     arte: 'arte.svg', cor: '#2f86d8',
+    bom: SEM_NOME, ruim: SEM_NOME,
     golpes: {
       atacar: { ...RAPIDOS.objeto, nome: SEM_NOME },
       forte: { ...FORTES.pancada, nome: SEM_NOME },
@@ -221,6 +227,7 @@ const PERSONAGENS = [
   {
     nome: 'Gabz', pasta: 'gabz', icone: 'livro', talento: 'vampiro', ...CORPO, forca: 1.07,
     arte: 'arte.svg', cor: '#a3183f',
+    bom: 'cada golpe devolve um pouco de vida', ruim: 'o especial só pega bem de perto',
     golpes: {
       atacar: { ...RAPIDOS.objeto, nome: 'Bagagem de Leitura' },
       forte: { ...FORTES.quadrilada, nome: 'Ops, sentei!' },
@@ -233,6 +240,7 @@ const PERSONAGENS = [
     nome: 'Kevyn', pasta: 'kevyn', icone: 'seissete', talento: 'velocidade', ...CORPO, forca: 1.04,
     arte: 'arte.svg', cor: '#0b0a11',
     numeros: ['6', '7'],               // no soco comum e no Soco 67
+    bom: 'é rápido, e o especial atravessa a tela', ruim: 'fora o especial, só acerta de perto',
     golpes: {
       atacar: { ...RAPIDOS.direto, nome: 'Soco 67' },
       forte: { ...FORTES.punho, nome: SEM_NOME },
@@ -247,6 +255,7 @@ const PERSONAGENS = [
     velocidade: 4.6, trava: 10,        // preso ao FlutterFlow: anda devagar e trava depois de cada golpe
     tom: 'verde', coracoes: true,
     falas: { escolha: 'Pessoal, bora programar em Go!!', proprio: 'Hora de farmar!!!\nSiiiiiiix seeeeeeeven!', apanhar: 'Sacanagem, hein?' },
+    bom: 'o especial enche rápido e leva à Forma Suprema', ruim: 'anda devagar e trava depois de cada golpe',
     golpes: {
       atacar: { ...RAPIDOS.sixseven, nome: 'Farma Aura Six Seven' },
       forte: { ...FORTES.machado, nome: 'Chute Machado' },

@@ -157,10 +157,12 @@ def curto(c):
     return "", forma("M240,206 C212,96 276,28 352,28 C436,30 474,96 450,172 L438,142 L416,160 L398,128 L368,154 L342,124 L310,158 L286,138 L272,200 L258,186 Z", c[0]) + risco("M286,84 Q322,56 366,62 M300,112 Q320,92 350,92", c[1], 9)
 
 
-def mullet(c):
-    """O cabelo do Lucas: cacheado, curto dos lados e comprido atras, caindo nos ombros."""
-    tras = [(236, 160, 34), (214, 206, 36), (200, 254, 38), (186, 304, 38), (222, 318, 34), (172, 354, 36), (212, 368, 34), (180, 402, 28), (222, 410, 24)]
-    return cachos(tras, c, 3), cachos([(252, 118, 32), (284, 76, 38), (332, 52, 42), (386, 56, 40), (430, 90, 34), (448, 126, 20), (298, 114, 32), (344, 98, 34), (392, 104, 30), (254, 158, 22)], c, 5)
+def mullet(c, pele="#c88655"):
+    """O cabelo do Lucas: cachos em cima, degrade do lado e o mullet curto, so na nuca."""
+    tras = [(238, 150, 30), (222, 190, 28), (214, 232, 29), (216, 276, 29), (208, 316, 25), (240, 322, 24), (222, 346, 18)]
+    fade = f'<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" y1="140" x2="0" y2="216"><stop offset="0" stop-color="{c[0]}"/><stop offset="0.3" stop-color="{c[0]}" stop-opacity="0.8"/><stop offset="1" stop-color="{c[0]}" stop-opacity="0"/></linearGradient>'
+    lado = f'<clipPath id="lado"><path d="{ROSTO}"/></clipPath><path clip-path="url(#lado)" d="M246,90 L316,90 C312,130 302,150 296,166 C292,182 287,198 282,216 L246,216 Z" fill="url(#fade)"/>'
+    return cachos(tras, c, 3), fade + lado + cachos([(252, 118, 32), (284, 76, 38), (332, 52, 42), (386, 56, 40), (430, 90, 34), (448, 126, 20), (298, 114, 32), (344, 98, 34), (392, 104, 30), (254, 158, 22)], c, 5)
 
 
 def cachinhos(c, pele="#c88655"):
@@ -259,10 +261,11 @@ def corpo_de_skin(k):
 
 
 def moletom(k):
-    """Moletom liso com capuz, cordoes e bolso."""
-    s = forma("M196,420 C190,350 250,330 300,352 L402,352 C452,340 486,372 480,420 Z", k["sombra"])
+    """Moletom liso com capuz e cordoes, ou so com a gola redonda (careca)."""
+    s = "" if k.get("careca") else forma("M196,420 C190,350 250,330 300,352 L402,352 C452,340 486,372 480,420 Z", k["sombra"])
     s += forma("M52,610 C66,480 124,420 232,392 L286,384 C312,436 372,434 396,384 L470,394 C552,420 572,500 580,610 Z", k["cor"])
     s += '<path d="M60,606 C76,500 118,448 170,426 C134,480 122,540 124,606 Z" fill="#000" opacity="0.28"/>' + risco("M196,610 C194,540 204,470 232,400 M488,610 C486,530 470,450 440,392", traco=8)
+    if k.get("careca"): return s + forma("M280,374 C312,430 372,428 398,374 L416,381 C386,458 300,460 264,383 Z", k["sombra"], 8)
     s += forma("M286,384 C312,436 372,434 396,384 L420,390 C392,474 292,476 256,390 Z", k["sombra"], 8)
     return s + risco("M306,446 L300,540 M376,446 L384,532", "#8b90a1", 8)
 
@@ -472,16 +475,26 @@ def arte_baiano(v):
 
 
 def caveira(x, y, tam=1.0):
-    """A estampa vermelha do moletom do Lucas."""
-    osso, fundo = "#d8303f", "#1c1b21"
+    """A caveira laranja do moletom do Lucas."""
+    osso, fundo = "#e8552c", "#1c1b21"
     s = f'<path d="M-52,-14 C-54,-62 54,-62 52,-14 C52,8 42,18 34,22 L34,50 L-34,50 L-34,22 C-42,18 -52,8 -52,-14 Z" fill="{osso}"/>'
     s += f'<ellipse cx="-22" cy="-8" rx="14" ry="16" fill="{fundo}"/><ellipse cx="22" cy="-8" rx="14" ry="16" fill="{fundo}"/><path d="M0,8 L9,24 L-9,24 Z" fill="{fundo}"/>'
+    s += '<path d="M-40,-26 C-34,-46 -14,-50 4,-48 C-8,-40 -22,-36 -30,-22 Z" fill="#ffa24a"/><path d="M36,-34 C50,-14 48,8 34,18 C40,0 40,-16 36,-34 Z" fill="#a82a22"/>'
     return grupo(s + "".join(risco(f"M{k},34 L{k},52", fundo, 6) for k in (-18, 0, 18)), x, y, 0, tam)
+
+
+# As letras da estampa em riscos, cada uma em uma caixa de 20 x 34.
+LETRAS_DA_BANDA = dict(S="M18,4 C6,-3 -2,8 6,14 L13,19 C22,26 14,38 1,31", E="M18,1 L2,1 L2,33 L18,33 M2,16 L14,16", P="M2,34 L2,1 C22,-2 22,20 2,18", U="M2,0 L2,24 C2,37 18,37 18,24 L18,0",
+              L="M2,0 L2,33 L18,33", T="M0,1 L20,1 M10,1 L10,34", R="M2,34 L2,1 C22,-2 22,18 2,17 L18,34", A="M0,34 L10,0 L20,34 M4,22 L16,22")
+
+
+def palavra(texto, x, y, cor, tam=1.0):
+    return grupo("".join(f'<g transform="translate({i * 27} 0)">{risco(LETRAS_DA_BANDA[l], cor, 6)}</g>' for i, l in enumerate(texto)), x, y, 0, tam)
 
 
 def arte_lucas(v):
     """Seringa cesio 137: a agulha vem para a frente, cheia de um liquido verde que brilha."""
-    s = caveira(340, 512, 1.05) if v.get("moletom") else ""
+    s = palavra("SEPULTURA", 236, 462, "#d8303f", 0.9) + caveira(338, 536, 0.72) if v.get("moletom") else ""
     brilho = '<radialGradient id="cesio"><stop offset="0" stop-color="#d8ffc8" stop-opacity="0.95"/><stop offset="0.5" stop-color="#4fe05a" stop-opacity="0.55"/><stop offset="1" stop-color="#1c7a2c" stop-opacity="0"/></radialGradient><circle cx="800" cy="300" r="210" fill="url(#cesio)"/>'
     seringa = tubo([(-150, 0), (-20, 0)], "#aab5c6", 14, 7) + forma("M-166,-44 L-146,-44 L-146,44 L-166,44 Z", "#aab5c6", 8)
     seringa += forma("M-22,-52 L-4,-52 L-4,52 L-22,52 Z", "#e8edf5", 8) + forma("M-4,-36 L214,-36 L214,36 L-4,36 Z", "#fbfaf5", 9)
@@ -653,7 +666,7 @@ TURMA = {
     "vitor": dict(pele="parda", cabelo=PRETO, estilo=black, oculos=None, boca="riso", uniforme="cheio", arte=arte_vitor),
     "carol": dict(pele="clara", cabelo=CASTANHO, estilo=longo, oculos="redondo", boca="canto", uniforme="lima", arte=arte_carol),
     "baiano": dict(pele="raiva", cabelo=PRETO, estilo=juba, oculos=None, boca="furia", uniforme="branco", arte=arte_baiano, calmo="morena"),
-    "lucas": dict(pele="morena", cabelo=PRETO, estilo=mullet, oculos="quadrado", boca="riso", uniforme="branco", arte=arte_lucas, roupa=dict(cor="#302f37", sombra="#1c1b21", gola="#1c1b21"), moletom=True),
+    "lucas": dict(pele="morena", cabelo=PRETO, estilo=mullet, oculos="quadrado", boca="riso", uniforme="branco", arte=arte_lucas, roupa=dict(cor="#302f37", sombra="#1c1b21", gola="#1c1b21", careca=True), moletom=True),
     "ana": dict(pele="palida", cabelo=VERDE_ESCURO, estilo=chanel, oculos=None, boca="canto", uniforme="branco", arte=arte_garrafa, roupa=dict(cor="#302f37", sombra="#1c1b21", gola="#1c1b21"), moletom=True),
     "gabz": dict(pele="branca", cabelo=PRETO, estilo=cacheado, nuca=("#bd2a3c", "#ea5a62"), oculos=None, boca="beijo", pisca=True, uniforme="branco", arte=arte_gabz, roupa=dict(cor="#3a3748", sombra="#211f2c", gola="#211f2c")),
     "kevyn": dict(pele="bronze", cabelo=PRETO, estilo=lambda c: cachinhos(c, PELE["bronze"][1]), oculos=None, boca="canto", uniforme="cheio", cena=cena_kevyn),

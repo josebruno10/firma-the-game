@@ -236,8 +236,8 @@ def cabeca(v, humor):
         t.colar(tufos([(15, 18, 8), (12, 25, 5.8), (12, 30, 5), (15.5, 33, 4.2)], cab, 7))
     elif estilo in ("rabo", "curto"):
         t.colar(capsula((17, 20), (17, 24), 7.5, 5, cab))
-    elif estilo == "mullet":                                  # curto dos lados e comprido atras, ate passar do pescoco
-        t.colar(tufos([(15, 19, 5.4), (12.5, 24, 4.6), (11, 28.5, 4.4), (14.5, 31, 4), (9.5, 33, 3.9), (13.5, 35.5, 3.7), (9, 37.5, 3), (12.5, 39.5, 2.6)], cab, 11))
+    elif estilo == "mullet":                                  # cachos so na nuca, ate embaixo da orelha
+        t.colar(tufos([(14.4, 18, 3.8), (13.4, 22, 3.3), (12.8, 26, 3.2), (13.4, 29.6, 3), (12.2, 32, 2.2), (15, 32, 2)], cab, 11))
     elif estilo in ("cachos", "topete"):                      # atras e raspado: o degrade entra depois do cabelo de cima
         nuca = capsula((17.5, 19), (17, 24), 7.2, 4.6, [pele[0], pele[0], pele[1]])
         t.colar(nuca)
@@ -404,7 +404,9 @@ def cabeca(v, humor):
             if y in tons_do_degrade and (x, y) not in topo and x < 20.5 - max(0, y - 17) * 0.55:
                 t.ponto(x, y, mistura(pele[0], cab[0], tons_do_degrade[y]))
     elif estilo == "mullet":
-        t.colar(tufos([(15.5, 15.6, 4), (19, 12, 4.6), (24, 10.6, 4.8), (28.6, 12.4, 4.2), (31.4, 15.4, 2.8), (22, 15, 3.4), (27, 16, 2.4)], cab, 12))
+        t.colar(tufos([(15.5, 15.6, 4), (19, 12, 4.6), (24, 10.6, 4.8), (28.6, 12.4, 4.2), (31.4, 15.6, 3), (22, 14.6, 3.2), (27, 16.4, 2.6)], cab, 12))
+        for (x, y), c in rosto.items():                       # degrade do lado: some antes da orelha
+            if 17 <= x < 24 - max(0, y - 18) * 0.7 and 17 <= y <= 23 and t.im.getpixel((x, y))[:3] in [q[:3] for q in pele]: t.ponto(x, y, mistura(pele[0], cab[0], (0.8, 0.7, 0.56, 0.42, 0.3, 0.18, 0.08)[y - 17]))
     elif estilo == "curto":
         topo = capsula((19, 17), (27, 17), 6.4, 5, cab)
         capsula((15, 18), (15, 22), 3.4, 2, cab, topo)
@@ -631,7 +633,7 @@ def desenhar(v, **mudancas):
         t.colar(capsula(local(9, -14), local(7, -14), 3, 3, [v["mochila"][0], v["mochila"][0], v["mochila"][1]]), None)
     perna(p["pe_perto"], -3, p["pe_ang"][0], False)
 
-    if moletom: t.colar(capsula(local(20, -8), local(15, -9.5), 5, 5.2, [camisa[0], camisa[1], camisa[1]]), COSTURA)          # capuz caido nas costas
+    if moletom and not v.get("careca"): t.colar(capsula(local(20, -8), local(15, -9.5), 5, 5.2, [camisa[0], camisa[1], camisa[1]]), COSTURA)          # capuz caido nas costas
     # o moletom passa do quadril; agachando ou levantando a perna, ele sobe
     alto = min(-p["quadril"][1], 40)
     barra = max(5, 12.5 - max(0, 33 - alto) * 0.45 - max(0, -12 - max(p["pe_perto"][1], p["pe_longe"][1] - 6)) * 0.3) if moletom else 0
@@ -668,7 +670,9 @@ def desenhar(v, **mudancas):
                     t.ponto(*local(18 - i, 2 + j), v["cor_logo"] if v.get("cor_logo") else VERMELHO[1] if k == "r" else VERDE[1])
         for j in range(3): t.ponto(*local(13, 2 + j), CINZA[1])
     t.colar(capsula(local(24, 1), polar(ombro, p["cabeca"], 3.5), 3.4, 3.2, [pele[0], pele[0], pele[1]]))   # pescoco
-    if moletom:                                                  # gola do capuz e os cordoes
+    if v.get("careca"):                                        # moletom sem capuz: so a gola redonda
+        t.colar(capsula(local(24, -4.6), local(23.6, 5), 1.8, 1.7, [camisa[0]] * 3), COSTURA)
+    elif moletom:                                                # gola do capuz e os cordoes
         t.colar(capsula(local(23.5, -5), local(23, 6), 3.2, 2.6, [camisa[1]] * 3), COSTURA)
         for u in range(13, 22): t.ponto(*local(u, 4.6), COSTURA)
         for u in (21, 20, 19, 18): t.ponto(*local(u, 6), CINZA[2])
@@ -2365,25 +2369,29 @@ def defesa_livro(d):
 
 
 # ---------------------------------------------------------------- Lucas: binlada, seringa e gigachad
-CAVEIRA = """..rrrrr..
-.rrrrrrr.
-rrrrrrrrr
-r...r...r
-r...r...r
-rr.rrr.rr
-.rrr.rrr.
-..rrrrr..
-..r.r.r..
-..r.r.r..""".split()
+CAVEIRA = """r.rr.rr.r.r
+rr.r.r.rr.r
+...........
+..olloor...
+.olloooro..
+.oooooorr..
+.r..or..r..
+.r..or..r..
+.orr.oorr..
+..ooooor...
+..o.o.r....
+..r.o.r....""".split()
+ESTAMPA = [cor("#e8552c"), cor("#ffa24a")]
 RASTRO_BINLADA = [cor("#8f1420"), cor("#ff4b3e"), cor("#ffe3d6")]
 CESIO = [cor("#1c7a2c"), cor("#4fe05a"), cor("#d8ffc8")]
 ANATOMICA = dict(quadril=(0, -37), tronco=0, cabeca=0, pe_perto=(-7, -3), pe_longe=(7, -3), mao_perto=(-17, -35), mao_longe=(16, -35))
 
 
 def caveira(t, local):
-    """A estampa vermelha do moletom, por cima dos cordoes."""
+    """A estampa do moletom: o nome da banda em vermelho e a caveira laranja embaixo."""
     for i, linha in enumerate(CAVEIRA):
-        for j, c in enumerate(linha): t.ponto(*local(18 - i, j - 2), VERMELHO[1] if c == "r" else PRETO[0])
+        for j, c in enumerate(linha):
+            if c != ".": t.ponto(*local(20 - i, j - 2.6), {"r": VERMELHO[1], "o": ESTAMPA[0], "l": ESTAMPA[1]}[c])
 
 
 def oculos_na_mao(ang):
@@ -2402,29 +2410,42 @@ def espera_lucas(d, chad=False):
     return [d(**{**ANATOMICA, "quadril": (0, -37 + s(i) * 0.7), "mao_perto": (-17, -35 + s(i)), "mao_longe": (16, -35 + s(i))}, balanco=i) for i in range(8)]
 
 
+def injecao(t, m, pele):
+    """Uma seringa na mao fechada, com a agulha para a frente."""
+    x, y = m
+    t.colar(capsula((x - 7, y), (x, y), 0.8, 0.8, ACO))
+    t.colar(capsula((x - 7, y - 2), (x - 7, y + 2), 0.9, 0.9, ACO))
+    for k in range(9): t.ponto(x + 12 + k, y, ACO[2 if k % 3 else 1])
+    t.colar(capsula((x + 3, y), (x + 11, y), 2.5, 2.5, BRANCO))
+    t.colar(capsula((x + 5, y), (x + 10.5, y), 1.6, 1.6, CESIO), None)
+    t.colar(capsula(m, m, 3.6, 3.4, pele))
+
+
 def punhos(lista, rastro):
-    """Os punhos que ficaram para tras: de tao rapido, parece que ele tem varios bracos."""
+    """As seringas que ficaram para tras: de tao rapido, parece que ele tem varios bracos."""
     def efeito(t, P):
         for x, y, comp in lista:
             m = P((x, y))
             for k in (-2, 0, 2):
                 for i in range(comp): t.ponto(m[0] - comp + i, m[1] + k, rastro[min(2, i * 3 // comp)])
-            t.colar(capsula(m, m, 3.6, 3.4, PELES["morena"]))
+            injecao(t, m, PELES["morena"])
     return frente(efeito)
 
 
 def golpe_rajada(d, r=RASTRO_BINLADA):
-    """Rajada de binlada: oito socos sem parar, um por quadro. 12 quadros, acerta do 3o ao 10o."""
+    """Rajada de binlada: oito injecoes sem parar, uma por quadro, com uma seringa em cada mao. 12 quadros, acerta do 3o ao 10o."""
     b = dict(humor="grito")
+    na_mao = lambda x, y: frente(lambda t, P: injecao(t, P((x, y)), PELES["morena"]))
+    segura = lambda t, m, v: injecao(t, m, v["pele"])
     alturas = (-72, -52, -64, -78, -46, -68, -56, -74)
-    quadros = [d(quadril=(-3, -34), tronco=-4, mao_perto=(-9, -50), mao_longe=(12, -50), humor="bravo"),
-               d(quadril=(-5, -32), tronco=-8, mao_perto=(-16, -52), mao_longe=(6, -54), balanco=1, fundo=aura(46, r), humor="bravo")]
+    quadros = [d(quadril=(-3, -34), tronco=-4, mao_perto=(-9, -50), mao_longe=(12, -50), item=segura, humor="bravo"),
+               d(quadril=(-5, -32), tronco=-8, mao_perto=(-16, -52), mao_longe=(6, -54), balanco=1, fundo=aura(46, r), item=segura, efeito=na_mao(6, -54), humor="bravo")]
     for i, y in enumerate(alturas):
-        soca = dict(mao_perto=(48, y), mao_longe=(12, -56)) if i % 2 == 0 else dict(mao_perto=(6, -54), mao_longe=(50, y))
-        resto = [(45 - k * 4, alturas[(i + 2 + k * 2) % 8] + k, 9 - k) for k in range(3)]
+        soca = dict(mao_perto=(36, y), mao_longe=(12, -56)) if i % 2 == 0 else dict(mao_perto=(6, -54), mao_longe=(37, y))
+        resto = [(31 - k * 4, alturas[(i + 2 + k * 2) % 8] + k, 9 - k) for k in range(3)]
         quadros.append(d(quadril=(8 + i % 2, -33), tronco=16 + i % 2 * 3, pe_perto=(-20, -3), pe_longe=(24, -3), balanco=i + 2, **soca,
-                         efeito=juntar(punhos(resto, r), impacto(52, y, 13 if i == 7 else 8, r)), **b))
-    return quadros + [d(quadril=(5, -34), tronco=12, pe_perto=(-16, -3), pe_longe=(18, -3), mao_perto=(28, -56), mao_longe=(16, -54), balanco=10, humor="bravo"),
+                         item=segura, efeito=juntar(punhos(resto, r), na_mao(36 + i % 2, y), impacto(58, y, 13 if i == 7 else 8, r)), **b))
+    return quadros + [d(quadril=(5, -34), tronco=12, pe_perto=(-16, -3), pe_longe=(18, -3), mao_perto=(28, -56), mao_longe=(16, -54), balanco=10, item=segura, humor="bravo"),
                       d(quadril=(1, -36), tronco=4, mao_perto=(10, -46), mao_longe=(18, -48), balanco=11, humor="bravo")]
 
 
@@ -2709,7 +2730,7 @@ ALUNOS = {
                    folhas=rede),
     # Lucas: feito pela ficha dele. O moletom da caveira e so da roupa dele; a calca larga vai com todas
     "lucas": dict(pele=PELES["morena"], cabelo="mullet", cor_cabelo=CABELOS["preto"], oculos=True, **BRANCA, calca=JEANS_ESCURO, calca_sempre=True, corte="larga", tenis=PRETO, cadarco=BRANCO,
-                  roupa=dict(camisa=MOLETOM, manga=MOLETOM, punho=MOLETOM, barra=None, logo=False, moletom=True, no_peito=caveira), folhas=mogador),
+                  roupa=dict(camisa=MOLETOM, manga=MOLETOM, punho=MOLETOM, barra=None, logo=False, moletom=True, careca=True, no_peito=caveira), folhas=mogador),
     # Aninha: feita a partir do desenho que ela mesma mandou
     "ana": dict(pele=PELES["palida"], sombra_pele=0.92, contorno_pele=cor("#2e1c18"), dedos=True, mao=3.7, cabelo=None, cabeca=cabeca_aninha, **BRANCA, calca=SINO, corte="sino", tenis=ASFALTO,
                 roupa=dict(camisa=MOLETOM, manga=MOLETOM, punho=MOLETOM, barra=None, logo=False, moletom=True),

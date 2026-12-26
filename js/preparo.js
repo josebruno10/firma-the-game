@@ -39,6 +39,8 @@ function criarPreparo() {
 
 function mostrarPreparo() {
   for (const botao of $('preparo').children) botao.setAttribute('aria-pressed', String(preparo.has(/** @type {any} */ (botao).dataset.cena)));
+  const ligados = CENA.filter(({ id }) => preparo.has(id)).map(({ nome }) => nome);
+  $('ligados').innerHTML = ligados.length ? `<b>Ligado:</b> ${ligados.join(' + ')}` : '<b>Nada ligado:</b> dia limpo, sem perigos, um round só';
 }
 
 // Os botões do preparo ficam embaixo das cartas: desce para chegar neles e sobe para voltar.

@@ -32,8 +32,9 @@ const quemTorce = () => luta.torcida.map((i) => (luta.todos.some(({ visita, fich
  * @param {'perto' | 'longe'} tamanho
  * @param {number} x meio dos pés, em pixels da arena
  * @param {boolean} [molha] está chovendo em cima: aparece de guarda-chuva
+ * @param {boolean} [venta] e com vento: de vez em quando ele vira do avesso
  */
-function desenharTorcedor(ctx, quem, tamanho, x, y, lado, agora, emFesta, molha = false) {
+function desenharTorcedor(ctx, quem, tamanho, x, y, lado, agora, emFesta, molha = false, venta = false) {
   const { imagem, largura, altura, centroX, peY, pulo } = TORCIDA[tamanho];
   const relogio = agora / PASSO + quem * 37;                 // cada um no seu tempo
   const quadro = emFesta ? 4 + Math.floor(relogio / 9) % 4 : Math.floor(relogio / 28) % 4;
@@ -42,7 +43,7 @@ function desenharTorcedor(ctx, quem, tamanho, x, y, lado, agora, emFesta, molha 
   ctx.translate(x, y - sobe);
   ctx.scale(lado * ZOOM_CENARIO, ZOOM_CENARIO);
   ctx.drawImage(imagem, quadro * largura, quem * altura, largura, altura, -centroX, -peY, largura, altura);
-  if (molha) desenharGuardaChuva(ctx, quem, quadro);
+  if (molha) desenharGuardaChuva(ctx, quem, quadro, venta && virouDoAvesso(quem, agora));
   ctx.restore();
 }
 
@@ -56,9 +57,13 @@ const MAO_DO_GUARDA_CHUVA = [[11, -29], [11, -29], [11, -29], [11, -29], [13, -6
 /** De cima para baixo: onde começa e quanto mede cada linha do pano. */
 const PANO = [[-3, 7], [-8, 17], [-12, 25], [-15, 31], [-17, 35], [-18, 37], [-19, 39], [-19, 39]];
 
+// O vento passa pela turma: cada um leva a rajada em uma hora, luta um pouco com o guarda-chuva e desvira.
+const RAJADA = { cada: 6500, dura: 1700 };
+const virouDoAvesso = (quem, agora) => (agora + quem * 2300) % RAJADA.cada < RAJADA.dura;
+
 // Já com o tamanho e o lado de quem segura: cada medida é um pixel do desenho.
 /** @param {CanvasRenderingContext2D} ctx */
-function desenharGuardaChuva(ctx, quem, quadro) {
+function desenharGuardaChuva(ctx, quem, quadro, avesso = false) {
   const [clara, escura] = CORES_DO_GUARDA_CHUVA[quem % CORES_DO_GUARDA_CHUVA.length];
   const [mx, my] = MAO_DO_GUARDA_CHUVA[quadro];
   const meio = mx - 5;                                       // o pano cobre a cabeça, e o cabo fica na mão
@@ -66,12 +71,18 @@ function desenharGuardaChuva(ctx, quem, quadro) {
   const ret = (cor, x, y, w, h) => { ctx.fillStyle = cor; ctx.fillRect(x, y, w, h); };
   ret('#241a2e', mx - 1, alto + 6, 3, my - alto - 2);
   ret('#b9b4c8', mx, alto + 6, 1, my - alto - 6);
-  ret('#241a2e', meio, alto - 3, 1, 3);
+  if (!avesso) ret('#241a2e', meio, alto - 3, 1, 3);
   PANO.forEach(([x, largo], i) => {
-    ret('#241a2e', meio + x - 1, alto + i, largo + 2, 1);
-    ret(clara, meio + x, alto + i, largo, 1);
-    ret(escura, meio + Math.round(x * 0.35), alto + i, Math.max(1, Math.round(largo * 0.2)), 1);      // os gomos
-    ret(escura, meio + x + largo - Math.ceil(largo * 0.2), alto + i, Math.ceil(largo * 0.2), 1);
+    const y = avesso ? alto + 7 - i : alto + i;              // do avesso, abre para cima, como uma tigela
+    const [frente, fundo] = avesso ? [escura, clara] : [clara, escura];
+    ret('#241a2e', meio + x - 1, y, largo + 2, 1);
+    ret(frente, meio + x, y, largo, 1);
+    ret(fundo, meio + Math.round(x * 0.35), y, Math.max(1, Math.round(largo * 0.2)), 1);      // os gomos
+    ret(fundo, meio + x + largo - Math.ceil(largo * 0.2), y, Math.ceil(largo * 0.2), 1);
   });
+  if (avesso) {                                              // as varetas espetadas para fora
+    for (let i = 0; i < 5; i++) ret('#241a2e', meio - 19 + i * 9 + (i > 2 ? 1 : 0), alto - 3, 1, 3);
+    return;
+  }
   for (let i = 0; i < 4; i++) ret('#241a2e', meio - 19 + i * 10, alto + PANO.length, 9, 1);
 }

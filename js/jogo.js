@@ -173,10 +173,23 @@ function atualizarCartas() {
     carta.querySelector('.carta__skin b').textContent = skin.nome;
     /** @type {HTMLElement} */ (carta.querySelector('.carta__skin i')).style.background = skin.cor ?? '';
   });
+  mostrarPontos();
   $('titulo-selecao').textContent = noModo('titulo')();
   $('dica').innerHTML = contraComputador
     ? `${comoEscolher('j1')} &nbsp; ${comoVoltar()}${escolheUm() ? '' : ` &nbsp; PC no ${DIFICULDADES[dificuldade].nome}`}`
     : `J1 ${comoEscolher('j1')} &nbsp; J2 ${comoEscolher('j2')} &nbsp; ${comoVoltar()}`;
+}
+
+// Embaixo das cartas: no que cada larper marcado é bom e onde ele perde (bom e ruim, na ficha).
+function mostrarPontos() {
+  const quais = apareceJ2() ? ['j1', 'j2'] : ['j1'];
+  $('pontos').replaceChildren(...quais.map((quem) => {
+    const { nome, bom, ruim } = PERSONAGENS[escolhas[quem].indice];
+    const linha = document.createElement('p');
+    linha.className = `pontos-do-larper__um pontos-do-larper__um--${quem}`;
+    linha.innerHTML = `<strong>${nome}</strong><span><b>Forte</b> ${bom ?? SEM_NOME}</span><span><b>Fraco</b> ${ruim ?? SEM_NOME}</span>`;
+    return linha;
+  }));
 }
 
 // De quem é a roupa que aparece na carta: de quem está nela, com preferência para quem ainda escolhe.
@@ -1212,6 +1225,7 @@ function desenharLuta(agora) {
   }
   ctx.translate(-Math.round(camera / 2) * 2, 0);
 
+  todos.forEach(brilharNoEscuro);
   todos.forEach(desenharTextao);
   for (const lutador of todos) { desenharFormas(lutador); desenharDiv(lutador); desenharSetas(lutador); }
   desenharPecas();

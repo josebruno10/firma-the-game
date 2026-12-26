@@ -1,4 +1,4 @@
-// A música de 8 bits: uma nos menus, uma em cada lugar e uma para o chefão. Tudo sai das notas escritas aqui,
+// A música de 8 bits: uma nos menus, uma em cada lugar, uma para o chefão e uma para o gigachad. Tudo sai das notas escritas aqui,
 // sem nenhum arquivo de som. Nos últimos 20 segundos da luta ela acelera. Liga e desliga em Opções, e o volume dela é na tela Volume.
 //
 // Quer mudar uma? A melodia usa a mesma escrita dos toques de entrada (js/toques.js): 'g4 b5:2 -'.
@@ -7,10 +7,11 @@
 //   a, b    -> as duas partes. Cada uma tem os acordes e a melodia de quatro compassos de 8 passos (32 ao todo)
 //   ordem   -> em que ordem as partes tocam, antes de recomeçar
 //   baixo   -> um compasso do baixo: 1 = a nota do acorde, 5 = a quinta, 8 = a oitava, - = silêncio
+//   sino    -> true: a melodia sai em um agogô de metal, como no phonk, e o baixo pesa mais
 //   bateria -> um compasso: k = bumbo, s = caixa, h = chimbal, - = nada
 
 /** @typedef {{ acordes: string, melodia: string }} ParteDaMusica */
-/** @typedef {{ tempo: number, forma: OscillatorType, ordem: string, baixo: string, bateria: string, a: ParteDaMusica, b: ParteDaMusica }} Musica */
+/** @typedef {{ tempo: number, forma: OscillatorType, ordem: string, baixo: string, bateria: string, sino?: boolean, a: ParteDaMusica, b: ParteDaMusica }} Musica */
 /** @type {Record<string, Musica>} */
 const MUSICAS = {
   menu: {
@@ -62,6 +63,11 @@ const MUSICAS = {
     tempo: 0.12, forma: 'sawtooth', ordem: 'aabb', baixo: '1-1-1-1-', bateria: 'k-kks-h-',
     a: { acordes: 'Am F Dm E', melodia: 'a4 a4 e5 a4 d#5 d5 c5 b4 a4 a4 f5 a4 e5 d5 c5 a4 d5 d5 a5 d5 g#5 g5 f5 e5 e5 g#5 b5 e5 d5 c5 b4:2' },
     b: { acordes: 'F G Am E', melodia: 'c6:2 a5 f5 a5:4 d6:2 b5 g5 b5:4 c6 b5 a5 e5 c5:2 e5:2 g#5:2 b5:2 e5:4' }
+  },
+  gigachad: {                       // os 20 segundos do Lucas sem óculos (lucas.js)
+    tempo: 0.105, forma: 'square', sino: true, ordem: 'aaba', baixo: '1--1--1-', bateria: 'k-hks-kh',
+    a: { acordes: 'Em Em C D', melodia: 'e5 - e5 g5 - e5 d5 e5 b4 - b4 d5 - e5:2 - c5 - c5 e5 - g5 e5 c5 d5 - f#5 a5 - f#5 d5 b4' },
+    b: { acordes: 'Am Em C B', melodia: 'a5 - g5 e5 - a5 g5 e5 b5 - g5 e5 - b4 d5 e5 c6 - b5 g5 - e5 g5 c5 b4 - d#5 f#5 - b5:2 -' }
   }
 };
 
@@ -96,6 +102,7 @@ function abaixarMusica(segundos) {
 function qualMusica() {
   if (!luta) return telaAtual() === 'carregando' ? '' : 'menu';
   if (telaAtual() === 'pausa' || telaAtual() === 'ajuda') return '';
+  if (luta.todos.some(({ ficha, modo, vivo }) => ficha.dura && modo > 0 && vivo)) return 'gigachad';
   return luta.pc || luta.todos.some(({ fichaDoComeco, ficha }) => fichaDoComeco.pasta === 'professor' && ficha !== fichaDoComeco) ? 'chefao' : cenario.pasta;
 }
 
@@ -131,6 +138,12 @@ function notaDaMusica(hertz, /** @type {OscillatorType} */ forma, volume, quando
   oscilador.stop(quando + dura);
 }
 
+// Duas notas quase desafinadas, secas: soa como metal.
+function baterSino(hertz, quando, dura) {
+  notaDaMusica(hertz, 'square', 0.5, quando, Math.min(0.16, dura));
+  notaDaMusica(hertz * 1.48, 'square', 0.32, quando, Math.min(0.09, dura));
+}
+
 /** @param {string} peca k, s ou h */
 function baterTambor(peca, quando) {
   const c = som.contexto;
@@ -160,7 +173,7 @@ function baterTambor(peca, quando) {
 }
 
 function tocarPasso() {
-  const { tempo, forma, ordem, baixo, bateria, ...partes } = MUSICAS[musica.nome];
+  const { tempo, forma, ordem, baixo, bateria, sino, ...partes } = MUSICAS[musica.nome];
   const acelera = luta?.fase === 'lutando' && !luta.treino && luta.tempo < NO_FIM.segundos * 60;
   const cada = tempo * (acelera ? NO_FIM.tempo : 1);
   const { melodia, acordes } = lerParte(partes[ordem[Math.floor(musica.passo / PARTE) % ordem.length]]);
@@ -168,9 +181,10 @@ function tocarPasso() {
   const noCompasso = passo % COMPASSO;
   const acorde = acordes[Math.floor(passo / COMPASSO)];
   const nota = melodia[passo];
-  if (nota) notaDaMusica(emHertz(nota[0]), forma, forma === 'triangle' ? 1.1 : 0.55, musica.quando, nota[1] * cada * 0.95);
+  if (nota && sino) baterSino(emHertz(nota[0]), musica.quando, nota[1] * cada);
+  else if (nota) notaDaMusica(emHertz(nota[0]), forma, forma === 'triangle' ? 1.1 : 0.55, musica.quando, nota[1] * cada * 0.95);
   const grau = { 1: 1, 5: 1.5, 8: 2 }[baixo[noCompasso]];
-  if (grau) notaDaMusica(acorde[0] * grau, 'triangle', 1.3, musica.quando, cada * 1.7);
+  if (grau) notaDaMusica(acorde[0] * grau, 'triangle', sino ? 2 : 1.3, musica.quando, cada * (sino ? 2.8 : 1.7));
   notaDaMusica(acorde[passo % 3] * 4, 'square', 0.13, musica.quando, cada * 0.8);      // o acorde, uma nota de cada vez
   if (bateria[noCompasso] !== '-') baterTambor(bateria[noCompasso], musica.quando);
   musica.quando += cada;

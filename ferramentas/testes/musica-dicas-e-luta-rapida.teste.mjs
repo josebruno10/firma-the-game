@@ -5,7 +5,7 @@ const { noJogo, testar, conferir, clicarEm, clicar, tecla, tela, cabe, foto, rec
 
 /* ==================== música ==================== */
 
-await testar('uma para o menu, uma por lugar e uma para o chefão', () => ['menu', 'chefao', ...CENARIOS.map(({ pasta }) => pasta)].every((nome) => MUSICAS[nome]) && Object.keys(MUSICAS).length === CENARIOS.length + 2);
+await testar('uma para o menu, uma por lugar, uma para o chefão e uma para o gigachad', () => ['menu', 'chefao', 'gigachad', ...CENARIOS.map(({ pasta }) => pasta)].every((nome) => MUSICAS[nome]) && Object.keys(MUSICAS).length === CENARIOS.length + 3);
 await testar('as partes têm quatro compassos certinhos', () => {
   const ruins = Object.entries(MUSICAS).flatMap(([nome, { a, b, baixo, bateria, ordem }]) => [
     ...[a, b].map(({ melodia, acordes }, i) => [nome + 'ab'[i], lerNotas(melodia).reduce((soma, [, tempos]) => soma + tempos, 0) === 32 && acordes.split(' ').length === 4]),
@@ -36,6 +36,17 @@ await testar('acelera nos últimos 20 segundos', () => {
 await noJogo(() => pausar());
 conferir('para na pausa', await esperar(() => musica.nome === '', 2000));
 await testar('contra o chefão é outra', () => { mostrarTela('luta'); escolhas.j2.indice = 8; comecarLuta(); acabarConversa(); luta.j2.trocarDeModo(); return qualMusica() === 'chefao'; });
+await testar('com o Lucas de gigachad é um phonk, e só enquanto dura', () => {
+  escolhas.j1.indice = 4;
+  escolhas.j2.indice = 1;
+  comecarLuta();
+  acabarConversa();
+  const antes = qualMusica();
+  luta.j1.trocarDeModo();
+  const durante = qualMusica();
+  luta.j1.trocarDeModo();
+  return (antes === cenario.pasta && durante === 'gigachad' && qualMusica() === cenario.pasta) || [antes, durante, qualMusica()];
+});
 await testar('uma voz ou um toque deixa ela baixinha', () => { musica.baixaAte = 0; tocarEntrada('ze'); return musica.baixaAte > som.contexto.currentTime; });
 await testar('sem som, sem música', () => { const era = som.ligado; som.ligado = false; cuidarDaMusica(); const calada = musica.saida === null; som.ligado = era; return calada; });
 await testar('é mais baixa que os golpes', () => VOLUME_DA_MUSICA < 0.1);
