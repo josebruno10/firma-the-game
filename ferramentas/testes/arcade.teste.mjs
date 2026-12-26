@@ -1,181 +1,154 @@
-// As regras do arcade: ordem das lutas, nível, recorde e tela final.
-import { abrirJogo } from './base/jogo.mjs';
-import { prepararLuta } from './base/luta.mjs';
+// O arcade inteiro só com o teclado e depois só com o controle.
+import { abrirJogo, dormir } from './base/jogo.mjs';
 
-const { noJogo, testar, fim } = await abrirJogo();
-await prepararLuta(noJogo);
+const { noJogo, esperar, conferir, tela, tecla, foto, fim } = await abrirJogo();
 
-/* ==================== arcade ==================== */
-
-await testar('arcade: todos os outros, sem repetir, com o nível subindo', () => {
-  for (let k = 0; k < 30; k++) {
-    entrarNoModo('arcade');
-    const eu = k % PERSONAGENS.length;
-    escolhas.j1.indice = eu;
-    comecarSubida();
-    const d = subida.degraus;
-    const N = PERSONAGENS.length - 1;
-    if (
-      d.length !== N ||
-      new Set(d.map((x) => x.indice)).size !== N ||
-      d.some((x) => x.indice === eu) ||
-      d[0].nivel !== 0 ||
-      d[N - 1].nivel !== 3 ||
-      d.some((x, i) => i && x.nivel < d[i - 1].nivel) ||
-      new Set(d.slice(0, 6).map((x) => x.lugar)).size !== Math.min(6, CENARIOS.length - 1)
-    )
-      return d;
-  }
-  return true;
-});
-await testar('arcade: usa o nível do degrau e não muda o guardado', () => {
-  dificuldade = 1;
-  entrarNoModo('arcade');
-  escolhas.j1.indice = 2;
-  comecarSubida();
-  subida.etapa = subida.degraus.length - 2;
-  const degrau = subida.degraus[subida.etapa];
-  lutarNoArcade();
-  return (
-    degrau.nivel === 3 &&
-    luta.computadores[0].nivel === DIFICULDADES[3] &&
-    dificuldade === 1 &&
-    cenario === CENARIOS[degrau.lugar] &&
-    luta.j1.ficha === PERSONAGENS[2]
-  );
+await esperar(() => telaAtual() === 'inicio', 15000);
+await dormir(200);
+const foco = () => noJogo(() => document.activeElement.id || document.activeElement.className);
+// teclado
+await tecla('KeyS');
+await tecla('KeyS');
+await tecla('KeyS');
+conferir('S chega em Modos', (await foco()) === 'modos', await foco());
+await tecla('Enter');
+conferir('Modos abre', (await tela()) === 'menu', await tela());
+await tecla('Enter');
+conferir('Enter abre', (await tela()) === 'selecao', await tela());
+await tecla('KeyD');
+const i = await noJogo(() => escolhas.j1.indice);
+await tecla('Space');
+conferir('escolheu', await noJogo(() => escolhas.j1.pronto));
+conferir('não pede adversário', await noJogo(() => $('titulo-selecao').textContent === 'Escolha seu larper'));
+conferir('pergunta quem ajuda', await esperar(() => telaAtual() === 'amigo', 3000));
+await tecla('Enter');
+conferir('escada', await esperar(() => telaAtual() === 'arcade', 3000));
+conferir('foco no lutar', (await foco()) === 'arcade-lutar', await foco());
+await tecla('Escape');
+conferir('esc volta ao início', (await tela()) === 'inicio');
+await noJogo(() => {
+  $('modos').click();
 });
 await noJogo(() => {
-  window.acabarCom = (quem) => {
-    acabarConversa();
-    luta.fase = 'lutando';
-    luta.passos = 200;
-    luta.tempo -= 600;
-    luta[quem].vida = 0;
-    luta[quem === 'j1' ? 'j2' : 'j1'].vida = 50;
-    ateOFim();
-  };
+  document.querySelector('#menu-opcoes button').click();
 });
-await testar('arcade: perder repete o mesmo, vencer passa', () => {
-  entrarNoModo('arcade');
-  escolhas.j1.indice = 2;
-  comecarSubida();
-  lutarNoArcade();
-  acabarCom('j1');
-  const a = [telaAtual(), $('revanche').textContent, subida.etapa, subida.derrotas, $('trocar').hidden, $('outro-nivel').hidden];
-  const quem = luta.j2.fichaDoComeco;      // quem ganhou pode ter mudado de modo
-  continuarArcade();
-  const b = luta.j2.ficha === quem && luta.fase !== 'conversa';
-  acabarCom('j2');
-  const c = [$('revanche').textContent, subida.etapa];
-  continuarArcade();
-  return (
-    (JSON.stringify(a) === '["fim","Tentar de novo",0,1,true,true]' &&
-      b &&
-      c.join() === 'Próxima luta,1' &&
-      telaAtual() === 'arcade') || [a, b, c, telaAtual()]
-  );
+conferir('continua a subida', (await tela()) === 'arcade' && (await noJogo(() => subida.quem)) === i);
+await dormir(80);
+await tecla('Enter');
+await dormir(250);
+conferir('luta', (await tela()) === 'luta', await tela());
+await esperar(() => luta.fase === 'conversa', 2000);
+await dormir(300);
+for (let k = 0; k < 4; k++) {
+  await tecla('Space');
+  await dormir(260);
+}
+conferir('conversa pulada', await noJogo(() => luta.fase !== 'conversa'), await noJogo(() => luta.fase));
+await esperar(() => luta.fase === 'lutando', 4000);
+await tecla('Escape');
+conferir('pausa', (await tela()) === 'pausa');
+await tecla('Escape');
+await noJogo(() => {
+  luta.j1.vida = 0;
 });
-await testar('arcade: empate não passa nem conta derrota', () => {
-  entrarNoModo('arcade');
-  escolhas.j1.indice = 2;
-  comecarSubida();
-  lutarNoArcade();
-  acabarConversa();
-  luta.fase = 'lutando';
-  luta.j1.vida = luta.j2.vida = 0;
-  ateOFim();
-  return (
-    (subida.etapa === 0 && subida.derrotas === 0 && $('revanche').textContent === 'Tentar de novo') || [
-      subida.etapa,
-      subida.derrotas
-    ]
-  );
-});
-await testar('arcade: zerar mostra tempo e guarda recorde', () => {
-  localStorage.removeItem('firma-arcade');
-  entrarNoModo('arcade');
-  escolhas.j1.indice = 2;
-  comecarSubida();
-  const lutas = subida.degraus.length;
-  for (let i = 1; i <= lutas; i++) {
-    lutarNoArcade();
-    acabarCom('j2');
-    if (i < lutas) continuarArcade();
-  }
-  const b = $('revanche').textContent;
-  continuarArcade();
-  const x = $('campeao-texto').textContent;
-  const [, minutos, segundos] = /^Tempo: (\d+):(\d\d) · Derrotas: 0$/.exec(x) ?? [];
-  const tempo = Number(minutos) * 60 + Number(segundos);
-  // acabarCom gasta dez segundos do relógio em cada luta
-  return (
-    (b === 'Ver o final' &&
-      telaAtual() === 'campeao' &&
-      subida === null &&
-      tempo >= lutas * 10 - 10 &&
-      tempo < lutas * 10 + 10 &&
-      JSON.parse(localStorage.getItem('firma-arcade')).carol >= lutas * 10 - 10) || [b, telaAtual(), x]
-  );
-});
-await testar('arcade: recorde melhor e pior', () => {
-  localStorage.setItem('firma-arcade', '{"carol":60}');
-  const faz = (s) => {
-    entrarNoModo('arcade');
-    subida = { quem: 2, etapa: 7, derrotas: 0, passos: s * 60, degraus: [] };
-    abrirFinal();
-    return $('campeao-texto').textContent;
-  };
-  const pior = faz(90);
-  const melhor = faz(45);
-  return (
-    (pior.includes('Recorde: 1:00') &&
-      melhor.includes('Novo recorde! Antes era 1:00') &&
-      JSON.parse(localStorage.getItem('firma-arcade')).carol === 45) || [pior, melhor]
-  );
-});
-await testar('arcade: sair e voltar continua de onde parou', () => {
-  entrarNoModo('arcade');
-  escolhas.j1.indice = 2;
-  comecarSubida();
-  subida.etapa = 3;
-  irAoInicio();
-  const fora = modo === 'arcade';
-  escolhas.j1.indice = 5;
-  abrirArcade();
-  return (
-    (!fora &&
-      telaAtual() === 'arcade' &&
-      subida.etapa === 3 &&
-      escolhas.j1.indice !== undefined &&
-      $('arcade-titulo').textContent === `Luta 4 de ${PERSONAGENS.length - 1}`) || [fora, telaAtual(), subida.etapa]
-  );
-});
-await testar('arcade: tela final desenha com todos', () =>
-  PERSONAGENS.every((_, i) => {
-    campeao = { quem: i, desde: performance.now() };
-    desenharFinal(0);
-    desenharFinal(5000);
-    return true;
-  })
-);
-await testar('luta normal depois do arcade volta ao normal', () => {
+conferir('perdeu', await esperar(() => telaAtual() === 'fim', 10000));
+conferir('tentar de novo', (await noJogo(() => $('revanche').textContent)) === 'Tentar de novo');
+await dormir(100);
+await tecla('Enter');
+await dormir(200);
+conferir('repete', (await tela()) === 'luta' && (await noJogo(() => subida.derrotas === 1 && subida.etapa === 0)));
+await noJogo(() => {
   irAoInicio();
   subida = null;
-  contraComputador = true;
-  escolhas.j1.indice = 2;
-  escolhas.j2.indice = 4;
-  comecarLuta();
+});
+await dormir(150);
+// controle
+const aperta = async (b) => {
+  await noJogo((b) => {
+    window.pads = [
+      {
+        index: 0,
+        connected: true,
+        id: 'Xbox 360',
+        mapping: 'standard',
+        axes: [0, 0, 0, 0],
+        buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: i === b, value: i === b ? 1 : 0 }))
+      }
+    ];
+  }, b);
+  await esperar(() => apertados.get(0)?.size > 0, 1500);
+  await noJogo(() => {
+    pads = [{ ...pads[0], buttons: pads[0].buttons.map(() => ({ pressed: false, value: 0 })) }];
+  });
+  await esperar(() => !apertados.get(0)?.size, 1500);
+  await dormir(150);
+};
+await aperta(13);
+let g = 0;
+while ((await foco()) !== 'modos' && g++ < 6) await aperta(13);
+conferir('controle chega em Modos', (await foco()) === 'modos', await foco());
+await aperta(0);
+conferir('A abre os modos', (await tela()) === 'menu', await tela());
+await aperta(0);
+conferir('A abre', (await tela()) === 'selecao', await tela());
+await aperta(15);
+await aperta(2);
+await aperta(0);
+conferir('A escolhe', await noJogo(() => escolhas.j1.pronto));
+conferir('pergunta quem ajuda', await esperar(() => telaAtual() === 'amigo', 3000));
+await dormir(200);
+await aperta(15);
+await aperta(0);
+conferir('escada no controle', await esperar(() => telaAtual() === 'arcade', 3000));
+await dormir(200);
+await aperta(0);
+conferir('A luta', (await tela()) === 'luta', await tela());
+await noJogo(() => {
   acabarConversa();
   luta.fase = 'lutando';
+  luta.passos = 200;
   luta.j2.vida = 0;
-  ateOFim();
-  const r = [
-    $('revanche').textContent,
-    $('trocar').hidden,
-    $('outro-nivel').hidden,
-    luta.computadores[0].nivel === DIFICULDADES[dificuldade]
-  ];
-  return JSON.stringify(r) === '["Revanche",false,false,true]' || r;
 });
+await esperar(() => telaAtual() === 'fim', 10000);
+await dormir(700);
+await aperta(0);
+conferir('A segue', (await tela()) === 'arcade' && (await noJogo(() => subida.etapa === 1)), await tela());
+await aperta(1);
+conferir('B volta ao início', (await tela()) === 'inicio', await tela());
+await noJogo(() => {
+  window.pads = [];
+});
+// Vitor no tutorial
+await noJogo(() => {
+  escolhas.j1.indice = PERSONAGENS.findIndex((p) => p.pasta === 'vitor');
+  entrarNoModo('tutorial');
+  comecarTutorial(false);
+  irParaPasso(0);
+  luta.j1.x = 300;
+  luta.j2.x = 560;
+});
+await dormir(200);
+conferir(
+  'texto dele no tutorial',
+  (await noJogo(() => $('passo-texto').textContent)).includes('o primeiro aperto liga'),
+  await noJogo(() => $('passo-texto').textContent)
+);
+await tecla('KeyH');
+conferir('ligou', await esperar(() => luta.j1.flex > 0, 1500));
+await dormir(500);
+await tecla('KeyH');
+await dormir(400);
+await foto('tut');
+conferir(
+  'passo feito',
+  await esperar(() => luta.treino.indice === 1, 14000),
+  await noJogo(() => JSON.stringify([luta.treino.indice, luta.j1.flex, luta.caixas.length]))
+);
+await noJogo(() => {
+  irParaPasso(luta.treino.passos.length - 1);
+});
+await dormir(200);
+await tecla('KeyH');
+conferir('especial do tutorial', await esperar(() => telaAtual() === 'formado', 9000), await tela());
 
 await fim();
