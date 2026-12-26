@@ -12,7 +12,7 @@ from multiprocessing import Pool
 
 from PIL import Image
 
-import gerar_alunos as g
+import alunos as g
 import listar_arquivos
 
 CORTE = (52, 40, 148, 152)                                      # so o pedaco da folha em que a pessoa cabe

@@ -354,9 +354,11 @@ função foi criada, no VS Code, segure Ctrl e clique no nome dela.
 | `arquivos.json` | lista das imagens e dos sons que o jogo instalado guarda |
 | `js/tipos.d.ts` e `jsconfig.json` | checagem de tipos no VS Code |
 | `ferramentas/gerar_alunos.py` | desenha os personagens |
+| `ferramentas/alunos/` | o desenho deles: `turma.py` diz quem é quem, e cada pessoa tem um arquivo com os golpes dela |
 | `ferramentas/gerar_artes.py` | desenha as artes provisórias do especial |
 | `ferramentas/gerar_acessorios.py` | desenha os acessórios e recorta as cabeças, quadro por quadro |
 | `ferramentas/gerar_cenarios.py` | desenha os cenários em camadas |
+| `ferramentas/cenarios/` | o desenho deles, um arquivo por lugar |
 | `ferramentas/gerar_kit.py` | gera o kit de base para quem vai desenhar |
 | `ferramentas/preparar_vozes.py` | trata as gravações e coloca no jogo |
 | `ferramentas/listar_arquivos.py` | atualiza o `arquivos.json` |
@@ -428,7 +430,7 @@ aparece uma carta "Vaga", que não pode ser escolhida.
 - `petalas`, na ficha, é quantas pétalas caem a cada golpe que acerta. Com o chão cheio, o outro
   anda mais devagar e a barra do especial do dono enche mais rápido. `colhe` gasta todas em um golpe.
 - `janela` e `resposta`, no golpe, e `despedida`, na ficha, abrem uma janela da lista `JANELAS`.
-  Os textos delas são desenhados em `janelas_do_ze`, em `ferramentas/gerar_alunos.py`.
+  Os textos delas são desenhados em `janelas_do_ze`, em `ferramentas/alunos/projeteis.py`.
 - `numeros`, na ficha, faz subir um texto a cada soco, um por vez: o 6 e o 7 do Kevyn.
 - `suspende` deixa o outro parado no ar e depois derruba, `escurece` apaga a tela e `atravessa`
   faz o que voa seguir depois de acertar, como o Apagão Absoluto. `agarra` pega o outro pelos
@@ -467,7 +469,7 @@ aparece uma carta "Vaga", que não pode ser escolhida.
 - O nome do golpe próprio e do forte aparece na tela quando eles acertam. Com `SEM_NOME`, não
   aparece nada, e a carta do lutador mostra `???`.
 - `skins: skinsCom('branca')` diz com qual skin a pessoa começa. A ordem é igual para todos.
-  Quem tem `roupa` em `gerar_alunos.py` e `gerar_artes.py` veste preto por padrão.
+  Quem tem `roupa` em `alunos/turma.py` e `gerar_artes.py` veste preto por padrão.
 
 ## Criar uma skin
 
@@ -477,14 +479,14 @@ aparece uma carta "Vaga", que não pode ser escolhida.
 2. Acrescente a skin em `SKINS`, em `js/lutadores/personagens.js`, se ela for para todos. Se for só de
    uma pessoa, troque o `skins` da ficha dela por `[...skinsCom('branca'), { nome: 'Praia', pasta: 'praia' }]`.
 
-As skins de agora são desenhadas por `gerar_alunos.py` e `gerar_artes.py`, na parte `SKINS`.
+As skins de agora são desenhadas por `gerar_alunos.py` e `gerar_artes.py`, na parte `SKINS` de `alunos/turma.py` e da própria `gerar_artes.py`.
 As cabeças da Aninha (pasta `ana`) e do Kevyn são os desenhos que eles mandaram, em
 `ferramentas/aninha-cabeca.png` e `ferramentas/kevyn-cabeca.png`: 48 x 48 pixels, olhando para a
 direita. Trocou a imagem, rode o gerador de novo.
 
 Para não esperar todos, diga o que desenhar: `python3 ferramentas/gerar_alunos.py ana vinho`.
 
-Mudou uma cabeça ou um movimento em `gerar_alunos.py`? Rode também `python3 ferramentas/gerar_acessorios.py`,
+Mudou uma cabeça ou um movimento em `ferramentas/alunos/`? Rode também `python3 ferramentas/gerar_acessorios.py`,
 ou só com a pasta da pessoa, para o boné, os óculos, a corrente, a mochila e o Cabeção acompanharem. A pasta
 `livre` de cada um é a roupa que troca de cor: ela usa tons que não aparecem em mais nada.
 

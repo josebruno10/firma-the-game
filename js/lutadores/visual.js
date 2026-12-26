@@ -17,7 +17,7 @@ const PALETA = [
   ['Azul-claro', '#4fa6ea'], ['Azul', '#3557a5'], ['Roxo', '#5b38b0'], ['Rosa', '#f07ab0']
 ];
 
-// Tons que só existem nas imagens da pasta "livre": sombra, base e luz. São os LIVRE_ de ferramentas/gerar_alunos.py.
+// Tons que só existem nas imagens da pasta "livre": sombra, base e luz. São os LIVRE_ de ferramentas/alunos/base.py.
 const LIVRE = 'livre';
 const TONS_LIVRES = { camisa: ['#a53f1f', '#e2662d', '#ff9d5c'], calca: ['#1b3b3d', '#2a5a5c', '#45827f'] };
 const MAIS_ESCUROS = [1, 0.72, 0.94, 0.74];   // o braço e a perna de trás usam os mesmos tons, escurecidos (0.74: o gigante do Baiano)

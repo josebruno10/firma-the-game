@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-import gerar_alunos as ga
+import alunos as ga
 
 RAIZ = Path(__file__).resolve().parent.parent
 CINZA = ga.PELES["boneco"]

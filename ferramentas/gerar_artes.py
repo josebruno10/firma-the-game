@@ -674,7 +674,7 @@ TURMA = {
                       roupa=dict(cor="#1f8a4f", sombra="#125233", gola="#43b56c", social=True), padrao="social"),
 }
 
-# As mesmas roupas de gerar_alunos.py.
+# As mesmas roupas de alunos/turma.py.
 TECIDO = '<defs><pattern id="tecido" width="%d" height="%d" patternUnits="userSpaceOnUse">%s</pattern></defs>'
 UNIFORMES = {"branca": "branco", "mangaverde": "lima", "barraverde": "cheio"}
 SKINS = {

@@ -18,7 +18,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops
 
-import gerar_alunos as g
+import alunos as g
 import listar_arquivos
 
 ENCAIXES = Path(__file__).resolve().parent.parent / "js" / "lutadores" / "encaixes.js"

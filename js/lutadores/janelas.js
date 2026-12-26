@@ -1,5 +1,5 @@
 // Janelas de terminal que abrem em cima de um lutador: "claude, resuma!", "erro 404"...
-// Os desenhos estão em JANELAS (habilidades.js) e vêm de ferramentas/gerar_alunos.py.
+// Os desenhos estão em JANELAS (habilidades.js) e vêm de ferramentas/alunos/projeteis.py.
 
 /** @param {NomeJanela} nome @param {Lutador} lutador */
 function abrirJanela(nome, lutador, passos = 90) {

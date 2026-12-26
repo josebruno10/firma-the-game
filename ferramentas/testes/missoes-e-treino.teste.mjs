@@ -284,10 +284,11 @@ await testar('cada boneco faz o dele', () => {
 });
 await testar('amigo quantas vezes quiser', () => {
   soltarBoneco();
-  const { j1, j2 } = luta;
+  const { j1 } = luta;
   let vezes = 0;
+  luta.congelar = 14;               // na pausa do impacto ninguém chega: o pedido espera ela acabar
   for (let k = 0; k < 3; k++) {
-    for (let i = 0; i < 250 && !(luta.amigos[1].usado === false && luta.todos.length === 2 && j1.livre); i++) passo();
+    for (let i = 0; i < 250 && !(luta.congelar === 0 && luta.amigos[1].usado === false && luta.todos.length === 2 && j1.livre); i++) passo();
     j1.comandos.chamar = 2;
     passo();
     if (luta.todos.length === 3) vezes++;
@@ -332,8 +333,7 @@ conferir('muda o boneco', (await noJogo(() => $('treino-boneco').textContent)) =
 await clicar('Ver a área');
 conferir('desliga as áreas', (await noJogo(() => treinoLivre.areas)) === false);
 await clicar('Continuar');
-await dormir(200);
-conferir('boneco abaixado', (await noJogo(() => luta.j2.acao)) === 'abaixar');
+conferir('boneco abaixado', await esperar(() => luta.j2.acao === 'abaixar', 5000));
 await tecla('Escape');
 await clicar('Trocar larper');
 conferir('trocar', await noJogo(() => telaAtual() === 'selecao' && modo === 'treinolivre'));

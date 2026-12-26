@@ -100,7 +100,7 @@ function segurar(atacante, alvo, direcao) {
 }
 
 // Golpe que agarra: até largar, o outro vai pelos pés na mão do atacante e bate no chão dos dois lados.
-// As posições da mão são as mesmas do desenho (especial_gigante, em ferramentas/gerar_alunos.py).
+// As posições da mão são as mesmas do desenho (especial_gigante, em ferramentas/alunos/baiano_acordado.py).
 /** @param {Lutador} atacante */
 function carregarNaMao(atacante) {
   const alvo = atacante.segurando;

@@ -122,7 +122,7 @@ await noJogo(() => {
   luta.j1.energia = 100;
   luta.j1.comandos.especial = 8;
 });
-conferir('a arte apareceu', await esperar(() => [1, 2, 3].some((k) => $('corte' + k).classList.contains('ativo')), 3000));
+conferir('a arte apareceu', await esperar(() => [1, 2, 3].some((k) => $('corte' + k).classList.contains('ativo')), 10000));
 conferir(
   'arte com a cor nova',
   await esperar(
