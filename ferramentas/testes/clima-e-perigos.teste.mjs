@@ -60,7 +60,8 @@ for (const id of ['noite', 'chuva', 'neblina']) {
   conferir(`${id} aparece em todo lugar`, com.every(([, conta], i) => conta !== limpo[i][1]), com.map(([, conta], i) => conta !== limpo[i][1]));
 }
 const noite = await cores(['noite']);
-conferir('de noite fica mais escuro', noite.every(([luz], i) => luz < limpo[i][0] * 0.85), noite.map(([luz], i) => (luz / limpo[i][0]).toFixed(2)));
+const quadra = await noJogo(() => CENARIOS.findIndex(({ pasta }) => pasta === 'quadra'));      // tem refletores: escurece menos
+conferir('de noite fica mais escuro', noite.every(([luz], i) => luz < limpo[i][0] * (i === quadra ? 0.92 : 0.85)), noite.map(([luz], i) => (luz / limpo[i][0]).toFixed(2)));
 conferir('mas dá para ver', noite.every(([luz]) => luz > 90), noite.map(([luz]) => Math.round(luz)));
 await testar('sem clima, nada muda no desenho', () => {
   const folha = () => Object.assign(document.createElement('canvas'), { width: LARGURA, height: ALTURA });

@@ -15,7 +15,7 @@ IMG = Path(__file__).resolve().parent.parent / "img"
 TINTA = "#1d1026"
 PELE = {"palida": ("#f6e2d3", "#deb9a7"), "branca": ("#fbdcc4", "#e5b394"), "clara": ("#f6cba6", "#dfa27c"), "parda": ("#dca67c", "#b97f58"), "trigo": ("#e9b48c", "#c68c64"), "dourada": ("#dc9c68", "#b87446"), "morena": ("#c08457", "#955f3c"), "negra": ("#8a5636", "#653a24"), "bronze": ("#be7b50", "#935739"), "raiva": ("#e0492f", "#a32a20"), "amarela": ("#f2c42e", "#c48f1c")}
 CAFE = ("#35211a", "#6b4833")
-PRETO, CASTANHO = ("#2c2438", "#4a3f5e"), ("#6a3f26", "#93603a")
+PRETO = ("#2c2438", "#4a3f5e")
 VERDE_ESCURO = ("#1f5a2b", "#3d8a49")
 BRANCO, LIMAO, VERDE = ("#fbfaf5", "#cfd3e2"), ("#a5d02f", "#7aa51f"), ("#2f9e41", "#1f7430")
 
@@ -664,7 +664,7 @@ def arte_raio(v):
 TURMA = {
     "ze": dict(pele="dourada", cabelo=CAFE, estilo=cachinhos, oculos="fino", barba_rala=True, boca="canto", uniforme="lima", arte=arte_ze),
     "vitor": dict(pele="parda", cabelo=PRETO, estilo=black, oculos=None, boca="riso", uniforme="cheio", arte=arte_vitor),
-    "carol": dict(pele="clara", cabelo=CASTANHO, estilo=longo, oculos="redondo", boca="canto", uniforme="lima", arte=arte_carol),
+    "carol": dict(pele="branca", cabelo=("#4d2d1f", "#805338"), estilo=longo, oculos="quadrado", boca="canto", uniforme="lima", arte=arte_carol),
     "baiano": dict(pele="raiva", cabelo=PRETO, estilo=juba, oculos=None, boca="furia", uniforme="branco", arte=arte_baiano, calmo="morena"),
     "lucas": dict(pele="morena", cabelo=PRETO, estilo=mullet, oculos="quadrado", boca="riso", uniforme="branco", arte=arte_lucas, roupa=dict(cor="#302f37", sombra="#1c1b21", gola="#1c1b21", careca=True), moletom=True),
     "ana": dict(pele="palida", cabelo=VERDE_ESCURO, estilo=chanel, oculos=None, boca="canto", uniforme="branco", arte=arte_garrafa, roupa=dict(cor="#302f37", sombra="#1c1b21", gola="#1c1b21"), moletom=True),

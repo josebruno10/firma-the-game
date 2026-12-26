@@ -81,6 +81,7 @@ CABELOS = {
     "preto": tons("#17131f", "#2c2637", "#4c4460"),
     "castanho": tons("#3a2119", "#5d3827", "#875840"),
     "cafe": tons("#1c110d", "#38231a", "#6b4833"),
+    "chocolate": tons("#2a1711", "#48291c", "#754b35"),
 }
 
 
@@ -530,6 +531,7 @@ def desenhar(v, **mudancas):
     a = math.radians(p["tronco"])
     moletom = v.get("moletom")
     contorno = v.get("contorno_pele", LINHA)
+    magro = v.get("magro", 1)                                # grossura dos bracos e das pernas: 1 e o normal
 
     def local(u, w):
         """u = altura a partir do quadril; w = para a frente do peito."""
@@ -540,7 +542,7 @@ def desenhar(v, **mudancas):
         o = local(23, desloc)
         cot, pul = dobra(o, P(mao), 13, 13, p["cotovelo"][fundo])
         tom = pele_fundo if fundo else pele
-        t.colar(capsula(cot, pul, 3.4, 2.8, tom), contorno)
+        t.colar(capsula(cot, pul, 3.4 * magro, 2.8 * magro, tom), contorno)
         t.colar(capsula(pul, pul, *[v.get("mao", 3.5)] * 2, tom), contorno)
         if v.get("dedos"):
             g = math.degrees(math.atan2(pul[0] - cot[0], cot[1] - pul[1]))
@@ -562,12 +564,12 @@ def desenhar(v, **mudancas):
             for k in (-1, 0, 1): t.ponto(cot[0] + k, cot[1] + abs(k) - 1, f(manga)[0])       # dobra do cotovelo
             return pul
         if v.get("luvas"): luva(t, pul, math.degrees(math.atan2(pul[0] - cot[0], cot[1] - pul[1])), f(v["luvas"]), f(v.get("faixa", BRANCO)))
-        t.colar(capsula(o, cot, 3.6, 3.5, tom))
+        t.colar(capsula(o, cot, 3.6 * magro, 3.5 * magro, tom))
         k = 0.72
         meio = (o[0] + (cot[0] - o[0]) * k, o[1] + (cot[1] - o[1]) * k)
         ini = (o[0] + (cot[0] - o[0]) * (k - 0.14), o[1] + (cot[1] - o[1]) * (k - 0.14))
-        t.colar(capsula(ini, meio, 4.6, 4.8, f(punho)))
-        peca = capsula(o, ini, 5, 4.8, f(manga))
+        t.colar(capsula(ini, meio, 4.6 * magro, 4.8 * magro, f(punho)))
+        peca = capsula(o, ini, 5 * magro, 4.8 * magro, f(manga))
         if v.get("estampa"): estampar(peca, f(manga), v["estampa"], f, o)
         t.colar(peca)
         return pul
@@ -604,8 +606,8 @@ def desenhar(v, **mudancas):
             for k, w in ((0.62, 4), (0.8, 5)):
                 for i in range(-w, w - 1): t.ponto(joe[0] + (tor[0] - joe[0]) * k + i, joe[1] + (tor[1] - joe[1]) * k + (i + 9) % 3 * 0.6, f(calca)[0])
         else:
-            peca = capsula(joe, tor, 5.2, 4.3, f(calca))
-            capsula(q, joe, 6.4, 5.4, f(calca), peca)
+            peca = capsula(joe, tor, 5.2 * magro, 4.3 * magro, f(calca))
+            capsula(q, joe, 6.4 * magro, 5.4 * magro, f(calca), peca)
             t.colar(peca)
         # tenis
         g = math.radians(ang)
@@ -2724,7 +2726,8 @@ ALUNOS = {
                folhas=romantico),
     "vitor": dict(pele=PELES["parda"], cabelo="black", cor_cabelo=CABELOS["preto"], luvas=VERMELHO, **LIMA_CHEIA, calca=PRETO, corte="longa", tenis=BRANCO,
                   golpe=golpe_flex, forte=forte_giro, especial=especial_css, defesa=defesa_bracos, parado=espera_vitor, vitoria=vitoria_vitor, extras={"quadrado": solta_quadrado, "centralizar": centraliza_div}),
-    "carol": dict(pele=PELES["clara"], cabelo="longo", cor_cabelo=CABELOS["castanho"], oculos=True, **LIMA, calca=JEANS, corte="longa", tenis=VERMELHO, cadarco=BRANCO,
+    # Carol: branca, magra e de oculos (descricao do Ze); o tom do cabelo vem da foto
+    "carol": dict(pele=PELES["branca"], sombra_pele=0.84, magro=0.8, largo=-1.6, mao=3.1, cabelo="longo", cor_cabelo=CABELOS["chocolate"], oculos=True, **LIMA, calca=JEANS, corte="longa", tenis=VERMELHO, cadarco=BRANCO,
                   golpe=golpe_estocadas, forte=forte_ricochete, especial=especial_flecha, defesa=defesa_bracos, parado=espera_carol),
     "baiano": dict(pele=PELES["morena"], cabelo="cacheado", cor_cabelo=CABELOS["preto"], **BRANCA, calca=JEANS, corte="longa", tenis=BRANCO,
                    folhas=rede),

@@ -887,6 +887,7 @@ kbd {
 .toque #niveis { width: 56cqw; gap: 1.5cqw; }
 .toque .tela--dificuldade { gap: 2.4cqw; }
 .toque .tela--selecao:has(.cartas--muitas) { gap: 1cqw; }
+.toque .tela--selecao .etiqueta { top: 0; }      /* mais em cima, encosta no botão Início */
 .toque .cartas--muitas:has(> :nth-child(9)):not(:has(> :nth-child(11))) canvas { width: 11cqw; margin: 0 2.4cqw; }
 .toque .tela--selecao h2, .toque .tela--cenario h2 { font-size: 4.4cqw; }
 .toque .tela--selecao .botoes button, .toque .tela--cenario .botoes button { padding-block: 0.9cqw 1.1cqw; }
