@@ -81,6 +81,38 @@ await testar('de noite, a quadra é mais clara que antes e mais escura que de di
 await noJogo(() => { cena('quadra', ['noite']); });
 await dormir(60);
 await foto('quadra-de-noite');
+await testar('os refletores acendem um por um antes do "Lutem!"', () => {
+  preparo.clear();
+  preparo.add('noite');
+  cenario = CENARIOS.find((um) => um.pasta === 'quadra');
+  comecarLuta();
+  const tocou = [];
+  const era = tocar;
+  tocar = (nome, ...resto) => { tocou.push(nome); era(nome, ...resto); };
+  const naConversa = [luta.fase, luzesAcesas(cenario)].join();
+  acabarConversa();
+  const acesas = [];
+  const claro = [];
+  while (luta.fase === 'preparar') {
+    darPasso();
+    if (luta.passos % 10 === 5) { desenharLuta(1000); acesas.push(luzesAcesas(cenario)); claro.push(Math.round(luz(0, 380, 1024, 180)[1])); }
+  }
+  tocar = era;
+  const sobe = claro.every((v, i) => i === 0 || v >= claro[i - 1]) && claro[5] > claro[0] * 1.2;
+  return (naConversa === 'conversa,0' && acesas.join() === '0,1,2,3,4,5' && sobe && tocou.filter((nome) => nome === 'refletor').length === 5) || [naConversa, acesas, claro, tocou];
+});
+await testar('do segundo round em diante já começam acesos', () => {
+  const era = serie.round;
+  serie.round = 2;
+  luta.fase = 'preparar';
+  luta.passos = 1;
+  const acesas = luzesAcesas(cenario);
+  serie.round = era;
+  return acesas === 5 || acesas;
+});
+await noJogo(() => { luta.fase = 'preparar'; luta.passos = 25; desenharLuta(1000); });
+await dormir(60);
+await foto('refletores-acendendo');
 await testar('o contaminado ilumina em volta, só de noite', () => {
   const verde = (clima, doente) => { const l = cena('fachada', clima); if (doente) Object.assign(l.j2, { radioativo: true, sangrando: 300 }); desenharLuta(1000); return luz(780, 430, 60, 60)[1]; };
   const [noite, brilha, dia, igual] = [verde(['noite'], false), verde(['noite'], true), verde([], false), verde([], true)];

@@ -450,6 +450,6 @@ interface Camada {
 interface Cenario {
   nome: string;
   pasta: string;
-  tempo?: { ate?: string; janelas?: [number, number, number, number][]; goteiras?: number[]; escuro?: number; luzes?: [number, number, number, number][] };      // explicado em clima.js
+  tempo?: { ate?: string; janelas?: [number, number, number, number][]; goteiras?: number[]; escuro?: number; acendem?: boolean; luzes?: [number, number, number, number][] };      // explicado em clima.js
   camadas: Camada[];
 }

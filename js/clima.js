@@ -8,6 +8,7 @@
 //   goteiras  -> e também pinga nestes pontos do teto
 //   luzes     -> o que acende de noite: [x, y, tamanho, fundura]
 //   escuro    -> quanto a noite escurece, de 0 a 1, para quem tem mais luz que o normal (a quadra, com os refletores)
+//   acendem   -> as luzes são refletores: antes da luta acendem uma por uma
 // Sem "ate" e sem "janelas", é a céu aberto.
 
 /** @type {ReadonlySet<NomeDaCena>} */
@@ -25,8 +26,29 @@ const fechado = (lugar) => lugar.tempo?.janelas !== undefined;
 const NOITE = 'rgb(16 18 66 / 0.6)';
 const NOITE_DENTRO = 'rgb(18 16 58 / 0.42)';      // com a luz acesa, nunca fica tão escuro
 
+const ENTRE_REFLETORES = 10;        // passos entre um e outro: o último acende um pouco antes do "Lutem!"
+
+// Quantas luzes do lugar já estão acesas. Os refletores esperam a conversa acabar e acendem só no primeiro round.
 /** @param {Cenario} lugar */
-const noiteDe = (lugar) => (lugar.tempo?.escuro !== undefined ? `rgb(16 18 66 / ${lugar.tempo.escuro})` : fechado(lugar) ? NOITE_DENTRO : NOITE);
+function luzesAcesas({ tempo }) {
+  const todas = tempo?.luzes?.length ?? 0;
+  if (!tempo?.acendem || !luta || serie.round > 1 || menosMovimento.matches) return todas;
+  if (luta.fase === 'conversa') return 0;
+  return luta.fase === 'preparar' ? Math.min(todas, Math.floor(luta.passos / ENTRE_REFLETORES)) : todas;
+}
+
+// O barulho de cada refletor. Chamada a cada passo da contagem.
+function ligarRefletores() {
+  if (!luta.clima.has('noite') || luta.passos % ENTRE_REFLETORES !== 0) return;
+  if (cenario.tempo?.acendem && serie.round === 1 && !menosMovimento.matches && luta.passos / ENTRE_REFLETORES <= cenario.tempo.luzes.length) tocar('refletor');
+}
+
+/** @param {Cenario} lugar */
+function noiteDe(lugar) {
+  const { escuro, luzes } = lugar.tempo ?? {};
+  if (escuro === undefined) return fechado(lugar) ? NOITE_DENTRO : NOITE;
+  return `rgb(16 18 66 / ${0.6 + (escuro - 0.6) * luzesAcesas(lugar) / luzes.length})`;      // cada luz clareia um pouco
+}
 
 // O que fica na frente do céu é desenhado aqui e escurecido de uma vez, sem apagar as estrelas.
 const folhaDaNoite = document.createElement('canvas');
@@ -63,7 +85,7 @@ function desenharCeuDaNoite(c, agora) {
 function acenderLuzes(c, lugar, camera) {
   c.save();
   c.globalCompositeOperation = 'lighter';
-  for (const [x, y, tamanho, fundura] of lugar.tempo?.luzes ?? []) {
+  for (const [x, y, tamanho, fundura] of (lugar.tempo?.luzes ?? []).slice(0, luzesAcesas(lugar))) {
     const px = x * ZOOM_CENARIO - sobraDo(lugar) - camera * fundura;
     const py = y * ZOOM_CENARIO;
     const brilho = c.createRadialGradient(px, py, 2, px, py, tamanho * ZOOM_CENARIO);

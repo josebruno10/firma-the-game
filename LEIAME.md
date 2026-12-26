@@ -403,7 +403,7 @@ só libera o som depois de um clique ou de uma tecla: o botão do controle não 
 3. Para animar uma camada, salve os quadros lado a lado na mesma imagem e informe
    `quadros` e `ritmo`. Para algo que cruza a tela de vez em quando, como o ônibus, use `passa`.
    As opções estão explicadas no começo de `js/cenarios.js`.
-4. Em `tempo`, diga onde ficam as luzes e as janelas, quanto a noite escurece (`escuro`) e até que camada a chuva cai (explicado em `js/clima.js`).
+4. Em `tempo`, diga onde ficam as luzes e as janelas, quanto a noite escurece (`escuro`), se são refletores que acendem um por um (`acendem`) e até que camada a chuva cai (explicado em `js/clima.js`).
    Crie também o perigo dele em `PERIGOS` (`js/perigos.js`) e a música em `MUSICAS` (`js/musica.js`).
 
 ## Testar

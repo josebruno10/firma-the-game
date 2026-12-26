@@ -55,7 +55,7 @@ const CENARIOS = [
   },
   {
     nome: 'Quadra', pasta: 'quadra',
-    tempo: { ate: 'fora', escuro: 0.32, luzes: [[130, 40, 90, 0.65], [225, 24, 90, 0.65], [320, 18, 100, 0.65], [415, 24, 90, 0.65], [510, 40, 90, 0.65]] },
+    tempo: { ate: 'fora', escuro: 0.32, acendem: true, luzes: [[130, 40, 90, 0.65], [225, 24, 90, 0.65], [320, 18, 100, 0.65], [415, 24, 90, 0.65], [510, 40, 90, 0.65]] },
     camadas: [
       { arquivo: 'fora', fundura: 0.2 },
       { arquivo: 'ginasio', fundura: 0.65 },

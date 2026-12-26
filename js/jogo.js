@@ -555,6 +555,7 @@ function darPasso() {
   moverLente();
   if (luta.fase === 'conversa') conversar();
   else if (luta.fase === 'preparar') {
+    ligarRefletores();
     if (luta.passos === 1) narrar(luta.abertura === 'Chefão!' ? 'chefao' : 'preparar');
     if (luta.passos === 60) {
       $('aviso').textContent = 'Lutem!';
